@@ -1,0 +1,33 @@
+name: Actualizar datos de Intervals
+
+on:
+  schedule:
+    - cron: "17 * * * *"      # cada hora, minuto 17 (hora UTC)
+  workflow_dispatch:           # boton "Run workflow" para lanzarlo a mano
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Descargar datos de Intervals.icu
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: python scripts/sync_intervals.py
+      - name: Guardar cambios
+        run: |
+          git config user.name "actualizador"
+          git config user.email "actualizador@users.noreply.github.com"
+          git add docs/datos
+          git diff --staged --quiet || (git commit -m "Datos actualizados" && git push)
