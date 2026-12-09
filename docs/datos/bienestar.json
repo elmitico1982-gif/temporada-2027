@@ -1,0 +1,212 @@
+{
+ "tipo": "bienestar",
+ "version": 1,
+ "actualizado": "2026-12-09",
+ "desde": "2026-11-11",
+ "hasta": "2026-12-09",
+ "datos": [
+  {
+   "fecha": "2026-11-11",
+   "hrv": 43.0,
+   "fc_reposo": 44,
+   "sueno_h": 7.8,
+   "peso": 69.5
+  },
+  {
+   "fecha": "2026-11-12",
+   "hrv": null,
+   "fc_reposo": 42,
+   "sueno_h": 8.1,
+   "peso": null
+  },
+  {
+   "fecha": "2026-11-13",
+   "hrv": null,
+   "fc_reposo": 42,
+   "sueno_h": 8.3,
+   "peso": null
+  },
+  {
+   "fecha": "2026-11-14",
+   "hrv": 51.0,
+   "fc_reposo": 42,
+   "sueno_h": 3.6,
+   "peso": null
+  },
+  {
+   "fecha": "2026-11-15",
+   "hrv": 67.0,
+   "fc_reposo": 38,
+   "sueno_h": 2.6,
+   "peso": 69.2
+  },
+  {
+   "fecha": "2026-11-16",
+   "hrv": 44.0,
+   "fc_reposo": 44,
+   "sueno_h": 7.6,
+   "peso": null
+  },
+  {
+   "fecha": "2026-11-17",
+   "hrv": null,
+   "fc_reposo": 44,
+   "sueno_h": 8.7,
+   "peso": null
+  },
+  {
+   "fecha": "2026-11-18",
+   "hrv": null,
+   "fc_reposo": 40,
+   "sueno_h": 7.7,
+   "peso": null
+  },
+  {
+   "fecha": "2026-11-19",
+   "hrv": null,
+   "fc_reposo": 44,
+   "sueno_h": 5.4,
+   "peso": null
+  },
+  {
+   "fecha": "2026-11-20",
+   "hrv": 57.0,
+   "fc_reposo": 43,
+   "sueno_h": 8.4,
+   "peso": null
+  },
+  {
+   "fecha": "2026-11-21",
+   "hrv": 52.0,
+   "fc_reposo": 39,
+   "sueno_h": 7.5,
+   "peso": null
+  },
+  {
+   "fecha": "2026-11-22",
+   "hrv": 67.0,
+   "fc_reposo": 38,
+   "sueno_h": 6.7,
+   "peso": 69.0
+  },
+  {
+   "fecha": "2026-11-23",
+   "hrv": 63.0,
+   "fc_reposo": 39,
+   "sueno_h": 7.9,
+   "peso": 68.5
+  },
+  {
+   "fecha": "2026-11-24",
+   "hrv": 52.0,
+   "fc_reposo": 42,
+   "sueno_h": 6.2,
+   "peso": 68.5
+  },
+  {
+   "fecha": "2026-11-25",
+   "hrv": 48.0,
+   "fc_reposo": 41,
+   "sueno_h": 7.2,
+   "peso": 68.0
+  },
+  {
+   "fecha": "2026-11-26",
+   "hrv": 55.0,
+   "fc_reposo": 40,
+   "sueno_h": 9.7,
+   "peso": 68.6
+  },
+  {
+   "fecha": "2026-11-27",
+   "hrv": 53.0,
+   "fc_reposo": 43,
+   "sueno_h": 9.2,
+   "peso": 68.5
+  },
+  {
+   "fecha": "2026-11-28",
+   "hrv": 52.0,
+   "fc_reposo": 40,
+   "sueno_h": 7.5,
+   "peso": 68.9
+  },
+  {
+   "fecha": "2026-11-29",
+   "hrv": 57.0,
+   "fc_reposo": 39,
+   "sueno_h": 6.3,
+   "peso": 68.6
+  },
+  {
+   "fecha": "2026-11-30",
+   "hrv": 59.0,
+   "fc_reposo": 39,
+   "sueno_h": 6.2,
+   "peso": 68.5
+  },
+  {
+   "fecha": "2026-12-01",
+   "hrv": 55.0,
+   "fc_reposo": 44,
+   "sueno_h": 7.9,
+   "peso": 68.6
+  },
+  {
+   "fecha": "2026-12-02",
+   "hrv": 54.0,
+   "fc_reposo": 45,
+   "sueno_h": 7.8,
+   "peso": 68.5
+  },
+  {
+   "fecha": "2026-12-03",
+   "hrv": 55.0,
+   "fc_reposo": 45,
+   "sueno_h": 8.5,
+   "peso": 68.4
+  },
+  {
+   "fecha": "2026-12-04",
+   "hrv": 50.0,
+   "fc_reposo": 42,
+   "sueno_h": 4.4,
+   "peso": 68.4
+  },
+  {
+   "fecha": "2026-12-05",
+   "hrv": 57.0,
+   "fc_reposo": 40,
+   "sueno_h": 7.1,
+   "peso": 68.4
+  },
+  {
+   "fecha": "2026-12-06",
+   "hrv": 56.0,
+   "fc_reposo": 44,
+   "sueno_h": 8.1,
+   "peso": 68.4
+  },
+  {
+   "fecha": "2026-12-07",
+   "hrv": 53.0,
+   "fc_reposo": 44,
+   "sueno_h": 7.3,
+   "peso": 68.4
+  },
+  {
+   "fecha": "2026-12-08",
+   "hrv": 46.0,
+   "fc_reposo": 44,
+   "sueno_h": 6.4,
+   "peso": 68.4
+  },
+  {
+   "fecha": "2026-12-09",
+   "hrv": 52.0,
+   "fc_reposo": 41,
+   "sueno_h": 7.1,
+   "peso": 68.4
+  }
+ ]
+}

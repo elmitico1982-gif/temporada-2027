@@ -1,0 +1,362 @@
+{
+ "tipo": "temporada",
+ "version": 1,
+ "actualizado": "2026-12-09",
+ "desde": "2026-11-09",
+ "hasta": "2026-12-09",
+ "ctl_atl": [
+  {
+   "fecha": "2026-11-09",
+   "ctl": 121.5,
+   "atl": 101.9
+  },
+  {
+   "fecha": "2026-11-10",
+   "ctl": 119.3,
+   "atl": 92.3
+  },
+  {
+   "fecha": "2026-11-11",
+   "ctl": 118.0,
+   "atl": 88.6
+  },
+  {
+   "fecha": "2026-11-12",
+   "ctl": 115.9,
+   "atl": 80.5
+  },
+  {
+   "fecha": "2026-11-13",
+   "ctl": 113.9,
+   "atl": 73.9
+  },
+  {
+   "fecha": "2026-11-14",
+   "ctl": 111.2,
+   "atl": 64.1
+  },
+  {
+   "fecha": "2026-11-15",
+   "ctl": 110.2,
+   "atl": 64.2
+  },
+  {
+   "fecha": "2026-11-16",
+   "ctl": 110.3,
+   "atl": 71.1
+  },
+  {
+   "fecha": "2026-11-17",
+   "ctl": 108.6,
+   "atl": 66.6
+  },
+  {
+   "fecha": "2026-11-18",
+   "ctl": 107.0,
+   "atl": 63.0
+  },
+  {
+   "fecha": "2026-11-19",
+   "ctl": 105.1,
+   "atl": 58.4
+  },
+  {
+   "fecha": "2026-11-20",
+   "ctl": 104.8,
+   "atl": 63.0
+  },
+  {
+   "fecha": "2026-11-21",
+   "ctl": 102.4,
+   "atl": 54.6
+  },
+  {
+   "fecha": "2026-11-22",
+   "ctl": 99.9,
+   "atl": 47.3
+  },
+  {
+   "fecha": "2026-11-23",
+   "ctl": 99.6,
+   "atl": 52.2
+  },
+  {
+   "fecha": "2026-11-24",
+   "ctl": 98.0,
+   "atl": 49.8
+  },
+  {
+   "fecha": "2026-11-25",
+   "ctl": 95.7,
+   "atl": 43.2
+  },
+  {
+   "fecha": "2026-11-26",
+   "ctl": 96.8,
+   "atl": 56.0
+  },
+  {
+   "fecha": "2026-11-27",
+   "ctl": 96.4,
+   "atl": 59.2
+  },
+  {
+   "fecha": "2026-11-28",
+   "ctl": 97.4,
+   "atl": 70.1
+  },
+  {
+   "fecha": "2026-11-29",
+   "ctl": 96.3,
+   "atl": 67.7
+  },
+  {
+   "fecha": "2026-11-30",
+   "ctl": 96.2,
+   "atl": 70.5
+  },
+  {
+   "fecha": "2026-12-01",
+   "ctl": 94.9,
+   "atl": 66.5
+  },
+  {
+   "fecha": "2026-12-02",
+   "ctl": 94.6,
+   "atl": 68.7
+  },
+  {
+   "fecha": "2026-12-03",
+   "ctl": 95.6,
+   "atl": 78.2
+  },
+  {
+   "fecha": "2026-12-04",
+   "ctl": 94.9,
+   "atl": 76.6
+  },
+  {
+   "fecha": "2026-12-05",
+   "ctl": 93.7,
+   "atl": 71.7
+  },
+  {
+   "fecha": "2026-12-06",
+   "ctl": 96.1,
+   "atl": 88.5
+  },
+  {
+   "fecha": "2026-12-07",
+   "ctl": 97.7,
+   "atl": 98.7
+  },
+  {
+   "fecha": "2026-12-08",
+   "ctl": 99.0,
+   "atl": 105.6
+  },
+  {
+   "fecha": "2026-12-09",
+   "ctl": 96.9,
+   "atl": 93.2
+  }
+ ],
+ "actividades": [
+  {
+   "fecha": "2026-11-10",
+   "tipo": "fuerza",
+   "segundos": 3546
+  },
+  {
+   "fecha": "2026-11-11",
+   "tipo": "bici",
+   "km": 40.4,
+   "segundos": 5580,
+   "desnivel": 502,
+   "tss": 64
+  },
+  {
+   "fecha": "2026-11-12",
+   "tipo": "fuerza",
+   "segundos": 3046
+  },
+  {
+   "fecha": "2026-11-13",
+   "tipo": "caminata",
+   "segundos": 8110
+  },
+  {
+   "fecha": "2026-11-15",
+   "tipo": "bici",
+   "km": 39.97,
+   "segundos": 5288,
+   "desnivel": 457,
+   "tss": 65
+  },
+  {
+   "fecha": "2026-11-16",
+   "tipo": "bici",
+   "km": 67.09,
+   "segundos": 9085,
+   "desnivel": 879,
+   "tss": 116
+  },
+  {
+   "fecha": "2026-11-17",
+   "tipo": "fuerza",
+   "segundos": 2700
+  },
+  {
+   "fecha": "2026-11-17",
+   "tipo": "fuerza",
+   "segundos": 4140
+  },
+  {
+   "fecha": "2026-11-18",
+   "tipo": "caminata",
+   "segundos": 4613
+  },
+  {
+   "fecha": "2026-11-19",
+   "tipo": "fuerza",
+   "segundos": 3063
+  },
+  {
+   "fecha": "2026-11-20",
+   "tipo": "bici",
+   "km": 47.21,
+   "segundos": 6072,
+   "desnivel": 649,
+   "tss": 93
+  },
+  {
+   "fecha": "2026-11-23",
+   "tipo": "bici",
+   "km": 51.51,
+   "segundos": 6351,
+   "desnivel": 423,
+   "tss": 84
+  },
+  {
+   "fecha": "2026-11-24",
+   "tipo": "fuerza",
+   "segundos": 3892
+  },
+  {
+   "fecha": "2026-11-26",
+   "tipo": "bici",
+   "km": 76.69,
+   "segundos": 9795,
+   "desnivel": 916,
+   "tss": 140
+  },
+  {
+   "fecha": "2026-11-27",
+   "tipo": "fuerza",
+   "segundos": 3147
+  },
+  {
+   "fecha": "2026-11-27",
+   "tipo": "bici",
+   "km": 39.34,
+   "segundos": 5018,
+   "desnivel": 453,
+   "tss": 67
+  },
+  {
+   "fecha": "2026-11-28",
+   "tipo": "bici",
+   "km": 82.97,
+   "segundos": 10369,
+   "desnivel": 863,
+   "tss": 141
+  },
+  {
+   "fecha": "2026-11-29",
+   "tipo": "bici",
+   "km": 33.66,
+   "segundos": 4273,
+   "desnivel": 299,
+   "tss": 52
+  },
+  {
+   "fecha": "2026-11-30",
+   "tipo": "bici",
+   "km": 46.87,
+   "segundos": 5843,
+   "desnivel": 579,
+   "tss": 89
+  },
+  {
+   "fecha": "2026-12-01",
+   "tipo": "fuerza",
+   "segundos": 4464
+  },
+  {
+   "fecha": "2026-12-02",
+   "tipo": "bici",
+   "km": 49.27,
+   "segundos": 6317,
+   "desnivel": 545,
+   "tss": 83
+  },
+  {
+   "fecha": "2026-12-03",
+   "tipo": "bici",
+   "km": 68.04,
+   "segundos": 8782,
+   "desnivel": 960,
+   "tss": 140
+  },
+  {
+   "fecha": "2026-12-04",
+   "tipo": "bici",
+   "km": 34.6,
+   "segundos": 4309,
+   "desnivel": 295,
+   "tss": 56
+  },
+  {
+   "fecha": "2026-12-04",
+   "tipo": "fuerza",
+   "segundos": 2658
+  },
+  {
+   "fecha": "2026-12-05",
+   "tipo": "bici",
+   "km": 27.53,
+   "segundos": 3959,
+   "desnivel": 358,
+   "tss": 40
+  },
+  {
+   "fecha": "2026-12-06",
+   "tipo": "bici",
+   "km": 104.65,
+   "segundos": 13225,
+   "desnivel": 1307,
+   "tss": 198
+  },
+  {
+   "fecha": "2026-12-07",
+   "tipo": "bici",
+   "km": 78.08,
+   "segundos": 9837,
+   "desnivel": 1074,
+   "tss": 165
+  },
+  {
+   "fecha": "2026-12-08",
+   "tipo": "bici",
+   "km": 84.47,
+   "segundos": 10589,
+   "desnivel": 897,
+   "tss": 151
+  },
+  {
+   "fecha": "2026-12-09",
+   "tipo": "fuerza",
+   "segundos": 5493
+  }
+ ]
+}
