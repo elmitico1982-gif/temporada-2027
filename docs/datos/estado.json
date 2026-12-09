@@ -1,13 +1,13 @@
 {
- "generado": "2026-12-09T22:25:21+01:00",
+ "generado": "2026-12-10T00:25:57+01:00",
  "rango": [
   "2026-11-09",
-  "2026-12-09"
+  "2026-12-10"
  ],
  "actividades": 29,
- "dias_wellness": 31,
- "dias_ctl_atl": 31,
- "dias_bienestar_exportados": 29,
+ "dias_wellness": 32,
+ "dias_ctl_atl": 32,
+ "dias_bienestar_exportados": 28,
  "planificadas": 23,
  "avisos": []
 }
