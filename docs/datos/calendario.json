@@ -3,7 +3,7 @@
  "version": 1,
  "actualizado": "2026-12-09",
  "desde": "2026-11-09",
- "hasta": "2026-12-09",
+ "hasta": "2027-01-03",
  "actividades": [
   {
    "fecha": "2026-11-10",
@@ -933,5 +933,562 @@
    ]
   }
  ],
- "planificadas": []
+ "planificadas": [
+  {
+   "fecha": "2026-12-10",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 9000,
+   "if": 0.64,
+   "tss": 104,
+   "bloques": [
+    {
+     "segundos": 780,
+     "zona": 2
+    },
+    {
+     "segundos": 7740,
+     "zona": 2
+    },
+    {
+     "segundos": 480,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "13m ramp 50-70% power=3s",
+    "129m Z2 Power=3s",
+    "8m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-11",
+   "nombre": "SESIÓN B [3x6-8 RIR3]",
+   "segundos": 3600,
+   "if": null,
+   "tss": null,
+   "bloques": [],
+   "pasos": [
+    "Anota cargas."
+   ]
+  },
+  {
+   "fecha": "2026-12-13",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 13860,
+   "if": 0.65,
+   "tss": 163,
+   "bloques": [
+    {
+     "segundos": 780,
+     "zona": 2
+    },
+    {
+     "segundos": 12600,
+     "zona": 2
+    },
+    {
+     "segundos": 480,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "13m ramp 50-70% power=3s",
+    "210m Z2 Power=3s",
+    "8m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-14",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 12600,
+   "if": 0.65,
+   "tss": 146,
+   "bloques": [
+    {
+     "segundos": 780,
+     "zona": 2
+    },
+    {
+     "segundos": 11340,
+     "zona": 2
+    },
+    {
+     "segundos": 480,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "13m ramp 50-70% power=3s",
+    "189m Z2 Power=3s",
+    "8m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-15",
+   "nombre": "SESIÓN A [3x6-8 RIR3]",
+   "segundos": 3900,
+   "if": null,
+   "tss": null,
+   "bloques": [],
+   "pasos": [
+    "Anota cargas."
+   ]
+  },
+  {
+   "fecha": "2026-12-15",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 5400,
+   "if": 0.64,
+   "tss": 61,
+   "bloques": [
+    {
+     "segundos": 780,
+     "zona": 2
+    },
+    {
+     "segundos": 4140,
+     "zona": 2
+    },
+    {
+     "segundos": 480,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "13m ramp 50-70% power=3s",
+    "69m Z2 Power=3s",
+    "8m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-16",
+   "nombre": "Rodaje Z1 regenerativo",
+   "segundos": 2700,
+   "if": 0.6,
+   "tss": 27,
+   "bloques": [
+    {
+     "segundos": 2700,
+     "zona": 2
+    }
+   ],
+   "pasos": [
+    "45m 50-70% power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-17",
+   "nombre": "SESIÓN B [3x6-8 RIR3]",
+   "segundos": 3600,
+   "if": null,
+   "tss": null,
+   "bloques": [],
+   "pasos": [
+    "Anota cargas."
+   ]
+  },
+  {
+   "fecha": "2026-12-18",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 8100,
+   "if": 0.64,
+   "tss": 93,
+   "bloques": [
+    {
+     "segundos": 900,
+     "zona": 2
+    },
+    {
+     "segundos": 6600,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "15m ramp 50-70% power=3s",
+    "110m Z2 Power=3s",
+    "10m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-20",
+   "nombre": "Tempo controlado",
+   "segundos": 4500,
+   "if": 0.72,
+   "tss": 64,
+   "bloques": [
+    {
+     "segundos": 1020,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 3
+    },
+    {
+     "segundos": 240,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 3
+    },
+    {
+     "segundos": 240,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 3
+    },
+    {
+     "segundos": 600,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "17m ramp 50-70% power=3s",
+    "2x",
+    "10m Z3 Power=3s",
+    "4m Z2 Power=3s",
+    "10m Z3 Power=3s",
+    "10m Z2 Power=3s",
+    "10m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-21",
+   "nombre": "SESIÓN A [3x6-8 RIR3]",
+   "segundos": 3900,
+   "if": null,
+   "tss": null,
+   "bloques": [],
+   "pasos": [
+    "Anota cargas."
+   ]
+  },
+  {
+   "fecha": "2026-12-22",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 12600,
+   "if": 0.65,
+   "tss": 146,
+   "bloques": [
+    {
+     "segundos": 900,
+     "zona": 2
+    },
+    {
+     "segundos": 11100,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "15m ramp 50-70% power=3s",
+    "185m Z2 Power=3s",
+    "10m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-23",
+   "nombre": "SESIÓN B [3x6-8 RIR3]",
+   "segundos": 3600,
+   "if": null,
+   "tss": null,
+   "bloques": [],
+   "pasos": [
+    "Anota cargas."
+   ]
+  },
+  {
+   "fecha": "2026-12-24",
+   "nombre": "Sweet Spot progresivo",
+   "segundos": 5400,
+   "if": 0.78,
+   "tss": 92,
+   "bloques": [
+    {
+     "segundos": 1080,
+     "zona": 2
+    },
+    {
+     "segundos": 720,
+     "zona": 4
+    },
+    {
+     "segundos": 240,
+     "zona": 2
+    },
+    {
+     "segundos": 720,
+     "zona": 4
+    },
+    {
+     "segundos": 240,
+     "zona": 2
+    },
+    {
+     "segundos": 720,
+     "zona": 4
+    },
+    {
+     "segundos": 1380,
+     "zona": 2
+    },
+    {
+     "segundos": 300,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "18m ramp 50-70% power=3s",
+    "2x",
+    "12m 89-95% Power=3s",
+    "4m Z2 Power=3s",
+    "12m 89-95% Power=3s",
+    "23m Z2 Power=3s",
+    "5m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-26",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 7200,
+   "if": 0.64,
+   "tss": 83,
+   "bloques": [
+    {
+     "segundos": 780,
+     "zona": 2
+    },
+    {
+     "segundos": 5940,
+     "zona": 2
+    },
+    {
+     "segundos": 480,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "13m ramp 50-70% power=3s",
+    "99m Z2 Power=3s",
+    "8m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-27",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 7200,
+   "if": 0.64,
+   "tss": 83,
+   "bloques": [
+    {
+     "segundos": 780,
+     "zona": 2
+    },
+    {
+     "segundos": 5940,
+     "zona": 2
+    },
+    {
+     "segundos": 480,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "13m ramp 50-70% power=3s",
+    "99m Z2 Power=3s",
+    "8m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-28",
+   "nombre": "Sweet Spot Estímulo",
+   "segundos": 6300,
+   "if": 0.68,
+   "tss": 81,
+   "bloques": [
+    {
+     "segundos": 900,
+     "zona": 2
+    },
+    {
+     "segundos": 2340,
+     "zona": 2
+    },
+    {
+     "segundos": 300,
+     "zona": 4
+    },
+    {
+     "segundos": 300,
+     "zona": 2
+    },
+    {
+     "segundos": 300,
+     "zona": 4
+    },
+    {
+     "segundos": 1560,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "15m ramp 50-70% power=3s",
+    "39m Z2 Power=3s",
+    "5m Z4 Power=3s",
+    "5m Z2 Power=3s",
+    "5m Z4 Power=3s",
+    "26m Z2 Power=3s",
+    "10m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-30",
+   "nombre": "SESIÓN A [3x6-8 RIR3]",
+   "segundos": 3900,
+   "if": null,
+   "tss": null,
+   "bloques": [],
+   "pasos": [
+    "Anota cargas."
+   ]
+  },
+  {
+   "fecha": "2026-12-30",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 3600,
+   "if": 0.64,
+   "tss": 41,
+   "bloques": [
+    {
+     "segundos": 480,
+     "zona": 2
+    },
+    {
+     "segundos": 2820,
+     "zona": 2
+    },
+    {
+     "segundos": 300,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "8m ramp 50-70% power=3s",
+    "47m Z2 Power=3s",
+    "5m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2026-12-31",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 6300,
+   "if": 0.64,
+   "tss": 72,
+   "bloques": [
+    {
+     "segundos": 780,
+     "zona": 2
+    },
+    {
+     "segundos": 5040,
+     "zona": 2
+    },
+    {
+     "segundos": 480,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "13m ramp 50-70% power=3s",
+    "84m Z2 Power=3s",
+    "8m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2027-01-01",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 3600,
+   "if": 0.64,
+   "tss": 41,
+   "bloques": [
+    {
+     "segundos": 480,
+     "zona": 2
+    },
+    {
+     "segundos": 2820,
+     "zona": 2
+    },
+    {
+     "segundos": 300,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "8m ramp 50-70% power=3s",
+    "47m Z2 Power=3s",
+    "5m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2027-01-02",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 3600,
+   "if": 0.64,
+   "tss": 41,
+   "bloques": [
+    {
+     "segundos": 480,
+     "zona": 2
+    },
+    {
+     "segundos": 2820,
+     "zona": 2
+    },
+    {
+     "segundos": 300,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "8m ramp 50-70% power=3s",
+    "47m Z2 Power=3s",
+    "5m Z1 Power=3s"
+   ]
+  },
+  {
+   "fecha": "2027-01-03",
+   "nombre": "Rodaje Z1 regenerativo",
+   "segundos": 2700,
+   "if": 0.6,
+   "tss": 27,
+   "bloques": [
+    {
+     "segundos": 2700,
+     "zona": 2
+    }
+   ],
+   "pasos": [
+    "45m 50-70% power=3s"
+   ]
+  }
+ ]
 }
