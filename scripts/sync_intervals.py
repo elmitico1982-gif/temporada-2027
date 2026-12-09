@@ -29,7 +29,7 @@ WARN = []  # avisos de cobertura -> estado.json
 def get(path, params=None, tries=5):
     url = BASE + path + ("?" + urllib.parse.urlencode(params) if params else "")
     auth = base64.b64encode(f"API_KEY:{KEY}".encode()).decode()
-    req = urllib.request.Request(url, headers={"Authorization": "Basic " + auth})
+        req = urllib.request.Request(url, headers={"Authorization": "Basic " + auth, "User-Agent": "temporada-2027/1.0", "Accept": "application/json"})
     for i in range(tries):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
@@ -37,7 +37,7 @@ def get(path, params=None, tries=5):
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503, 504) and i < tries - 1:
                 time.sleep(2 ** (i + 1)); continue
-            raise SystemExit(f"Error HTTP {e.code} en {path}")
+                        raise SystemExit(f"Error HTTP {e.code} en {path}: " + e.read().decode("utf-8", "ignore")[:200])
         except urllib.error.URLError:
             if i < tries - 1:
                 time.sleep(2 ** (i + 1)); continue
