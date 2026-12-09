@@ -139,7 +139,7 @@ CLAVES = {5: "5s", 10: "10", 15: "15", 30: "30", 60: "1min", 120: "120", 180: "1
 
 
 def potencias(c):
-    return {k: r(c[s]) for s, k in CLAVES.items() if s in c}
+    return {k: r(max(v for t, v in c.items() if t >= s)) for s, k in CLAVES.items() if any(t >= s for t in c)}
 
 
 # ---------------------------------------------------------------- principal
