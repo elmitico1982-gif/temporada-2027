@@ -200,6 +200,13 @@
    "fc_reposo": 41,
    "sueno_h": 7.1,
    "peso": 68.4
+  },
+  {
+   "fecha": "2026-12-10",
+   "hrv": null,
+   "fc_reposo": 43,
+   "sueno_h": null,
+   "peso": null
   }
  ]
 }
