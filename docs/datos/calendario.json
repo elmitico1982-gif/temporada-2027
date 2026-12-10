@@ -931,35 +931,44 @@
     0,
     0
    ]
-  }
- ],
- "planificadas": [
+  },
   {
    "fecha": "2026-12-10",
    "nombre": "Resistencia aeróbica",
-   "segundos": 9000,
-   "if": 0.64,
-   "tss": 104,
-   "bloques": [
-    {
-     "segundos": 780,
-     "zona": 2
-    },
-    {
-     "segundos": 7740,
-     "zona": 2
-    },
-    {
-     "segundos": 480,
-     "zona": 1
-    }
+   "tipo": "bici",
+   "subtipo": null,
+   "segundos": 7287,
+   "km": 56.86,
+   "pot_media": 197,
+   "pot_norm": 205,
+   "fc_media": 132,
+   "desnivel": 551,
+   "if": 0.69,
+   "tss": 96,
+   "ef": 1.55,
+   "pw_hr": 4.8,
+   "tss_plan": 104,
+   "segundos_plan": 9000,
+   "sensaciones": 3,
+   "zonas_pot": [
+    1036,
+    4309,
+    1821,
+    82,
+    23,
+    13,
+    3
    ],
-   "pasos": [
-    "13m ramp 50-70% power=3s",
-    "129m Z2 Power=3s",
-    "8m Z1 Power=3s"
+   "zonas_fc": [
+    803,
+    6075,
+    409,
+    0,
+    0
    ]
-  },
+  }
+ ],
+ "planificadas": [
   {
    "fecha": "2026-12-11",
    "nombre": "SESIÓN B [3x6-8 RIR3]",
