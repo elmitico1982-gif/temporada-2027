@@ -1056,5 +1056,482 @@
     "10m ramp 56-45%"
    ]
   }
+ ],
+ "eventos": [
+  {
+   "fecha": "2026-11-10",
+   "nombre": "Reactivación",
+   "segundos": 4200,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-10",
+    "segundos": 3546,
+    "tss": 30,
+    "if": 0.55,
+    "nombre": "Reactivación"
+   }
+  },
+  {
+   "fecha": "2026-11-11",
+   "nombre": "LIBRE",
+   "segundos": 5400,
+   "tss": 63,
+   "if": 0.65,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-11",
+    "segundos": 5580,
+    "tss": 64,
+    "if": 0.64,
+    "nombre": "LIBRE"
+   }
+  },
+  {
+   "fecha": "2026-11-12",
+   "nombre": "Reactivación",
+   "segundos": 4200,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-12",
+    "segundos": 3046,
+    "tss": 28,
+    "if": 0.58,
+    "nombre": "Reactivación"
+   }
+  },
+  {
+   "fecha": "2026-11-15",
+   "nombre": "LIBRE",
+   "segundos": 5400,
+   "tss": 63,
+   "if": 0.65,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-15",
+    "segundos": 5288,
+    "tss": 65,
+    "if": 0.67,
+    "nombre": "LIBRE"
+   }
+  },
+  {
+   "fecha": "2026-11-16",
+   "nombre": "DESENTRENAMIENTO",
+   "segundos": null,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 1,
+   "emparejada": 0,
+   "act": null
+  },
+  {
+   "fecha": "2026-11-16",
+   "nombre": "Rodaje largo ondulado Z2",
+   "segundos": 8100,
+   "tss": 106,
+   "if": 0.69,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-16",
+    "segundos": 9085,
+    "tss": 116,
+    "if": 0.68,
+    "nombre": "Rodaje largo ondulado Z2"
+   }
+  },
+  {
+   "fecha": "2026-11-19",
+   "nombre": "Reactivación SESIÓN B (reducida)",
+   "segundos": 2700,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-19",
+    "segundos": 3063,
+    "tss": 28,
+    "if": 0.57,
+    "nombre": "Reactivación SESIÓN B (reducid"
+   }
+  },
+  {
+   "fecha": "2026-11-20",
+   "nombre": "Rodaje suave Z1-Z2",
+   "segundos": 3600,
+   "tss": 63,
+   "if": 0.79,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-20",
+    "segundos": 6072,
+    "tss": 93,
+    "if": 0.74,
+    "nombre": "Rodaje suave Z1-Z2"
+   }
+  },
+  {
+   "fecha": "2026-11-23",
+   "nombre": "Z2 con 6*30\" Alta Cadencia",
+   "segundos": 5400,
+   "tss": 72,
+   "if": 0.69,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-23",
+    "segundos": 6351,
+    "tss": 84,
+    "if": 0.69,
+    "nombre": "Z2 con 6*30\" Alta Cadencia"
+   }
+  },
+  {
+   "fecha": "2026-11-24",
+   "nombre": "SESIÓN A [2x8-10 RIR4]",
+   "segundos": 3900,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-24",
+    "segundos": 3892,
+    "tss": 34,
+    "if": 0.56,
+    "nombre": "SESIÓN A [2x8-10 RIR4]"
+   }
+  },
+  {
+   "fecha": "2026-11-26",
+   "nombre": "Resistencia muscular",
+   "segundos": 9000,
+   "tss": 120,
+   "if": 0.69,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-26",
+    "segundos": 9795,
+    "tss": 140,
+    "if": 0.72,
+    "nombre": "Resistencia muscular"
+   }
+  },
+  {
+   "fecha": "2026-11-27",
+   "nombre": "SESIÓN B [2x8-10 RIR4]",
+   "segundos": 2700,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-27",
+    "segundos": 3147,
+    "tss": 13,
+    "if": 0.39,
+    "nombre": "SESIÓN B [2x8-10 RIR4]"
+   }
+  },
+  {
+   "fecha": "2026-11-27",
+   "nombre": "Post Fuerza",
+   "segundos": 4500,
+   "tss": 54,
+   "if": 0.66,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-27",
+    "segundos": 5018,
+    "tss": 67,
+    "if": 0.69,
+    "nombre": "Post Fuerza"
+   }
+  },
+  {
+   "fecha": "2026-11-28",
+   "nombre": "Z2 con 4*1' Alta Cadencia",
+   "segundos": 9900,
+   "tss": 121,
+   "if": 0.66,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-28",
+    "segundos": 10369,
+    "tss": 141,
+    "if": 0.7,
+    "nombre": "Z2 con 4*1' Alta Cadencia"
+   }
+  },
+  {
+   "fecha": "2026-11-29",
+   "nombre": "Regenerativo",
+   "segundos": 4500,
+   "tss": 43,
+   "if": 0.59,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-29",
+    "segundos": 4273,
+    "tss": 52,
+    "if": 0.66,
+    "nombre": "Regenerativo"
+   }
+  },
+  {
+   "fecha": "2026-11-30",
+   "nombre": "4*4' Torque",
+   "segundos": 5400,
+   "tss": 71,
+   "if": 0.69,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-11-30",
+    "segundos": 5843,
+    "tss": 89,
+    "if": 0.74,
+    "nombre": "4*4' Torque"
+   }
+  },
+  {
+   "fecha": "2026-12-01",
+   "nombre": "SESIÓN A [3x8-10 RIR3]",
+   "segundos": 3900,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-01",
+    "segundos": 4464,
+    "tss": 40,
+    "if": 0.57,
+    "nombre": "SESIÓN A [3x8-10 RIR3]"
+   }
+  },
+  {
+   "fecha": "2026-12-02",
+   "nombre": "Rodar",
+   "segundos": 6300,
+   "tss": 75,
+   "if": 0.65,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-02",
+    "segundos": 6317,
+    "tss": 83,
+    "if": 0.69,
+    "nombre": "Rodar"
+   }
+  },
+  {
+   "fecha": "2026-12-03",
+   "nombre": "3*12' SS",
+   "segundos": 8100,
+   "tss": 128,
+   "if": 0.75,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-03",
+    "segundos": 8782,
+    "tss": 140,
+    "if": 0.76,
+    "nombre": "3*12' SS"
+   }
+  },
+  {
+   "fecha": "2026-12-04",
+   "nombre": "SESIÓN B [3x8-10 RIR3]",
+   "segundos": 2700,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-04",
+    "segundos": 2658,
+    "tss": 10,
+    "if": 0.37,
+    "nombre": "SESIÓN B [3x8-10 RIR3]"
+   }
+  },
+  {
+   "fecha": "2026-12-04",
+   "nombre": "Post Fuerza",
+   "segundos": 4500,
+   "tss": 54,
+   "if": 0.66,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-04",
+    "segundos": 4309,
+    "tss": 56,
+    "if": 0.69,
+    "nombre": "Post Fuerza"
+   }
+  },
+  {
+   "fecha": "2026-12-06",
+   "nombre": "Durabilidad ligera",
+   "segundos": 13500,
+   "tss": 175,
+   "if": 0.68,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-06",
+    "segundos": 13225,
+    "tss": 198,
+    "if": 0.73,
+    "nombre": "Durabilidad ligera"
+   }
+  },
+  {
+   "fecha": "2026-12-07",
+   "nombre": "3x15 SS",
+   "segundos": 9900,
+   "tss": 155,
+   "if": 0.75,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-07",
+    "segundos": 9837,
+    "tss": 165,
+    "if": 0.78,
+    "nombre": "3x15 SS"
+   }
+  },
+  {
+   "fecha": "2026-12-08",
+   "nombre": "Larga",
+   "segundos": 10800,
+   "tss": 129,
+   "if": 0.66,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-08",
+    "segundos": 10589,
+    "tss": 151,
+    "if": 0.72,
+    "nombre": "Larga"
+   }
+  },
+  {
+   "fecha": "2026-12-09",
+   "nombre": "SESIÓN A [3x6-8 RIR3]",
+   "segundos": 3900,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-09",
+    "segundos": 5493,
+    "tss": 32,
+    "if": 0.46,
+    "nombre": "SESIÓN A [3x6-8 RIR3]"
+   }
+  },
+  {
+   "fecha": "2026-12-10",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 9000,
+   "tss": 104,
+   "if": 0.64,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-10",
+    "segundos": 7287,
+    "tss": 96,
+    "if": 0.69,
+    "nombre": "Resistencia aeróbica"
+   }
+  },
+  {
+   "fecha": "2026-12-11",
+   "nombre": "SESIÓN B [3x6-8 RIR3]",
+   "segundos": 3600,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-11",
+    "segundos": 3905,
+    "tss": 14,
+    "if": 0.36,
+    "nombre": "SESIÓN B [3x6-8 RIR3]"
+   }
+  },
+  {
+   "fecha": "2026-12-13",
+   "nombre": "Resistencia aeróbica",
+   "segundos": 14400,
+   "tss": 171,
+   "if": 0.65,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 0,
+   "act": null
+  },
+  {
+   "fecha": "2026-12-14",
+   "nombre": "Resistencia Aeróbica",
+   "segundos": 15300,
+   "tss": 181,
+   "if": 0.65,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 0,
+   "act": null
+  }
  ]
 }
