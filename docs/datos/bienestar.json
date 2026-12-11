@@ -203,10 +203,10 @@
   },
   {
    "fecha": "2026-12-11",
-   "hrv": null,
+   "hrv": 54.0,
    "fc_reposo": 46,
-   "sueno_h": null,
-   "peso": null
+   "sueno_h": 7.4,
+   "peso": 68.3
   }
  ]
 }
