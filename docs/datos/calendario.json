@@ -966,20 +966,38 @@
     0,
     0
    ]
-  }
- ],
- "planificadas": [
+  },
   {
    "fecha": "2026-12-11",
    "nombre": "SESIÓN B [3x6-8 RIR3]",
-   "segundos": 3600,
-   "if": null,
-   "tss": null,
-   "bloques": [],
-   "pasos": [
-    "Anota cargas."
+   "tipo": "fuerza",
+   "subtipo": null,
+   "segundos": 3905,
+   "km": null,
+   "pot_media": null,
+   "pot_norm": null,
+   "fc_media": 86,
+   "desnivel": null,
+   "if": 0.36,
+   "tss": 14,
+   "ef": null,
+   "pw_hr": null,
+   "tss_plan": null,
+   "segundos_plan": 3600,
+   "sensaciones": null,
+   "zonas_pot": null,
+   "zonas_fc": [
+    3851,
+    53,
+    2,
+    0,
+    0,
+    0,
+    0
    ]
-  },
+  }
+ ],
+ "planificadas": [
   {
    "fecha": "2026-12-13",
    "nombre": "Resistencia aeróbica",
