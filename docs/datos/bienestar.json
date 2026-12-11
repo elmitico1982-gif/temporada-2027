@@ -2,9 +2,37 @@
  "tipo": "bienestar",
  "version": 1,
  "actualizado": "2026-12-11",
- "desde": "2026-11-13",
+ "desde": "2026-11-09",
  "hasta": "2026-12-11",
  "datos": [
+  {
+   "fecha": "2026-11-09",
+   "hrv": 41.0,
+   "fc_reposo": 40,
+   "sueno_h": 6.1,
+   "peso": null
+  },
+  {
+   "fecha": "2026-11-10",
+   "hrv": 62.0,
+   "fc_reposo": 39,
+   "sueno_h": 7.1,
+   "peso": null
+  },
+  {
+   "fecha": "2026-11-11",
+   "hrv": 43.0,
+   "fc_reposo": 44,
+   "sueno_h": 7.8,
+   "peso": 69.5
+  },
+  {
+   "fecha": "2026-11-12",
+   "hrv": null,
+   "fc_reposo": 42,
+   "sueno_h": 8.1,
+   "peso": null
+  },
   {
    "fecha": "2026-11-13",
    "hrv": null,
