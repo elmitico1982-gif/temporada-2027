@@ -1,9 +1,9 @@
 {
  "tipo": "bienestar",
  "version": 1,
- "actualizado": "2026-12-11",
+ "actualizado": "2026-12-12",
  "desde": "2026-11-09",
- "hasta": "2026-12-11",
+ "hasta": "2026-12-12",
  "datos": [
   {
    "fecha": "2026-11-09",
@@ -232,7 +232,7 @@
   {
    "fecha": "2026-12-11",
    "hrv": 54.0,
-   "fc_reposo": 45,
+   "fc_reposo": 44,
    "sueno_h": 6.4,
    "peso": 68.3
   }
