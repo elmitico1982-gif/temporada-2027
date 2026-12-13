@@ -1000,31 +1000,37 @@
  "planificadas": [
   {
    "fecha": "2026-12-13",
-   "nombre": "Resistencia aeróbica",
+   "nombre": "Durabilidad ligera",
    "segundos": 10800,
-   "if": 0.65,
-   "tss": 127,
+   "if": 0.69,
+   "tss": 143,
    "bloques": [
     {
+     "segundos": 5400,
+     "zona": 2
+    },
+    {
      "segundos": 900,
+     "zona": 3
+    },
+    {
+     "segundos": 1800,
      "zona": 2
     },
     {
-     "segundos": 9300,
-     "zona": 2
+     "segundos": 900,
+     "zona": 3
     },
     {
-     "segundos": 600,
-     "zona": 1
+     "segundos": 1800,
+     "zona": 2
     }
    ],
    "pasos": [
-    "Calentamiento",
-    "15m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje principal de resistencia 155m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
+    "1h30m Press Lap Z2 Power=3s",
+    "2x",
+    "15m Z3 Power=3s",
+    "30m Press Lap Z2 Power=3s"
    ]
   },
   {
@@ -2279,10 +2285,10 @@
   },
   {
    "fecha": "2026-12-13",
-   "nombre": "Resistencia aeróbica",
+   "nombre": "Durabilidad ligera",
    "segundos": 10800,
-   "tss": 127,
-   "if": 0.65,
+   "tss": 143,
+   "if": 0.69,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
