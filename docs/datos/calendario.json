@@ -1001,16 +1001,16 @@
   {
    "fecha": "2026-12-13",
    "nombre": "Resistencia aeróbica",
-   "segundos": 14400,
+   "segundos": 10800,
    "if": 0.65,
-   "tss": 171,
+   "tss": 127,
    "bloques": [
     {
      "segundos": 900,
      "zona": 2
     },
     {
-     "segundos": 12900,
+     "segundos": 9300,
      "zona": 2
     },
     {
@@ -1022,7 +1022,7 @@
     "Calentamiento",
     "15m ramp 50-75%",
     "Bloque principal",
-    "Rodaje principal de resistencia 215m 57-75%",
+    "Rodaje principal de resistencia 155m 57-75%",
     "Vuelta a la calma",
     "10m ramp 56-45%"
    ]
@@ -2280,8 +2280,8 @@
   {
    "fecha": "2026-12-13",
    "nombre": "Resistencia aeróbica",
-   "segundos": 14400,
-   "tss": 171,
+   "segundos": 10800,
+   "tss": 127,
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
