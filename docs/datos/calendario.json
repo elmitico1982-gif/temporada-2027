@@ -995,44 +995,44 @@
     0,
     0
    ]
-  }
- ],
- "planificadas": [
+  },
   {
    "fecha": "2026-12-13",
    "nombre": "Durabilidad ligera",
-   "segundos": 9000,
-   "if": 0.7,
-   "tss": 121,
-   "bloques": [
-    {
-     "segundos": 5400,
-     "zona": 2
-    },
-    {
-     "segundos": 900,
-     "zona": 3
-    },
-    {
-     "segundos": 900,
-     "zona": 2
-    },
-    {
-     "segundos": 900,
-     "zona": 3
-    },
-    {
-     "segundos": 900,
-     "zona": 2
-    }
+   "tipo": "bici",
+   "subtipo": null,
+   "segundos": 9195,
+   "km": 70.64,
+   "pot_media": 207,
+   "pot_norm": 217,
+   "fc_media": 140,
+   "desnivel": 1056,
+   "if": 0.73,
+   "tss": 136,
+   "ef": 1.55,
+   "pw_hr": -1.3,
+   "tss_plan": 121,
+   "segundos_plan": 9000,
+   "sensaciones": 3,
+   "zonas_pot": [
+    1327,
+    3740,
+    3607,
+    445,
+    44,
+    21,
+    11
    ],
-   "pasos": [
-    "1h30m Press Lap Z2 Power=3s",
-    "2x",
-    "15m Z3 Power=3s",
-    "15m Press Lap Z2 Power=3s"
+   "zonas_fc": [
+    754,
+    4048,
+    3524,
+    869,
+    0
    ]
-  },
+  }
+ ],
+ "planificadas": [
   {
    "fecha": "2026-12-14",
    "nombre": "[CLAVE] Salida larga Z2",
@@ -2291,8 +2291,14 @@
    "if": 0.7,
    "tipo": "bici",
    "nota": 0,
-   "emparejada": 0,
-   "act": null
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-13",
+    "segundos": 9195,
+    "tss": 136,
+    "if": 0.73,
+    "nombre": "Durabilidad ligera"
+   }
   },
   {
    "fecha": "2026-12-14",
