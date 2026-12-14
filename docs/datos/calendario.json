@@ -1030,40 +1030,75 @@
     869,
     0
    ]
+  },
+  {
+   "fecha": "2026-12-14",
+   "nombre": "[CLAVE] Salida larga Z2",
+   "tipo": "bici",
+   "subtipo": null,
+   "segundos": 14289,
+   "km": 114.17,
+   "pot_media": 210,
+   "pot_norm": 217,
+   "fc_media": 145,
+   "desnivel": 1359,
+   "if": 0.73,
+   "tss": 212,
+   "ef": 1.5,
+   "pw_hr": 4.7,
+   "tss_plan": 171,
+   "segundos_plan": 14400,
+   "sensaciones": 3,
+   "zonas_pot": [
+    1609,
+    5066,
+    7326,
+    207,
+    55,
+    20,
+    6
+   ],
+   "zonas_fc": [
+    361,
+    1753,
+    11755,
+    420,
+    0
+   ]
   }
  ],
  "planificadas": [
   {
-   "fecha": "2026-12-14",
-   "nombre": "[CLAVE] Salida larga Z2",
-   "segundos": 14400,
+   "fecha": "2026-12-15",
+   "nombre": "[COM] Resistencia aeróbica",
+   "segundos": 6300,
    "if": 0.65,
-   "tss": 171,
+   "tss": 73,
    "bloques": [
     {
-     "segundos": 900,
+     "segundos": 780,
      "zona": 2
     },
     {
-     "segundos": 12900,
+     "segundos": 5040,
      "zona": 2
     },
     {
-     "segundos": 600,
+     "segundos": 480,
      "zona": 1
     }
    ],
    "pasos": [
     "Calentamiento",
-    "15m ramp 50-75%",
+    "13m ramp 50-75%",
     "Bloque principal",
-    "Rodaje principal de resistencia 215m 57-75%",
+    "Rodaje aeróbico continuo 84m 57-75%",
     "Vuelta a la calma",
-    "10m ramp 56-45%"
+    "8m ramp 56-45%"
    ]
   },
   {
-   "fecha": "2026-12-15",
+   "fecha": "2026-12-16",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "segundos": 3600,
    "if": null,
@@ -1089,60 +1124,6 @@
   },
   {
    "fecha": "2026-12-17",
-   "nombre": "[SEC] Fuerza · Sesión B (base)",
-   "segundos": 3600,
-   "if": null,
-   "tss": null,
-   "bloques": [],
-   "pasos": [
-    "Fuerza · Sesión B (base) · texto libre (no es un Workout de potencia)",
-    "Movilidad y activación · 9 min",
-    "Movilidad dinámica y activación general, sin fatigar.",
-    "Fuerza principal · 35 min",
-    "Sesión B (base): 3 series por ejercicio a RIR 3. Prescripción calculada con tu registro de fuerza; las cargas con ≈ son estimaciones.",
-    "Sentadilla búlgara · 3 × 10–12 · 24 kg por pierna · RIR 3 — última: 3×10 @ 24 kg (RIR 3). Repite la carga y busca superar 10 reps.",
-    "Hip thrust · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
-    "Curl femoral · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
-    "Gemelo sentado (sóleo) · 3 × 12–15 · ≈62,5 kg · RIR 3 — última: 3×10 @ 70 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión.",
-    "Remo en máquina · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps (provisional: se recalcula al anotar la sesión anterior).",
-    "Face pulls · 3 × 12–15 · ≈13 kg · RIR 3 — última: 3×10 @ 15 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión (provisional: se recalcula al anotar la sesión anterior).",
-    "Estabilidad del tronco · 10 min",
-    "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
-    "Vuelta a la calma · 6 min",
-    "Movilidad ligera y recuperación."
-   ]
-  },
-  {
-   "fecha": "2026-12-18",
-   "nombre": "[SEC] Resistencia aeróbica",
-   "segundos": 7200,
-   "if": 0.65,
-   "tss": 84,
-   "bloques": [
-    {
-     "segundos": 840,
-     "zona": 2
-    },
-    {
-     "segundos": 5760,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "14m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje aeróbico continuo 96m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
-  {
-   "fecha": "2026-12-19",
    "nombre": "[CLAVE] Sweet Spot progresivo",
    "segundos": 5400,
    "if": 0.81,
@@ -1195,32 +1176,57 @@
    ]
   },
   {
+   "fecha": "2026-12-18",
+   "nombre": "[SEC] Fuerza · Sesión B (base)",
+   "segundos": 3600,
+   "if": null,
+   "tss": null,
+   "bloques": [],
+   "pasos": [
+    "Fuerza · Sesión B (base) · texto libre (no es un Workout de potencia)",
+    "Movilidad y activación · 9 min",
+    "Movilidad dinámica y activación general, sin fatigar.",
+    "Fuerza principal · 35 min",
+    "Sesión B (base): 3 series por ejercicio a RIR 3. Prescripción calculada con tu registro de fuerza; las cargas con ≈ son estimaciones.",
+    "Sentadilla búlgara · 3 × 10–12 · 24 kg por pierna · RIR 3 — última: 3×10 @ 24 kg (RIR 3). Repite la carga y busca superar 10 reps.",
+    "Hip thrust · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
+    "Curl femoral · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
+    "Gemelo sentado (sóleo) · 3 × 12–15 · ≈62,5 kg · RIR 3 — última: 3×10 @ 70 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión.",
+    "Remo en máquina · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps (provisional: se recalcula al anotar la sesión anterior).",
+    "Face pulls · 3 × 12–15 · ≈13 kg · RIR 3 — última: 3×10 @ 15 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión (provisional: se recalcula al anotar la sesión anterior).",
+    "Estabilidad del tronco · 10 min",
+    "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
+    "Vuelta a la calma · 6 min",
+    "Movilidad ligera y recuperación."
+   ]
+  },
+  {
    "fecha": "2026-12-20",
-   "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 6300,
+   "nombre": "[SEC] Resistencia aeróbica",
+   "segundos": 7200,
    "if": 0.65,
-   "tss": 73,
+   "tss": 84,
    "bloques": [
     {
-     "segundos": 780,
+     "segundos": 840,
      "zona": 2
     },
     {
-     "segundos": 5040,
+     "segundos": 5760,
      "zona": 2
     },
     {
-     "segundos": 480,
+     "segundos": 600,
      "zona": 1
     }
    ],
    "pasos": [
     "Calentamiento",
-    "13m ramp 50-75%",
+    "14m ramp 50-75%",
     "Bloque principal",
-    "Rodaje aeróbico continuo 84m 57-75%",
+    "Rodaje aeróbico continuo 96m 57-75%",
     "Vuelta a la calma",
-    "8m ramp 56-45%"
+    "10m ramp 56-45%"
    ]
   },
   {
@@ -2308,11 +2314,28 @@
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-14",
+    "segundos": 14289,
+    "tss": 212,
+    "if": 0.73,
+    "nombre": "[CLAVE] Salida larga Z2"
+   }
+  },
+  {
+   "fecha": "2026-12-15",
+   "nombre": "[COM] Resistencia aeróbica",
+   "segundos": 6300,
+   "tss": 73,
+   "if": 0.65,
+   "tipo": "bici",
+   "nota": 0,
    "emparejada": 0,
    "act": null
   },
   {
-   "fecha": "2026-12-15",
+   "fecha": "2026-12-16",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "segundos": 3600,
    "tss": null,
@@ -2324,28 +2347,6 @@
   },
   {
    "fecha": "2026-12-17",
-   "nombre": "[SEC] Fuerza · Sesión B (base)",
-   "segundos": 3600,
-   "tss": null,
-   "if": null,
-   "tipo": "fuerza",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "fecha": "2026-12-18",
-   "nombre": "[SEC] Resistencia aeróbica",
-   "segundos": 7200,
-   "tss": 84,
-   "if": 0.65,
-   "tipo": "bici",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "fecha": "2026-12-19",
    "nombre": "[CLAVE] Sweet Spot progresivo",
    "segundos": 5400,
    "tss": 98,
@@ -2356,10 +2357,21 @@
    "act": null
   },
   {
+   "fecha": "2026-12-18",
+   "nombre": "[SEC] Fuerza · Sesión B (base)",
+   "segundos": 3600,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 0,
+   "emparejada": 0,
+   "act": null
+  },
+  {
    "fecha": "2026-12-20",
-   "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 6300,
-   "tss": 73,
+   "nombre": "[SEC] Resistencia aeróbica",
+   "segundos": 7200,
+   "tss": 84,
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
