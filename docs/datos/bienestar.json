@@ -252,10 +252,10 @@
   },
   {
    "fecha": "2026-12-14",
-   "hrv": null,
-   "fc_reposo": 47,
-   "sueno_h": null,
-   "peso": null
+   "hrv": 42.0,
+   "fc_reposo": 41,
+   "sueno_h": 8.5,
+   "peso": 69.2
   }
  ]
 }
