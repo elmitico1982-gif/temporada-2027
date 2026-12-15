@@ -1065,38 +1065,44 @@
     420,
     0
    ]
-  }
- ],
- "planificadas": [
+  },
   {
    "fecha": "2026-12-15",
    "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 6300,
-   "if": 0.65,
-   "tss": 73,
-   "bloques": [
-    {
-     "segundos": 780,
-     "zona": 2
-    },
-    {
-     "segundos": 5040,
-     "zona": 2
-    },
-    {
-     "segundos": 480,
-     "zona": 1
-    }
+   "tipo": "bici",
+   "subtipo": null,
+   "segundos": 7222,
+   "km": 58.42,
+   "pot_media": 209,
+   "pot_norm": 216,
+   "fc_media": 136,
+   "desnivel": 524,
+   "if": 0.73,
+   "tss": 106,
+   "ef": 1.59,
+   "pw_hr": 1.4,
+   "tss_plan": 73,
+   "segundos_plan": 6300,
+   "sensaciones": 3,
+   "zonas_pot": [
+    810,
+    2430,
+    3813,
+    102,
+    43,
+    18,
+    6
    ],
-   "pasos": [
-    "Calentamiento",
-    "13m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje aeróbico continuo 84m 57-75%",
-    "Vuelta a la calma",
-    "8m ramp 56-45%"
+   "zonas_fc": [
+    690,
+    4073,
+    2459,
+    0,
+    0
    ]
-  },
+  }
+ ],
+ "planificadas": [
   {
    "fecha": "2026-12-16",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
@@ -2331,8 +2337,14 @@
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
-   "emparejada": 0,
-   "act": null
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-15",
+    "segundos": 7222,
+    "tss": 106,
+    "if": 0.73,
+    "nombre": "[COM] Resistencia aeróbica"
+   }
   },
   {
    "fecha": "2026-12-16",
