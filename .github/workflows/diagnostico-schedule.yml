@@ -1,0 +1,25 @@
+
+name: Diagnostico programador GitHub
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Comprobar ejecucion automatica
+        run: |
+          echo "PROGRAMADOR ACTIVO"
+          echo "Fecha UTC:"
+          date -u
+          echo "Evento:"
+          echo "${{ github.event_name }}"
+          echo "Rama:"
+          echo "${{ github.ref }}"
