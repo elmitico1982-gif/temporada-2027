@@ -1,0 +1,158 @@
+/* AFF · aff-skin-b.css (v114, fase 1.14a) — piel única del diseño B
+   Se carga el ÚLTIMO (después de aff.css, aff-ui.css y aff-avit-ui.css) y también dentro del shadow DOM de Nutrición (AFFUI.inject, aff-ui.js v96).
+   Solo CSS: no cambia estructura, ids ni navegación. Reversible: quitar su <link> de index.html (o volver a index.html v113).
+   Fuente: DM Sans (maquetas Inicio-v5 e Interior-Nutricion). Sin modo oscuro: las variables claras se imponen también si data-theme llegara a ser «dark».
+   Paleta: lo que sale de las maquetas es real; los tonos de Z3, Z5, Z6 y el texto de los macros son derivados (ver LEEME_v114.md). */
+
+/* ===== 1 · Variables (una sola paleta) ===== */
+:root,:root[data-theme]{
+ --bg:#F4F1F8;--card:#fff;--soft:#F6F5FA;--ink:#14141A;--mute:#62626E;--line:#E9E7F1;--bar:#EEECF4;
+ --acc:#1F7A5C;--onacc:#fff;--accs:rgba(77,191,140,.2);--accb:rgba(77,191,140,.14);--sg:none;
+ --lime:#DDF3E8;--hl:#4DBF8C;--warn:#F6B49F;--warns:#FCE9E3;--warnt:#8F3A22;--ok:#17664F;
+ --btn:#111114;--onbtn:#fff;--glow:rgba(77,191,140,.14);--sh:0 10px 30px rgba(60,50,100,.08);
+ --emerald:#4DBF8C;--emerald-light:#8FD6B5;--gold:#E2B21F;--coral:#C2502E;--amber:#B58A0F;--slate:#62626E;
+ /* macros: --m* para puntos, anillos y barras; --u* para texto (≥ 4,5:1 sobre blanco) */
+ --mch:#4DBF8C;--mp:#F08CB4;--mg:#F2C94C;--uch:#1F7A5C;--up:#B4457D;--ug:#7A5C00;
+ /* zonas de potencia (una sola escala) */
+ --z1:#8FD6B5;--z2:#A9CDEE;--z3:#F7D98A;--z4:#F4947A;--z5:#E0654F;--z6:#C94A7A;--z7:#6B5BC4;
+ --text-primary:#14141A;--text-secondary:rgba(20,20,26,.72);--text-muted:#62626E;
+ --glass-bg:#fff;--glass-border:rgba(255,255,255,.9);--glass-shadow:rgba(60,50,100,.08);--glass-hover:#fff;
+ --bg-dark:#F4F1F8;--bg-gradient-1:#EAE7F3;--bg-gradient-2:#F4F1F8;--bg-gradient-3:#F8EFF0;
+ --sk-line:#E3E0EE;--sk-pop:0 4px 12px rgba(60,50,100,.06);
+ color-scheme:light}
+/* turnos y estados del Calendario/Bienestar (los fija aff-turnos.js con un id: aquí con id + html) */
+html #p7,html #turnos,html #bien{--tn-red:#B3362D;--tn-plan:#3A5F82;--tn-M:#9A6B00;--tn-T:#C2503E;--tn-N:#5B5BD6;--tn-D:#1F7A5C;--tn-on:#fff}
+
+/* ===== 2 · Página, tipografía, sin orbs ===== */
+html{background:#F4F1F8}
+html body{background:linear-gradient(180deg,#EAE7F3 0%,#F4F1F8 40%,#F8EFF0 100%);color:var(--ink);min-height:100vh}
+.background,.orb{display:none!important}
+body,body *{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important}
+body :is(.hp-wo,pre,code,kbd,.fmt),body #turnos textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important}
+.mono,th,td,.ro,.kc,.u-val,.u-k b,.u-big b,.lab b,.big,.tn-hero b,.st b{font-variant-numeric:tabular-nums}
+.u-eb,.tn-eb,.tn-ceb,.cs small,.kpi small,.lab small,.hs small,th{font-weight:600;letter-spacing:.06em}
+.page-title{font-size:24px;font-weight:600;letter-spacing:-.5px;color:var(--ink)}
+.gh h1,h1{font-weight:600;letter-spacing:-.03em}
+.gh h1{font-size:clamp(1.8rem,6vw,2.6rem)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#theme-toggle{display:none!important}
+
+/* ===== 3 · Tarjetas ===== */
+.card,.glass-card,.up,.pn-card{background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:var(--sh);backdrop-filter:none;-webkit-backdrop-filter:none}
+.glass-card::before{display:none}
+.glass-card:hover{transform:none;background:#fff}
+.u-card{padding:18px}
+.card.kp,.u-k,.cs div,.cd,.tn-hero>div{background:var(--soft)}
+.u-k,.cs div{border-radius:18px}
+.hero{background:linear-gradient(160deg,#2F5972 0%,#3F7088 100%);color:#fff;border-radius:28px}
+.hero::after{opacity:.3}
+.dk{background:#fff!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:var(--sh)!important}
+.dk small,.dk .hint{color:var(--mute)!important}
+
+/* ===== 4 · Menú actual (sin cambiar estructura; la navegación se rehace en 1.14b) ===== */
+.sidebar{background:#fff;border-right:1px solid var(--bar);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:var(--sh)}
+.logo{background:var(--btn);color:#fff;border-radius:14px}
+.logo-text,.user-name{color:var(--ink)}
+.nav-section-title,.user-role{color:var(--mute)}
+.nav-link{color:var(--mute);border-radius:999px;min-height:44px}
+.nav-link:hover{background:var(--soft);color:var(--ink)}
+.nav-link.active{background:var(--btn);color:var(--onbtn)}
+.nav-link.active::before{display:none}
+.user-avatar{background:#EAE7F3;color:var(--ink)}
+.nav-btn,.mobile-menu-toggle{width:44px;height:44px;min-width:44px;border-radius:50%;background:#fff;color:var(--ink);border:1px solid var(--sk-line);box-shadow:var(--sk-pop)}
+.notification-dot{background:#F08CB4}
+.alerts{background:#fff;border:1px solid var(--bar);border-radius:20px;box-shadow:0 10px 30px rgba(60,50,100,.14);backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* ===== 5 · Botones, chips, selectores, campos ===== */
+.btn,.upb,.u-b,.u-add,.pn-b,.hp-btn,.tn-btn,.seg button,.u-seg button,.u-opt{min-height:44px;border-radius:999px}
+.u-add{min-height:46px}
+.btn,.upb,.u-b.p,.u-add,.pn-b.p{background:var(--btn);color:var(--onbtn);border-color:transparent}
+.u-b,.tn-btn{border:1px solid var(--sk-line);background:#fff;color:var(--ink)}
+.u-b.p{border-color:transparent}
+.seg,.u-seg{background:var(--soft);border:1px solid var(--bar);border-radius:999px;padding:3px}
+.seg button,.u-seg button{background:transparent;border:0}
+.seg button[aria-pressed=true],.u-seg button[aria-pressed=true],button.u-chip.on{background:var(--btn);color:var(--onbtn)}
+.u-chip{background:var(--lime);color:var(--ink)}
+.u-chip.s{background:#fff;border:1px solid var(--sk-line)}
+.u-chip.w{background:var(--warns);color:var(--warnt)}
+button.u-chip{min-height:36px}
+.u-ib{background:var(--soft)}
+.u-ib.p{background:var(--btn);color:var(--onbtn)}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{background:var(--soft);border:1px solid var(--sk-line);border-radius:14px;color:var(--ink)}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
+/* área táctil ≥ 44 px sin agrandar lo que se ve */
+:is(.u-ib,.cl-h button,#p4 .wn button,.hp-arrow,.tn-x,#turnos .tn-wh button,.u-switch,button.u-chip){position:relative}
+:is(.u-ib,.cl-h button,#p4 .wn button,.hp-arrow,.tn-x,#turnos .tn-wh button,.u-switch,button.u-chip)::after{content:"";position:absolute;inset:-6px}
+:is(.x,#p4 .x,#p8 .x){position:relative}
+:is(.x,#p4 .x,#p8 .x)::after{content:"";position:absolute;inset:-8px}
+
+/* ===== 6 · Macros y zonas ===== */
+.u-ch,.vch{color:var(--uch)}.u-p,.vpr{color:var(--up)}.u-g,.vgr{color:var(--ug)}
+.vch.d{color:var(--uch)}.vpr.d{color:var(--up)}.vgr.d{color:var(--ug)}
+.u-pb{background:var(--bar)}
+.u-pb:not(.thin) i{background:linear-gradient(90deg,#5CC48D,#F2C94C,#F08CB4)}
+.u-pb.thin.u-ch i{background:var(--mch)}.u-pb.thin.u-p i{background:var(--mp)}.u-pb.thin.u-g i{background:var(--mg)}
+.ca{background:var(--lime);color:var(--ink)}
+.ca.p{background:#A9CDEE}
+.ca.r{background:#C2503E;color:#fff}
+.tn-bar{background:var(--mch)}
+.tn-bar.w{background:var(--warn)}.tn-bar.r{background:var(--tn-red)}
+.tn-bar.x{background:var(--mute)}.tn-bar.pl{background:transparent}.tn-bar.ms{background:transparent}
+/* los colores de zona los fija aff-core.js/aff-dia.js/aff-turnos.js en el HTML; aquí se sustituyen (misma escala en todas partes) */
+svg[aria-label*="zonas" i] [fill="#8E8E8A" i]{fill:#8FD6B5!important}
+span[style*="inline-flex"]>i[style*="border-radius:50%"][style*="background:#8E8E8A" i],.tn-zk i[style*="background:#8E8E8A" i]{background:#8FD6B5!important}
+svg[aria-label*="zonas" i] [fill="#6E9BEA" i]{fill:#A9CDEE!important}
+span[style*="inline-flex"]>i[style*="border-radius:50%"][style*="background:#6E9BEA" i],.tn-zk i[style*="background:#6E9BEA" i]{background:#A9CDEE!important}
+svg[aria-label*="zonas" i] [fill="#6DBE7A" i]{fill:#F7D98A!important}
+span[style*="inline-flex"]>i[style*="border-radius:50%"][style*="background:#6DBE7A" i],.tn-zk i[style*="background:#6DBE7A" i]{background:#F7D98A!important}
+svg[aria-label*="zonas" i] [fill="#F2DC4B" i]{fill:#F4947A!important}
+span[style*="inline-flex"]>i[style*="border-radius:50%"][style*="background:#F2DC4B" i],.tn-zk i[style*="background:#F2DC4B" i]{background:#F4947A!important}
+svg[aria-label*="zonas" i] [fill="#F08A5D" i]{fill:#E0654F!important}
+span[style*="inline-flex"]>i[style*="border-radius:50%"][style*="background:#F08A5D" i],.tn-zk i[style*="background:#F08A5D" i]{background:#E0654F!important}
+svg[aria-label*="zonas" i] [fill="#D8453A" i]{fill:#C94A7A!important}
+span[style*="inline-flex"]>i[style*="border-radius:50%"][style*="background:#D8453A" i],.tn-zk i[style*="background:#D8453A" i]{background:#C94A7A!important}
+svg[aria-label*="zonas" i] [fill="#9A7BD8" i]{fill:#6B5BC4!important}
+span[style*="inline-flex"]>i[style*="border-radius:50%"][style*="background:#9A7BD8" i],.tn-zk i[style*="background:#9A7BD8" i]{background:#6B5BC4!important}
+
+/* ===== 7 · Pantallas de aff-pantallas.js (CSS inyectado después: más especificidad) ===== */
+html :is(#p3,#p6,#p8,#p9) :is(.pn-b,.pn-sg button){border-radius:999px;min-height:44px}
+html :is(#p3,#p6,#p8,#p9) .pn-b.p{background:var(--btn);color:var(--onbtn)}
+html :is(#p3,#p6,#p8,#p9) .pn-card{background:#fff;border-radius:26px;box-shadow:var(--sh)}
+
+/* ===== 8 · Planificador (.hyRoot): alias y fuentes ===== */
+#p13 .hyRoot,#hySheet.hyRoot{--bg:var(--soft);--panel:#fff;--soft:#F6F5FA;--ink:#14141A;--mut:#62626E;--line:#E9E7F1;--acc:#111114;--accink:#fff;--ok:#1F7A5C;--red:#C2503E;--yel:#E2B21F;--yelink:#2a2100;--r-clave:#E0654F;--r-secundaria:#B58A0F;--r-comodin:#1F7A5C;--cM:#9A6B00;--cT:#C2503E;--cN:#5B5BD6;--cD:#1F7A5C;--onchip:#fff;--fd:'DM Sans',system-ui,sans-serif;--fb:'DM Sans',system-ui,sans-serif;font-family:'DM Sans',system-ui,sans-serif}
+#p13 .hyRoot h2,#p13 .hyRoot h3,#hySheet h2,#hySheet h3{font-weight:600;letter-spacing:-.01em}
+#p13 .hyRoot .hp-card{background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:18px;box-shadow:var(--sh)}
+#p13 .hyRoot .hp-btn{border-radius:999px;min-height:44px}
+#p13 .hyRoot .hp-pill{font-weight:600}
+.hp-bg .hp-box{background:#fff!important;border:0;box-shadow:0 -10px 30px rgba(30,40,70,.12)}
+#hySheet .hp-box,.hp-bg .hp-box{border-radius:32px 32px 0 0}
+
+/* ===== 9 · Nutrición (shadow DOM): solo actúa dentro de #nutri ===== */
+:host,:host([data-theme]){--card:#fff;--ink:#14141A;--mut:#62626E;--line:#EEECF4;--inp:#F6F5FA;--acc:#1F7A5C;--accbg:#DDF3E8;--pos:#1F7A5C;--neg:#B4457D;--warn:#FDEAE3;--warnink:#8F3A22;--sel:#111114;--selink:#fff;--lime:#DDF3E8;--sh:0 10px 30px rgba(60,50,100,.08);--mono:'DM Sans',system-ui,sans-serif;--mch:#4DBF8C;--mp:#F08CB4;--mg:#F2C94C;color-scheme:light;font-family:'DM Sans',system-ui,sans-serif}
+.nu,.nu *{font-family:'DM Sans',system-ui,sans-serif!important}
+.nu .fmt{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important}
+.nu .card{background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:18px;box-shadow:var(--sh);backdrop-filter:none;-webkit-backdrop-filter:none}
+.nu .card.hero{background:var(--inp);border:0;box-shadow:none}
+.nu .tabs{background:#fff;border:1px solid #E3E0EE;box-shadow:0 4px 12px rgba(60,50,100,.06);backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px}
+.nu .tabs button{position:relative;height:36px;padding:0 12px;font-size:12.5px;font-weight:500}
+.nu .tabs button::after,.nu .lk::after{content:"";position:absolute;inset:-5px}
+.nu .days{background:#fff;border-radius:26px;box-shadow:var(--sh)}
+.nu .dc{min-height:60px;border-radius:18px}
+.nu .btns button,.nu .fb{min-height:46px}
+.nu .seg button,.nu .tog{min-height:44px}
+.nu .lk{position:relative}
+.nu .x{position:relative}.nu .x::after{content:"";position:absolute;inset:-10px}
+.nu .link{display:inline-flex;align-items:center;min-height:44px}
+.nu .pg summary{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.nu .pg summary::after{float:none}
+.nu input[type=text],.nu input[type=date],.nu textarea,.nu select{border:1px solid #E3E0EE}
+.nu .chip.lime{background:var(--lime);color:var(--ink)}
+.nu .bar{background:#EEECF4}
+.nu [style*="stroke:#e07a5f" i]{stroke:var(--mch)!important}
+.nu [style*="background:#e07a5f" i]{background:var(--mch)!important}
+.nu [style*="stroke:#34d399" i]{stroke:var(--mp)!important}
+.nu [style*="background:#34d399" i]{background:var(--mp)!important}
+.nu [style*="stroke:#d4a574" i]{stroke:var(--mg)!important}
+.nu [style*="background:#d4a574" i]{background:var(--mg)!important}
+.nu [style*="stroke:#ff9b6a" i]{stroke:#F4947A!important}
