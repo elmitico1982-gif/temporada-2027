@@ -22,9 +22,11 @@
 <link rel="stylesheet" href="aff-nutri.css?v=123">
 <!-- v128: interruptores de Avituallamiento, anillo tricolor de Nutrición y lista de alimentos compacta (con tope de 20). Después de aff-nutri.css y aff-skin-b.css. -->
 <link rel="stylesheet" href="aff-nufix.css?v=128">
-<link rel="stylesheet" href="aff-bienestar.css?v=124">
+<link rel="stylesheet" href="aff-bienestar.css?v=130">
 <link rel="stylesheet" href="aff-fuerza.css?v=124">
 <link rel="stylesheet" href="aff-temporada.css?v=124">
+<!-- v129: Planificador con el diseño actual (tarjetas, campos, píldoras, semana y hoja inferior). Después de aff-temporada.css; el JS inyecta su propio estilo más tarde, por eso las reglas llevan #p13. -->
+<link rel="stylesheet" href="aff-planificador.css?v=129">
 <!-- v125 (1.14h): Settings en tres vistas (Datos · Copia y sincronización · Temporada). Va el último para ganar a las reglas pn- que aff-pantallas.js inyecta en #p8. -->
 <link rel="stylesheet" href="aff-settings.css?v=125">
 </head><body>
@@ -175,7 +177,8 @@
 <script src="aff-alimentos.js?v=69"></script>
 <script src="aff-avit-ui.js?v=107"></script>
 <script src="aff-avit.js?v=107"></script>
-<script src="aff-planificador.js?v=127"></script>
+<!-- v129: planificador con resumen de ciclo de 4 líneas y menos bloques en pantalla (v127: TSS en escala Intervals). -->
+<script src="aff-planificador.js?v=129"></script>
 <script src="aff-avit-plan.js?v=107"></script>
 <script src="aff-skin.js?v=95"></script>
 <script src="aff-dia.js?v=113"></script>
@@ -185,7 +188,7 @@
 <script src="aff-cierre.js?v=100"></script>
 <script src="aff-turnos.js?v=117"></script>
 <!-- v124: Bienestar en tres vistas (Tendencias · Por turno · Pasos). Después de aff-turnos.js. -->
-<script src="aff-bienestar.js?v=124"></script>
+<script src="aff-bienestar.js?v=130"></script>
 <script src="aff-calendario.js?v=117"></script>
 <script src="aff-nutri.js?v=123"></script>
 <!-- v128: anillo tricolor en «Nutrición de hoy» y tope de 20 en la lista de Alimentos. Justo después de aff-nutri.js (usa #nuhoy y #flist). -->
