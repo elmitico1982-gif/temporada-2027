@@ -1,0 +1,15 @@
+/* AFF · Temporada 2027 — service worker
+   - Aplicación y datos (misma web): primero red, y si no hay conexión, la última copia guardada.
+   - Fuentes de Google: primero caché (se guardan la primera vez que se abren con conexión).
+   Para forzar una actualización de la caché, cambia el número de VERSION. */
+const VERSION='aff-v132',V='?v=69',VC='?v=100',VP='?v=117',VN='?v=113',VA='?v=107',VF='?v=83',VV='?v=107',VY='?v=89',VD='?v=113',VM='?v=92',VU='?v=95',VJ='?v=96',VB='?v=114',VK='?v=95',VS='?v=96',VE='?v=111',VZ='?v=100',VT='?v=117',VQ='?v=108',VI='?v=107',VH='?v=115',VL='?v=116',VW='?v=117',VR='?v=118',VX='?v=119',VG='?v=123',VO='?v=122',V4='?v=124',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','aff.css'+V,'aff-ui.css'+VU,'aff-avit-ui.css'+VI,'aff-skin-b.css'+VB,'aff-nav.css'+VH,'aff-inicio.css'+VL,'aff-calendario.css'+VW,'aff-nutri.css'+VG,'aff-bienestar.css'+V4,'aff-fuerza.css'+V4,'aff-temporada.css'+V4,'aff-base.js'+V,'aff-ui.js'+VJ,'aff-skin.js'+VK,'aff-core.js'+VC,'aff-upfix.js'+VX,'aff-pantallas.js'+VQ,'aff-evt.js'+VE,'aff-datos.js'+V4,'aff-calfix.js'+VF,'aff-proyeccion.js'+VY,'aff-nutricion.js'+V4,'aff-hecfix.js'+VO,'aff-alimentos.js'+V,'aff-avit-ui.js'+VI,'aff-avit.js'+VA,'aff-planificador.js'+VP,'aff-avit-plan.js'+VV,'aff-dia.js'+VD,'aff-comidas.js'+VM,'aff-extras.js'+V,'aff-sync.js'+VS,'aff-cierre.js'+VZ,'aff-turnos.js'+VT,'aff-bienestar.js'+V4,'aff-calendario.js'+VW,'aff-nutri.js'+VG,'aff-fuerza.js'+V4,'aff-temporada.js'+V4,'aff-nav.js'+V4,'aff-inicio.js'+VL];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+ const r=e.request;if(r.method!=='GET')return;
+ const u=new URL(r.url);
+ if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com'){
+  e.respondWith(caches.open(VERSION).then(c=>c.match(r).then(h=>h||fetch(r).then(x=>{if(x&&(x.ok||x.type==='opaque'))c.put(r,x.clone());return x}).catch(()=>h))));return}
+ if(u.origin!==self.location.origin)return;
+ e.respondWith(fetch(r).then(x=>{if(x&&x.ok){const cp=x.clone();caches.open(VERSION).then(c=>c.put(r,cp))}return x})
+  .catch(()=>caches.match(r).then(h=>h||(r.mode==='navigate'?(caches.match('index.html').then(i=>i||caches.match('./'))):undefined)||new Response('Sin conexión',{status:503,statusText:'Sin conexión'}))))});
