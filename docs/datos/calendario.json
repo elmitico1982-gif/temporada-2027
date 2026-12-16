@@ -1105,6 +1105,7 @@
  "planificadas": [
   {
    "fecha": "2026-12-16",
+   "hora": "15:30",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "segundos": 3600,
    "if": null,
@@ -1130,6 +1131,7 @@
   },
   {
    "fecha": "2026-12-17",
+   "hora": "10:00",
    "nombre": "[CLAVE] Sweet Spot progresivo",
    "segundos": 5400,
    "if": 0.81,
@@ -1183,6 +1185,7 @@
   },
   {
    "fecha": "2026-12-18",
+   "hora": "09:30",
    "nombre": "[SEC] Fuerza · Sesión B (base)",
    "segundos": 3600,
    "if": null,
@@ -1208,6 +1211,7 @@
   },
   {
    "fecha": "2026-12-20",
+   "hora": "13:30",
    "nombre": "[SEC] Resistencia aeróbica",
    "segundos": 7200,
    "if": 0.65,
@@ -1237,6 +1241,7 @@
   },
   {
    "fecha": "2026-12-21",
+   "hora": "15:00",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "segundos": 3600,
    "if": null,
@@ -1262,6 +1267,7 @@
   },
   {
    "fecha": "2026-12-22",
+   "hora": "10:00",
    "nombre": "[CLAVE] Salida larga Z2",
    "segundos": 15300,
    "if": 0.65,
@@ -1291,6 +1297,7 @@
   },
   {
    "fecha": "2026-12-23",
+   "hora": "09:00",
    "nombre": "[SEC] Fuerza · Sesión B (base)",
    "segundos": 3600,
    "if": null,
@@ -1316,6 +1323,7 @@
   },
   {
    "fecha": "2026-12-24",
+   "hora": "09:30",
    "nombre": "[SEC] Resistencia aeróbica",
    "segundos": 9000,
    "if": 0.65,
@@ -1345,6 +1353,7 @@
   },
   {
    "fecha": "2026-12-26",
+   "hora": "10:00",
    "nombre": "[CLAVE] Sweet Spot progresivo",
    "segundos": 5400,
    "if": 0.81,
@@ -1398,6 +1407,7 @@
   },
   {
    "fecha": "2026-12-27",
+   "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
    "segundos": 5400,
    "if": 0.65,
@@ -1427,6 +1437,7 @@
   },
   {
    "fecha": "2026-12-28",
+   "hora": "15:00",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "segundos": 3600,
    "if": null,
@@ -1452,6 +1463,7 @@
   },
   {
    "fecha": "2026-12-28",
+   "hora": "16:15",
    "nombre": "[COM] Rodaje Z2 suave complementario",
    "segundos": 4500,
    "if": 0.64,
@@ -1481,6 +1493,7 @@
   },
   {
    "fecha": "2026-12-29",
+   "hora": "09:30",
    "nombre": "[COM] Resistencia aeróbica complementaria",
    "segundos": 6300,
    "if": 0.65,
@@ -1510,6 +1523,7 @@
   },
   {
    "fecha": "2026-12-30",
+   "hora": "09:00",
    "nombre": "[SEC] Fuerza · Sesión B (base)",
    "segundos": 3600,
    "if": null,
@@ -1535,6 +1549,7 @@
   },
   {
    "fecha": "2026-12-31",
+   "hora": "10:00",
    "nombre": "[CLAVE] Salida larga Z2",
    "segundos": 16200,
    "if": 0.65,
@@ -1564,6 +1579,7 @@
   },
   {
    "fecha": "2027-01-01",
+   "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
    "segundos": 3600,
    "if": 0.65,
@@ -1593,6 +1609,7 @@
   },
   {
    "fecha": "2027-01-03",
+   "hora": "10:00",
    "nombre": "[CLAVE] Sweet Spot progresivo",
    "segundos": 6300,
    "if": 0.81,
@@ -1646,6 +1663,7 @@
   },
   {
    "fecha": "2027-01-04",
+   "hora": "10:30",
    "nombre": "[COM] Resistencia aeróbica",
    "segundos": 3600,
    "if": 0.65,
@@ -1675,6 +1693,7 @@
   },
   {
    "fecha": "2027-01-05",
+   "hora": "10:00",
    "nombre": "[CLAVE] Test de FTP 20 min",
    "segundos": 4500,
    "if": 0.62,
@@ -1710,6 +1729,7 @@
   },
   {
    "fecha": "2027-01-07",
+   "hora": "09:30",
    "nombre": "[CLAVE] Fondo suave de descarga",
    "segundos": 9900,
    "if": 0.65,
@@ -1739,6 +1759,7 @@
   },
   {
    "fecha": "2027-01-08",
+   "hora": "15:00",
    "nombre": "[SEC] Fuerza · Sesión A (base · descarga)",
    "segundos": 3600,
    "if": null,
@@ -1764,6 +1785,7 @@
   },
   {
    "fecha": "2027-01-09",
+   "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
    "segundos": 2700,
    "if": 0.64,
@@ -1793,6 +1815,7 @@
   },
   {
    "fecha": "2027-01-10",
+   "hora": "10:30",
    "nombre": "[COM] Rodaje Z2 con activación Sweet Spot",
    "segundos": 3600,
    "if": 0.71,
@@ -1844,6 +1867,7 @@
  "eventos": [
   {
    "fecha": "2026-11-10",
+   "hora": null,
    "nombre": "Reactivación",
    "segundos": 4200,
    "tss": null,
@@ -1861,6 +1885,7 @@
   },
   {
    "fecha": "2026-11-11",
+   "hora": null,
    "nombre": "LIBRE",
    "segundos": 5400,
    "tss": 63,
@@ -1878,6 +1903,7 @@
   },
   {
    "fecha": "2026-11-12",
+   "hora": null,
    "nombre": "Reactivación",
    "segundos": 4200,
    "tss": null,
@@ -1895,6 +1921,7 @@
   },
   {
    "fecha": "2026-11-15",
+   "hora": null,
    "nombre": "LIBRE",
    "segundos": 5400,
    "tss": 63,
@@ -1912,6 +1939,7 @@
   },
   {
    "fecha": "2026-11-16",
+   "hora": null,
    "nombre": "DESENTRENAMIENTO",
    "segundos": null,
    "tss": null,
@@ -1923,6 +1951,7 @@
   },
   {
    "fecha": "2026-11-16",
+   "hora": null,
    "nombre": "Rodaje largo ondulado Z2",
    "segundos": 8100,
    "tss": 106,
@@ -1940,6 +1969,7 @@
   },
   {
    "fecha": "2026-11-19",
+   "hora": null,
    "nombre": "Reactivación SESIÓN B (reducida)",
    "segundos": 2700,
    "tss": null,
@@ -1957,6 +1987,7 @@
   },
   {
    "fecha": "2026-11-20",
+   "hora": null,
    "nombre": "Rodaje suave Z1-Z2",
    "segundos": 3600,
    "tss": 63,
@@ -1974,6 +2005,7 @@
   },
   {
    "fecha": "2026-11-23",
+   "hora": null,
    "nombre": "Z2 con 6*30\" Alta Cadencia",
    "segundos": 5400,
    "tss": 72,
@@ -1991,6 +2023,7 @@
   },
   {
    "fecha": "2026-11-24",
+   "hora": null,
    "nombre": "SESIÓN A [2x8-10 RIR4]",
    "segundos": 3900,
    "tss": null,
@@ -2008,6 +2041,7 @@
   },
   {
    "fecha": "2026-11-26",
+   "hora": null,
    "nombre": "Resistencia muscular",
    "segundos": 9000,
    "tss": 120,
@@ -2025,6 +2059,7 @@
   },
   {
    "fecha": "2026-11-27",
+   "hora": null,
    "nombre": "SESIÓN B [2x8-10 RIR4]",
    "segundos": 2700,
    "tss": null,
@@ -2042,6 +2077,7 @@
   },
   {
    "fecha": "2026-11-27",
+   "hora": null,
    "nombre": "Post Fuerza",
    "segundos": 4500,
    "tss": 54,
@@ -2059,6 +2095,7 @@
   },
   {
    "fecha": "2026-11-28",
+   "hora": null,
    "nombre": "Z2 con 4*1' Alta Cadencia",
    "segundos": 9900,
    "tss": 121,
@@ -2076,6 +2113,7 @@
   },
   {
    "fecha": "2026-11-29",
+   "hora": null,
    "nombre": "Regenerativo",
    "segundos": 4500,
    "tss": 43,
@@ -2093,6 +2131,7 @@
   },
   {
    "fecha": "2026-11-30",
+   "hora": null,
    "nombre": "4*4' Torque",
    "segundos": 5400,
    "tss": 71,
@@ -2110,6 +2149,7 @@
   },
   {
    "fecha": "2026-12-01",
+   "hora": null,
    "nombre": "SESIÓN A [3x8-10 RIR3]",
    "segundos": 3900,
    "tss": null,
@@ -2127,6 +2167,7 @@
   },
   {
    "fecha": "2026-12-02",
+   "hora": null,
    "nombre": "Rodar",
    "segundos": 6300,
    "tss": 75,
@@ -2144,6 +2185,7 @@
   },
   {
    "fecha": "2026-12-03",
+   "hora": null,
    "nombre": "3*12' SS",
    "segundos": 8100,
    "tss": 128,
@@ -2161,6 +2203,7 @@
   },
   {
    "fecha": "2026-12-04",
+   "hora": null,
    "nombre": "SESIÓN B [3x8-10 RIR3]",
    "segundos": 2700,
    "tss": null,
@@ -2178,6 +2221,7 @@
   },
   {
    "fecha": "2026-12-04",
+   "hora": null,
    "nombre": "Post Fuerza",
    "segundos": 4500,
    "tss": 54,
@@ -2195,6 +2239,7 @@
   },
   {
    "fecha": "2026-12-06",
+   "hora": null,
    "nombre": "Durabilidad ligera",
    "segundos": 13500,
    "tss": 175,
@@ -2212,6 +2257,7 @@
   },
   {
    "fecha": "2026-12-07",
+   "hora": "10:00",
    "nombre": "3x15 SS",
    "segundos": 9900,
    "tss": 155,
@@ -2229,6 +2275,7 @@
   },
   {
    "fecha": "2026-12-08",
+   "hora": "09:00",
    "nombre": "Larga",
    "segundos": 10800,
    "tss": 129,
@@ -2246,6 +2293,7 @@
   },
   {
    "fecha": "2026-12-09",
+   "hora": "15:00",
    "nombre": "SESIÓN A [3x6-8 RIR3]",
    "segundos": 3900,
    "tss": null,
@@ -2263,6 +2311,7 @@
   },
   {
    "fecha": "2026-12-10",
+   "hora": "15:30",
    "nombre": "Resistencia aeróbica",
    "segundos": 9000,
    "tss": 104,
@@ -2280,6 +2329,7 @@
   },
   {
    "fecha": "2026-12-11",
+   "hora": "09:00",
    "nombre": "SESIÓN B [3x6-8 RIR3]",
    "segundos": 3600,
    "tss": null,
@@ -2297,6 +2347,7 @@
   },
   {
    "fecha": "2026-12-13",
+   "hora": null,
    "nombre": "Durabilidad ligera",
    "segundos": 9000,
    "tss": 121,
@@ -2314,6 +2365,7 @@
   },
   {
    "fecha": "2026-12-14",
+   "hora": "10:00",
    "nombre": "[CLAVE] Salida larga Z2",
    "segundos": 14400,
    "tss": 171,
@@ -2331,6 +2383,7 @@
   },
   {
    "fecha": "2026-12-15",
+   "hora": "15:00",
    "nombre": "[COM] Resistencia aeróbica",
    "segundos": 6300,
    "tss": 73,
@@ -2348,6 +2401,7 @@
   },
   {
    "fecha": "2026-12-16",
+   "hora": "15:30",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "segundos": 3600,
    "tss": null,
@@ -2359,6 +2413,7 @@
   },
   {
    "fecha": "2026-12-17",
+   "hora": "10:00",
    "nombre": "[CLAVE] Sweet Spot progresivo",
    "segundos": 5400,
    "tss": 98,
@@ -2370,6 +2425,7 @@
   },
   {
    "fecha": "2026-12-18",
+   "hora": "09:30",
    "nombre": "[SEC] Fuerza · Sesión B (base)",
    "segundos": 3600,
    "tss": null,
@@ -2381,6 +2437,7 @@
   },
   {
    "fecha": "2026-12-20",
+   "hora": "13:30",
    "nombre": "[SEC] Resistencia aeróbica",
    "segundos": 7200,
    "tss": 84,
@@ -2392,6 +2449,7 @@
   },
   {
    "fecha": "2026-12-21",
+   "hora": "15:00",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "segundos": 3600,
    "tss": null,
@@ -2403,6 +2461,7 @@
   },
   {
    "fecha": "2026-12-22",
+   "hora": "10:00",
    "nombre": "[CLAVE] Salida larga Z2",
    "segundos": 15300,
    "tss": 181,
@@ -2414,6 +2473,7 @@
   },
   {
    "fecha": "2026-12-23",
+   "hora": "09:00",
    "nombre": "[SEC] Fuerza · Sesión B (base)",
    "segundos": 3600,
    "tss": null,
@@ -2425,6 +2485,7 @@
   },
   {
    "fecha": "2026-12-24",
+   "hora": "09:30",
    "nombre": "[SEC] Resistencia aeróbica",
    "segundos": 9000,
    "tss": 106,
@@ -2436,6 +2497,7 @@
   },
   {
    "fecha": "2026-12-26",
+   "hora": "10:00",
    "nombre": "[CLAVE] Sweet Spot progresivo",
    "segundos": 5400,
    "tss": 98,
@@ -2447,6 +2509,7 @@
   },
   {
    "fecha": "2026-12-27",
+   "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
    "segundos": 5400,
    "tss": 63,
@@ -2458,6 +2521,7 @@
   },
   {
    "fecha": "2026-12-28",
+   "hora": "15:00",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "segundos": 3600,
    "tss": null,
@@ -2469,6 +2533,7 @@
   },
   {
    "fecha": "2026-12-28",
+   "hora": "16:15",
    "nombre": "[COM] Rodaje Z2 suave complementario",
    "segundos": 4500,
    "tss": 52,
@@ -2480,6 +2545,7 @@
   },
   {
    "fecha": "2026-12-29",
+   "hora": "09:30",
    "nombre": "[COM] Resistencia aeróbica complementaria",
    "segundos": 6300,
    "tss": 73,
@@ -2491,6 +2557,7 @@
   },
   {
    "fecha": "2026-12-30",
+   "hora": "09:00",
    "nombre": "[SEC] Fuerza · Sesión B (base)",
    "segundos": 3600,
    "tss": null,
@@ -2502,6 +2569,7 @@
   },
   {
    "fecha": "2026-12-31",
+   "hora": "10:00",
    "nombre": "[CLAVE] Salida larga Z2",
    "segundos": 16200,
    "tss": 192,
@@ -2513,6 +2581,7 @@
   },
   {
    "fecha": "2027-01-01",
+   "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
    "segundos": 3600,
    "tss": 42,
@@ -2524,6 +2593,7 @@
   },
   {
    "fecha": "2027-01-03",
+   "hora": "10:00",
    "nombre": "[CLAVE] Sweet Spot progresivo",
    "segundos": 6300,
    "tss": 115,
@@ -2535,6 +2605,7 @@
   },
   {
    "fecha": "2027-01-04",
+   "hora": "10:30",
    "nombre": "[COM] Resistencia aeróbica",
    "segundos": 3600,
    "tss": 42,
@@ -2546,6 +2617,7 @@
   },
   {
    "fecha": "2027-01-05",
+   "hora": "10:00",
    "nombre": "[CLAVE] Test de FTP 20 min",
    "segundos": 4500,
    "tss": 48,
@@ -2557,6 +2629,7 @@
   },
   {
    "fecha": "2027-01-07",
+   "hora": "09:30",
    "nombre": "[CLAVE] Fondo suave de descarga",
    "segundos": 9900,
    "tss": 116,
@@ -2568,6 +2641,7 @@
   },
   {
    "fecha": "2027-01-08",
+   "hora": "15:00",
    "nombre": "[SEC] Fuerza · Sesión A (base · descarga)",
    "segundos": 3600,
    "tss": null,
@@ -2579,6 +2653,7 @@
   },
   {
    "fecha": "2027-01-09",
+   "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
    "segundos": 2700,
    "tss": 31,
@@ -2590,6 +2665,7 @@
   },
   {
    "fecha": "2027-01-10",
+   "hora": "10:30",
    "nombre": "[COM] Rodaje Z2 con activación Sweet Spot",
    "segundos": 3600,
    "tss": 50,
