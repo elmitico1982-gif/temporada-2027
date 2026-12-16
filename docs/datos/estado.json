@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-16T19:01:19+01:00",
+ "generado": "2026-12-16T20:01:03+01:00",
  "rango": [
   "2026-11-09",
   "2026-12-16"
@@ -14,9 +14,16 @@
  "dias_wellness": 38,
  "dias_ctl_atl": 38,
  "dias_bienestar_exportados": 38,
+ "dias_con_pasos": 38,
+ "dias_con_fatiga": 37,
  "planificadas": 22,
  "eventos": 53,
  "eventos_emparejados": 30,
  "eventos_con_hora": 30,
+ "mejores_potencias_con_actividad": [
+  13,
+  13,
+  13
+ ],
  "avisos": []
 }

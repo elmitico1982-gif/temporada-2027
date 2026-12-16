@@ -10,266 +10,342 @@
    "hrv": 41.0,
    "fc_reposo": 40,
    "sueno_h": 6.1,
-   "peso": null
+   "peso": null,
+   "pasos": 18062,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-10",
    "hrv": 62.0,
    "fc_reposo": 39,
    "sueno_h": 7.1,
-   "peso": null
+   "peso": null,
+   "pasos": 16571,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-11",
    "hrv": 43.0,
    "fc_reposo": 44,
    "sueno_h": 7.8,
-   "peso": 69.5
+   "peso": 69.5,
+   "pasos": 15472,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-12",
    "hrv": null,
    "fc_reposo": 42,
    "sueno_h": 8.1,
-   "peso": null
+   "peso": null,
+   "pasos": 15994,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-13",
    "hrv": null,
    "fc_reposo": 42,
    "sueno_h": 8.3,
-   "peso": null
+   "peso": null,
+   "pasos": 34952,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-14",
    "hrv": 51.0,
    "fc_reposo": 42,
    "sueno_h": 3.6,
-   "peso": null
+   "peso": null,
+   "pasos": 15847,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-15",
    "hrv": 67.0,
    "fc_reposo": 38,
    "sueno_h": 2.6,
-   "peso": 69.2
+   "peso": 69.2,
+   "pasos": 15611,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-16",
    "hrv": 44.0,
    "fc_reposo": 44,
    "sueno_h": 7.6,
-   "peso": null
+   "peso": null,
+   "pasos": 15290,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-17",
    "hrv": null,
    "fc_reposo": 44,
    "sueno_h": 8.7,
-   "peso": null
+   "peso": null,
+   "pasos": 19008,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-18",
    "hrv": null,
    "fc_reposo": 40,
    "sueno_h": 7.7,
-   "peso": null
+   "peso": null,
+   "pasos": 23128,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-19",
    "hrv": null,
    "fc_reposo": 44,
    "sueno_h": 5.4,
-   "peso": null
+   "peso": null,
+   "pasos": 19502,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-20",
    "hrv": 57.0,
    "fc_reposo": 43,
    "sueno_h": 8.4,
-   "peso": null
+   "peso": null,
+   "pasos": 17630,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-21",
    "hrv": 52.0,
    "fc_reposo": 39,
    "sueno_h": 7.5,
-   "peso": null
+   "peso": null,
+   "pasos": 16375,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-22",
    "hrv": 67.0,
    "fc_reposo": 38,
    "sueno_h": 6.7,
-   "peso": 69.0
+   "peso": 69.0,
+   "pasos": 17498,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-23",
    "hrv": 63.0,
    "fc_reposo": 39,
    "sueno_h": 7.9,
-   "peso": 68.5
+   "peso": 68.5,
+   "pasos": 15567,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-24",
    "hrv": 52.0,
    "fc_reposo": 42,
    "sueno_h": 6.2,
-   "peso": 68.5
+   "peso": 68.5,
+   "pasos": 15137,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-25",
    "hrv": 48.0,
    "fc_reposo": 41,
    "sueno_h": 7.2,
-   "peso": 68.0
+   "peso": 68.0,
+   "pasos": 15308,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-26",
    "hrv": 55.0,
    "fc_reposo": 40,
    "sueno_h": 9.7,
-   "peso": 68.6
+   "peso": 68.6,
+   "pasos": 10477,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-27",
    "hrv": 53.0,
    "fc_reposo": 43,
    "sueno_h": 9.2,
-   "peso": 68.5
+   "peso": 68.5,
+   "pasos": 16738,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-28",
    "hrv": 52.0,
    "fc_reposo": 40,
    "sueno_h": 7.5,
-   "peso": 68.9
+   "peso": 68.9,
+   "pasos": 14265,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-29",
    "hrv": 57.0,
    "fc_reposo": 39,
    "sueno_h": 6.3,
-   "peso": 68.6
+   "peso": 68.6,
+   "pasos": 16195,
+   "fatiga": 1
   },
   {
    "fecha": "2026-11-30",
    "hrv": 59.0,
    "fc_reposo": 39,
    "sueno_h": 6.2,
-   "peso": 68.6
+   "peso": 68.6,
+   "pasos": 16843,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-01",
    "hrv": 55.0,
    "fc_reposo": 44,
    "sueno_h": 7.9,
-   "peso": 68.8
+   "peso": 68.8,
+   "pasos": 18953,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-02",
    "hrv": 54.0,
    "fc_reposo": 45,
    "sueno_h": 7.8,
-   "peso": 68.9
+   "peso": 68.9,
+   "pasos": 15928,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-03",
    "hrv": 55.0,
    "fc_reposo": 45,
    "sueno_h": 8.5,
-   "peso": 68.9
+   "peso": 68.9,
+   "pasos": 16714,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-04",
    "hrv": 50.0,
    "fc_reposo": 42,
    "sueno_h": 4.4,
-   "peso": 69.0
+   "peso": 69.0,
+   "pasos": 17821,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-05",
    "hrv": 57.0,
    "fc_reposo": 40,
    "sueno_h": 7.1,
-   "peso": 69.0
+   "peso": 69.0,
+   "pasos": 12546,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-06",
    "hrv": 56.0,
    "fc_reposo": 44,
    "sueno_h": 8.1,
-   "peso": 69.1
+   "peso": 69.1,
+   "pasos": 13606,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-07",
    "hrv": 53.0,
    "fc_reposo": 44,
    "sueno_h": 7.3,
-   "peso": 69.0
+   "peso": 69.0,
+   "pasos": 18460,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-08",
    "hrv": 46.0,
    "fc_reposo": 44,
    "sueno_h": 6.4,
-   "peso": 69.0
+   "peso": 69.0,
+   "pasos": 12741,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-09",
    "hrv": 52.0,
    "fc_reposo": 41,
    "sueno_h": 7.1,
-   "peso": 69.2
+   "peso": 69.2,
+   "pasos": 17887,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-10",
    "hrv": 69.0,
    "fc_reposo": 39,
    "sueno_h": 6.7,
-   "peso": 69.3
+   "peso": 69.3,
+   "pasos": 16445,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-11",
    "hrv": 54.0,
    "fc_reposo": 44,
    "sueno_h": 6.4,
-   "peso": 69.3
+   "peso": 69.3,
+   "pasos": 15756,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-12",
    "hrv": 69.0,
    "fc_reposo": 43,
    "sueno_h": 7.3,
-   "peso": 69.3
+   "peso": 69.3,
+   "pasos": 14934,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-13",
    "hrv": 48.0,
    "fc_reposo": 46,
    "sueno_h": 7.1,
-   "peso": 69.4
+   "peso": 69.4,
+   "pasos": 10047,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-14",
    "hrv": 42.0,
    "fc_reposo": 41,
    "sueno_h": 8.5,
-   "peso": 69.2
+   "peso": 69.2,
+   "pasos": 12945,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-15",
    "hrv": 43.0,
    "fc_reposo": 43,
    "sueno_h": 6.7,
-   "peso": 69.2
+   "peso": 69.2,
+   "pasos": 16170,
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-16",
    "hrv": 47.0,
    "fc_reposo": 40,
    "sueno_h": 6.8,
-   "peso": null
+   "peso": null,
+   "pasos": 11036,
+   "fatiga": null
   }
  ]
 }
