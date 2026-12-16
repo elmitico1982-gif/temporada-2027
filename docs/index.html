@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#EAE7F3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Temporada 2027">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Aff•Temporada 2027</title>
+<meta name="claude:search" content="Planificador personal de temporada ciclista 2027 con calendario de sesiones, carga de entrenamiento, avituallamiento y seguimiento de datos de Intervals.icu. Se usa para consultar y ajustar el plan de entrenamiento por ciclos. Aspecto de tarjetas blancas redondeadas sobre fondo lila, tipografía DM Sans, un solo tema claro. Navegación por menú desplegable de 7 entradas y pestañas internas. Inicio con la sesión de hoy (bici o fuerza, planificada o realizada), su avituallamiento, Nutrición de hoy, estado de forma y bienestar. Calendario con vista mensual, diaria (horario del día) y registro de turnos. Nutrición con cuatro pestañas: Hoy (resumen, comidas y seguimiento semanal del déficit), Alimentos (base de alimentos), Avituallamiento y Parámetros (motor automático, informe de periodo e importación de Claude). Settings con tres pestañas: Datos (cargar archivos, estado de los archivos, exportar e importar .md), Copia y sincronización (copia de seguridad completa y sincronización entre dispositivos) y Temporada (registro de FTP y cierre de temporada).">
+<!-- v114 (1.14a): sin modo oscuro. aff-core.js (que no se toca) todavía lee la clave «theme»: se borra aquí antes de que arranque, así siempre sale «light». -->
+<script>try{localStorage.removeItem('theme')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="aff.css?v=125">
+<link rel="stylesheet" href="aff-ui.css?v=95">
+<link rel="stylesheet" href="aff-avit-ui.css?v=107">
+<link rel="stylesheet" href="aff-skin-b.css?v=114">
+<link rel="stylesheet" href="aff-nav.css?v=115">
+<link rel="stylesheet" href="aff-inicio.css?v=126">
+<link rel="stylesheet" href="aff-calendario.css?v=117">
+<link rel="stylesheet" href="aff-nutri.css?v=123">
+<!-- v128: interruptores de Avituallamiento, anillo tricolor de Nutrición y lista de alimentos compacta (con tope de 20). Después de aff-nutri.css y aff-skin-b.css. -->
+<link rel="stylesheet" href="aff-nufix.css?v=128">
+<link rel="stylesheet" href="aff-bienestar.css?v=124">
+<link rel="stylesheet" href="aff-fuerza.css?v=124">
+<link rel="stylesheet" href="aff-temporada.css?v=124">
+<!-- v125 (1.14h): Settings en tres vistas (Datos · Copia y sincronización · Temporada). Va el último para ganar a las reglas pn- que aff-pantallas.js inyecta en #p8. -->
+<link rel="stylesheet" href="aff-settings.css?v=125">
+</head><body>
+<div class="dashboard">
+<!-- v115 (1.14b): el menú lateral desaparece. aff-core.js (no se toca) necesita #sidebar y los botones #t1…#t13 al arrancar (les pone onclick=tab(n) y les marca aria-selected/active),
+     y aff-avit-plan.js escucha el clic de #t1. Se conservan aquí, ocultos e inertes, sin estilo: la navegación visible la pinta aff-nav.js (menú + pestañas) y navega pulsando #tN.
+     #t12 (antigua pestaña «Avituallamiento automático») también se conserva: tab(12) abre Avituallamiento en modo automático (aff-avit.js).
+     v118: #t11 (Comidas) se conserva por lo mismo, pero aff-nav.js lo redirige a Nutrición › Hoy. -->
+<div id="sidebar" hidden aria-hidden="true" style="display:none">
+<button type="button" id="t9" tabindex="-1">Inicio</button><button type="button" id="t1" tabindex="-1">Avituallamiento</button><button type="button" id="t10" tabindex="-1">Nutrición</button><button type="button" id="t11" tabindex="-1">Comidas</button><button type="button" id="t2" tabindex="-1">Pruebas</button><button type="button" id="t3" tabindex="-1">Temporada</button><button type="button" id="t4" tabindex="-1">Fuerza</button><button type="button" id="t5" tabindex="-1">Bienestar</button><button type="button" id="t6" tabindex="-1">Rendimiento</button><button type="button" id="t7" tabindex="-1">Calendario</button><button type="button" id="t13" tabindex="-1">Planificador</button><button type="button" id="t8" tabindex="-1">Settings</button><span id="t12"></span>
+</div>
+<main class="main-content">
+<!-- v115: cabecera interior de la maqueta (menú · título + fecha · campana). #mtog abre el menú (aff-nav.js); #bell y #alerts siguen siendo los del core.
+     #av lo escribe el core en cada tab(n) y aff-nav.js lo deja con el nombre del grupo. #dd (fecha) lo escribe el core y aff-nav.js le da el formato de la maqueta.
+     v117: en Calendario, aff-calendario.js pone en #dd el subtítulo de la vista («Vista mensual», la fecha del día o «Registro de turnos»).
+     v118: en Nutrición, aff-nutri.js hace lo mismo («Base de alimentos», «Motor automático») y en Avituallamiento («Pauta durante el ejercicio»).
+     v125: en Settings, aff-settings.js pone el nombre de la pestaña («Datos», «Copia y sincronización», «Temporada»). -->
+<header class="nv-head" id="nvHead">
+<div class="nv-row">
+<button type="button" class="nv-ib" id="mtog" aria-label="Abrir menú" aria-haspopup="dialog" aria-controls="nvMenu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+<div class="nv-ttl"><h1 class="page-title" id="av">Inicio</h1><div class="dl nv-date"><span id="dd"></span></div></div>
+<button type="button" class="nv-ib nv-bell" id="bell" aria-label="Alertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 21a2 2 0 0 0 4 0"/></svg><span class="notification-dot" id="bdot"></span></button>
+</div>
+<!-- v114: sin modo oscuro. aff-core.js (no se toca) busca #theme-toggle y sus iconos al arrancar; se deja un botón oculto e inerte para que no falle. Se elimina junto con ese código del core cuando se pueda tocar. -->
+<button class="nav-btn" id="theme-toggle" hidden aria-hidden="true" tabindex="-1" style="display:none"><span class="icon-sun"></span><span class="icon-moon"></span></button>
+<div class="alerts" id="alerts" hidden></div>
+</header>
+<nav class="nv-tabs" id="nvTabs" role="tablist" aria-label="Apartados" hidden></nav>
+<div class="pg">
+<!-- v116 (1.14c): el saludo de Inicio lo pinta aff-inicio.js dentro de #ini; este .gh se oculta en todas las páginas (aff-inicio.css). aff-core.js (no se toca) escribe en #pt y #ps. -->
+<div class="gh"><h1><span id="pt">Hola, Alfredo.</span> <span id="ps">Planifica cada salida.</span></h1></div>
+
+<section id="p1" class="hidden">
+<div class="u-seg lg" id="avMode" role="group" aria-label="Modo de avituallamiento"><button type="button" data-m="dur" aria-pressed="true"><i data-i="clock" data-s="16"></i>Por duración</button><button type="button" data-m="auto" aria-pressed="false"><i data-i="activity" data-s="16"></i>Según el entrenamiento</button></div>
+<div id="avDur">
+<div class="glass-card u-card gap">
+ <div class="u-h"><h2>Parámetros</h2><span id="pSum"></span></div>
+ <div class="u-s">
+  <span class="u-eb">Salida</span>
+  <div class="u-ctl"><div class="u-sh"><span class="u-lb">Duración</span><b class="u-val" id="vh"></b></div><input type="range" id="h" min="1" max="10" step="0.25" aria-label="Duración en horas"></div>
+  <div class="u-ctl"><div class="u-sh"><span class="u-lb">Carbohidratos <small>por hora</small></span><b class="u-val u-ch" id="vr"></b></div><input type="range" id="r" min="30" max="90" step="5" aria-label="Carbohidratos por hora"><p class="u-note" id="ratioNote"></p></div>
+  <div class="u-ctl"><div class="u-sh"><span class="u-lb">Calor <small>fija el líquido y el sodio</small></span></div>
+   <div class="u-opts" id="temp" role="group" aria-label="Calor"><button type="button" class="u-opt" data-v="0"><i data-i="snow"></i><b>Fresco</b></button><button type="button" class="u-opt" data-v="1"><i data-i="thermo"></i><b>Templado</b></button><button type="button" class="u-opt" data-v="2"><i data-i="sun"></i><b>Caluroso</b></button></div>
+   <div class="u-g2"><div class="u-fixed"><span class="u-eb">Líquido</span><b id="avLiq">650 ml/h</b></div><div class="u-fixed"><span class="u-eb">Sodio objetivo</span><b id="vn"></b></div></div>
+   <p class="u-note">Automático según el calor (estimación, sin test de sudor).</p></div>
+  <input type="range" id="n" min="200" max="1000" step="50" hidden aria-hidden="true" tabindex="-1">
+ </div>
+ <div class="u-s">
+  <span class="u-eb">Bidones y bolsas</span>
+  <div class="u-ctl"><div class="u-sh"><span class="u-lb">Tamaño <small>bidón 1 + bidón 2</small></span></div>
+   <div class="u-seg" id="combo" role="group" aria-label="Tamaño de los bidones"><button type="button" data-v="550+750">550 + 750</button><button type="button" data-v="750+550">750 + 550</button><button type="button" data-v="550+550">550 + 550</button><button type="button" data-v="750+750">750 + 750</button></div></div>
+  <div class="u-ctl"><span class="u-lb"><i data-i="droplet" data-s="15"></i>Bidón 1</span><div class="u-opts" id="c1" role="group" aria-label="Contenido del bidón 1"><button type="button" class="u-opt" data-v="ch"><i data-i="zap"></i><b>Con CH</b></button><button type="button" class="u-opt" data-v="na"><i data-i="flask"></i><b>Solo Evolytes</b></button><button type="button" class="u-opt" data-v="w"><i data-i="droplet"></i><b>Agua</b></button></div></div>
+  <div class="u-ctl"><span class="u-lb"><i data-i="droplet" data-s="15"></i>Bidón 2</span><div class="u-opts" id="c2" role="group" aria-label="Contenido del bidón 2"><button type="button" class="u-opt" data-v="ch"><i data-i="zap"></i><b>Con CH</b></button><button type="button" class="u-opt" data-v="na"><i data-i="flask"></i><b>Solo Evolytes</b></button><button type="button" class="u-opt" data-v="w"><i data-i="droplet"></i><b>Agua</b></button></div></div>
+  <div class="u-sw"><div class="t"><b>Bolsa extra de CH</b><small>hasta 4 bolsas; requiere recarga de agua</small></div><button class="u-switch" id="bagSw" data-sw type="button" role="switch" aria-checked="false" aria-label="Bolsa extra de CH"></button></div>
+  <div id="bags" hidden><button type="button" data-v="0">Sin bolsas</button><button type="button" data-v="1">Con bolsas</button></div>
+ </div>
+ <div class="u-s">
+  <span class="u-eb">Productos</span>
+  <div class="u-ctl"><span class="u-lb">Geles</span><div class="u-seg" id="gels" role="group" aria-label="Geles"><button type="button" data-v="n">Sin geles</button><button type="button" data-v="30">Gel30</button><button type="button" data-v="45">Gel45</button><button type="button" data-v="a">Ambos</button></div></div>
+ </div>
+</div>
+<div id="out"></div>
+</div>
+<div id="avAuto" hidden><div id="avAutoRoot"></div></div>
+</section>
+
+<section id="p2" class="hidden"><div id="season"></div>
+</section>
+<section id="p3" class="hidden"><div id="cyc"></div>
+</section>
+<section id="p4" class="hidden"><div id="fz"></div></section>
+<section id="p5" class="hidden"><div id="bien"></div>
+</section>
+<section id="p6" class="hidden"><div id="rend"></div>
+</section>
+<!-- v117 (1.14d): Calendario tiene tres vistas en la misma página. #cal = Mensual (core + aff-turnos.js); #caldia = Diaria y #calturnos = Turnos los crea y muestra aff-calendario.js
+     (si no estuvieran aquí, los crea él). El registro de turnos (#turnos) vivía en Settings: ahora está dentro de #calturnos. -->
+<section id="p7" class="hidden"><div id="cal"></div>
+<div id="caldia" class="cv-off"></div>
+<div id="calturnos" class="cv-off"><div id="turnos"></div></div>
+</section>
+<section id="p9"><div id="ini"></div></section>
+<!-- v118 (1.14e): Nutrición tiene tres vistas en la misma página (Avituallamiento sigue siendo #p1). #nutri = Hoy y Parámetros (aff-nutricion.js; aff-nutri.js muestra u oculta sus apartados
+     y le añade el panel de Comidas); #nuali = Alimentos: contiene #fods, la lista de alimentos que estaba en Settings (aff-alimentos.js la sigue dibujando igual).
+     Si aff-nutri.js no arrancase, Nutrición se ve entera y la lista de alimentos queda debajo, sin perderse. -->
+<section id="p10" class="hidden"><div id="nutri"></div>
+<div id="nuali"><div id="fods"></div></div></section>
+<section id="p11" class="hidden"><div id="comidas"></div><div id="cmeals" class="cm"></div><div id="cnotas" class="cm"></div></section>
+<section id="p13" class="hidden"><div id="plannerRoot"></div></section>
+<!-- v125 (1.14h): Settings en tres vistas dentro de #p8. Cada bloque lleva data-st="datos|copia|temporada" y aff-settings.js pone data-sv en #p8 para mostrar solo el de la pestaña elegida
+     (si aff-settings.js no arrancase, se ven los tres, apilados). Los ids de siempre se conservan: #fall #fres #svs .upm[data-m] #sst #xio #bkp #sync #ftpreg #cierre.
+     #bkp #sync #cierre #xio #sst los dibujan aff-extras.js / aff-sync.js / aff-cierre.js / aff-pantallas.js dentro de su sitio; ahora van dentro de una tarjeta .st-c con el título de la maqueta
+     (antes el propio bloque era la tarjeta). #fall sigue dentro de una .card (el core hace #fall.closest('.card') al llegar desde una alerta). -->
+<section id="p8" class="hidden">
+<!-- ===== Datos ===== -->
+<div class="card pn-card st-c" data-st="datos">
+<div class="st-h"><h2 class="st-t">Cargar archivos</h2><p class="st-sub">Datos que generan las Actions de GitHub</p></div>
+<div class="st-drop"><label class="pn-b p pn-up st-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>Elegir archivos<input type="file" id="fall" multiple accept=".json,.csv,.tsv,.txt,.md" hidden></label><p class="st-dh">Calendario, temporada, bienestar y rendimiento. Se reconocen solos.</p></div>
+<p class="pn-note">Puedes elegir varios a la vez. Cada archivo se detecta por su tipo: temporada, bienestar, rendimiento o calendario. Una pauta nutricional (JSON con la lista «dias») se carga en Nutrición. Un archivo de parámetros de Nutrición (JSON «parametros») se deja en revisión en Nutrición, apartado 9, y no se aplica hasta que lo confirmes. Una tabla de eventos (CSV, TSV, JSON o .md del perfil) se carga como pruebas.</p>
+<div id="fres"></div><p class="pn-note" id="svs"></p><div class="upm" data-m="ev"></div><div class="upm" data-m="t3"></div><div class="upm" data-m="wel"></div><div class="upm" data-m="ren"></div><div class="upm" data-m="cal"></div>
+</div>
+<div class="card st-c" data-st="datos">
+<div class="st-h"><h2 class="st-t">Estado de los archivos</h2><p class="st-sub">Cuándo se cargó cada uno por última vez</p></div>
+<div id="sst"></div>
+<p class="st-foot">Un archivo se marca como desactualizado cuando lleva demasiados días sin cargarse. Al tocar una alerta de la campana se llega aquí.</p>
+</div>
+<div class="card st-c" data-st="datos">
+<div class="st-h"><h2 class="st-t">Exportar e importar</h2><p class="st-sub">Archivos .md para revisar con Claude</p></div>
+<div id="xio"></div>
+<p class="st-foot">Antes de importar se muestra una vista previa de lo que se sustituirá.</p>
+</div>
+<!-- ===== Copia y sincronización ===== -->
+<div class="card st-c" data-st="copia">
+<div class="st-h"><h2 class="st-t">Copia de seguridad completa</h2><p class="st-sub">Todos los datos guardados en este dispositivo</p></div>
+<div id="bkp"></div>
+</div>
+<div class="card st-c" data-st="copia">
+<div class="st-h"><h2 class="st-t">Sincronización entre dispositivos</h2><p class="st-sub">Mantiene al día móvil y ordenador</p></div>
+<div id="sync"></div>
+</div>
+<!-- ===== Temporada ===== -->
+<div data-st="temporada">
+<p class="st-lead">El FTP vigente es el último registro.</p>
+<div id="ftpreg"></div>
+<p class="st-foot">Una alerta de la campana avisa si el último registro tiene más de 3 meses.</p>
+</div>
+<div class="card st-c" data-st="temporada">
+<div class="st-h"><h2 class="st-t">Cierre de temporada</h2><p class="st-sub">Archivar la temporada y abrir la siguiente</p></div>
+<div id="cierre"></div>
+</div>
+<!-- v118 (1.14e): la lista de alimentos (#fods) ya no está aquí: está en Nutrición › Alimentos (#nuali, página 10). -->
+</section>
+</div></main></div>
+<script src="aff-base.js?v=69"></script>
+<script src="aff-ui.js?v=96"></script>
+<script src="aff-core.js?v=100"></script>
+<!-- v119: window.UP (aff-core.js declara UP con let y no cuelga de window; aff-nutricion.js lo lee como window.UP). Debe ir justo después de aff-core.js y antes de aff-nutricion.js. -->
+<script src="aff-upfix.js?v=119"></script>
+<script src="aff-pantallas.js?v=108"></script>
+<script src="aff-evt.js?v=111"></script>
+<!-- v124: conserva pasos, fatiga y actividades de los datos de Intervals (envuelve loadFile, como aff-evt.js). -->
+<script src="aff-datos.js?v=124"></script>
+<script src="aff-calfix.js?v=83"></script>
+<script src="aff-proyeccion.js?v=89"></script>
+<script src="aff-nutricion.js?v=124"></script>
+<!-- v122: una comida registrada ya no se da por «tomada» sola (hechaMin = 0). Justo después de aff-nutricion.js y antes de aff-alimentos.js. -->
+<script src="aff-hecfix.js?v=122"></script>
+<script src="aff-alimentos.js?v=69"></script>
+<script src="aff-avit-ui.js?v=107"></script>
+<script src="aff-avit.js?v=107"></script>
+<script src="aff-planificador.js?v=127"></script>
+<script src="aff-avit-plan.js?v=107"></script>
+<script src="aff-skin.js?v=95"></script>
+<script src="aff-dia.js?v=113"></script>
+<script src="aff-comidas.js?v=92"></script>
+<script src="aff-extras.js?v=69"></script>
+<script src="aff-sync.js?v=96"></script>
+<script src="aff-cierre.js?v=100"></script>
+<script src="aff-turnos.js?v=117"></script>
+<!-- v124: Bienestar en tres vistas (Tendencias · Por turno · Pasos). Después de aff-turnos.js. -->
+<script src="aff-bienestar.js?v=124"></script>
+<script src="aff-calendario.js?v=117"></script>
+<script src="aff-nutri.js?v=123"></script>
+<!-- v128: anillo tricolor en «Nutrición de hoy» y tope de 20 en la lista de Alimentos. Justo después de aff-nutri.js (usa #nuhoy y #flist). -->
+<script src="aff-nufix.js?v=128"></script>
+<!-- v124: Fuerza en tres vistas (Sesión · Evolución · Historial) y Temporada (Forma, Rendimiento, Pruebas). Antes de aff-nav.js. -->
+<script src="aff-fuerza.js?v=124"></script>
+<script src="aff-temporada.js?v=124"></script>
+<!-- v125 (1.14h): Settings en tres vistas. Antes de aff-nav.js (que tiene las pestañas) y después de aff-temporada.js. -->
+<script src="aff-settings.js?v=125"></script>
+<script src="aff-nav.js?v=125"></script>
+<!-- v126 (1.14i): Inicio con anillo de Nutrición tricolor, sesión de Fuerza prevista/registrada y paneles de color. Va el último, como siempre. -->
+<script src="aff-inicio.js?v=126"></script>
+
+</body></html>
