@@ -2309,7 +2309,7 @@
   },
   {
    "id": "i223588309",
-   "fecha": "2026-12-15",
+   "fecha": "2026-12-16",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "tipo": "fuerza",
    "subtipo": null,
@@ -2319,10 +2319,12 @@
    "pot_norm": null,
    "fc_media": 83,
    "desnivel": null,
-   "if": 0.35,
-   "tss": 15,
+   "if": 0.5,
+   "tss": 30,
    "ef": null,
    "pw_hr": null,
+   "tss_plan": null,
+   "segundos_plan": 3600,
    "sensaciones": 3,
    "rpe": 5,
    "ftp": null,
@@ -3695,8 +3697,14 @@
    "if": null,
    "tipo": "fuerza",
    "nota": 0,
-   "emparejada": 0,
-   "act": null
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-16",
+    "segundos": 4330,
+    "tss": 30,
+    "if": 0.5,
+    "nombre": "[SEC] Fuerza · Sesión A (base)"
+   }
   },
   {
    "fecha": "2026-12-17",
