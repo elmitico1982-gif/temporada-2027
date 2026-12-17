@@ -349,12 +349,12 @@
   },
   {
    "fecha": "2026-12-17",
-   "hrv": null,
+   "hrv": 46.0,
    "fc_reposo": 47,
-   "sueno_h": null,
-   "peso": null,
-   "pasos": 129,
-   "fatiga": null
+   "sueno_h": 7.3,
+   "peso": 69.1,
+   "pasos": 515,
+   "fatiga": 1
   }
  ]
 }
