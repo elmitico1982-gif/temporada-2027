@@ -1,0 +1,58 @@
+/* AFF · aff-niveles.css (v135, mejora 1.8) — Temporada › Niveles. Tokens de aff-skin-b.css. Todo acotado a #niveles (página #p6). */
+#p6 .nl-off{display:none!important}
+#niveles .card{margin:0 0 14px}
+#niveles .pn-note{margin:8px 0 0;color:var(--mute);font-size:.8rem;line-height:1.45}
+#niveles .nl-head h2{margin:0;font-size:1.05rem;font-weight:600;color:var(--ink)}
+#niveles .nl-meta{margin:10px 0 0;font-size:.78rem;color:var(--ink);font-variant-numeric:tabular-nums}
+#niveles .nl-wr{margin:10px 0 0;padding:8px 12px;border-radius:14px;background:var(--warns);color:var(--warnt);font-size:.78rem;line-height:1.4}
+/* tarjeta de zona */
+#niveles .nl-top{display:flex;align-items:center;gap:10px}
+#niveles .nl-dot{flex:none;width:14px;height:14px;border-radius:50%}
+#niveles .nl-top h3{flex:1;min-width:0;margin:0;font-size:1rem;font-weight:600;color:var(--ink);display:flex;flex-direction:column;line-height:1.2}
+#niveles .nl-top h3 small{font-size:.72rem;font-weight:400;color:var(--mute)}
+#niveles .nl-lv{flex:none;display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+#niveles .nl-lv b{font-size:2rem;font-weight:600;line-height:1;color:var(--ink)}
+#niveles .nl-lv span{font-size:.74rem;color:var(--mute)}
+#niveles .nl-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:12px 0 0}
+#niveles .nl-bar i{display:block;height:10px;border-radius:5px;background:var(--bar)}
+#niveles .nl-z[data-z="3"] .nl-bar i.on{background:var(--z3)}
+#niveles .nl-z[data-z="4"] .nl-bar i.on{background:var(--z4)}
+#niveles .nl-z[data-z="5"] .nl-bar i.on{background:var(--z5)}
+#niveles .nl-z[data-z="6"] .nl-bar i.on{background:var(--z6)}
+#niveles .nl-nx{margin:12px 0 0;font-size:.9rem;color:var(--ink);line-height:1.4}
+#niveles .nl-ls{margin:6px 0 0;font-size:.76rem;color:var(--mute);line-height:1.4}
+/* historial */
+#niveles .nl-hist{margin:12px 0 0;border-top:1px solid var(--line)}
+#niveles summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;list-style:none;font-weight:600;font-size:.88rem;color:var(--ink)}
+#niveles summary::-webkit-details-marker{display:none}
+#niveles summary::after{content:"›";font-size:1.4rem;color:var(--mute);transition:transform .2s;flex:none}
+#niveles details[open]>summary::after{transform:rotate(90deg)}
+#niveles .nl-list{list-style:none;margin:0;padding:0}
+#niveles .nl-row{padding:12px 0;border-top:1px solid var(--line)}
+#niveles .nl-row:first-child{border-top:0}
+#niveles .nl-rh{font-size:.88rem;color:var(--ink);overflow-wrap:anywhere}
+#niveles .nl-rs{margin-top:2px;font-size:.76rem;color:var(--mute);font-variant-numeric:tabular-nums}
+#niveles .nl-ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#niveles .nl-c{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:.72rem;line-height:1.3;background:var(--soft);color:var(--ink);font-variant-numeric:tabular-nums}
+#niveles .nl-c i{font-style:normal;font-weight:700}
+#niveles .nl-c.ok{background:var(--lime)}
+#niveles .nl-c.ok i{color:var(--ok)}
+#niveles .nl-c.ko{background:var(--warns);color:var(--warnt)}
+#niveles .nl-c.na{color:var(--mute)}
+#niveles .nl-ac{margin-top:8px;font-size:.78rem;font-weight:600}
+#niveles .nl-ac.ok{color:var(--ok)}
+#niveles .nl-ac.ko{color:var(--warnt)}
+#niveles .nl-ac.na{color:var(--mute);font-weight:400}
+/* ajustes */
+#niveles .nl-set{padding:0 16px}
+#niveles .nl-sb{padding:0 0 16px}
+#niveles .nl-fs{margin:14px 0 0;padding:0;border:0;min-width:0}
+#niveles .nl-fs legend{padding:0;margin:0 0 6px;font-size:.84rem;font-weight:600;color:var(--ink)}
+#niveles .nl-f{display:flex;flex-direction:column;gap:4px;margin:0 0 8px;min-width:0;font-size:.76rem;color:var(--ink)}
+#niveles .nl-f small{color:var(--mute);font-size:.7rem}
+#niveles .nl-f input{width:100%;min-height:44px;box-sizing:border-box;padding:0 12px;font-size:16px}
+#niveles .nl-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 10px}
+#niveles .nl-err{margin:10px 0 0;padding:8px 12px;border-radius:14px;background:var(--warns);color:var(--warnt);font-size:.78rem}
+#niveles .nl-bt{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#niveles .nl-b2{min-height:44px;border:1px solid var(--sk-line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:.86rem;cursor:pointer}
+@media(min-width:768px){#niveles .nl-bt{flex-direction:row}#niveles .nl-bt>*{flex:1}}
