@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-17T08:00:55+01:00",
+ "generado": "2026-12-17T08:14:56+01:00",
  "rango": [
   "2026-11-09",
   "2026-12-17"
@@ -25,5 +25,10 @@
   13,
   13
  ],
+ "bicis_20min": 21,
+ "bicis_con_intervalos": 21,
+ "intervalos_pedidos": 21,
+ "intervalos_reutilizados": 0,
+ "bicis_con_rpe": 21,
  "avisos": []
 }
