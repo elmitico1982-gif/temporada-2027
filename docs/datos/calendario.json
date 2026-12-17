@@ -2325,8 +2325,8 @@
    "pw_hr": null,
    "tss_plan": null,
    "segundos_plan": 3600,
-   "sensaciones": null,
-   "rpe": null,
+   "sensaciones": 3,
+   "rpe": 5,
    "ftp": null,
    "zonas_pot": null,
    "zonas_fc": [
