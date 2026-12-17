@@ -2309,7 +2309,7 @@
   },
   {
    "id": "i223588309",
-   "fecha": "2026-12-16",
+   "fecha": "2026-12-15",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "tipo": "fuerza",
    "subtipo": null,
@@ -2323,8 +2323,6 @@
    "tss": 15,
    "ef": null,
    "pw_hr": null,
-   "tss_plan": null,
-   "segundos_plan": 3600,
    "sensaciones": 3,
    "rpe": 5,
    "ftp": null,
@@ -2547,17 +2545,37 @@
   {
    "fecha": "2026-12-22",
    "hora": "10:00",
-   "nombre": "[CLAVE] Salida larga Z2",
-   "segundos": 15300,
-   "if": 0.65,
-   "tss": 181,
+   "nombre": "[CLAVE] Paso controlado (Z3)",
+   "segundos": 5400,
+   "if": 0.71,
+   "tss": 75,
    "bloques": [
     {
-     "segundos": 900,
+     "segundos": 1080,
      "zona": 2
     },
     {
-     "segundos": 13800,
+     "segundos": 600,
+     "zona": 3
+    },
+    {
+     "segundos": 240,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 3
+    },
+    {
+     "segundos": 240,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 3
+    },
+    {
+     "segundos": 1440,
      "zona": 2
     },
     {
@@ -2567,9 +2585,13 @@
    ],
    "pasos": [
     "Calentamiento",
-    "15m ramp 50-75%",
+    "18m ramp 50-75%",
     "Bloque principal",
-    "Rodaje principal de resistencia 230m 57-75%",
+    "2x",
+    "Intervalo en Paso 10m 76-88%",
+    "Recuperación entre series 4m 45-75%",
+    "Intervalo en Paso 10m 76-88%",
+    "Rodaje complementario 24m 57-75%",
     "Vuelta a la calma",
     "10m ramp 56-45%"
    ]
@@ -2633,37 +2655,17 @@
   {
    "fecha": "2026-12-26",
    "hora": "10:00",
-   "nombre": "[CLAVE] Sweet Spot progresivo",
-   "segundos": 5400,
-   "if": 0.81,
-   "tss": 98,
+   "nombre": "[CLAVE] Salida larga Z2",
+   "segundos": 16200,
+   "if": 0.65,
+   "tss": 192,
    "bloques": [
     {
-     "segundos": 1080,
+     "segundos": 900,
      "zona": 2
     },
     {
-     "segundos": 900,
-     "zona": 4
-    },
-    {
-     "segundos": 240,
-     "zona": 2
-    },
-    {
-     "segundos": 900,
-     "zona": 4
-    },
-    {
-     "segundos": 240,
-     "zona": 2
-    },
-    {
-     "segundos": 900,
-     "zona": 4
-    },
-    {
-     "segundos": 540,
+     "segundos": 14700,
      "zona": 2
     },
     {
@@ -2673,13 +2675,9 @@
    ],
    "pasos": [
     "Calentamiento",
-    "18m ramp 50-75%",
+    "15m ramp 50-75%",
     "Bloque principal",
-    "2x",
-    "Intervalo Sweet Spot 15m 89-95%",
-    "Recuperación entre series 4m 45-75%",
-    "Intervalo Sweet Spot 15m 89-95%",
-    "Rodaje complementario 9m 57-75%",
+    "Rodaje principal de resistencia 245m 57-75%",
     "Vuelta a la calma",
     "10m ramp 56-45%"
    ]
@@ -2688,30 +2686,30 @@
    "fecha": "2026-12-27",
    "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 5400,
+   "segundos": 8100,
    "if": 0.65,
-   "tss": 63,
+   "tss": 94,
    "bloques": [
     {
-     "segundos": 660,
+     "segundos": 900,
      "zona": 2
     },
     {
-     "segundos": 4320,
+     "segundos": 6600,
      "zona": 2
     },
     {
-     "segundos": 420,
+     "segundos": 600,
      "zona": 1
     }
    ],
    "pasos": [
     "Calentamiento",
-    "11m ramp 50-75%",
+    "15m ramp 50-75%",
     "Bloque principal",
-    "Rodaje aeróbico continuo 72m 57-75%",
+    "Rodaje aeróbico continuo 110m 57-75%",
     "Vuelta a la calma",
-    "7m ramp 56-45%"
+    "10m ramp 56-45%"
    ]
   },
   {
@@ -2774,30 +2772,30 @@
    "fecha": "2026-12-29",
    "hora": "09:30",
    "nombre": "[COM] Resistencia aeróbica complementaria",
-   "segundos": 6300,
+   "segundos": 7200,
    "if": 0.65,
-   "tss": 73,
+   "tss": 84,
    "bloques": [
     {
-     "segundos": 780,
+     "segundos": 840,
      "zona": 2
     },
     {
-     "segundos": 5040,
+     "segundos": 5760,
      "zona": 2
     },
     {
-     "segundos": 480,
+     "segundos": 600,
      "zona": 1
     }
    ],
    "pasos": [
     "Calentamiento",
-    "13m ramp 50-75%",
+    "14m ramp 50-75%",
     "Bloque principal",
-    "Rodaje aeróbico continuo 84m 57-75%",
+    "Rodaje aeróbico continuo 96m 57-75%",
     "Vuelta a la calma",
-    "8m ramp 56-45%"
+    "10m ramp 56-45%"
    ]
   },
   {
@@ -2830,16 +2828,24 @@
    "fecha": "2026-12-31",
    "hora": "10:00",
    "nombre": "[CLAVE] Salida larga Z2",
-   "segundos": 16200,
-   "if": 0.65,
-   "tss": 192,
+   "segundos": 17100,
+   "if": 0.67,
+   "tss": 213,
    "bloques": [
     {
      "segundos": 900,
      "zona": 2
     },
     {
-     "segundos": 14700,
+     "segundos": 9360,
+     "zona": 2
+    },
+    {
+     "segundos": 1200,
+     "zona": 3
+    },
+    {
+     "segundos": 5040,
      "zona": 2
     },
     {
@@ -2851,7 +2857,9 @@
     "Calentamiento",
     "15m ramp 50-75%",
     "Bloque principal",
-    "Rodaje principal de resistencia 245m 57-75%",
+    "Rodaje de resistencia previo 156m 57-75%",
+    "Esfuerzo en Paso con fatiga 20m 76-88%",
+    "Rodaje final 84m 57-75%",
     "Vuelta a la calma",
     "10m ramp 56-45%"
    ]
@@ -2860,30 +2868,30 @@
    "fecha": "2027-01-01",
    "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 3600,
+   "segundos": 7200,
    "if": 0.65,
-   "tss": 42,
+   "tss": 84,
    "bloques": [
     {
-     "segundos": 480,
+     "segundos": 840,
      "zona": 2
     },
     {
-     "segundos": 2820,
+     "segundos": 5760,
      "zona": 2
     },
     {
-     "segundos": 300,
+     "segundos": 600,
      "zona": 1
     }
    ],
    "pasos": [
     "Calentamiento",
-    "8m ramp 50-75%",
+    "14m ramp 50-75%",
     "Bloque principal",
-    "Rodaje aeróbico continuo 47m 57-75%",
+    "Rodaje aeróbico continuo 96m 57-75%",
     "Vuelta a la calma",
-    "5m ramp 56-45%"
+    "10m ramp 56-45%"
    ]
   },
   {
@@ -2891,35 +2899,35 @@
    "hora": "10:00",
    "nombre": "[CLAVE] Sweet Spot progresivo",
    "segundos": 6300,
-   "if": 0.81,
-   "tss": 115,
+   "if": 0.79,
+   "tss": 110,
    "bloques": [
     {
      "segundos": 1080,
      "zona": 2
     },
     {
-     "segundos": 1080,
+     "segundos": 900,
      "zona": 4
     },
     {
      "segundos": 240,
      "zona": 2
-    },
-    {
-     "segundos": 1080,
-     "zona": 4
-    },
-    {
-     "segundos": 240,
-     "zona": 2
-    },
-    {
-     "segundos": 1080,
-     "zona": 4
     },
     {
      "segundos": 900,
+     "zona": 4
+    },
+    {
+     "segundos": 240,
+     "zona": 2
+    },
+    {
+     "segundos": 900,
+     "zona": 4
+    },
+    {
+     "segundos": 1440,
      "zona": 2
     },
     {
@@ -2932,10 +2940,10 @@
     "18m ramp 50-75%",
     "Bloque principal",
     "2x",
-    "Intervalo Sweet Spot 18m 89-95%",
+    "Intervalo Sweet Spot 15m 89-95%",
     "Recuperación entre series 4m 45-75%",
-    "Intervalo Sweet Spot 18m 89-95%",
-    "Rodaje complementario 15m 57-75%",
+    "Intervalo Sweet Spot 15m 89-95%",
+    "Rodaje complementario 24m 57-75%",
     "Vuelta a la calma",
     "10m ramp 56-45%"
    ]
@@ -2944,39 +2952,39 @@
    "fecha": "2027-01-04",
    "hora": "10:30",
    "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 3600,
+   "segundos": 5400,
    "if": 0.65,
-   "tss": 42,
+   "tss": 63,
    "bloques": [
     {
-     "segundos": 480,
+     "segundos": 660,
      "zona": 2
     },
     {
-     "segundos": 2820,
+     "segundos": 4320,
      "zona": 2
     },
     {
-     "segundos": 300,
+     "segundos": 420,
      "zona": 1
     }
    ],
    "pasos": [
     "Calentamiento",
-    "8m ramp 50-75%",
+    "11m ramp 50-75%",
     "Bloque principal",
-    "Rodaje aeróbico continuo 47m 57-75%",
+    "Rodaje aeróbico continuo 72m 57-75%",
     "Vuelta a la calma",
-    "5m ramp 56-45%"
+    "7m ramp 56-45%"
    ]
   },
   {
    "fecha": "2027-01-05",
    "hora": "10:00",
    "nombre": "[CLAVE] Test de FTP 20 min",
-   "segundos": 4500,
-   "if": 0.62,
-   "tss": 48,
+   "segundos": 5400,
+   "if": 0.61,
+   "tss": 55,
    "bloques": [
     {
      "segundos": 1200,
@@ -2991,7 +2999,7 @@
      "zona": 1
     },
     {
-     "segundos": 1140,
+     "segundos": 2040,
      "zona": 1
     }
    ],
@@ -3003,23 +3011,23 @@
     "Recuperación 10m 45-56%",
     "Test 20m freeride",
     "Vuelta a la calma",
-    "19m ramp 56-45%"
+    "34m ramp 56-45%"
    ]
   },
   {
    "fecha": "2027-01-07",
    "hora": "09:30",
    "nombre": "[CLAVE] Fondo suave de descarga",
-   "segundos": 9900,
+   "segundos": 10800,
    "if": 0.65,
-   "tss": 116,
+   "tss": 127,
    "bloques": [
     {
      "segundos": 900,
      "zona": 2
     },
     {
-     "segundos": 8400,
+     "segundos": 9300,
      "zona": 2
     },
     {
@@ -3031,7 +3039,7 @@
     "Calentamiento",
     "15m ramp 50-75%",
     "Bloque principal",
-    "Rodaje principal de resistencia 140m 57-75%",
+    "Rodaje principal de resistencia 155m 57-75%",
     "Vuelta a la calma",
     "10m ramp 56-45%"
    ]
@@ -3066,46 +3074,46 @@
    "fecha": "2027-01-09",
    "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 2700,
-   "if": 0.64,
-   "tss": 31,
+   "segundos": 5400,
+   "if": 0.65,
+   "tss": 63,
    "bloques": [
     {
-     "segundos": 480,
+     "segundos": 660,
      "zona": 2
     },
     {
-     "segundos": 1920,
+     "segundos": 4320,
      "zona": 2
     },
     {
-     "segundos": 300,
+     "segundos": 420,
      "zona": 1
     }
    ],
    "pasos": [
     "Calentamiento",
-    "8m ramp 50-75%",
+    "11m ramp 50-75%",
     "Bloque principal",
-    "Rodaje aeróbico continuo 32m 57-75%",
+    "Rodaje aeróbico continuo 72m 57-75%",
     "Vuelta a la calma",
-    "5m ramp 56-45%"
+    "7m ramp 56-45%"
    ]
   },
   {
    "fecha": "2027-01-10",
    "hora": "10:30",
    "nombre": "[COM] Rodaje Z2 con activación Sweet Spot",
-   "segundos": 3600,
-   "if": 0.71,
-   "tss": 50,
+   "segundos": 5400,
+   "if": 0.69,
+   "tss": 71,
    "bloques": [
     {
      "segundos": 900,
      "zona": 2
     },
     {
-     "segundos": 720,
+     "segundos": 1800,
      "zona": 2
     },
     {
@@ -3121,7 +3129,7 @@
      "zona": 4
     },
     {
-     "segundos": 480,
+     "segundos": 1200,
      "zona": 2
     },
     {
@@ -3133,11 +3141,11 @@
     "Calentamiento",
     "15m ramp 50-75%",
     "Bloque principal",
-    "Rodaje aeróbico 12m 57-75%",
+    "Rodaje aeróbico 30m 57-75%",
     "Sweet Spot 5m 89-95%",
     "Recuperación 5m 57-75%",
     "Sweet Spot 5m 89-95%",
-    "Rodaje final 8m 57-75%",
+    "Rodaje final 20m 57-75%",
     "Vuelta a la calma",
     "10m ramp 56-45%"
    ]
@@ -3687,14 +3695,8 @@
    "if": null,
    "tipo": "fuerza",
    "nota": 0,
-   "emparejada": 1,
-   "act": {
-    "fecha": "2026-12-16",
-    "segundos": 4330,
-    "tss": 15,
-    "if": 0.35,
-    "nombre": "[SEC] Fuerza · Sesión A (base)"
-   }
+   "emparejada": 0,
+   "act": null
   },
   {
    "fecha": "2026-12-17",
@@ -3753,10 +3755,10 @@
   {
    "fecha": "2026-12-22",
    "hora": "10:00",
-   "nombre": "[CLAVE] Salida larga Z2",
-   "segundos": 15300,
-   "tss": 181,
-   "if": 0.65,
+   "nombre": "[CLAVE] Paso controlado (Z3)",
+   "segundos": 5400,
+   "tss": 75,
+   "if": 0.71,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
@@ -3789,10 +3791,10 @@
   {
    "fecha": "2026-12-26",
    "hora": "10:00",
-   "nombre": "[CLAVE] Sweet Spot progresivo",
-   "segundos": 5400,
-   "tss": 98,
-   "if": 0.81,
+   "nombre": "[CLAVE] Salida larga Z2",
+   "segundos": 16200,
+   "tss": 192,
+   "if": 0.65,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
@@ -3802,8 +3804,8 @@
    "fecha": "2026-12-27",
    "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 5400,
-   "tss": 63,
+   "segundos": 8100,
+   "tss": 94,
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
@@ -3838,8 +3840,8 @@
    "fecha": "2026-12-29",
    "hora": "09:30",
    "nombre": "[COM] Resistencia aeróbica complementaria",
-   "segundos": 6300,
-   "tss": 73,
+   "segundos": 7200,
+   "tss": 84,
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
@@ -3862,9 +3864,9 @@
    "fecha": "2026-12-31",
    "hora": "10:00",
    "nombre": "[CLAVE] Salida larga Z2",
-   "segundos": 16200,
-   "tss": 192,
-   "if": 0.65,
+   "segundos": 17100,
+   "tss": 213,
+   "if": 0.67,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
@@ -3874,8 +3876,8 @@
    "fecha": "2027-01-01",
    "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 3600,
-   "tss": 42,
+   "segundos": 7200,
+   "tss": 84,
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
@@ -3887,8 +3889,8 @@
    "hora": "10:00",
    "nombre": "[CLAVE] Sweet Spot progresivo",
    "segundos": 6300,
-   "tss": 115,
-   "if": 0.81,
+   "tss": 110,
+   "if": 0.79,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
@@ -3898,8 +3900,8 @@
    "fecha": "2027-01-04",
    "hora": "10:30",
    "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 3600,
-   "tss": 42,
+   "segundos": 5400,
+   "tss": 63,
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
@@ -3910,9 +3912,9 @@
    "fecha": "2027-01-05",
    "hora": "10:00",
    "nombre": "[CLAVE] Test de FTP 20 min",
-   "segundos": 4500,
-   "tss": 48,
-   "if": 0.62,
+   "segundos": 5400,
+   "tss": 55,
+   "if": 0.61,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
@@ -3922,8 +3924,8 @@
    "fecha": "2027-01-07",
    "hora": "09:30",
    "nombre": "[CLAVE] Fondo suave de descarga",
-   "segundos": 9900,
-   "tss": 116,
+   "segundos": 10800,
+   "tss": 127,
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
@@ -3946,9 +3948,9 @@
    "fecha": "2027-01-09",
    "hora": "15:30",
    "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 2700,
-   "tss": 31,
-   "if": 0.64,
+   "segundos": 5400,
+   "tss": 63,
+   "if": 0.65,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
@@ -3958,9 +3960,9 @@
    "fecha": "2027-01-10",
    "hora": "10:30",
    "nombre": "[COM] Rodaje Z2 con activación Sweet Spot",
-   "segundos": 3600,
-   "tss": 50,
-   "if": 0.71,
+   "segundos": 5400,
+   "tss": 71,
+   "if": 0.69,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
