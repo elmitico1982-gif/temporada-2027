@@ -2338,63 +2338,130 @@
     0,
     0
    ]
+  },
+  {
+   "id": "i223944089",
+   "fecha": "2026-12-17",
+   "nombre": "[CLAVE] Sweet Spot progresivo",
+   "tipo": "bici",
+   "subtipo": null,
+   "segundos": 6190,
+   "km": 46.04,
+   "pot_media": 219,
+   "pot_norm": 239,
+   "fc_media": 143,
+   "desnivel": 924,
+   "if": 0.8,
+   "tss": 111,
+   "ef": 1.67,
+   "pw_hr": 11.1,
+   "tss_plan": 98,
+   "segundos_plan": 5400,
+   "sensaciones": 3,
+   "rpe": 7,
+   "ftp": 297,
+   "zonas_pot": [
+    1112,
+    1399,
+    1173,
+    1596,
+    901,
+    9,
+    0
+   ],
+   "zonas_fc": [
+    988,
+    2257,
+    364,
+    2581,
+    0
+   ],
+   "intervalos": [
+    {
+     "ini": 0,
+     "s": 1081,
+     "w": 222,
+     "np": 221,
+     "fc": 134,
+     "if": 0.74,
+     "dec": 5.5
+    },
+    {
+     "ini": 1082,
+     "s": 900,
+     "w": 274,
+     "np": 276,
+     "fc": 160,
+     "if": 0.92,
+     "dec": 6.1
+    },
+    {
+     "ini": 1982,
+     "s": 537,
+     "w": 155,
+     "np": 167,
+     "fc": 129,
+     "if": 0.52,
+     "dec": -12.4
+    },
+    {
+     "ini": 2519,
+     "s": 900,
+     "w": 278,
+     "np": 278,
+     "fc": 161,
+     "if": 0.93,
+     "dec": 5.9
+    },
+    {
+     "ini": 3419,
+     "s": 441,
+     "w": 125,
+     "np": 141,
+     "fc": 121,
+     "if": 0.42,
+     "dec": -12.0
+    },
+    {
+     "ini": 3860,
+     "s": 901,
+     "w": 276,
+     "np": 276,
+     "fc": 160,
+     "if": 0.92,
+     "dec": 5.9
+    },
+    {
+     "ini": 4761,
+     "s": 540,
+     "w": 170,
+     "np": 186,
+     "fc": 132,
+     "if": 0.57,
+     "dec": 30.1
+    },
+    {
+     "ini": 5302,
+     "s": 600,
+     "w": 159,
+     "np": 172,
+     "fc": 125,
+     "if": 0.53,
+     "dec": 7.5
+    },
+    {
+     "ini": 5902,
+     "s": 291,
+     "w": 144,
+     "np": 151,
+     "fc": 119,
+     "if": 0.48,
+     "dec": 3.2
+    }
+   ]
   }
  ],
  "planificadas": [
-  {
-   "fecha": "2026-12-17",
-   "hora": "10:00",
-   "nombre": "[CLAVE] Sweet Spot progresivo",
-   "segundos": 5400,
-   "if": 0.81,
-   "tss": 98,
-   "bloques": [
-    {
-     "segundos": 1080,
-     "zona": 2
-    },
-    {
-     "segundos": 900,
-     "zona": 4
-    },
-    {
-     "segundos": 240,
-     "zona": 2
-    },
-    {
-     "segundos": 900,
-     "zona": 4
-    },
-    {
-     "segundos": 240,
-     "zona": 2
-    },
-    {
-     "segundos": 900,
-     "zona": 4
-    },
-    {
-     "segundos": 540,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "18m ramp 50-75%",
-    "Bloque principal",
-    "2x",
-    "Intervalo Sweet Spot 15m 89-95%",
-    "Recuperación entre series 4m 45-75%",
-    "Intervalo Sweet Spot 15m 89-95%",
-    "Rodaje complementario 9m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
   {
    "fecha": "2026-12-18",
    "hora": "09:30",
@@ -3638,8 +3705,14 @@
    "if": 0.81,
    "tipo": "bici",
    "nota": 0,
-   "emparejada": 0,
-   "act": null
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-17",
+    "segundos": 6190,
+    "tss": 111,
+    "if": 0.8,
+    "nombre": "[CLAVE] Sweet Spot progresivo"
+   }
   },
   {
    "fecha": "2026-12-18",
