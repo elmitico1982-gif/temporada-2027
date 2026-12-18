@@ -1,0 +1,39 @@
+/* AFF · aff-progresion.css (v155) — panel «Progresión» en Temporada › Forma (aff-progresion.js). Acotado a #p3 #pgRoot; después de aff-temporada.css.
+   Estado = flecha + texto + color (el color no es lo único que informa). Zonas táctiles ≥ 44 px. */
+#p3 #pgRoot{margin-top:12px}
+#p3 #pgRoot .pg{padding-bottom:6px}
+#p3 #pgRoot .pg-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+#p3 #pgRoot .pg-h h2{margin:0}
+#p3 #pgRoot .pg-h .note{margin:4px 0 0}
+#p3 #pgRoot .pg-v{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.86rem;background:var(--soft,#F3F1F8);white-space:nowrap}
+#p3 #pgRoot .pg-v.pg-mejora{background:#DDF1E8;color:#17604A}
+#p3 #pgRoot .pg-v.pg-estable{background:#EDEBF2;color:#44444F}
+#p3 #pgRoot .pg-v.pg-retroceso{background:#F8DDD9;color:#8E2A22}
+#p3 #pgRoot .pg-v.pg-nd{background:#EDEBF2;color:#6A6A76}
+#p3 #pgRoot .pg-top{margin:12px 0 4px;font-size:.92rem;line-height:1.4}
+#p3 #pgRoot .pg-rows{margin-top:6px}
+#p3 #pgRoot .pg-r{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;padding:10px 0;border-top:1px solid var(--bar,#E4E1EC)}
+#p3 #pgRoot .pg-l{min-width:0;flex:1 1 auto}
+#p3 #pgRoot .pg-l b{display:block;font-size:.92rem;font-weight:600}
+#p3 #pgRoot .pg-l small{display:block;margin-top:2px;font-size:.76rem;line-height:1.35;color:var(--mute,#6A6A76);overflow-wrap:anywhere}
+#p3 #pgRoot .pg-rt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
+#p3 #pgRoot .pg-dv{font:600 .92rem 'Space Mono',ui-monospace,monospace;white-space:nowrap}
+#p3 #pgRoot .pg-st{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:600;white-space:nowrap}
+#p3 #pgRoot .pg-st i{font-style:normal;font-size:.7rem}
+#p3 #pgRoot .pg-st.pg-mejora,#p3 #pgRoot .pg-st.pg-sube{color:#17604A}
+#p3 #pgRoot .pg-st.pg-retroceso,#p3 #pgRoot .pg-st.pg-baja{color:#8E2A22}
+#p3 #pgRoot .pg-st.pg-estable{color:#44444F}
+#p3 #pgRoot .pg-st.pg-nd{color:#6A6A76}
+#p3 #pgRoot .pg-r.pg-ctx{opacity:.92}
+#p3 #pgRoot .pg-det{border-top:1px solid var(--bar,#E4E1EC);padding:0}
+#p3 #pgRoot .pg-det>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;list-style:none;font-weight:600;font-size:.9rem}
+#p3 #pgRoot .pg-det>summary::-webkit-details-marker{display:none}
+#p3 #pgRoot .pg-det>summary::after{content:"›";font-size:1.4rem;color:var(--mute,#6A6A76);transition:transform .2s}
+#p3 #pgRoot .pg-det[open]>summary::after{transform:rotate(90deg)}
+#p3 #pgRoot .pg-tw{overflow-x:auto}
+#p3 #pgRoot .pg-tw table{width:100%;border-collapse:collapse;font-size:.8rem}
+#p3 #pgRoot .pg-tw th,#p3 #pgRoot .pg-tw td{padding:6px 4px;text-align:left;white-space:nowrap}
+#p3 #pgRoot .pg-tw th.n,#p3 #pgRoot .pg-tw td.n{text-align:right}
+#p3 #pgRoot .pg-tw tr.pg-old{opacity:.7}
+#p3 #pgRoot .pg-tw small{color:var(--mute,#6A6A76)}
+#p3 #pgRoot .pg-n{padding-left:18px;margin:8px 0}
