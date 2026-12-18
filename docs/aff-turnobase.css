@@ -1,0 +1,40 @@
+/* AFF · aff-turnobase.css (v157) — «Bases por turno» (Bienestar › Por turno, #tbBase) y «Respuesta individual» (Rendimiento, #tbResp) de aff-turnobase.js.
+   Acotado a #bien #tbBase y #rend #tbResp. Estado = símbolo + texto + color (el color no es lo único que informa). Zonas táctiles ≥ 44 px. */
+#bien #tbBase,#rend #tbResp{--tb-ok:#17604A;--tb-w:#8E2A22;--tb-am:#7A5A12}
+#bien #tbBase{margin-top:12px}
+#bien #tbBase .bw-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#bien #tbBase .tb-tb{margin-top:10px}
+#bien #tbBase .tb-tb tr.tb-ref td{border-top:0;font-weight:600}
+#bien #tbBase .tb-tb td.tb-rel{font-weight:700}
+#bien #tbBase .tb-tb td.tb-rw small{color:var(--tb-w);font-weight:600}
+#bien #tbBase .tb-tb td.tb-rg small{color:var(--tb-ok);font-weight:600}
+#bien #tbBase .tb-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E4E1EC)}
+#bien #tbBase .tb-sec>b{display:block;font-size:.92rem;margin-bottom:6px}
+#bien #tbBase .tb-hoy,#bien #tbBase .tb-k,#rend #tbResp .tb-k{margin:6px 0;font-size:.88rem;line-height:1.4}
+#bien #tbBase .tb-dif{color:var(--tb-am);font-weight:600}
+#bien #tbBase .tb-ul{list-style:none;margin:6px 0;padding:0}
+#bien #tbBase .tb-ul li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;min-height:36px;padding:6px 0;border-top:1px solid var(--line,#E4E1EC);font-size:.82rem}
+#bien #tbBase .tb-ul li:first-child{border-top:0}
+#bien #tbBase .tb-ul li span{color:var(--mute,#6A6A76)}
+#bien #tbBase .tb-ul li b{white-space:nowrap;font-weight:600}
+#bien #tbBase .tb-n,#rend #tbResp .tb-n{padding-left:18px;margin:8px 0}
+#bien #tbBase .tb-det,#rend #tbResp .tb-det{border-top:1px solid var(--line,#E4E1EC);margin-top:10px}
+#bien #tbBase .tb-det>summary,#rend #tbResp .tb-det>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;list-style:none;font-weight:600;font-size:.9rem}
+#bien #tbBase .tb-det>summary::-webkit-details-marker,#rend #tbResp .tb-det>summary::-webkit-details-marker{display:none}
+#bien #tbBase .tb-det>summary::after,#rend #tbResp .tb-det>summary::after{content:"›";font-size:1.4rem;color:var(--mute,#6A6A76);transition:transform .2s}
+#bien #tbBase .tb-det[open]>summary::after,#rend #tbResp .tb-det[open]>summary::after{transform:rotate(90deg)}
+#bien #tbBase .tb-pie,#rend #tbResp .tb-pie{margin-top:8px}
+#rend #tbResp{margin-top:14px}
+#rend #tbResp .tbr-h h2{margin:0 0 2px}
+#rend #tbResp .tbr-h .note{margin:0 0 8px}
+#rend #tbResp .tbr-tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#rend #tbResp .tbr-tb{width:100%;border-collapse:collapse;font-size:.84rem}
+#rend #tbResp .tbr-tb th{font:500 .6rem 'Space Mono',ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--mute,#6A6A76);text-align:right;padding:0 4px 8px;white-space:nowrap}
+#rend #tbResp .tbr-tb th:first-child{text-align:left}
+#rend #tbResp .tbr-tb td{padding:10px 4px;border-top:1px solid var(--line,#E4E1EC);text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
+#rend #tbResp .tbr-tb td:first-child{text-align:left;width:38%}
+#rend #tbResp .tbr-tb td b{display:block;font-size:.84rem;font-weight:600}
+#rend #tbResp .tbr-tb td small{display:block;margin-top:2px;font-size:.68rem;line-height:1.3;color:var(--mute,#6A6A76);font-weight:400}
+#rend #tbResp .tbr-tb td.tb-na{color:var(--mute,#6A6A76)}
+#rend #tbResp .tbr-tb td.tb-slow{color:var(--tb-am);font-weight:600}
+#rend #tbResp .tbr-tb tr.tb-ctl td{background:var(--soft,#F3F1F8)}
