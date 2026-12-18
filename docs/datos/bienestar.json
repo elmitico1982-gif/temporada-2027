@@ -358,12 +358,12 @@
   },
   {
    "fecha": "2026-12-18",
-   "hrv": null,
+   "hrv": 52.0,
    "fc_reposo": 47,
-   "sueno_h": null,
-   "peso": null,
+   "sueno_h": 6.3,
+   "peso": 69.3,
    "pasos": null,
-   "fatiga": null
+   "fatiga": 1
   }
  ]
 }
