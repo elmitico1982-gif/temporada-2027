@@ -1,9 +1,9 @@
 {
  "tipo": "temporada",
  "version": 1,
- "actualizado": "2026-12-18",
+ "actualizado": "2026-12-19",
  "desde": "2026-11-09",
- "hasta": "2026-12-18",
+ "hasta": "2026-12-19",
  "ctl_atl": [
   {
    "fecha": "2026-11-09",
@@ -204,6 +204,11 @@
    "fecha": "2026-12-18",
    "ctl": 94.9,
    "atl": 87.4
+  },
+  {
+   "fecha": "2026-12-19",
+   "ctl": 94.6,
+   "atl": 86.9
   }
  ],
  "actividades": [
