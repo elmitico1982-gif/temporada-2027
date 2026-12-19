@@ -2,7 +2,7 @@
  "tipo": "progresion",
  "version": 1,
  "actualizado": "2026-12-19",
- "generado": "2026-12-19T08:01:14+01:00",
+ "generado": "2026-12-19T08:35:24+01:00",
  "inicio_temporada": "2026-11-09",
  "reciente45": {
   "desde": "2026-11-04",
@@ -415,7 +415,7 @@
   },
   {
    "fecha": "2026-12-19",
-   "valor": 271.0
+   "valor": 270.8
   }
  ],
  "z2_previo": {
