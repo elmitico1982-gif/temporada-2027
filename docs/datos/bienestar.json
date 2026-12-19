@@ -368,10 +368,10 @@
   {
    "fecha": "2026-12-19",
    "hrv": 56.0,
-   "fc_reposo": 42,
+   "fc_reposo": 48,
    "sueno_h": 8.2,
    "peso": 69.3,
-   "pasos": 69,
+   "pasos": 509,
    "fatiga": 1
   }
  ]
