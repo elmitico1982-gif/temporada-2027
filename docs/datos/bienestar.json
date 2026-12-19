@@ -364,6 +364,15 @@
    "peso": 69.3,
    "pasos": 18016,
    "fatiga": 1
+  },
+  {
+   "fecha": "2026-12-19",
+   "hrv": null,
+   "fc_reposo": 48,
+   "sueno_h": null,
+   "peso": null,
+   "pasos": 69,
+   "fatiga": null
   }
  ]
 }
