@@ -2495,21 +2495,21 @@
  ],
  "planificadas": [
   {
-   "id": "171486019",
+   "id": "167709835",
    "external_id": null,
    "fecha": "2026-12-21",
-   "hora": "10:00",
-   "nombre": "[CLAVE] Salida larga Z2",
-   "segundos": 16200,
+   "hora": "09:30",
+   "nombre": "[SEC] Resistencia aeróbica",
+   "segundos": 9000,
    "if": 0.65,
-   "tss": 192,
+   "tss": 106,
    "bloques": [
     {
      "segundos": 900,
      "zona": 2
     },
     {
-     "segundos": 14700,
+     "segundos": 7500,
      "zona": 2
     },
     {
@@ -2521,7 +2521,7 @@
     "Calentamiento",
     "15m ramp 50-75%",
     "Bloque principal",
-    "Rodaje principal de resistencia 245m 57-75%",
+    "Rodaje aeróbico continuo 125m 57-75%",
     "Vuelta a la calma",
     "10m ramp 56-45%"
    ]
@@ -2555,21 +2555,21 @@
    ]
   },
   {
-   "id": "167709835",
+   "id": "171486019",
    "external_id": null,
    "fecha": "2026-12-23",
-   "hora": "09:30",
-   "nombre": "[SEC] Resistencia aeróbica",
-   "segundos": 9000,
+   "hora": "10:00",
+   "nombre": "[CLAVE] Salida larga Z2",
+   "segundos": 16200,
    "if": 0.65,
-   "tss": 106,
+   "tss": 192,
    "bloques": [
     {
      "segundos": 900,
      "zona": 2
     },
     {
-     "segundos": 7500,
+     "segundos": 14700,
      "zona": 2
     },
     {
@@ -2581,15 +2581,75 @@
     "Calentamiento",
     "15m ramp 50-75%",
     "Bloque principal",
-    "Rodaje aeróbico continuo 125m 57-75%",
+    "Rodaje principal de resistencia 245m 57-75%",
     "Vuelta a la calma",
     "10m ramp 56-45%"
    ]
   },
   {
-   "id": "167710007",
+   "id": "167709838",
    "external_id": null,
    "fecha": "2026-12-24",
+   "hora": "15:30",
+   "nombre": "[COM] Resistencia aeróbica",
+   "segundos": 8100,
+   "if": 0.65,
+   "tss": 94,
+   "bloques": [
+    {
+     "segundos": 900,
+     "zona": 2
+    },
+    {
+     "segundos": 6600,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "Calentamiento",
+    "15m ramp 50-75%",
+    "Bloque principal",
+    "Rodaje aeróbico continuo 110m 57-75%",
+    "Vuelta a la calma",
+    "10m ramp 56-45%"
+   ]
+  },
+  {
+   "id": "167709783",
+   "external_id": null,
+   "fecha": "2026-12-26",
+   "hora": "09:00",
+   "nombre": "[SEC] Fuerza · Sesión B (base)",
+   "segundos": 3600,
+   "if": null,
+   "tss": null,
+   "bloques": [],
+   "pasos": [
+    "Fuerza · Sesión B (base) · texto libre (no es un Workout de potencia)",
+    "Movilidad y activación · 9 min",
+    "Movilidad dinámica y activación general, sin fatigar.",
+    "Fuerza principal · 35 min",
+    "Sesión B (base): 3 series por ejercicio a RIR 3. Prescripción calculada con tu registro de fuerza; las cargas con ≈ son estimaciones.",
+    "Sentadilla búlgara · 3 × 10–12 · 24 kg por pierna · RIR 3 — última: 3×10 @ 24 kg (RIR 3). Repite la carga y busca superar 10 reps.",
+    "Hip thrust · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
+    "Curl femoral · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
+    "Gemelo sentado (sóleo) · 3 × 12–15 · ≈62,5 kg · RIR 3 — última: 3×10 @ 70 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión.",
+    "Remo en máquina · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps (provisional: se recalcula al anotar la sesión anterior).",
+    "Face pulls · 3 × 12–15 · ≈13 kg · RIR 3 — última: 3×10 @ 15 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión (provisional: se recalcula al anotar la sesión anterior).",
+    "Estabilidad del tronco · 10 min",
+    "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
+    "Vuelta a la calma · 6 min",
+    "Movilidad ligera y recuperación."
+   ]
+  },
+  {
+   "id": "167710007",
+   "external_id": null,
+   "fecha": "2026-12-27",
    "hora": "10:00",
    "nombre": "[CLAVE] Paso controlado (Z3)",
    "segundos": 5400,
@@ -2638,66 +2698,6 @@
     "Recuperación entre series 4m 45-75%",
     "Intervalo en Paso 10m 76-88%",
     "Rodaje complementario 24m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
-  {
-   "id": "167709783",
-   "external_id": null,
-   "fecha": "2026-12-26",
-   "hora": "09:00",
-   "nombre": "[SEC] Fuerza · Sesión B (base)",
-   "segundos": 3600,
-   "if": null,
-   "tss": null,
-   "bloques": [],
-   "pasos": [
-    "Fuerza · Sesión B (base) · texto libre (no es un Workout de potencia)",
-    "Movilidad y activación · 9 min",
-    "Movilidad dinámica y activación general, sin fatigar.",
-    "Fuerza principal · 35 min",
-    "Sesión B (base): 3 series por ejercicio a RIR 3. Prescripción calculada con tu registro de fuerza; las cargas con ≈ son estimaciones.",
-    "Sentadilla búlgara · 3 × 10–12 · 24 kg por pierna · RIR 3 — última: 3×10 @ 24 kg (RIR 3). Repite la carga y busca superar 10 reps.",
-    "Hip thrust · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
-    "Curl femoral · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
-    "Gemelo sentado (sóleo) · 3 × 12–15 · ≈62,5 kg · RIR 3 — última: 3×10 @ 70 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión.",
-    "Remo en máquina · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps (provisional: se recalcula al anotar la sesión anterior).",
-    "Face pulls · 3 × 12–15 · ≈13 kg · RIR 3 — última: 3×10 @ 15 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión (provisional: se recalcula al anotar la sesión anterior).",
-    "Estabilidad del tronco · 10 min",
-    "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
-    "Vuelta a la calma · 6 min",
-    "Movilidad ligera y recuperación."
-   ]
-  },
-  {
-   "id": "167709838",
-   "external_id": null,
-   "fecha": "2026-12-27",
-   "hora": "15:30",
-   "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 8100,
-   "if": 0.65,
-   "tss": 94,
-   "bloques": [
-    {
-     "segundos": 900,
-     "zona": 2
-    },
-    {
-     "segundos": 6600,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "15m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje aeróbico continuo 110m 57-75%",
     "Vuelta a la calma",
     "10m ramp 56-45%"
    ]
@@ -3823,13 +3823,13 @@
    }
   },
   {
-   "id": "171486019",
+   "id": "167709835",
    "external_id": null,
    "fecha": "2026-12-21",
-   "hora": "10:00",
-   "nombre": "[CLAVE] Salida larga Z2",
-   "segundos": 16200,
-   "tss": 192,
+   "hora": "09:30",
+   "nombre": "[SEC] Resistencia aeróbica",
+   "segundos": 9000,
+   "tss": 106,
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
@@ -3851,13 +3851,13 @@
    "act": null
   },
   {
-   "id": "167709835",
+   "id": "171486019",
    "external_id": null,
    "fecha": "2026-12-23",
-   "hora": "09:30",
-   "nombre": "[SEC] Resistencia aeróbica",
-   "segundos": 9000,
-   "tss": 106,
+   "hora": "10:00",
+   "nombre": "[CLAVE] Salida larga Z2",
+   "segundos": 16200,
+   "tss": 192,
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
@@ -3865,14 +3865,14 @@
    "act": null
   },
   {
-   "id": "167710007",
+   "id": "167709838",
    "external_id": null,
    "fecha": "2026-12-24",
-   "hora": "10:00",
-   "nombre": "[CLAVE] Paso controlado (Z3)",
-   "segundos": 5400,
-   "tss": 75,
-   "if": 0.71,
+   "hora": "15:30",
+   "nombre": "[COM] Resistencia aeróbica",
+   "segundos": 8100,
+   "tss": 94,
+   "if": 0.65,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
@@ -3893,14 +3893,14 @@
    "act": null
   },
   {
-   "id": "167709838",
+   "id": "167710007",
    "external_id": null,
    "fecha": "2026-12-27",
-   "hora": "15:30",
-   "nombre": "[COM] Resistencia aeróbica",
-   "segundos": 8100,
-   "tss": 94,
-   "if": 0.65,
+   "hora": "10:00",
+   "nombre": "[CLAVE] Paso controlado (Z3)",
+   "segundos": 5400,
+   "tss": 75,
+   "if": 0.71,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
