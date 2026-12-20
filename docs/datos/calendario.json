@@ -2495,9 +2495,41 @@
  ],
  "planificadas": [
   {
-   "id": "167709474",
+   "id": "171486019",
    "external_id": null,
    "fecha": "2026-12-21",
+   "hora": "10:00",
+   "nombre": "[CLAVE] Salida larga Z2",
+   "segundos": 16200,
+   "if": 0.65,
+   "tss": 192,
+   "bloques": [
+    {
+     "segundos": 900,
+     "zona": 2
+    },
+    {
+     "segundos": 14700,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "Calentamiento",
+    "15m ramp 50-75%",
+    "Bloque principal",
+    "Rodaje principal de resistencia 245m 57-75%",
+    "Vuelta a la calma",
+    "10m ramp 56-45%"
+   ]
+  },
+  {
+   "id": "167709474",
+   "external_id": null,
+   "fecha": "2026-12-22",
    "hora": "15:00",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "segundos": 3600,
@@ -2523,9 +2555,41 @@
    ]
   },
   {
+   "id": "167709835",
+   "external_id": null,
+   "fecha": "2026-12-23",
+   "hora": "09:30",
+   "nombre": "[SEC] Resistencia aeróbica",
+   "segundos": 9000,
+   "if": 0.65,
+   "tss": 106,
+   "bloques": [
+    {
+     "segundos": 900,
+     "zona": 2
+    },
+    {
+     "segundos": 7500,
+     "zona": 2
+    },
+    {
+     "segundos": 600,
+     "zona": 1
+    }
+   ],
+   "pasos": [
+    "Calentamiento",
+    "15m ramp 50-75%",
+    "Bloque principal",
+    "Rodaje aeróbico continuo 125m 57-75%",
+    "Vuelta a la calma",
+    "10m ramp 56-45%"
+   ]
+  },
+  {
    "id": "167710007",
    "external_id": null,
-   "fecha": "2026-12-22",
+   "fecha": "2026-12-24",
    "hora": "10:00",
    "nombre": "[CLAVE] Paso controlado (Z3)",
    "segundos": 5400,
@@ -2581,7 +2645,7 @@
   {
    "id": "167709783",
    "external_id": null,
-   "fecha": "2026-12-23",
+   "fecha": "2026-12-26",
    "hora": "09:00",
    "nombre": "[SEC] Fuerza · Sesión B (base)",
    "segundos": 3600,
@@ -2604,70 +2668,6 @@
     "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
     "Vuelta a la calma · 6 min",
     "Movilidad ligera y recuperación."
-   ]
-  },
-  {
-   "id": "167709835",
-   "external_id": null,
-   "fecha": "2026-12-24",
-   "hora": "09:30",
-   "nombre": "[SEC] Resistencia aeróbica",
-   "segundos": 9000,
-   "if": 0.65,
-   "tss": 106,
-   "bloques": [
-    {
-     "segundos": 900,
-     "zona": 2
-    },
-    {
-     "segundos": 7500,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "15m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje aeróbico continuo 125m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
-  {
-   "id": "167709662",
-   "external_id": null,
-   "fecha": "2026-12-26",
-   "hora": "10:00",
-   "nombre": "[CLAVE] Salida larga Z2",
-   "segundos": 16200,
-   "if": 0.65,
-   "tss": 192,
-   "bloques": [
-    {
-     "segundos": 900,
-     "zona": 2
-    },
-    {
-     "segundos": 14700,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "15m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje principal de resistencia 245m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
    ]
   },
   {
@@ -3823,9 +3823,23 @@
    }
   },
   {
-   "id": "167709474",
+   "id": "171486019",
    "external_id": null,
    "fecha": "2026-12-21",
+   "hora": "10:00",
+   "nombre": "[CLAVE] Salida larga Z2",
+   "segundos": 16200,
+   "tss": 192,
+   "if": 0.65,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 0,
+   "act": null
+  },
+  {
+   "id": "167709474",
+   "external_id": null,
+   "fecha": "2026-12-22",
    "hora": "15:00",
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "segundos": 3600,
@@ -3837,9 +3851,23 @@
    "act": null
   },
   {
+   "id": "167709835",
+   "external_id": null,
+   "fecha": "2026-12-23",
+   "hora": "09:30",
+   "nombre": "[SEC] Resistencia aeróbica",
+   "segundos": 9000,
+   "tss": 106,
+   "if": 0.65,
+   "tipo": "bici",
+   "nota": 0,
+   "emparejada": 0,
+   "act": null
+  },
+  {
    "id": "167710007",
    "external_id": null,
-   "fecha": "2026-12-22",
+   "fecha": "2026-12-24",
    "hora": "10:00",
    "nombre": "[CLAVE] Paso controlado (Z3)",
    "segundos": 5400,
@@ -3853,41 +3881,13 @@
   {
    "id": "167709783",
    "external_id": null,
-   "fecha": "2026-12-23",
+   "fecha": "2026-12-26",
    "hora": "09:00",
    "nombre": "[SEC] Fuerza · Sesión B (base)",
    "segundos": 3600,
    "tss": null,
    "if": null,
    "tipo": "fuerza",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "id": "167709835",
-   "external_id": null,
-   "fecha": "2026-12-24",
-   "hora": "09:30",
-   "nombre": "[SEC] Resistencia aeróbica",
-   "segundos": 9000,
-   "tss": 106,
-   "if": 0.65,
-   "tipo": "bici",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "id": "167709662",
-   "external_id": null,
-   "fecha": "2026-12-26",
-   "hora": "10:00",
-   "nombre": "[CLAVE] Salida larga Z2",
-   "segundos": 16200,
-   "tss": 192,
-   "if": 0.65,
-   "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
    "act": null
