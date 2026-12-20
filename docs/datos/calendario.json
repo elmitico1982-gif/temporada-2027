@@ -2495,38 +2495,6 @@
  ],
  "planificadas": [
   {
-   "id": "167705890",
-   "external_id": null,
-   "fecha": "2026-12-20",
-   "hora": "15:00",
-   "nombre": "[SEC] Resistencia aeróbica",
-   "segundos": 7200,
-   "if": 0.65,
-   "tss": 84,
-   "bloques": [
-    {
-     "segundos": 840,
-     "zona": 2
-    },
-    {
-     "segundos": 5760,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "14m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje aeróbico continuo 96m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
-  {
    "id": "167709474",
    "external_id": null,
    "fecha": "2026-12-21",
@@ -3853,20 +3821,6 @@
     "if": 0.57,
     "nombre": "[SEC] Fuerza · Sesión B (base)"
    }
-  },
-  {
-   "id": "167705890",
-   "external_id": null,
-   "fecha": "2026-12-20",
-   "hora": "15:00",
-   "nombre": "[SEC] Resistencia aeróbica",
-   "segundos": 7200,
-   "tss": 84,
-   "if": 0.65,
-   "tipo": "bici",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
   },
   {
    "id": "167709474",
