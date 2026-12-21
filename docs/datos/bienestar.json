@@ -378,19 +378,19 @@
    "fecha": "2026-12-20",
    "hrv": 47.0,
    "fc_reposo": 41,
-   "sueno_h": 6.9,
-   "peso": null,
+   "sueno_h": 6.8,
+   "peso": 69.2,
    "pasos": 11098,
-   "fatiga": null
+   "fatiga": 1
   },
   {
    "fecha": "2026-12-21",
    "hrv": null,
-   "fc_reposo": 48,
+   "fc_reposo": 45,
    "sueno_h": null,
-   "peso": null,
-   "pasos": 1982,
-   "fatiga": null
+   "peso": 69.2,
+   "pasos": 3801,
+   "fatiga": 1
   }
  ]
 }
