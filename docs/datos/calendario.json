@@ -2491,37 +2491,41 @@
     0,
     0
    ]
+  },
+  {
+   "id": "i225938152",
+   "fecha": "2026-12-21",
+   "nombre": "[SEC] Fuerza · Sesión A (base)",
+   "tipo": "fuerza",
+   "subtipo": null,
+   "segundos": 3496,
+   "km": null,
+   "pot_media": null,
+   "pot_norm": null,
+   "fc_media": 87,
+   "desnivel": null,
+   "if": 0.58,
+   "tss": 33,
+   "ef": null,
+   "pw_hr": null,
+   "tss_plan": null,
+   "segundos_plan": 3600,
+   "sensaciones": 3,
+   "rpe": 5,
+   "ftp": null,
+   "zonas_pot": null,
+   "zonas_fc": [
+    3497,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   }
  ],
  "planificadas": [
-  {
-   "id": "167709474",
-   "external_id": null,
-   "fecha": "2026-12-21",
-   "hora": "15:00",
-   "nombre": "[SEC] Fuerza · Sesión A (base)",
-   "segundos": 3600,
-   "if": null,
-   "tss": null,
-   "bloques": [],
-   "pasos": [
-    "Fuerza · Sesión A (base) · texto libre (no es un Workout de potencia)",
-    "Movilidad y activación · 9 min",
-    "Movilidad dinámica y activación general, sin fatigar.",
-    "Fuerza principal · 35 min",
-    "Sesión A (base): 3 series por ejercicio a RIR 3. Prescripción calculada con tu registro de fuerza; las cargas con ≈ son estimaciones.",
-    "Sentadilla · 3 × 8–10 · 47,5 kg · RIR 3 — última: 3×10 @ 45 kg (RIR 3). Completaste 10 reps con RIR 3: sube 2,5 kg.",
-    "Peso muerto rumano · 3 × 8–10 · 52,5 kg · RIR 3 — última: 3×10 @ 50 kg (RIR 3). Completaste 10 reps con RIR 3: sube 2,5 kg.",
-    "Gemelo de pie · 3 × 12–15 · ≈40 kg · RIR 3 — última: 3×10 @ 45 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión.",
-    "Press banca · 3 × 8–10 · 32,5 kg · RIR 3 — última: 3×10 @ 30 kg (RIR 3). Completaste 10 reps con RIR 3: sube 2,5 kg.",
-    "Remo en máquina · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
-    "Face pulls · 3 × 12–15 · ≈13 kg · RIR 3 — última: 3×10 @ 15 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión.",
-    "Estabilidad del tronco · 10 min",
-    "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
-    "Vuelta a la calma · 6 min",
-    "Movilidad ligera y recuperación."
-   ]
-  },
   {
    "id": "167709835",
    "external_id": null,
@@ -3833,8 +3837,14 @@
    "if": null,
    "tipo": "fuerza",
    "nota": 0,
-   "emparejada": 0,
-   "act": null
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-21",
+    "segundos": 3496,
+    "tss": 33,
+    "if": 0.58,
+    "nombre": "[SEC] Fuerza · Sesión A (base)"
+   }
   },
   {
    "id": "167709835",

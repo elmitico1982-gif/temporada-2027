@@ -217,8 +217,8 @@
   },
   {
    "fecha": "2026-12-21",
-   "ctl": 88.3,
-   "atl": 56.9
+   "ctl": 89.1,
+   "atl": 61.3
   }
  ],
  "actividades": [
@@ -472,6 +472,11 @@
    "fecha": "2026-12-18",
    "tipo": "fuerza",
    "segundos": 4367
+  },
+  {
+   "fecha": "2026-12-21",
+   "tipo": "fuerza",
+   "segundos": 3496
   }
  ]
 }
