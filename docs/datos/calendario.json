@@ -2495,9 +2495,37 @@
  ],
  "planificadas": [
   {
-   "id": "167709835",
+   "id": "167709474",
    "external_id": null,
    "fecha": "2026-12-21",
+   "hora": "15:00",
+   "nombre": "[SEC] Fuerza · Sesión A (base)",
+   "segundos": 3600,
+   "if": null,
+   "tss": null,
+   "bloques": [],
+   "pasos": [
+    "Fuerza · Sesión A (base) · texto libre (no es un Workout de potencia)",
+    "Movilidad y activación · 9 min",
+    "Movilidad dinámica y activación general, sin fatigar.",
+    "Fuerza principal · 35 min",
+    "Sesión A (base): 3 series por ejercicio a RIR 3. Prescripción calculada con tu registro de fuerza; las cargas con ≈ son estimaciones.",
+    "Sentadilla · 3 × 8–10 · 47,5 kg · RIR 3 — última: 3×10 @ 45 kg (RIR 3). Completaste 10 reps con RIR 3: sube 2,5 kg.",
+    "Peso muerto rumano · 3 × 8–10 · 52,5 kg · RIR 3 — última: 3×10 @ 50 kg (RIR 3). Completaste 10 reps con RIR 3: sube 2,5 kg.",
+    "Gemelo de pie · 3 × 12–15 · ≈40 kg · RIR 3 — última: 3×10 @ 45 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión.",
+    "Press banca · 3 × 8–10 · 32,5 kg · RIR 3 — última: 3×10 @ 30 kg (RIR 3). Completaste 10 reps con RIR 3: sube 2,5 kg.",
+    "Remo en máquina · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
+    "Face pulls · 3 × 12–15 · ≈13 kg · RIR 3 — última: 3×10 @ 15 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión.",
+    "Estabilidad del tronco · 10 min",
+    "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
+    "Vuelta a la calma · 6 min",
+    "Movilidad ligera y recuperación."
+   ]
+  },
+  {
+   "id": "167709835",
+   "external_id": null,
+   "fecha": "2026-12-23",
    "hora": "11:00",
    "nombre": "[SEC] Resistencia aeróbica",
    "segundos": 9000,
@@ -2527,37 +2555,9 @@
    ]
   },
   {
-   "id": "167709474",
-   "external_id": null,
-   "fecha": "2026-12-22",
-   "hora": "09:00",
-   "nombre": "[SEC] Fuerza · Sesión A (base)",
-   "segundos": 3600,
-   "if": null,
-   "tss": null,
-   "bloques": [],
-   "pasos": [
-    "Fuerza · Sesión A (base) · texto libre (no es un Workout de potencia)",
-    "Movilidad y activación · 9 min",
-    "Movilidad dinámica y activación general, sin fatigar.",
-    "Fuerza principal · 35 min",
-    "Sesión A (base): 3 series por ejercicio a RIR 3. Prescripción calculada con tu registro de fuerza; las cargas con ≈ son estimaciones.",
-    "Sentadilla · 3 × 8–10 · 47,5 kg · RIR 3 — última: 3×10 @ 45 kg (RIR 3). Completaste 10 reps con RIR 3: sube 2,5 kg.",
-    "Peso muerto rumano · 3 × 8–10 · 52,5 kg · RIR 3 — última: 3×10 @ 50 kg (RIR 3). Completaste 10 reps con RIR 3: sube 2,5 kg.",
-    "Gemelo de pie · 3 × 12–15 · ≈40 kg · RIR 3 — última: 3×10 @ 45 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión.",
-    "Press banca · 3 × 8–10 · 32,5 kg · RIR 3 — última: 3×10 @ 30 kg (RIR 3). Completaste 10 reps con RIR 3: sube 2,5 kg.",
-    "Remo en máquina · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
-    "Face pulls · 3 × 12–15 · ≈13 kg · RIR 3 — última: 3×10 @ 15 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión.",
-    "Estabilidad del tronco · 10 min",
-    "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
-    "Vuelta a la calma · 6 min",
-    "Movilidad ligera y recuperación."
-   ]
-  },
-  {
    "id": "171486019",
    "external_id": null,
-   "fecha": "2026-12-23",
+   "fecha": "2026-12-24",
    "hora": "10:00",
    "nombre": "[CLAVE] Salida larga Z2",
    "segundos": 16200,
@@ -2589,7 +2589,7 @@
   {
    "id": "167709838",
    "external_id": null,
-   "fecha": "2026-12-24",
+   "fecha": "2026-12-25",
    "hora": "09:30",
    "nombre": "[COM] Resistencia aeróbica",
    "segundos": 8100,
@@ -3823,9 +3823,23 @@
    }
   },
   {
-   "id": "167709835",
+   "id": "167709474",
    "external_id": null,
    "fecha": "2026-12-21",
+   "hora": "15:00",
+   "nombre": "[SEC] Fuerza · Sesión A (base)",
+   "segundos": 3600,
+   "tss": null,
+   "if": null,
+   "tipo": "fuerza",
+   "nota": 0,
+   "emparejada": 0,
+   "act": null
+  },
+  {
+   "id": "167709835",
+   "external_id": null,
+   "fecha": "2026-12-23",
    "hora": "11:00",
    "nombre": "[SEC] Resistencia aeróbica",
    "segundos": 9000,
@@ -3837,23 +3851,9 @@
    "act": null
   },
   {
-   "id": "167709474",
-   "external_id": null,
-   "fecha": "2026-12-22",
-   "hora": "09:00",
-   "nombre": "[SEC] Fuerza · Sesión A (base)",
-   "segundos": 3600,
-   "tss": null,
-   "if": null,
-   "tipo": "fuerza",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
    "id": "171486019",
    "external_id": null,
-   "fecha": "2026-12-23",
+   "fecha": "2026-12-24",
    "hora": "10:00",
    "nombre": "[CLAVE] Salida larga Z2",
    "segundos": 16200,
@@ -3867,7 +3867,7 @@
   {
    "id": "167709838",
    "external_id": null,
-   "fecha": "2026-12-24",
+   "fecha": "2026-12-25",
    "hora": "09:30",
    "nombre": "[COM] Resistencia aeróbica",
    "segundos": 8100,
@@ -4165,8 +4165,8 @@
   {
    "id": "167718196",
    "external_id": null,
-   "fecha": "2026-12-25",
-   "fin": "2026-12-26",
+   "fecha": "2026-12-22",
+   "fin": "2026-12-23",
    "nombre": "Descanso deportivo programado",
    "texto": "Descanso deportivo programado",
    "en_eventos": 0
