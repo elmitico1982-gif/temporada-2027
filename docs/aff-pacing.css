@@ -1,0 +1,21 @@
+/* v165 (E3) · Temporada › Pacing. Todas las clases empiezan por «pac-». */
+.pac-off,#p2.pac-on>:not(#pacing){display:none!important}
+.card.pac{margin-bottom:12px;min-width:0}
+.pac h2,.pac h3{margin:0 0 6px}
+.pac summary{cursor:pointer;font-weight:700}
+.pac-f{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:.74rem;color:var(--mute)}
+.pac-f input,.pac-f select,.pac-n{border:0;border-radius:12px;background:var(--soft);padding:10px;font:inherit;font-size:16px;color:var(--ink);width:100%;min-width:0;box-sizing:border-box}
+.pac-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pac-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pac-bt .btn{cursor:pointer;display:inline-flex;align-items:center;min-height:40px}
+.pac-b2{border:0;border-radius:99px;background:var(--soft);color:var(--ink);font:inherit;font-size:.85rem;padding:8px 14px;min-height:40px;cursor:pointer}
+.pac .kpis{margin:8px 0}
+.pac-w{color:var(--coral);font-weight:600}
+.pac-c{border-top:1px solid var(--bar);padding:10px 0}
+.pac-ch{display:flex;align-items:center;gap:8px}
+.pac-ch b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:.8rem}
+.pac-n{font-weight:600}
+.pac-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:start}
+.pac-r>div small,.pac-r>div i{display:block;color:var(--mute);font-size:.68rem;font-style:normal}
+.pac-r>div b{display:block;font-size:.95rem;padding:4px 0}
+.pac table{width:100%;font-size:.8rem}
