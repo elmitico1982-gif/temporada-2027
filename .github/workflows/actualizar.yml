@@ -1,0 +1,64 @@
+name: Actualizar datos de Intervals.icu
+
+on:
+  schedule:
+    - cron: "17 * * * *"      # cada hora, minuto 17 (hora UTC)
+  workflow_dispatch:           # boton "Run workflow" para lanzarlo a mano
+    inputs:
+      completo:
+        description: "Reconstruir todo desde el inicio de temporada (si no, solo la ventana reciente)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Descargar datos de Intervals.icu
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+          INTERVALS_COMPLETO: ${{ inputs.completo && '1' || '' }}
+        run: python scripts/sync_intervals.py
+      # v155: progresion.json (curva 45+45 dias, serie de eFTP y rodajes previos a la temporada) para el panel «Progresion».
+      # continue-on-error: si falla, el resto de datos se guarda igual y la web conserva el ultimo progresion.json.
+      - name: Progresion (v155)
+        continue-on-error: true
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+          INTERVALS_COMPLETO: ${{ inputs.completo && '1' || '' }}
+        run: python scripts/sync_progresion.py
+      # v163: durabilidad.json (mejor 5 y 20 min fresca y tras kJ, por salida). Si falla, no afecta al resto.
+      - name: Durabilidad (v163)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: python scripts/sync_durabilidad.py
+      # v174: z2.json (plan emparejado y limites de zona) para «Control Z2». Opcional: si falla, no afecta al resto.
+      - name: Control Z2 (v174)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: python scripts/sync_z2.py
+      - name: Guardar cambios
+        run: |
+          git config user.name "actualizador"
+          git config user.email "actualizador@users.noreply.github.com"
+          git add docs/datos
+          git diff --staged --quiet || (git commit -m "Datos actualizados" && git push)
