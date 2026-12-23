@@ -1,0 +1,22 @@
+/* AFF · aff-capacidades.css (v164) — «Mapa de capacidades» en Temporada › Rendimiento. Acotado a #rend #caRoot. */
+#rend #caRoot{margin-top:12px}
+#rend #caRoot h2{margin:0}
+#rend #caRoot h3{margin:16px 0 6px;font-size:.9rem}
+#rend #caRoot .ca-h .note{margin:4px 0 8px}
+#rend #caRoot .ca-r{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bar,#E4E1EC)}
+#rend #caRoot .ca-l{min-width:0}
+#rend #caRoot .ca-l b{display:block;font-size:.86rem}
+#rend #caRoot .ca-l small{display:block;font-size:.74rem;line-height:1.4;color:var(--mute,#6A6A76)}
+#rend #caRoot .ca-st{flex:none;font-size:.74rem;font-weight:600;white-space:nowrap;padding:4px 9px;border-radius:999px;background:var(--soft,#F3F1F8)}
+#rend #caRoot .ca-st i{font-style:normal}
+#rend #caRoot .ca-nd .ca-st,#rend #caRoot .ca-sm .ca-st{color:var(--mute,#6A6A76);font-weight:500}
+#rend #caRoot .ca-tw{overflow-x:auto}
+#rend #caRoot table{width:100%;border-collapse:collapse;font-size:.78rem}
+#rend #caRoot th,#rend #caRoot td{padding:6px 3px;text-align:left;border-top:1px solid var(--bar,#E4E1EC);vertical-align:top;white-space:nowrap}
+#rend #caRoot th.n,#rend #caRoot td.n{text-align:right}
+#rend #caRoot td small{display:block;font-size:.68rem;color:var(--mute,#6A6A76)}
+#rend #caRoot .ca-seg{display:flex;gap:6px;margin:10px 0 6px}
+#rend #caRoot .ca-seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:var(--soft,#F3F1F8);color:inherit;font:inherit;font-size:.82rem;cursor:pointer}
+#rend #caRoot .ca-seg button[aria-pressed="true"]{background:var(--btn,#222);color:var(--onbtn,#fff);font-weight:700}
+#rend #caRoot summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.82rem;font-weight:600}
+#rend #caRoot .ca-n,#rend #caRoot details ul{padding-left:18px;margin:8px 0}
