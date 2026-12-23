@@ -2523,41 +2523,85 @@
     0,
     0
    ]
+  },
+  {
+   "id": "i226818002",
+   "fecha": "2026-12-23",
+   "nombre": "[SEC] Resistencia aeróbica",
+   "tipo": "bici",
+   "subtipo": null,
+   "segundos": 9781,
+   "km": 76.7,
+   "pot_media": 200,
+   "pot_norm": 210,
+   "fc_media": 145,
+   "desnivel": 807,
+   "if": 0.71,
+   "tss": 136,
+   "ef": 1.45,
+   "pw_hr": 4.4,
+   "tss_plan": 106,
+   "segundos_plan": 9000,
+   "sensaciones": 3,
+   "rpe": 2,
+   "ftp": 297,
+   "zonas_pot": [
+    1250,
+    4945,
+    3438,
+    83,
+    43,
+    11,
+    11
+   ],
+   "zonas_fc": [
+    398,
+    1121,
+    7711,
+    551,
+    0
+   ],
+   "intervalos": [
+    {
+     "ini": 0,
+     "s": 901,
+     "w": 198,
+     "np": 212,
+     "fc": 139,
+     "if": 0.66,
+     "dec": -9.8
+    },
+    {
+     "ini": 903,
+     "s": 7499,
+     "w": 203,
+     "np": 211,
+     "fc": 145,
+     "if": 0.68,
+     "dec": null
+    },
+    {
+     "ini": 8408,
+     "s": 601,
+     "w": 204,
+     "np": 206,
+     "fc": 149,
+     "if": 0.68,
+     "dec": 0.4
+    },
+    {
+     "ini": 9009,
+     "s": 783,
+     "w": 184,
+     "np": 196,
+     "fc": 143,
+     "if": 0.61,
+     "dec": -1.9
+    }
+   ]
   }
  ],
  "planificadas": [
-  {
-   "id": "167709835",
-   "external_id": null,
-   "fecha": "2026-12-23",
-   "hora": "09:00",
-   "nombre": "[SEC] Resistencia aeróbica",
-   "segundos": 9000,
-   "if": 0.65,
-   "tss": 106,
-   "bloques": [
-    {
-     "segundos": 900,
-     "zona": 2
-    },
-    {
-     "segundos": 7500,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "15m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje aeróbico continuo 125m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
   {
    "id": "171486019",
    "external_id": null,
@@ -3857,8 +3901,14 @@
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
-   "emparejada": 0,
-   "act": null
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-23",
+    "segundos": 9781,
+    "tss": 136,
+    "if": 0.71,
+    "nombre": "[SEC] Resistencia aeróbica"
+   }
   },
   {
    "id": "171486019",
