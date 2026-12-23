@@ -395,10 +395,10 @@
   {
    "fecha": "2026-12-22",
    "hrv": 55.0,
-   "fc_reposo": 42,
+   "fc_reposo": 40,
    "sueno_h": 8.8,
    "peso": 69.3,
-   "pasos": 10400,
+   "pasos": 10399,
    "fatiga": 1
   }
  ]
