@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23T15:01:00+01:00",
+ "generado": "2026-12-23T16:01:02+01:00",
  "rango": [
   "2026-11-09",
   "2026-12-23"
@@ -16,11 +16,11 @@
  "dias_bienestar_exportados": 45,
  "dias_con_pasos": 45,
  "dias_con_fatiga": 44,
- "planificadas": 26,
- "eventos": 61,
+ "planificadas": 17,
+ "eventos": 52,
  "eventos_emparejados": 34,
- "eventos_con_hora": 38,
- "eventos_con_id": 61,
+ "eventos_con_hora": 29,
+ "eventos_con_id": 52,
  "notas": 11,
  "notas_con_id": 11,
  "mejores_potencias_con_actividad": [

@@ -3,7 +3,7 @@
  "version": 1,
  "actualizado": "2026-12-23",
  "desde": "2026-11-09",
- "hasta": "2027-02-07",
+ "hasta": "2027-01-10",
  "actividades": [
   {
    "id": "i208341812",
@@ -3033,41 +3033,55 @@
    ]
   },
   {
-   "id": "167716545",
+   "id": "167717396",
    "external_id": null,
    "fecha": "2027-01-05",
-   "hora": "10:00",
-   "nombre": "[CLAVE] Test de FTP 20 min",
+   "hora": "10:30",
+   "nombre": "[COM] Rodaje Z2 con activación Sweet Spot",
    "segundos": 5400,
-   "if": 0.61,
-   "tss": 55,
+   "if": 0.69,
+   "tss": 71,
    "bloques": [
+    {
+     "segundos": 900,
+     "zona": 2
+    },
+    {
+     "segundos": 1800,
+     "zona": 2
+    },
+    {
+     "segundos": 300,
+     "zona": 4
+    },
+    {
+     "segundos": 300,
+     "zona": 2
+    },
+    {
+     "segundos": 300,
+     "zona": 4
+    },
     {
      "segundos": 1200,
      "zona": 2
     },
     {
-     "segundos": 360,
-     "zona": 5
-    },
-    {
      "segundos": 600,
-     "zona": 1
-    },
-    {
-     "segundos": 2040,
      "zona": 1
     }
    ],
    "pasos": [
     "Calentamiento",
-    "20m ramp 50-75%",
+    "15m ramp 50-75%",
     "Bloque principal",
-    "Activación 6m 96-106%",
-    "Recuperación 10m 45-56%",
-    "Test 20m freeride",
+    "Rodaje aeróbico 30m 57-75%",
+    "Sweet Spot 5m 89-95%",
+    "Recuperación 5m 57-75%",
+    "Sweet Spot 5m 89-95%",
+    "Rodaje final 20m 57-75%",
     "Vuelta a la calma",
-    "34m ramp 56-45%"
+    "10m ramp 56-45%"
    ]
   },
   {
@@ -3163,355 +3177,41 @@
    ]
   },
   {
-   "id": "167717396",
+   "id": "167716545",
    "external_id": null,
    "fecha": "2027-01-10",
-   "hora": "10:30",
-   "nombre": "[COM] Rodaje Z2 con activación Sweet Spot",
+   "hora": "10:00",
+   "nombre": "[CLAVE] Test de FTP 20 min",
    "segundos": 5400,
-   "if": 0.69,
-   "tss": 71,
+   "if": 0.61,
+   "tss": 55,
    "bloques": [
-    {
-     "segundos": 900,
-     "zona": 2
-    },
-    {
-     "segundos": 1800,
-     "zona": 2
-    },
-    {
-     "segundos": 300,
-     "zona": 4
-    },
-    {
-     "segundos": 300,
-     "zona": 2
-    },
-    {
-     "segundos": 300,
-     "zona": 4
-    },
     {
      "segundos": 1200,
      "zona": 2
     },
     {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "15m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje aeróbico 30m 57-75%",
-    "Sweet Spot 5m 89-95%",
-    "Recuperación 5m 57-75%",
-    "Sweet Spot 5m 89-95%",
-    "Rodaje final 20m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
-  {
-   "id": "172815114",
-   "external_id": "aff-prueba-my07ahva-8",
-   "fecha": "2027-02-06",
-   "hora": "09:00",
-   "nombre": "PRUEBA AFF (se borra) 9",
-   "segundos": 3600,
-   "if": null,
-   "tss": null,
-   "bloques": [],
-   "pasos": [
-    "Fuerza · Sesión B (base) · texto libre (no es un Workout de potencia)",
-    "Movilidad y activación · 9 min",
-    "Movilidad dinámica y activación general, sin fatigar.",
-    "Fuerza principal · 35 min",
-    "Sesión B (base): 3 series por ejercicio a RIR 3. Prescripción calculada con tu registro de fuerza; las cargas con ≈ son estimaciones.",
-    "Sentadilla búlgara · 3 × 10–12 · 26 kg por pierna · RIR 3 — última: 3×12 @ 24 kg (RIR 3). Completaste 12 reps con RIR 3: sube 2 kg (provisional: se recalcula al anotar la sesión anterior).",
-    "Hip thrust · 3 × 10–12 · 42,5 kg · RIR 3 — última: 3×12 @ 40 kg (RIR 3). Completaste 12 reps con RIR 3: sube 2,5 kg (provisional: se recalcula al anotar la sesión anterior).",
-    "Curl femoral · 3 × 10–12 · 42,5 kg · RIR 3 — última: 3×12 @ 40 kg (RIR 3). Completaste 12 reps con RIR 3: sube 2,5 kg (provisional: se recalcula al anotar la sesión anterior).",
-    "Gemelo sentado (sóleo) · 3 × 12–15 · 67,5 kg · RIR 3 — última: 3×15 @ 65 kg (RIR 3). Completaste 15 reps con RIR 3: sube 2,5 kg (provisional: se recalcula al anotar la sesión anterior).",
-    "Remo en máquina · 3 × 10–12 · 45 kg · RIR 3 — última: 3×10 @ 45 kg (RIR 2). Repite la carga y busca superar 10 reps (provisional: se recalcula al anotar la sesión anterior).",
-    "Face pulls · 3 × 12–15 · 16 kg · RIR 3 — última: 3×15 @ 16 kg (RIR 2). Repite la carga y busca superar 15 reps (provisional: se recalcula al anotar la sesión anterior).",
-    "Estabilidad del tronco · 10 min",
-    "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
-    "Vuelta a la calma · 6 min",
-    "Movilidad ligera y recuperación."
-   ]
-  },
-  {
-   "id": "172815094",
-   "external_id": "aff-prueba-my07ahva-1",
-   "fecha": "2027-02-06",
-   "hora": "09:15",
-   "nombre": "PRUEBA AFF (se borra) 2",
-   "segundos": 16200,
-   "if": 0.65,
-   "tss": 192,
-   "bloques": [
-    {
-     "segundos": 900,
-     "zona": 2
-    },
-    {
-     "segundos": 14700,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "15m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje principal de resistencia 245m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
-  {
-   "id": "172815112",
-   "external_id": "aff-prueba-my07ahva-7",
-   "fecha": "2027-02-06",
-   "hora": "09:30",
-   "nombre": "PRUEBA AFF (se borra) 8",
-   "segundos": 7200,
-   "if": 0.65,
-   "tss": 84,
-   "bloques": [
-    {
-     "segundos": 840,
-     "zona": 2
-    },
-    {
-     "segundos": 5760,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "14m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje aeróbico continuo 96m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
-  {
-   "id": "172815096",
-   "external_id": "aff-prueba-my07ahva-2",
-   "fecha": "2027-02-06",
-   "hora": "10:00",
-   "nombre": "PRUEBA AFF (se borra) 3",
-   "segundos": 8100,
-   "if": 0.65,
-   "tss": 94,
-   "bloques": [
-    {
-     "segundos": 900,
-     "zona": 2
-    },
-    {
-     "segundos": 6600,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "15m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje aeróbico continuo 110m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
-  {
-   "id": "172815098",
-   "external_id": "aff-prueba-my07ahva-3",
-   "fecha": "2027-02-06",
-   "hora": "10:00",
-   "nombre": "PRUEBA AFF (se borra) 4",
-   "segundos": 3600,
-   "if": null,
-   "tss": null,
-   "bloques": [],
-   "pasos": [
-    "Fuerza · Sesión B (base) · texto libre (no es un Workout de potencia)",
-    "Movilidad y activación · 9 min",
-    "Movilidad dinámica y activación general, sin fatigar.",
-    "Fuerza principal · 35 min",
-    "Sesión B (base): 3 series por ejercicio a RIR 3. Prescripción calculada con tu registro de fuerza; las cargas con ≈ son estimaciones.",
-    "Sentadilla búlgara · 3 × 10–12 · 26 kg por pierna · RIR 3 — última: 3×12 @ 24 kg (RIR 3). Completaste 12 reps con RIR 3: sube 2 kg.",
-    "Hip thrust · 3 × 10–12 · 42,5 kg · RIR 3 — última: 3×12 @ 40 kg (RIR 3). Completaste 12 reps con RIR 3: sube 2,5 kg.",
-    "Curl femoral · 3 × 10–12 · 42,5 kg · RIR 3 — última: 3×12 @ 40 kg (RIR 3). Completaste 12 reps con RIR 3: sube 2,5 kg.",
-    "Gemelo sentado (sóleo) · 3 × 12–15 · 67,5 kg · RIR 3 — última: 3×15 @ 65 kg (RIR 3). Completaste 15 reps con RIR 3: sube 2,5 kg.",
-    "Remo en máquina · 3 × 10–12 · 45 kg · RIR 3 — última: 3×10 @ 45 kg (RIR 2). Repite la carga y busca superar 10 reps.",
-    "Face pulls · 3 × 12–15 · 16 kg · RIR 3 — última: 3×15 @ 16 kg (RIR 2). Repite la carga y busca superar 15 reps.",
-    "Estabilidad del tronco · 10 min",
-    "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
-    "Vuelta a la calma · 6 min",
-    "Movilidad ligera y recuperación."
-   ]
-  },
-  {
-   "id": "172815101",
-   "external_id": "aff-prueba-my07ahva-4",
-   "fecha": "2027-02-06",
-   "hora": "15:00",
-   "nombre": "PRUEBA AFF (se borra) 5",
-   "segundos": 5400,
-   "if": 0.71,
-   "tss": 75,
-   "bloques": [
-    {
-     "segundos": 1080,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 3
-    },
-    {
-     "segundos": 240,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 3
-    },
-    {
-     "segundos": 240,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 3
-    },
-    {
-     "segundos": 1440,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "18m ramp 50-75%",
-    "Bloque principal",
-    "2x",
-    "Intervalo en Paso 10m 76-88%",
-    "Recuperación entre series 4m 45-75%",
-    "Intervalo en Paso 10m 76-88%",
-    "Rodaje complementario 24m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
-  {
-   "id": "172815106",
-   "external_id": "aff-prueba-my07ahva-5",
-   "fecha": "2027-02-06",
-   "hora": "15:00",
-   "nombre": "PRUEBA AFF (se borra) 6",
-   "segundos": 3600,
-   "if": null,
-   "tss": null,
-   "bloques": [],
-   "pasos": [
-    "Fuerza · Sesión A (base) · texto libre (no es un Workout de potencia)",
-    "Movilidad y activación · 9 min",
-    "Movilidad dinámica y activación general, sin fatigar.",
-    "Fuerza principal · 35 min",
-    "Sesión A (base): 3 series por ejercicio a RIR 3. Prescripción calculada con tu registro de fuerza; las cargas con ≈ son estimaciones.",
-    "Sentadilla · 3 × 8–10 · 47,5 kg · RIR 3 — última: 3×10 @ 47,5 kg (RIR 2). Repite la carga y busca superar 10 reps.",
-    "Peso muerto rumano · 3 × 8–10 · 55 kg · RIR 3 — última: 3×11 @ 52,5 kg (RIR 3). Completaste 10 reps con RIR 3: sube 2,5 kg.",
-    "Gemelo de pie · 3 × 12–15 · 40 kg · RIR 3 — última: 3×15 @ 40 kg (RIR 2). Repite la carga y busca superar 15 reps.",
-    "Press banca · 3 × 8–10 · 32,5 kg · RIR 3 — última: 3×11 @ 32,5 kg (RIR 1). Por debajo del objetivo: repite la carga.",
-    "Remo en máquina · 3 × 10–12 · 45 kg · RIR 3 — última: 3×10 @ 45 kg (RIR 2). Repite la carga y busca superar 10 reps (provisional: se recalcula al anotar la sesión anterior).",
-    "Face pulls · 3 × 12–15 · 16 kg · RIR 3 — última: 3×15 @ 16 kg (RIR 2). Repite la carga y busca superar 15 reps (provisional: se recalcula al anotar la sesión anterior).",
-    "Estabilidad del tronco · 10 min",
-    "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
-    "Vuelta a la calma · 6 min",
-    "Movilidad ligera y recuperación."
-   ]
-  },
-  {
-   "id": "172815108",
-   "external_id": "aff-prueba-my07ahva-6",
-   "fecha": "2027-02-06",
-   "hora": "16:15",
-   "nombre": "PRUEBA AFF (se borra) 7",
-   "segundos": 4500,
-   "if": 0.64,
-   "tss": 52,
-   "bloques": [
-    {
-     "segundos": 540,
-     "zona": 2
-    },
-    {
-     "segundos": 3600,
-     "zona": 2
-    },
-    {
      "segundos": 360,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "9m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje aeróbico continuo 60m 57-75%",
-    "Vuelta a la calma",
-    "6m ramp 56-45%"
-   ]
-  },
-  {
-   "id": "172815088",
-   "external_id": "aff-prueba-my07ahva-0",
-   "fecha": "2027-02-07",
-   "hora": "10:00",
-   "nombre": "PRUEBA AFF (se borra) 1",
-   "segundos": 9000,
-   "if": 0.65,
-   "tss": 106,
-   "bloques": [
-    {
-     "segundos": 900,
-     "zona": 2
-    },
-    {
-     "segundos": 7500,
-     "zona": 2
+     "zona": 5
     },
     {
      "segundos": 600,
      "zona": 1
+    },
+    {
+     "segundos": 2040,
+     "zona": 1
     }
    ],
    "pasos": [
     "Calentamiento",
-    "15m ramp 50-75%",
+    "20m ramp 50-75%",
     "Bloque principal",
-    "Rodaje aeróbico continuo 125m 57-75%",
+    "Activación 6m 96-106%",
+    "Recuperación 10m 45-56%",
+    "Test 20m freeride",
     "Vuelta a la calma",
-    "10m ramp 56-45%"
+    "34m ramp 56-45%"
    ]
   }
  ],
@@ -4379,14 +4079,14 @@
    "act": null
   },
   {
-   "id": "167716545",
+   "id": "167717396",
    "external_id": null,
    "fecha": "2027-01-05",
-   "hora": "10:00",
-   "nombre": "[CLAVE] Test de FTP 20 min",
+   "hora": "10:30",
+   "nombre": "[COM] Rodaje Z2 con activación Sweet Spot",
    "segundos": 5400,
-   "tss": 55,
-   "if": 0.61,
+   "tss": 71,
+   "if": 0.69,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
@@ -4435,140 +4135,14 @@
    "act": null
   },
   {
-   "id": "167717396",
+   "id": "167716545",
    "external_id": null,
    "fecha": "2027-01-10",
-   "hora": "10:30",
-   "nombre": "[COM] Rodaje Z2 con activación Sweet Spot",
+   "hora": "10:00",
+   "nombre": "[CLAVE] Test de FTP 20 min",
    "segundos": 5400,
-   "tss": 71,
-   "if": 0.69,
-   "tipo": "bici",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "id": "172815114",
-   "external_id": "aff-prueba-my07ahva-8",
-   "fecha": "2027-02-06",
-   "hora": "09:00",
-   "nombre": "PRUEBA AFF (se borra) 9",
-   "segundos": 3600,
-   "tss": null,
-   "if": null,
-   "tipo": "fuerza",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "id": "172815094",
-   "external_id": "aff-prueba-my07ahva-1",
-   "fecha": "2027-02-06",
-   "hora": "09:15",
-   "nombre": "PRUEBA AFF (se borra) 2",
-   "segundos": 16200,
-   "tss": 192,
-   "if": 0.65,
-   "tipo": "bici",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "id": "172815112",
-   "external_id": "aff-prueba-my07ahva-7",
-   "fecha": "2027-02-06",
-   "hora": "09:30",
-   "nombre": "PRUEBA AFF (se borra) 8",
-   "segundos": 7200,
-   "tss": 84,
-   "if": 0.65,
-   "tipo": "bici",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "id": "172815096",
-   "external_id": "aff-prueba-my07ahva-2",
-   "fecha": "2027-02-06",
-   "hora": "10:00",
-   "nombre": "PRUEBA AFF (se borra) 3",
-   "segundos": 8100,
-   "tss": 94,
-   "if": 0.65,
-   "tipo": "bici",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "id": "172815098",
-   "external_id": "aff-prueba-my07ahva-3",
-   "fecha": "2027-02-06",
-   "hora": "10:00",
-   "nombre": "PRUEBA AFF (se borra) 4",
-   "segundos": 3600,
-   "tss": null,
-   "if": null,
-   "tipo": "fuerza",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "id": "172815101",
-   "external_id": "aff-prueba-my07ahva-4",
-   "fecha": "2027-02-06",
-   "hora": "15:00",
-   "nombre": "PRUEBA AFF (se borra) 5",
-   "segundos": 5400,
-   "tss": 75,
-   "if": 0.71,
-   "tipo": "bici",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "id": "172815106",
-   "external_id": "aff-prueba-my07ahva-5",
-   "fecha": "2027-02-06",
-   "hora": "15:00",
-   "nombre": "PRUEBA AFF (se borra) 6",
-   "segundos": 3600,
-   "tss": null,
-   "if": null,
-   "tipo": "fuerza",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "id": "172815108",
-   "external_id": "aff-prueba-my07ahva-6",
-   "fecha": "2027-02-06",
-   "hora": "16:15",
-   "nombre": "PRUEBA AFF (se borra) 7",
-   "segundos": 4500,
-   "tss": 52,
-   "if": 0.64,
-   "tipo": "bici",
-   "nota": 0,
-   "emparejada": 0,
-   "act": null
-  },
-  {
-   "id": "172815088",
-   "external_id": "aff-prueba-my07ahva-0",
-   "fecha": "2027-02-07",
-   "hora": "10:00",
-   "nombre": "PRUEBA AFF (se borra) 1",
-   "segundos": 9000,
-   "tss": 106,
-   "if": 0.65,
+   "tss": 55,
+   "if": 0.61,
    "tipo": "bici",
    "nota": 0,
    "emparejada": 0,
