@@ -40,6 +40,14 @@ jobs:
           INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
           INTERVALS_COMPLETO: ${{ inputs.completo && '1' || '' }}
         run: python scripts/sync_progresion.py
+      # v163: durabilidad.json (mejor 5 y 20 min fresca y tras kJ, por salida). Si falla, no afecta al resto.
+      - name: Durabilidad (v163)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: python scripts/sync_durabilidad.py
       - name: Guardar cambios
         run: |
           git config user.name "actualizador"
