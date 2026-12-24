@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-24T14:01:00+01:00",
+ "generado": "2026-12-24T14:22:16+01:00",
  "rango": [
   "2026-11-09",
   "2026-12-24"
@@ -10,15 +10,15 @@
   "2026-11-09",
   "2026-12-24"
  ],
- "actividades": 39,
+ "actividades": 40,
  "dias_wellness": 46,
  "dias_ctl_atl": 46,
  "dias_bienestar_exportados": 46,
  "dias_con_pasos": 46,
  "dias_con_fatiga": 46,
- "planificadas": 17,
+ "planificadas": 16,
  "eventos": 52,
- "eventos_emparejados": 34,
+ "eventos_emparejados": 35,
  "eventos_con_hora": 29,
  "eventos_con_id": 52,
  "notas": 11,
@@ -28,10 +28,10 @@
   13,
   13
  ],
- "bicis_20min": 23,
- "bicis_con_intervalos": 23,
- "intervalos_pedidos": 23,
+ "bicis_20min": 24,
+ "bicis_con_intervalos": 24,
+ "intervalos_pedidos": 24,
  "intervalos_reutilizados": 0,
- "bicis_con_rpe": 23,
+ "bicis_con_rpe": 24,
  "avisos": []
 }

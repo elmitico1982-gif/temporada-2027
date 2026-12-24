@@ -2599,41 +2599,67 @@
      "dec": -1.9
     }
    ]
+  },
+  {
+   "id": "i227291783",
+   "fecha": "2026-12-24",
+   "nombre": "[CLAVE] Salida larga Z2",
+   "tipo": "bici",
+   "subtipo": null,
+   "segundos": 13284,
+   "km": 101.92,
+   "pot_media": 186,
+   "pot_norm": 205,
+   "fc_media": 134,
+   "desnivel": 1401,
+   "if": 0.69,
+   "tss": 176,
+   "ef": 1.53,
+   "pw_hr": 0.3,
+   "tss_plan": 192,
+   "segundos_plan": 16200,
+   "sensaciones": 3,
+   "rpe": 2,
+   "ftp": 297,
+   "zonas_pot": [
+    3590,
+    4901,
+    4079,
+    370,
+    281,
+    54,
+    9
+   ],
+   "zonas_fc": [
+    2458,
+    5742,
+    4930,
+    154,
+    0
+   ],
+   "intervalos": [
+    {
+     "ini": 0,
+     "s": 900,
+     "w": 160,
+     "np": 181,
+     "fc": 127,
+     "if": 0.53,
+     "dec": null
+    },
+    {
+     "ini": 903,
+     "s": 12383,
+     "w": 188,
+     "np": 207,
+     "fc": 134,
+     "if": 0.63,
+     "dec": null
+    }
+   ]
   }
  ],
  "planificadas": [
-  {
-   "id": "171486019",
-   "external_id": null,
-   "fecha": "2026-12-24",
-   "hora": "10:00",
-   "nombre": "[CLAVE] Salida larga Z2",
-   "segundos": 16200,
-   "if": 0.65,
-   "tss": 192,
-   "bloques": [
-    {
-     "segundos": 900,
-     "zona": 2
-    },
-    {
-     "segundos": 14700,
-     "zona": 2
-    },
-    {
-     "segundos": 600,
-     "zona": 1
-    }
-   ],
-   "pasos": [
-    "Calentamiento",
-    "15m ramp 50-75%",
-    "Bloque principal",
-    "Rodaje principal de resistencia 245m 57-75%",
-    "Vuelta a la calma",
-    "10m ramp 56-45%"
-   ]
-  },
   {
    "id": "167709838",
    "external_id": null,
@@ -3921,8 +3947,14 @@
    "if": 0.65,
    "tipo": "bici",
    "nota": 0,
-   "emparejada": 0,
-   "act": null
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-24",
+    "segundos": 13284,
+    "tss": 176,
+    "if": 0.69,
+    "nombre": "[CLAVE] Salida larga Z2"
+   }
   },
   {
    "id": "167709838",
