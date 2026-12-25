@@ -1,0 +1,104 @@
+/* AFF · aff-bien-hoy.css (v200) */
+#p5 #bien.bh{display:flex;flex-direction:column;gap:12px}
+#p5 #bien.bh>*{margin-top:0;margin-bottom:0;min-width:0}
+#p5 #bien.bh>.bw-off,#p5 #bien.bh>.bh-x{display:none!important}
+#p5 #bien #bhTop{display:flex;flex-direction:column;gap:12px}
+#p5 #bien .bh-rec{background:#17322F;border-radius:26px;overflow:hidden;color:#fff}
+#p5 #bien .bh-rh{display:flex;gap:10px;align-items:flex-start;padding:14px 18px 6px}
+#p5 #bien .bh-rh>div{flex:1;min-width:0}
+#p5 #bien .bh-rh small{font-size:12.5px;color:#CFE6DF}
+#p5 #bien .bh-rec h2{margin:0;padding:0;font:600 28px/1.15 'DM Sans',system-ui,sans-serif;letter-spacing:-.01em;text-transform:none;color:#fff}
+#p5 #bien .bh-rec h2.l{font-size:22px}
+#p5 #bien .bh-rh p{margin:2px 0 0;font-size:13px;font-weight:500}
+#p5 #bien .bh-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#17322F;flex:none}
+#p5 #bien .bh-rows{padding:8px 18px 12px}
+#p5 #bien .bh-axis{display:flex;justify-content:flex-end;font-size:12px;color:#CFE6DF}
+#p5 #bien .bh-axis div{width:184px;display:flex;justify-content:space-between}
+#p5 #bien .bh-row{display:flex;align-items:center;gap:8px;min-height:74px;border-top:1px solid #2A4B47}
+#p5 #bien .bh-row>div{flex:1;min-width:0;display:flex;flex-direction:column}
+#p5 #bien .bh-row small{font-size:13px;color:#CFE6DF}
+#p5 #bien .bh-row b{font-size:20px;font-weight:600;white-space:nowrap}
+#p5 #bien .bh-row em{font-style:normal;font-size:12.5px;color:#F7D98A}
+#p5 #bien .bh-row svg{flex:none;display:block}
+#p5 #bien .bh-nb{width:184px;text-align:center;font-size:12.5px;color:#CFE6DF}
+#p5 #bien .bh-lg{background:#10241F;padding:11px 18px;display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px}
+#p5 #bien .bh-lg span{display:inline-flex;align-items:center;gap:6px}
+#p5 #bien .bh-lg .m{width:13px;height:13px;border-radius:50%;background:#fff}
+#p5 #bien .bh-lg .h{width:12px;height:12px;border-radius:50%;border:2px solid #F7D98A}
+#p5 #bien .bh-lg .z{width:14px;height:11px;border-radius:4px;background:#C9694F}
+#p5 #bien .bh-note{border-radius:20px;padding:12px 16px;background:#fff;color:#14141A}
+#p5 #bien .bh-note.av{background:#FFF2D6;color:#6B430A}
+#p5 #bien .bh-note.al{background:#FCE9E3;color:#7A2F1A}
+#p5 #bien .bh-note.in{border-radius:16px}
+#p5 #bien .bh-note b{font-size:14.5px;font-weight:600}
+#p5 #bien .bh-note p{margin:2px 0 0;font-size:12.5px;line-height:1.45}
+#p5 #bien .bh-note.n p{color:#62626E}
+#p5 #bien .bh-card{background:#fff;border-radius:24px;padding:14px 16px;box-shadow:0 6px 18px rgba(60,50,100,.06);display:flex;flex-direction:column;gap:10px;color:#14141A}
+#p5 #bien .bh-h{display:flex;align-items:center;gap:10px}
+#p5 #bien .bh-h>div{flex:1;min-width:0}
+#p5 #bien .bh-h h3{margin:0;font:600 16px 'DM Sans',system-ui,sans-serif;color:#14141A;text-transform:none;letter-spacing:0}
+#p5 #bien .bh-h p,#p5 #bien .bh-p{margin:0;font-size:12.5px;color:#62626E;line-height:1.45}
+#p5 #bien .bh-card button,#p5 #bien .bh-fold button{font-family:inherit;cursor:pointer;color:#14141A}
+#p5 #bien .bh-ar{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#F3F1F8;display:grid;place-items:center;padding:0}
+#p5 #bien .bh-ar:disabled{opacity:.35}
+#p5 #bien .bh-wk{display:flex;margin:0 -12px}
+#p5 #bien .bh-wk button{flex:1;min-width:0;border:0;border-radius:14px;padding:6px 0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:5px}
+#p5 #bien .bh-wk button[aria-pressed="true"]{background:#EDEAF5}
+#p5 #bien .bh-col{height:112px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+#p5 #bien .bh-col b{font-size:13px;font-weight:600}
+#p5 #bien .bh-col b.na{color:#62626E}
+#p5 #bien .bh-bar{display:block;width:26px;border-radius:9px 9px 3px 3px;background:#4DAE88}
+#p5 #bien .bh-bar.lo{background:#F0A58E}
+#p5 #bien .bh-bar.na{height:8px;background:none;border:1.5px dashed #B9B5C9;border-radius:4px;box-sizing:border-box}
+#p5 #bien .bh-wk small{font-size:12px;color:#62626E;white-space:nowrap}
+#p5 #bien .bh-bd{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;color:#fff;font:700 13px 'DM Sans',system-ui,sans-serif;background:#C9C5D8}
+#p5 #bien .bh-bd.M{background:#8A5F00}#p5 #bien .bh-bd.T{background:#B5473A}#p5 #bien .bh-bd.N{background:#5B5BD6}#p5 #bien .bh-bd.D{background:#1F7A5C}#p5 #bien .bh-bd.x{color:#3A3848}
+#p5 #bien .bh-det{background:#F3F1F8;border-radius:16px;padding:10px 13px;display:flex;align-items:center;gap:10px}
+#p5 #bien .bh-det.col{flex-direction:column;align-items:stretch}
+#p5 #bien .bh-det>div{flex:1;min-width:0;display:flex;flex-direction:column}
+#p5 #bien .bh-det b{font-size:14px;font-weight:600}
+#p5 #bien .bh-det small{font-size:12px;color:#62626E}
+#p5 #bien .bh-det>span{font-size:13px;font-weight:600;white-space:nowrap}
+#p5 #bien .bh-b{min-height:44px;border:1px solid #E0DDEA;border-radius:999px;background:#fff;font-size:14px;font-weight:600;padding:0 16px}
+#p5 #bien .bh-note .bh-b{margin-top:8px}
+#p5 #bien .bh-k{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:#62626E}
+#p5 #bien .bh-k span{display:inline-flex;align-items:center;gap:5px}
+#p5 #bien .bh-k i{width:11px;height:11px;border-radius:4px}
+#p5 #bien .bh-chip{background:#F6F5FA;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;color:#62626E;white-space:nowrap}
+#p5 #bien .bh-nt{display:flex;gap:6px}
+#p5 #bien .bh-nt>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+#p5 #bien .bh-nc{height:112px;display:flex;align-items:flex-end;gap:3px}
+#p5 #bien .bh-nc span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+#p5 #bien .bh-nc b{font-size:12px;font-weight:600}
+#p5 #bien .bh-nc b.na{color:#62626E}
+#p5 #bien .bh-nc i{display:block;width:100%;border-radius:7px 7px 2px 2px;background:#B9B7F0}
+#p5 #bien .bh-nc i.g1{background:#5B5BD6}
+#p5 #bien .bh-nt small{font-size:12px;color:#62626E;text-align:center;line-height:1.3;min-height:32px}
+#p5 #bien .bh-wt{display:flex;align-items:center;gap:10px}
+#p5 #bien .bh-wt>b{flex:1;font-size:26px;font-weight:600;white-space:nowrap}
+#p5 #bien .bh-wt>div{display:flex;flex-direction:column;text-align:right}
+#p5 #bien .bh-wt strong{font-size:14.5px;font-weight:600}
+#p5 #bien .bh-wt small{font-size:12.5px;color:#62626E}
+#p5 #bien .bh-sc{width:100%;height:auto;display:block}
+#p5 #bien .bh-fold button{width:100%;border:0;border-radius:20px;background:#fff;box-shadow:0 6px 18px rgba(60,50,100,.06);text-align:left;padding:13px 16px;min-height:56px;display:flex;align-items:center;gap:10px}
+#p5 #bien .bh-fold span{flex:1;min-width:0;display:flex;flex-direction:column}
+#p5 #bien .bh-fold b{font-size:15px;font-weight:600}
+#p5 #bien .bh-fold small{font-size:12.5px;color:#62626E}
+#p5 #bien .bh-fold em{font-style:normal;background:#F6F5FA;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;color:#62626E;white-space:nowrap}
+#p5 #bien .bh-ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55}
+#p5 #bien #tbBase>.bw-h{display:none}
+/* rótulos ≥ 12 px en lo ya existente dentro de Bienestar */
+#p5 #bien.bh .bw-k small,#p5 #bien.bh .tn-tb th,#p5 #bien.bh .tn-tb small,#p5 #bien.bh .tn-low,#p5 #bien.bh .tn-lg2,#p5 #bien.bh .tn-ceb,#p5 #bien.bh .tn-meta,#p5 #bien.bh .tn-help,#p5 #bien.bh .tn-sq small,#p5 #bien.bh .tn-sq .d,#p5 #bien.bh .tn-sh,#p5 #bien.bh #pesoSeg .pe-sh,#p5 #bien.bh #pesoSeg .pe-sec,#p5 #bien.bh #pesoSeg .pe-tb th,#p5 #bien.bh .bw-r small,#p5 #bien.bh .mono{font-size:12px}
+#p5 #bien.bh .tn-ax,#p5 #bien.bh .tn-st,#p5 #bien.bh .bw-ax{font-size:14px}
+#p5 #bien.bh button{min-height:44px}
+#p5 #bien.bh .sg *,#p5 #bien.bh .kpis *,#p5 #bien.bh .tn-ch2 b,#p5 #bien.bh h2+.card .tn-who small,#p5 #bien.bh .note{font-size:max(12px,.78rem)}
+#p5 #bien.bh .sg b,#p5 #bien.bh .kpis b{font-size:1.3rem}
+#p5 #bien.bh>h2{font-size:12px}
+#p5 #bien.bh .sg .mono{font-size:12px!important}
+#p5 #bien.bh .tn-ch2 h2,#p5 #bien.bh .sg :is(small,h2,h3,span,i),#p5 #bien.bh .kpis :is(small,i){font-size:13px!important}
+#p5 #bien.bh .tn-sq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#p5 #bien #bhEf{font-size:13px;line-height:1.5}
+#p5 #bien #bhEf :is(p,li,.tb-k,.tb-hoy){font-size:13px}
+#p5 #bien #bhLim summary{display:none}
+#p5 #bien #bhEf .tb-ul{margin:8px 0;padding:0;list-style:none}
+#p5 #bien #bhEf .tb-ul li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #E9E7F1}
