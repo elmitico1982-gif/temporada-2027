@@ -1,0 +1,71 @@
+/* AFF · aff-avit-ruta.css (v199) · Avituallamiento «La ruta» */
+#avRuta,#avTop{display:flex;flex-direction:column;gap:12px;min-width:0;color:#14141A;font-variant-numeric:tabular-nums}
+#avRuta [hidden]{display:none!important}
+#avTop b,#avRuta b{font-weight:600}
+#avRuta small{font-size:12px}
+#avRuta svg{display:block;flex:none}
+.avr-card{background:#fff;border-radius:26px;box-shadow:0 10px 30px rgba(60,50,100,.08);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.avr-ride{background:#17322F;border-radius:26px;overflow:hidden;color:#fff;min-width:0}
+.avr-rt{display:flex;gap:10px;padding:14px 18px 0;align-items:flex-start}
+.avr-rt>div{display:flex;flex-direction:column;min-width:0}.avr-rt>div:first-child{flex:1}.avr-rt>div:last-child{text-align:right}
+.avr-rt span{font-size:12.5px;color:#CFE6DF;line-height:1.3;overflow-wrap:anywhere}
+.avr-rt>div:first-child b{font-size:28px;line-height:1.3}.avr-rt>div:last-child b{font-size:22px;line-height:1.3;white-space:nowrap}
+.avr-leg{padding:4px 18px 12px;display:flex;gap:12px;flex-wrap:wrap}
+.avr-leg span{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.avr-st{display:flex;justify-content:space-between;gap:8px;background:#10241F;padding:11px 18px}
+.avr-st b{display:block;font-size:17px}.avr-st span{font-size:12px;color:#CFE6DF}
+.avr-tabs{display:flex;gap:5px}.avr-tabs.many,.avr-hrs.many{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}
+.avr-tabs button{flex:1;min-width:0;min-height:52px;border:0;border-radius:15px;background:#F3F1F8;color:#14141A;padding:0;font:inherit}
+.avr-tabs button small{display:block;color:#62626E}.avr-tabs button b{font-size:15px}
+.avr-tabs button[aria-pressed=true]{background:#14141A;color:#fff}.avr-tabs button[aria-pressed=true] small{color:#fff}
+.avr-row{display:flex;align-items:center;gap:10px;min-height:46px;border-top:1px solid #E9E7F1;padding:6px 0}
+.avr-row time{width:36px;flex:none;font-size:14px;font-weight:600}.avr-row>i{width:28px;display:grid;place-items:center;flex:none}
+.avr-row>div{flex:1;min-width:0}.avr-row b{display:block;font-size:14.5px;line-height:1.3}.avr-row small{display:block;color:#62626E}
+.avr-row em{font-style:normal;font-size:15px;font-weight:600;color:#1F7A5C;white-space:nowrap}
+.avr-ok,.avr-na,.avr-am{border-radius:20px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.35;min-width:0}
+.avr-ok{background:#DDF3E8;color:#145440;gap:2px}.avr-na{background:#FCE9E3;color:#7A2F1A}.avr-am{background:#FFF2D6;color:#6B430A}
+.avr-ok b,.avr-am b{font-size:14.5px}.avr-na b{display:block;font-size:15px}
+.avr-am .u-chip{font-size:12px;white-space:normal}
+.avr-hrs{display:flex;gap:5px}.avr-hrs>div{flex:1;min-width:0;border-radius:12px;padding:7px 2px;text-align:center;background:#fff}.avr-hrs>div.lo{background:#F3C3B4}
+.avr-hrs small{display:block}.avr-hrs b{font-size:14px}
+.avr-h{display:flex;align-items:center;gap:10px}.avr-h>div{flex:1;min-width:0}.avr-h b{display:block;font-size:16px}.avr-h small{display:block;color:#62626E}
+.avr-h em{font-style:normal;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:#DDF3E8;color:#145440;white-space:nowrap}
+.avr-it{display:flex;align-items:center;gap:10px;min-height:48px;padding:9px 0;border-top:1px solid #E9E7F1;margin:0;cursor:pointer;position:relative}
+.avr-it input{position:absolute;opacity:0;width:1px;height:1px}
+.avr-ck{width:26px;height:26px;border-radius:999px;flex:none;border:2px solid #8A8798;box-sizing:border-box;background:#fff}
+.avr-it input:checked+.avr-ck{border-color:#1F7A5C;background:#1F7A5C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5L6.5 12L13 4.5' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.avr-it input:focus-visible+.avr-ck{outline:2px solid #14141A;outline-offset:2px}
+.avr-it>i{width:34px;display:grid;place-items:center;flex:none}
+.avr-tx{flex:1;min-width:0;display:block;line-height:1.3}.avr-tx>b{display:block;font-size:15px}.avr-tx>small{display:block;color:#62626E}
+.avr-pt{display:flex;gap:5px;margin-top:6px}.avr-pt>span{flex:1;min-width:0;background:#F3F1F8;border-radius:11px;padding:6px 8px}.avr-pt b{display:block;font-size:15px}.avr-pt small{display:block;color:#62626E}
+.avr-btns{display:flex;gap:8px}.avr-btns .avr-b{flex:1}
+.avr-b{min-height:46px;border-radius:999px;border:1px solid #D9D5E6;background:#fff;color:#14141A;font:inherit;font-size:14px;font-weight:600;padding:0 14px}
+.avr-b.p{border:0;background:#14141A;color:#fff}
+.avr-done{border-radius:20px;background:#DDF3E8;padding:4px 16px 12px;display:flex;flex-direction:column;gap:4px;color:#145440}
+.avr-done>button:first-child{border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:9px 0 5px;min-height:56px;display:flex;align-items:center;gap:10px}
+.avr-done span{flex:1;min-width:0}.avr-done b{display:block;font-size:15px}.avr-done small{display:block;font-size:12.5px}
+.avr-done .avr-b{background:transparent;border-color:#145440;color:#145440}
+.avr-empty{padding:22px 18px}.avr-empty small{font-weight:600;color:#62626E}.avr-empty b{font-size:22px;line-height:1.3}.avr-empty p{margin:0;font-size:14px;color:#62626E}
+.avr-fold{min-width:0;scroll-margin-top:12px}
+.avr-fh{width:100%;border:0;border-radius:20px;background:#fff;box-shadow:0 6px 18px rgba(60,50,100,.06);font:inherit;text-align:left;padding:11px 16px;min-height:56px;display:flex;align-items:center;gap:10px;color:#14141A}
+.avr-fh span{flex:1;min-width:0}.avr-fh b{display:block;font-size:15px}.avr-fh small{display:block;color:#62626E;font-size:12.5px}
+.avr-fh em{font-style:normal;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:#F6F5FA;color:#62626E;white-space:nowrap}
+.avr-fh em.w{background:#FCE9E3;color:#7A2F1A}
+.avr-fh[aria-expanded=true] .avr-chev{transform:rotate(180deg)}
+.avr-fb{padding-top:10px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.avr-note{font-size:12.5px;color:#62626E;margin:0;padding:0 4px}
+.avr-f{display:flex;flex-direction:column;gap:4px}.avr-f span{font-size:12px;color:#62626E}
+.avr-f input{width:100%;box-sizing:border-box;min-height:44px;border:1px solid #D9D5E6;border-radius:14px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:#14141A}
+.avr-sv{border-top:1px solid #E9E7F1;padding-top:10px}.avr-sv p{white-space:pre-line;font-size:12.5px;color:#62626E;margin:4px 0 8px}
+.avr-ch{display:flex;gap:8px;font-size:13px;line-height:1.4}.avr-ch i{font-style:normal;font-weight:700;width:14px;flex:none}.avr-ch.ok i{color:#1F7A5C}.avr-ch.av i{color:#8A5F00}.avr-ch.no i{color:#C2502E}
+/* mandos de siempre, dentro de Ajustes: texto y zonas táctiles */
+#avAj :is(small,.u-eb,.u-note,.u-hint,.u-pl,.u-chip,.u-fixed span){font-size:12px!important}
+#avAj :is(button:not(.u-switch),select,input:not([type=checkbox]):not([type=file]),label.u-b){min-height:44px}
+/* v201: los interruptores conservan su tamaño (48×28, de aff-nufix.css); el área táctil la amplía su ::before */
+#avAj .u-switch::before{inset:-8px -4px}
+/* v199: rótulos ≥12 px dentro de Ajustes */
+#avAj .u-leg,#avAj .u-leg span{font-size:12px}
+#avAj #aaBar svg text{font-size:14.5px}
+/* v199: a 340–390 px los selectores de dos opciones no caben con icono */
+#avAj #avMode button svg,#avAj [aria-label="Origen del entrenamiento"] button svg{display:none}
+#avAj #avMode button,#avAj [aria-label="Origen del entrenamiento"] button{padding-left:6px;padding-right:6px;line-height:1.2;white-space:normal}
