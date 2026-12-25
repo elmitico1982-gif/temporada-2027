@@ -237,8 +237,8 @@
   },
   {
    "fecha": "2026-12-25",
-   "ctl": 90.3,
-   "atl": 81.1
+   "ctl": 90.5,
+   "atl": 82.3
   }
  ],
  "actividades": [
@@ -513,6 +513,14 @@
    "segundos": 13284,
    "desnivel": 1401,
    "tss": 176
+  },
+  {
+   "fecha": "2026-12-25",
+   "tipo": "bici",
+   "km": 62.68,
+   "segundos": 8229,
+   "desnivel": 731,
+   "tss": 103
   }
  ]
 }

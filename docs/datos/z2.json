@@ -479,6 +479,26 @@
    ],
    "plan": "[CLAVE] Salida larga Z2",
    "plan_s": 0
+  },
+  "i227639136": {
+   "lim_fc": [
+    122,
+    140,
+    154,
+    170,
+    176
+   ],
+   "lim_pot": [
+    56,
+    75,
+    88,
+    95,
+    106,
+    121,
+    999
+   ],
+   "plan": "[COM] Resistencia aeróbica",
+   "plan_s": 0
   }
  },
  "desde": "2026-11-09",
