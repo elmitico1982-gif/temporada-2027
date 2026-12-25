@@ -1,18 +1,18 @@
 {
- "generado": "2026-12-25T23:00:54+01:00",
+ "generado": "2026-12-26T00:00:59+01:00",
  "rango": [
   "2026-11-09",
-  "2026-12-25"
+  "2026-12-26"
  ],
  "modo": "completo",
  "motivo": "la ventana cubre toda la temporada",
  "ventana": [
   "2026-11-09",
-  "2026-12-25"
+  "2026-12-26"
  ],
  "actividades": 41,
- "dias_wellness": 47,
- "dias_ctl_atl": 47,
+ "dias_wellness": 48,
+ "dias_ctl_atl": 48,
  "dias_bienestar_exportados": 47,
  "dias_con_pasos": 47,
  "dias_con_fatiga": 47,
