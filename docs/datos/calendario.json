@@ -2733,37 +2733,41 @@
      "dec": null
     }
    ]
+  },
+  {
+   "id": "i227980935",
+   "fecha": "2026-12-26",
+   "nombre": "[SEC] Fuerza · Sesión B (base)",
+   "tipo": "fuerza",
+   "subtipo": null,
+   "segundos": 4243,
+   "km": null,
+   "pot_media": null,
+   "pot_norm": null,
+   "fc_media": 87,
+   "desnivel": null,
+   "if": 0.38,
+   "tss": 17,
+   "ef": null,
+   "pw_hr": null,
+   "tss_plan": null,
+   "segundos_plan": 3600,
+   "sensaciones": null,
+   "rpe": null,
+   "ftp": null,
+   "zonas_pot": null,
+   "zonas_fc": [
+    4244,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   }
  ],
  "planificadas": [
-  {
-   "id": "167709783",
-   "external_id": null,
-   "fecha": "2026-12-26",
-   "hora": "09:00",
-   "nombre": "[SEC] Fuerza · Sesión B (base)",
-   "segundos": 3600,
-   "if": null,
-   "tss": null,
-   "bloques": [],
-   "pasos": [
-    "Fuerza · Sesión B (base) · texto libre (no es un Workout de potencia)",
-    "Movilidad y activación · 9 min",
-    "Movilidad dinámica y activación general, sin fatigar.",
-    "Fuerza principal · 35 min",
-    "Sesión B (base): 3 series por ejercicio a RIR 3. Prescripción calculada con tu registro de fuerza; las cargas con ≈ son estimaciones.",
-    "Sentadilla búlgara · 3 × 10–12 · 24 kg por pierna · RIR 3 — última: 3×10 @ 24 kg (RIR 3). Repite la carga y busca superar 10 reps.",
-    "Hip thrust · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
-    "Curl femoral · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps.",
-    "Gemelo sentado (sóleo) · 3 × 12–15 · ≈62,5 kg · RIR 3 — última: 3×10 @ 70 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión.",
-    "Remo en máquina · 3 × 10–12 · 40 kg · RIR 3 — última: 3×10 @ 40 kg (RIR 3). Repite la carga y busca superar 10 reps (provisional: se recalcula al anotar la sesión anterior).",
-    "Face pulls · 3 × 12–15 · ≈13 kg · RIR 3 — última: 3×10 @ 15 kg (RIR 3). Cambio de rango de repeticiones: carga estimada con tu última sesión (provisional: se recalcula al anotar la sesión anterior).",
-    "Estabilidad del tronco · 10 min",
-    "Trabajo de estabilidad abdominal y lumbar, sin llegar al fallo.",
-    "Vuelta a la calma · 6 min",
-    "Movilidad ligera y recuperación."
-   ]
-  },
   {
    "id": "167710007",
    "external_id": null,
@@ -4031,8 +4035,14 @@
    "if": null,
    "tipo": "fuerza",
    "nota": 0,
-   "emparejada": 0,
-   "act": null
+   "emparejada": 1,
+   "act": {
+    "fecha": "2026-12-26",
+    "segundos": 4243,
+    "tss": 17,
+    "if": 0.38,
+    "nombre": "[SEC] Fuerza · Sesión B (base)"
+   }
   },
   {
    "id": "167710007",

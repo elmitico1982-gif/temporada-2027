@@ -242,8 +242,8 @@
   },
   {
    "fecha": "2026-12-26",
-   "ctl": 88.4,
-   "atl": 71.3
+   "ctl": 88.8,
+   "atl": 73.6
   }
  ],
  "actividades": [
@@ -526,6 +526,11 @@
    "segundos": 8229,
    "desnivel": 731,
    "tss": 103
+  },
+  {
+   "fecha": "2026-12-26",
+   "tipo": "fuerza",
+   "segundos": 4243
   }
  ]
 }
