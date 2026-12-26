@@ -275,6 +275,12 @@ def leer_intervalos(aid):
 
 
 # ---------------------------------------------------------------- conversion
+def hora_actividad(a):
+    """v217: hora local real de salida (HH:MM); None si Intervals no la trae."""
+    h = str(a.get("start_date_local") or "")[11:16]
+    return h if re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", h) else None
+
+
 def conv_actividad(a, plan):
     tipo = TIPOS.get(a.get("type"), str(a.get("type") or "otro").lower())
     zp = None
@@ -287,6 +293,8 @@ def conv_actividad(a, plan):
     o = {
         "id": str(a.get("id")),   # v134
         "fecha": a["start_date_local"][:10],
+        "hora": hora_actividad(a),   # v217
+        "rodillo": 1 if a.get("trainer") or a.get("type") == "VirtualRide" else 0,   # v217
         "nombre": (a.get("name") or "")[:30],
         "tipo": tipo,
         "subtipo": a.get("sub_type"),
