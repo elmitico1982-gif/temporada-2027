@@ -1249,7 +1249,7 @@ function renderWeek(dH,kjR,ink){
   }
   $("week").innerHTML=rows;
   var dR=gK-sK,pr=gK>0?dR/gK*100:0,sPk=0;for(var j=0;j<7;j++){var dd=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-off+j),kk=iso(dd),rq=kk===S.date?LIVE:S.log[kk];if(rq&&rq.k!=null)sPk+=rq.dP;}
-  ring(pr);$("wsum").innerHTML=gK>0?'<div class="wsum">Déficit real (gasto − ingesta): <b>'+fmt(dR)+' kcal</b> ('+pr.toFixed(1).replace(".",",")+' % del gasto, objetivo '+S.wk+' %)<br>Planificado (días con ingesta): '+fmt(sPk)+' kcal · diferencia con el plan: '+dfmt(dR-sPk)+' kcal<br>Margen hasta el objetivo: <b class="'+(S.wk/100*gK-dR<0?"dn":"up")+'">'+dfmt(S.wk/100*gK-dR)+' kcal</b><br>Ingesta real: <b>'+fmt(sK)+' kcal</b></div>'+(pr>S.wk*1.5?'<div class="alert">El déficit real supera claramente el objetivo semanal. Valora pasar algún día a mantenimiento.</div>':""):'<div class="wsum">Sin ingesta real registrada esta semana: el déficit real es gasto − ingesta.</div>';
+  ring(pr);$("wsum").innerHTML=gK>0?'<div class="wsum">Déficit real (gasto − ingesta): <b>'+fmt(dR)+' kcal</b> ('+pr.toFixed(1).replace(".",",")+' % del gasto, objetivo '+S.wk+' %)<br>Planificado (días con ingesta): '+fmt(sPk)+' kcal · diferencia con el plan: '+dfmt(dR-sPk)+' kcal<br>Margen hasta el objetivo: <b class="'+(S.wk/100*gK-dR<0?"dn":"up")+'">'+dfmt(S.wk/100*gK-dR)+' kcal</b><br>Ingesta real: <b>'+fmt(sK)+' kcal</b></div>':'<div class="wsum">Sin ingesta real registrada esta semana: el déficit real es gasto − ingesta.</div>';
 }
 
 /* ---- Cálculo del día (reajuste) ---- */

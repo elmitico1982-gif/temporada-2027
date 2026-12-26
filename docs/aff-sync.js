@@ -17,11 +17,11 @@ const host=document.getElementById('sync');
 if(!host||!window.localStorage)return;
 const LS=window.localStorage,CK='aff-sync-v1',FILE='aff-sync.json',PFX='AFF sync v1',API='https://api.github.com',IT=150000,NOW=()=>Date.now();
 /* claves que se sincronizan. No: theme, avmode y chk (preferencias de cada dispositivo), aa-avit-plan-v1 y aff-dia-v1 (estados que la web regenera sola) ni las marcas de tiempo lts/foodsts/comidasts */
-const SYNC=['upl','fz2','ftpreg','avit','aa-avit-v1','cmpf','foods','comidas','recalc-nutri-v1','aff-cycle-planner-v1','aff-chequeo-v1','aff-deficit-rec-v1'],SET=new Set(SYNC);
+const SYNC=['upl','fz2','ftpreg','avit','aa-avit-v1','cmpf','foods','comidas','recalc-nutri-v1','aff-cycle-planner-v1','aff-chequeo-v1','aff-deficit-rec-v1','aff-ingesta-v1'],SET=new Set(SYNC);
 /* copia de seguridad de seguridad antes de sustituir datos locales: mismo formato que «Descargar copia completa» (v140: mismas claves, las de aff-claves.js) */
-const COPY0=['upl','fz2','lts','ftpreg','chk','avit','cmpf','theme','foods','foodsts','comidas','comidasts','recalc-nutri-v1','aa-avit-v1','aa-avit-plan-v1','aff-dia-v1','aff-cycle-planner-v1','aff-deficit-rec-v1','avmode'];
+const COPY0=['upl','fz2','lts','ftpreg','chk','avit','cmpf','theme','foods','foodsts','comidas','comidasts','recalc-nutri-v1','aa-avit-v1','aa-avit-plan-v1','aff-dia-v1','aff-cycle-planner-v1','aff-deficit-rec-v1','aff-ingesta-v1','avmode'];
 const copyKeys=()=>{try{if(window.AFFKEYS&&typeof AFFKEYS.list==='function')return AFFKEYS.list()}catch(e){}return COPY0};
-const NAMES={upl:'Temporada, calendario, bienestar y pruebas',fz2:'Registro de fuerza',ftpreg:'Registro de FTP',avit:'Avituallamiento por duración','aa-avit-v1':'Avituallamiento según el entrenamiento',cmpf:'Comidas recientes y favoritas',foods:'Base de alimentos',comidas:'Comidas registradas','recalc-nutri-v1':'Nutrición','aff-cycle-planner-v1':'Planificador','aff-chequeo-v1':'Chequeo al levantarse','aff-deficit-rec-v1':'Déficit según recuperación'};
+const NAMES={upl:'Temporada, calendario, bienestar y pruebas',fz2:'Registro de fuerza',ftpreg:'Registro de FTP',avit:'Avituallamiento por duración','aa-avit-v1':'Avituallamiento según el entrenamiento',cmpf:'Comidas recientes y favoritas',foods:'Base de alimentos',comidas:'Comidas registradas','recalc-nutri-v1':'Nutrición','aff-cycle-planner-v1':'Planificador','aff-chequeo-v1':'Chequeo al levantarse','aff-deficit-rec-v1':'Déficit según recuperación','aff-ingesta-v1':'Aviso de ingesta baja'};
 /* marca de tiempo que las demás partes de la web comparan con su copia remota de Claude: se refresca al bajar datos */
 const TSK={upl:'lts',fz2:'lts',ftpreg:'lts',foods:'foodsts',comidas:'comidasts',cmpf:'comidasts'};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -134,7 +134,7 @@ async function run(mode,resolve){
    else act[k]=lh===bh?'pull':rh===bh?'push':'conflict'});
   const FM={};
   /* v213: lo aceptado o descartado del déficit según recuperación se une igual que el chequeo (por fecha, gana lo más reciente) */
-  if(rch)['aff-chequeo-v1','aff-deficit-rec-v1'].forEach(k=>{const l=L[k],r=rv[k];
+  if(rch)['aff-chequeo-v1','aff-deficit-rec-v1','aff-ingesta-v1'].forEach(k=>{const l=L[k],r=rv[k];
    if(l!=null&&r==null)act[k]='push'; /* un dispositivo sin esa versión no sube el apartado: no es un borrado */
    else if(l!=null&&r!=null&&act[k]!=='same'){const m=mergeChk(l,r);if(m){act[k]=hv(m)===hv(r)?'pull':hv(m)===Lh[k]?'push':'merge';if(act[k]!=='push')FM[k]=m}}});
   if(resolve)SYNC.forEach(k=>{if(act[k]==='conflict')act[k]=resolve==='local'?'push':'pull'});

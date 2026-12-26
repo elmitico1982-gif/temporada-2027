@@ -1,0 +1,14 @@
+/* AFF · v214 · tarjeta «Aviso de ingesta baja» (Nutrición › Hoy) */
+#afIng[hidden]{display:none}
+#afIng{font-family:'DM Sans',system-ui,sans-serif;color:#14141A}
+#afIng .ai-card{margin:0 0 12px;padding:16px;background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(60,50,100,.08)}
+#afIng .ai-card.firm{background:#FCE9E3}
+#afIng h3{margin:0 0 10px;font-size:18px;font-weight:700;line-height:1.25;font-family:inherit;color:inherit;text-transform:none;letter-spacing:0}
+#afIng p{margin:0 0 10px;font-size:14px;line-height:1.45}
+#afIng .ai-w{padding:10px 12px;border-radius:14px;background:#FCE9C8;color:#6B4300;font-size:13px}
+#afIng .firm .ai-w{background:#fff;color:#8F3A22}
+#afIng .ai-n{font-size:12.5px;color:#62626E}
+#afIng .ai-bs{display:flex;gap:8px;flex-wrap:wrap}
+#afIng .ai-b{flex:1 1 130px;min-height:48px;margin:0;padding:8px 14px;border:1px solid #D9D7E3;border-radius:999px;background:#fff;color:#14141A;font:600 14px/1.2 'DM Sans',system-ui,sans-serif;cursor:pointer}
+#afIng .ai-b.p{background:#14141A;border-color:#14141A;color:#fff}
+#afIng .ai-b:focus-visible{outline:2px solid #14141A;outline-offset:2px}
