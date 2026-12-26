@@ -1,12 +1,13 @@
-/* AFF · aff-pacing.js (v165, mejora E3) — Temporada › Objetivos › Pacing
-   Carga el GPX de una etapa, detecta los puertos y estima vatios, tiempo, kJ, IF y TSS; resume la prueba por etapas
-   y envía los tramos a Avituallamiento › «Según el entrenamiento».
+/* AFF · aff-pacing.js (v210, A4 entrega 1) — Temporada › Objetivos › Pacing
+   Perfil con puertos y fuentes, cifras de la etapa, lista de fuentes, la prueba entera y ajustes.
+   El modelo (perfil, puertos, vatios, tiempos, IF, TSS y tramos para Avituallamiento) es el de la v165, sin cambios.
    TODO SON ESTIMACIONES DE MODELO (sin viento; rodadura y aerodinámica supuestas), no mediciones.
-   No toca aff-core.js, aff-nav.js, aff-avit.js, aff-sync.js ni el Planificador:
-   - pestaña: añade la vista «pacing» a la página #p2 (Pruebas) cambiando AFFNAV.groups en ejecución (como aff-niveles.js);
-   - datos: dentro de UP.pacing («upl»): van en la copia de seguridad y en la sincronización. Del GPX solo se guarda la altitud cada 100 m;
-   - avituallamiento: usa «Cargar texto» y rellena después las casillas Nombre, Km y Pend. %.
-   Marcha atrás: quitar sus dos líneas de index.html. */
+   No toca aff-core.js, aff-nav.js, aff-avit.js, aff-sync.js ni el Planificador.
+   Datos en UP.pacing («upl»: copia y sincronización):
+     rt[etapa] = GPX (altitud cada 100 m, puntos de interés ya situados en su km; sin coordenadas)
+     fu[etapa] = fuentes puestas a mano {id,k (km),n,t,s (firma del recorrido revisado)}; sobreviven a cambiar o quitar el GPX
+     del[etapa] = puntos del GPX borrados o editados {s,k,t}
+   Marcha atrás: volver a los cuatro archivos de la v209. */
 (function(){try{
 if(window.AFFPACE)return;
 const STEP=100,G=9.81,EFF=.975,LIBRE='libre';
@@ -22,11 +23,11 @@ const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOStr
 const dl=d=>new Date(d+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});
 
 /* ---------- estado (UP puede ser sustituido por una carga: se lee cada vez) ---------- */
-let MSG='',ARM=false;
+let MSG='',MSGAT='top',ARM=false;
 function db(){
  let q=UP.pacing;
  if(!q||q.v!==1)q=UP.pacing={v:1,par:{},rt:{},sel:''};
- q.par=q.par||{};q.rt=q.rt||{};return q}
+ q.par=q.par||{};q.rt=q.rt||{};q.fu=q.fu||{};q.del=q.del||{};return q}
 function save(){
  try{const t=JSON.stringify(UP);localStorage.setItem('upl',t);if(typeof saveUP==='function')saveUP();return true}
  catch(e){MSG='⚠ No se ha podido guardar (almacenamiento lleno o bloqueado).';return false}}
@@ -51,6 +52,35 @@ const durOf=k=>{try{return Number(((UP.eventDetails||{})[k]||{}).durationHours)|
 /* ---------- GPX → perfil cada 100 m ---------- */
 function dist(a,b){const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2),y=Math.sin((b[1]-a[1])*r/2);
  return 12742000*Math.asin(Math.sqrt(x*x+Math.cos(a[0]*r)*Math.cos(b[0]*r)*y*y))}
+/* ---------- puntos de interés del GPX (wpt) ---------- */
+const NEAR=150,SPLIT=1000;
+function wptType(t){
+ const s=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_-]/g,' ');
+ if(/\bno[n ] ?potable\b/.test(s))return null;
+ if(/\b(water|drinking|agua|fuente|fontaine|eau|potable|fontana)\b/.test(s))return'fuente';
+ if(/\b(bar|cafe|cafeteria|restaurant|restaurante|food|comida|refuge|refugio)\b/.test(s))return'bar';
+ if(/\b(village|town|city|ville|pueblo|poblacion)\b/.test(s))return'pueblo';
+ return null}
+/* cada paso a menos de 150 m cuenta; dos pasos separados por más de 1 km de ruta son dos fuentes */
+function readWpts(x,P,X){
+ const wp=[];let ign=0,far=0;
+ [...x.getElementsByTagName('wpt')].slice(0,500).forEach(w=>{
+  const la=parseFloat(w.getAttribute('lat')),lo=parseFloat(w.getAttribute('lon'));if(!isFinite(la)||!isFinite(lo))return;
+  const tx=n=>{const e=w.getElementsByTagName(n)[0];return e?e.textContent.trim():''};
+  const t=wptType(tx('sym')+' '+tx('type'))||wptType(tx('name'))||wptType(tx('cmt')+' '+tx('desc'));
+  if(!t){ign++;return}
+  const ky=111320,kx=ky*Math.cos(la*Math.PI/180),hits=[];
+  for(let i=1;i<P.length;i++){
+   const ax=(P[i-1][1]-lo)*kx,ay=(P[i-1][0]-la)*ky,dx=(P[i][1]-lo)*kx-ax,dy=(P[i][0]-la)*ky-ay,l=dx*dx+dy*dy,
+    f=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,d=Math.hypot(ax+f*dx,ay+f*dy);
+   if(d>NEAR)continue;
+   const at=X[i-1]+f*(X[i]-X[i-1]),h=hits[hits.length-1];
+   if(h&&at-h.end<SPLIT){h.end=at;if(d<h.d){h.d=d;h.at=at}}else hits.push({d,at,end:at})}
+  if(!hits.length){far++;return}
+  hits.forEach(h=>wp.push({k:Math.round(h.at/100)/10,n:tx('name').slice(0,30),t}))});
+ wp.sort((a,b)=>a.k-b.k);
+ return{wp:wp.slice(0,200),ign,far}}
+
 function parseGpx(txt){
  const x=new DOMParser().parseFromString(txt,'application/xml');
  if(x.getElementsByTagName('parsererror').length)throw Error('el archivo no es un GPX válido.');
@@ -70,8 +100,9 @@ function parseGpx(txt){
   const span=X[j+1]-X[j],f=span>0?(q-X[j])/span:0;
   h.push(Math.round((P[j][2]+(P[j+1][2]-P[j][2])*f)*10));
   if(d>=len)break}
- const nm=x.getElementsByTagName('name')[0];
- return{name:nm?nm.textContent.trim().slice(0,80):'',len:Math.round(len),h}}
+ const nm=[...x.getElementsByTagName('name')].find(n=>!['wpt','trkpt','rtept'].includes(n.parentNode.localName));
+ const W=readWpts(x,P,X);
+ return{name:nm?nm.textContent.trim().slice(0,80):'',len:Math.round(len),h,wp:W.wp,ign:W.ign,far:W.far}}
 
 /* ---------- perfil, desnivel y puertos ---------- */
 function profile(rt){
@@ -158,51 +189,118 @@ function sendAvit(R,p){
   return{n:B.length,miss}
  }catch(e){MSG='⚠ No se ha podido enviar: '+e.message;render();return null}}
 
+/* ---------- fuentes ---------- */
+const TIPO={fuente:'Fuente',pueblo:'Pueblo',bar:'Bar'};
+const round1=v=>Math.round(v*10)/10;
+function sigOf(rt){let h=5381;const s=rt.len+':'+rt.h.join(',');for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
+/* lista visible: las puestas a mano y las del GPX que no estén borradas ni tapadas por una mía a menos de 200 m */
+function sources(key,rt){
+ const sig=sigOf(rt),end=round1(rt.len/1000),mine=db().fu[key]||[],gone=(db().del[key]||[]).filter(d=>d.s===sig);
+ const L=mine.map(f=>({id:f.id,src:'u',k:f.k,n:f.n,t:f.t,out:f.k>end+1e-9,rev:f.k<=end+1e-9&&f.s!==sig}));
+ (rt.wp||[]).forEach((w,i)=>{
+  if(gone.some(d=>d.t===w.t&&Math.abs(d.k-w.k)<.05))return;
+  if(mine.some(f=>Math.abs(f.k-w.k)<.2-1e-9))return;
+  L.push({id:'g'+i,src:'g',k:w.k,n:w.n,t:w.t,out:false,rev:false})});
+ return L.sort((a,b)=>a.k-b.k)}
+/* segundos en movimiento hasta un km (del mismo cálculo de la etapa) */
+function timeAt(R,km){const m=km*1000;let T=0;for(const q of R.seg){const a=R.pr.x[q.i];if(m>=a+q.L){T+=q.t;continue}if(m>a)T+=q.t*(m-a)/q.L;break}return T}
+
 /* ---------- vista ---------- */
-let CUR=null;
-const kpi=(l,v,s)=>'<div class="kpi"><small>'+l+'</small><b>'+v+'</b>'+(s?'<br><i>'+s+'</i>':'')+'</div>';
-function chart(R){
- const{s,x,n}=R.pr,W=360,H=110,lo=Math.min(...s),hi=Math.max(...s,lo+100),X=i=>x[i]/R.len*W,Y=v=>6+(H-22)*(1-(v-lo)/(hi-lo));
- let d='M0 '+(H-16);for(let i=0;i<n;i+=2)d+='L'+X(i).toFixed(1)+' '+Y(s[i]).toFixed(1);d+='L'+W+' '+Y(s[n-1]).toFixed(1)+'L'+W+' '+(H-16)+'Z';
- let o='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Perfil de altitud con los puertos marcados"><path d="'+d+'" style="fill:var(--bar)"/>';
- R.C.forEach((c,k)=>{let q='';for(let i=c.i;i<=c.j;i++)q+=(i===c.i?'M':'L')+X(i).toFixed(1)+' '+Y(s[i]).toFixed(1);
-  o+='<path d="'+q+'" fill="none" stroke-width="2.4" style="stroke:var(--acc)"/><text x="'+X(c.j).toFixed(1)+'" y="'+Math.max(9,Y(s[c.j])-3).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" style="fill:var(--ink)">'+(k+1)+'</text>'});
- const km=R.len/1000,st=km>120?30:km>60?20:10;
- for(let k=0;k<km;k+=st)o+='<text x="'+(k/km*W).toFixed(1)+'" y="'+(H-4)+'" font-size="9" style="fill:var(--mute)">'+k+(k?'':' km')+'</text>';
- return o+'</svg><p class="note">Altitud '+nf(lo)+'–'+nf(Math.max(...s))+' m.</p>'}
-function numF(k,l,v,auto){return'<label class="pac-f"><span>'+l+'</span><input data-p="'+k+'" inputmode="decimal" value="'+esc(db().par[k]??(auto?'':DEF[k]))+'"'+(auto?' placeholder="'+esc(String(v).replace('.',','))+'"':'')+'></label>'}
-function stageCard(S,st,rt,R,p){
- const gpxName=rt&&rt.name;
- let h='<section class="card pac"><h2>Pacing con GPX</h2><p class="note">Vatios y tiempos estimados por puerto. Es un modelo (sin viento), no una medición.</p>'
-  +'<label class="pac-f"><span>Etapa o ruta</span><select id="pacSel">'+S.map(s=>'<option value="'+esc(s.k)+'"'+(s.k===db().sel?' selected':'')+'>'+(db().rt[s.k]?'● ':'')+esc(s.e[0])+' · '+dl(s.e[1])+'</option>').join('')
-  +'<option value="'+LIBRE+'"'+(db().sel===LIBRE?' selected':'')+'>'+(db().rt[LIBRE]?'● ':'')+'Ruta libre (fuera de las pruebas)</option></select></label>'
-  +'<div class="pac-bt"><label class="btn">'+(rt?'Cambiar GPX':'Cargar GPX')+'<input type="file" id="pacFile" accept=".gpx,application/gpx+xml" hidden></label>'
-  +(rt?'<button type="button" class="pac-b2" data-pac="del">Quitar GPX</button>':'')+'</div>'
-  +(MSG?'<p class="note'+(MSG[0]==='⚠'?' pac-w':'')+'" role="status">'+esc(MSG)+'</p>':'')
-  +(gpxName?'<p class="note">Archivo: '+esc(gpxName)+'</p>':'')+'</section>';
- if(!R)return h;
- const over=R.IF>.755;
- h+='<section class="card pac"><h3>Resumen de la etapa</h3><div class="kpis">'+kpi('Distancia',nf(R.len/1000,1)+' km')+kpi('Desnivel +',nf(R.up)+' m')+kpi('Tiempo en movimiento',hm(R.T)+' h',nf(R.len/R.T*3.6,1)+' km/h')
-  +kpi('Trabajo',nf(R.kJ)+' kJ')+kpi('IF estimado',nf(R.IF,2),'NP '+nf(R.np)+' W')+kpi('TSS estimado',nf(R.tss))+'</div>'+chart(R)
-  +'<p class="note">Con esta duración: <b>IF 0,70 → '+nf(R.T/3600*49)+' TSS</b> · <b>IF 0,75 → '+nf(R.T/3600*56.25)+' TSS</b>.</p>'
-  +(over?'<p class="note pac-w">Con estos vatios la etapa sale a IF '+nf(R.IF,2)+', por encima de 0,75. Baja el % de los puertos o del resto si es una etapa a encadenar.</p>':'')
-  +'<div class="pac-bt"><button type="button" class="btn" data-pac="avit">Enviar a Avituallamiento</button>'
-  +(st?'<button type="button" class="pac-b2" data-pac="ev">Poner km y desnivel en Pruebas</button>':'')+'</div></section>';
- h+='<section class="card pac"><h3>Puertos ('+R.C.length+')</h3>';
- if(!R.C.length)h+='<p class="note">No hay subidas de al menos 1 km, 100 m y 3 % de media.</p>';
- R.C.forEach((c,i)=>{const z=c.pct<76||c.pct>88;
-  h+='<div class="pac-c"><div class="pac-ch"><b>'+(i+1)+'</b><input class="pac-n" data-cn="'+c.key+'" value="'+esc(c.name)+'" aria-label="Nombre del puerto '+(i+1)+'"></div>'
-   +'<p class="note">km '+nf(c.km0,1)+' · '+nf(c.len/1000,1)+' km · '+nf(c.gain)+' m · '+nf(c.avg*100,1)+' % · cima '+nf(c.top)+' m</p>'
-   +'<div class="pac-r"><label class="pac-f"><span>% FTP</span><input data-cp="'+c.key+'" inputmode="numeric" value="'+c.pct+'"></label>'
-   +'<div><small>Vatios</small><b>'+c.W+' W</b><i>'+nf(c.wkg,2)+' W/kg</i></div><div><small>Tiempo</small><b>'+hm(c.t)+' h</b><i>'+nf(c.kmh,1)+' km/h</i></div><div><small>VAM</small><b>'+nf(c.vam)+'</b><i>m/h</i></div></div>'
-   +(z?'<p class="note pac-w">Fuera de «Paso» (76–88 %).</p>':'')+'</div>'});
+let CUR=null,SELC='',ED=null;
+const nm=f=>f.n||TIPO[f.t];
+const note=at=>MSG&&MSGAT===at?'<p class="pac-msg'+(MSG[0]==='⚠'?' pac-w':'')+'" role="status">'+esc(MSG)+'</p>':'';
+const say=(t,at)=>{MSG=t;MSGAT=at||'top'};
+const lenKm=()=>round1(CUR.rt.len/1000);
+
+function scale(s,i0,i1,H){let lo=1e9,hi=-1e9;for(let i=i0;i<=i1;i++){lo=Math.min(lo,s[i]);hi=Math.max(hi,s[i])}hi=Math.max(hi,lo+100);return v=>H-6-(H-18)*(v-lo)/(hi-lo)}
+function profileHtml(R,L){
+ const{s,x,n}=R.pr,H=120,Y=scale(s,0,n-1,H),X=m=>m/R.len*1000;
+ let d='';for(let i=0;i<n;i++)d+=(i?'L':'M')+X(x[i]).toFixed(1)+' '+Y(s[i]).toFixed(1);
+ let bands='',nums='',last=-99;
+ R.C.forEach((c,k)=>{const a=X(x[c.i]),b=X(x[c.j]),mid=(a+b)/20;
+  bands+='<rect x="'+a.toFixed(1)+'" y="0" width="'+(b-a).toFixed(1)+'" height="'+H+'" class="pac-band'+(c.key===SELC?' on':'')+'"/>';
+  if(mid-last>=6){nums+='<b style="left:'+mid.toFixed(2)+'%">'+(k+1)+'</b>';last=mid}});
+ let dots='';L.filter(f=>!f.out).forEach(f=>{const i=Math.min(n-1,Math.round(f.k*10));
+  dots+='<i class="pac-dot'+(f.rev?' rev':'')+'" style="left:'+(X(f.k*1000)/10).toFixed(2)+'%;top:'+Y(s[i]).toFixed(0)+'px"></i>'});
+ const lo=Math.min(...s),hi=Math.max(...s);
+ return'<div class="pac-nums" aria-hidden="true">'+nums+'</div><div class="pac-prof" data-prof="main" role="img" aria-label="Perfil de '+nf(R.len/1000,1)+' km con '+R.C.length+' puertos y '+L.filter(f=>!f.out).length+' fuentes, pueblos o bares">'
+  +'<svg viewBox="0 0 1000 '+H+'" preserveAspectRatio="none" width="100%" height="'+H+'" aria-hidden="true">'+bands+'<path class="pac-area" d="'+d+'L1000 '+H+'L0 '+H+'Z"/><path class="pac-line" d="'+d+'"/></svg>'+dots
+  +(ED&&ED.km!=null?'<i class="pac-mk" id="pacMk" style="left:'+(Math.max(0,Math.min(1,ED.km*1000/R.len))*100).toFixed(2)+'%"></i>':'')+'</div>'
+  +'<div class="pac-ax"><span>0 km</span><span>Altitud '+nf(lo)+'–'+nf(hi)+' m</span><span>'+nf(R.len/1000,1)+'</span></div>'}
+
+function zoomHtml(){
+ const R=CUR.R,{s,x,n}=R.pr,H=90,span=Math.min(8,R.len/1000),a=Math.max(0,Math.min(R.len/1000-span,ED.c-span/2)),b=a+span;
+ ED.a=a;ED.b=b;
+ const i0=Math.max(0,Math.floor(a*10)),i1=Math.min(n-1,Math.ceil(b*10)),Y=scale(s,i0,i1,H),X=m=>(m/1000-a)/span*1000;
+ let d='';for(let i=i0;i<=i1;i++)d+=(i===i0?'M':'L')+X(x[i]).toFixed(1)+' '+Y(s[i]).toFixed(1);
+ return'<div class="pac-prof pac-zoom" data-prof="zoom" role="img" aria-label="Ampliación del km '+nf(a)+' al '+nf(b)+'"><svg viewBox="0 0 1000 '+H+'" preserveAspectRatio="none" width="100%" height="'+H+'" aria-hidden="true"><path class="pac-area" d="'+d+'L'+X(x[i1]).toFixed(1)+' '+H+'L'+X(x[i0]).toFixed(1)+' '+H+'Z"/><path class="pac-line" d="'+d+'"/></svg>'
+  +'<i class="pac-mk" style="left:'+(Math.max(0,Math.min(1,(ED.km-a)/span))*100).toFixed(2)+'%"></i></div><div class="pac-ax"><span>'+nf(a,1)+'</span><span>'+nf((a+b)/2,1)+'</span><span>'+nf(b,1)+' km</span></div>'}
+
+function editorHtml(){
+ const e=ED,old=e.id!=null;
+ return'<div class="pac-ed"><h3>'+(old?'Editar':'Nueva fuente')+(e.src==='g'?' <small>del GPX: al guardar pasa a ser tuya</small>':'')+'</h3>'
+  +'<p class="pac-m">'+(e.km==null?'Toca el perfil cerca del punto, o escribe el km.':'Toca en la ampliación para afinar.')+'</p>'
+  +'<div id="pacZoom">'+(e.km==null?'':zoomHtml())+'</div>'
+  +'<div class="pac-step"><button type="button" data-pac="km-" aria-label="100 metros antes">−</button><label><span>km</span><input id="pacKm" inputmode="decimal" autocomplete="off" value="'+(e.km==null?'':esc(String(e.km).replace('.',',')))+'"></label><button type="button" data-pac="km+" aria-label="100 metros después">+</button></div>'
+  +'<label class="pac-f"><span>Nombre (opcional)</span><input id="pacNom" maxlength="30" autocomplete="off" value="'+esc(e.n)+'"></label>'
+  +'<div class="pac-tipo" role="group" aria-label="Tipo">'+Object.keys(TIPO).map(t=>'<button type="button" data-pac="tipo" data-t="'+t+'" aria-pressed="'+(t===e.t)+'">'+TIPO[t]+'</button>').join('')+'</div>'
+  +note('ed')
+  +'<div class="pac-two"><button type="button" class="pac-b2" data-pac="cancel">Cancelar</button><button type="button" class="pac-b1" data-pac="save">Guardar</button></div>'
+  +(old?'<button type="button" class="pac-del" data-pac="fdel">Borrar</button>':'')+'</div>'}
+
+function climbHtml(c,i){
+ const z=c.pct<76||c.pct>88;
+ return'<div class="pac-cl"><label class="pac-f"><span>Nombre del puerto '+(i+1)+'</span><input class="pac-n" data-cn="'+c.key+'" maxlength="30" value="'+esc(c.name)+'"></label>'
+  +'<p class="pac-m">km '+nf(c.km0,1)+' · '+nf(c.len/1000,1)+' km · '+nf(c.gain)+' m · '+nf(c.avg*100,1)+' % · cima '+nf(c.top)+' m</p>'
+  +'<div class="pac-step"><button type="button" data-pac="pct-" data-k="'+c.key+'" aria-label="Bajar el % de FTP">−</button><label><span>% FTP</span><input data-cp="'+c.key+'" inputmode="numeric" value="'+c.pct+'"></label><button type="button" data-pac="pct+" data-k="'+c.key+'" aria-label="Subir el % de FTP">+</button></div>'
+  +'<div class="pac-3"><div><span>VAM</span><b>'+nf(c.vam)+'</b><span>m/h</span></div><div><span>W/kg</span><b>'+nf(c.wkg,2)+'</b><span>'+c.W+' W</span></div><div><span>km/h</span><b>'+nf(c.kmh,1)+'</b><span>'+hm(c.t)+' h</span></div></div>'
+  +(z?'<p class="pac-warn">Fuera de «Paso» (76–88 %).</p>':'')+'</div>'}
+
+function profileCard(R,L){
+ let h='<section class="card pac" id="pacTop">'+profileHtml(R,L);
+ if(ED)return h+editorHtml()+'</section>';
+ const off=R.C.map((c,i)=>c.pct<76||c.pct>88?i+1:0).filter(Boolean);
+ if(!R.C.length)h+='<p class="pac-m">Sin subidas de al menos 1 km, 100 m y 3 % de media.</p>';
+ else{h+='<div class="pac-chips" role="group" aria-label="Puertos">'+R.C.map((c,i)=>'<button type="button" data-pac="climb" data-k="'+c.key+'" aria-pressed="'+(c.key===SELC)+'"'+(off.includes(i+1)?' class="off"':'')+' aria-label="'+esc(c.name)+(off.includes(i+1)?', fuera de Paso':'')+'">'+(i+1)+'</button>').join('')+'</div>';
+  if(off.length)h+='<p class="pac-warn">Fuera de «Paso» (76–88 %): '+(off.length===1?'puerto ':'puertos ')+off.join(', ').replace(/, (\d+)$/,' y $1')+'.</p>';
+  const i=R.C.findIndex(c=>c.key===SELC);if(i>=0)h+=climbHtml(R.C[i],i)}
  return h+'</section>'}
-function parCard(p){
+
+function figuresCard(R,st){
+ return'<section class="card pac"><div class="pac-big"><div><span>En movimiento</span><b>'+hm(R.T)+'</b></div><div><span>TSS</span><b>'+nf(R.tss)+'</b></div><div><span>IF</span><b>'+nf(R.IF,2)+'</b></div></div>'
+  +(R.IF>.755?'<p class="pac-warn">Con estos vatios la etapa sale a IF '+nf(R.IF,2)+', por encima de 0,75. Baja el % de los puertos o del resto si es una etapa a encadenar.</p>':'')
+  +'<div class="pac-3"><div><b>'+nf(R.len/1000,1)+'</b><span>km · '+nf(R.len/R.T*3.6,1)+' km/h</span></div><div><b>'+nf(R.up)+'</b><span>m de desnivel</span></div><div><b>'+nf(R.kJ)+'</b><span>kJ · NP '+nf(R.np)+' W</span></div></div>'
+  +'<p class="pac-m">A IF 0,70 → '+nf(R.T/3600*49)+' TSS · a IF 0,75 → '+nf(R.T/3600*56.25)+' TSS. Estimación de un modelo sin viento, no una medición.</p>'
+  +'<button type="button" class="pac-b1" data-pac="avit">Enviar a Avituallamiento</button>'
+  +(st?'<button type="button" class="pac-b2" data-pac="ev">Poner km y desnivel en Pruebas</button>':'')+note('act')+'</section>'}
+
+function sourcesCard(R,L){
+ let prev=0;
+ const row=f=>{const gap=f.k-prev;if(!f.out)prev=f.k;
+  return'<li class="pac-fu"><button type="button" data-pac="fopen" data-id="'+f.id+'"><i class="pac-t '+f.t+(f.out?' out':'')+'" aria-hidden="true">'+TIPO[f.t][0]+'</i><span><b>'+esc(nm(f))+'</b>'
+   +'<small>'+(f.n?TIPO[f.t]+' · ':'')+'km '+nf(f.k,1)+(f.out?'':' · paso tras '+hm(timeAt(R,f.k))+' h')+'</small>'
+   +(f.out?'<small class="pac-w">Fuera del recorrido</small>':'<small>'+nf(gap,1)+' km desde '+(gap===f.k?'la salida':'la anterior')+(f.src==='g'?' · del GPX':'')+'</small>')
+   +(f.rev?'<small class="pac-w">Por revisar</small>':'')+'</span></button>'
+   +(f.rev?'<button type="button" class="pac-ok" data-pac="ok" data-id="'+f.id+'" aria-label="Está bien: '+esc(nm(f))+', km '+nf(f.k,1)+'">Está bien</button>':'')+'</li>'};
+ const rows=L.map(row),nrev=L.filter(f=>f.rev).length;
+ let h='<section class="card pac" id="pacFu"><h3>Fuentes, pueblos y bares'+(L.length?' ('+L.length+')':'')+'</h3>'+note('fu');
+ if(nrev)h+='<div class="pac-banner"><span>Has cambiado el GPX: '+(nrev===1?'1 fuente sigue en su km':nrev+' fuentes siguen en su km')+'.</span><button type="button" data-pac="okall">Todas revisadas</button></div>';
+ h+='<button type="button" class="pac-b2" data-pac="add">＋ Añadir fuente</button>';
+ if(!L.length)h+='<p class="pac-m">Aún no hay ninguna. Márcalas sobre el perfil.</p>';
+ else h+='<ul class="pac-ul">'+rows.slice(0,5).join('')+'</ul>';
+ if(rows.length>5)h+='<details id="pacMas"><summary>'+(rows.length===6?'Ver la otra':'Ver las '+(rows.length-5)+' restantes')+'</summary><ul class="pac-ul">'+rows.slice(5).join('')+'</ul></details>';
+ return h+'</section>'}
+
+function numF(k,l,v,auto){return'<label class="pac-f"><span>'+l+'</span><input data-p="'+k+'" inputmode="decimal" value="'+esc(db().par[k]??(auto?'':DEF[k]))+'"'+(auto?' placeholder="'+esc(String(v).replace('.',','))+'"':'')+'></label>'}
+function parCard(p,rt){
  const fw=ftpWeb(),kw=kgWeb();
- return'<details class="card pac" id="pacPar"><summary>Parámetros · '+nf(+p.kg,1)+' + '+nf(+p.bike,1)+' kg · FTP '+p.ftp+' W</summary><div class="pac-g">'
+ return'<details class="card pac pac-fold" id="pacPar"><summary><span>Ajustes<small>'+nf(+p.kg,1)+' + '+nf(+p.bike,1)+' kg · FTP '+p.ftp+' W'+(rt?' · GPX':'')+'</small></span></summary><div class="pac-g">'
   +numF('kg','Tu peso (kg)',kw.v,1)+numF('bike','Bici y equipo (kg)')+numF('ftp','FTP (W)',fw.v,1)+numF('climb','% FTP en puertos')+numF('rest','% FTP resto')+numF('vmax','Máx. en bajada (km/h)')+numF('cda','CdA (m²)')+numF('crr','Rodadura (Crr)')
-  +'</div><p class="note">Peso vacío: '+esc(kw.src)+'. FTP vacío: último registro'+(fw.d?' ('+dl(fw.d)+')':'')+'. CdA, rodadura y velocidad de bajada son supuestos; en llano y bajada influyen mucho. En bajadas de más del 2 % se cuenta 0 W. No se corrige la potencia por altitud ni calor.</p>'
-  +'<button type="button" class="pac-b2" data-pac="reset">Valores de partida</button></details>'}
+  +'</div>'+note('par')+'<p class="pac-m">Peso vacío: '+esc(kw.src)+'. FTP vacío: último registro'+(fw.d?' ('+dl(fw.d)+')':'')+'. CdA, rodadura y velocidad de bajada son supuestos; en llano y bajada influyen mucho. En bajadas de más del 2 % se cuenta 0 W. No se corrige la potencia por altitud ni calor.</p>'
+  +'<button type="button" class="pac-b2" data-pac="reset">Valores de partida</button>'
+  +(rt?'<p class="pac-m">Archivo: '+esc(rt.name||'sin nombre')+(rt.ign||rt.far?' · puntos del GPX no leídos: '+[rt.ign?rt.ign+' de otro tipo':'',rt.far?rt.far+' a más de 150 m':''].filter(Boolean).join(', '):'')+'</p>'
+   +'<label class="pac-b2 pac-file" tabindex="0">Cambiar GPX<input type="file" data-file accept=".gpx,application/gpx+xml" hidden></label><button type="button" class="pac-del" data-pac="del">Quitar GPX</button>':'')+'</details>'}
+
 function weekCard(st,p){
  if(!st||!st.multi)return'';
  const L=st.b.stages;let T=0,kJ=0,tss=0,t70=0,n=0,nd=0;
@@ -214,57 +312,157 @@ function weekCard(st,p){
  const H=T+t70,a=H*49,b=H*56.25,days=Math.round((Date.parse(st.b.end)-Date.parse(st.b.start))/864e5)+1;
  let ctl=null;try{const P=window.AFFPROY;if(P){const g=P.gather();if(!g.err&&g.last>g.baseDate){const o=P.run(g).out.find(q=>q.d===P.addD(st.b.start,-1));if(o)ctl=o.ctl}}}catch(e){}
  const full=nd===L.length;
- return'<section class="card pac"><h3>'+esc(st.b.name)+' · '+L.length+' etapas</h3><div class="scroll"><table><thead><tr><th>Etapa</th><th class="n">Tiempo</th><th class="n">D+</th><th class="n">IF</th><th class="n">TSS</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+ return'<details class="card pac pac-fold" id="pacSem"><summary><span>La prueba entera · '+L.length+' etapas<small>'+esc(st.b.name)+': tabla, totales y CTL</small></span></summary><div class="scroll"><table><thead><tr><th>Etapa</th><th class="n">Tiempo</th><th class="n">D+</th><th class="n">IF</th><th class="n">TSS</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
   +(nd?'<div class="kpis">'+kpi('Total '+(full?'prueba':nd+' de '+L.length+' etapas'),nf(H,1)+' h',n?nf(kJ)+' kJ ('+n+' con GPX)':'')
     +kpi('TSS a IF 0,70',nf(a),full?nf(a/days)+' al día':'')+kpi('TSS a IF 0,75',nf(b),full?nf(b/days)+' al día':'')+(n===L.length?kpi('TSS del modelo',nf(tss),nf(tss/days)+' al día'):'')+'</div>':'')
-  +'<p class="note">'+(full?'':'Total parcial: faltan etapas sin GPX ni duración prevista. ')+(ctl!=null?'CTL proyectado a la salida: <b>'+nf(ctl,1)+'</b> (hipótesis de Temporada › Análisis › Forma). Compáralo con el TSS al día solo como referencia: no hay un CTL mínimo validado.':'Sin CTL proyectado a la salida de esta prueba.')+'</p></section>'}
+  +'<p class="pac-m">'+(full?'':'Total parcial: faltan etapas sin GPX ni duración prevista. ')+(ctl!=null?'CTL proyectado a la salida: <b>'+nf(ctl,1)+'</b> (hipótesis de Temporada › Análisis › Forma). Compáralo con el TSS al día solo como referencia: no hay un CTL mínimo validado.':'Sin CTL proyectado a la salida de esta prueba.')+'</p></details>'}
+const kpi=(l,v,s)=>'<div class="kpi"><small>'+l+'</small><b>'+v+'</b>'+(s?'<br><i>'+s+'</i>':'')+'</div>';
+
 function render(){
  const el=$('pacing');if(!el||el.classList.contains('pac-off'))return;
- const open=$('pacPar')&&$('pacPar').open;
+ const open=['pacPar','pacSem','pacMas'].filter(id=>$(id)&&$(id).open);
  ARM=false;
  const S=stages(),DB=db();
- if(db().sel!==LIBRE&&!S.some(s=>s.k===db().sel))db().sel=S.length?S[0].k:LIBRE;
- const st=S.find(s=>s.k===db().sel)||null,p=par(),rt=db().rt[db().sel]||null;
- let R=null;if(rt)try{R=simulate(rt,p)}catch(e){MSG='⚠ No se ha podido calcular la ruta: '+e.message;console.error('AFFPACE',e)}
- CUR={st,rt,R,p};
- el.innerHTML=stageCard(S,st,rt,R,p)+parCard(p)+weekCard(st,p);
- if(open)$('pacPar').open=true}
+ if(DB.sel!==LIBRE&&!S.some(s=>s.k===DB.sel))DB.sel=S.length?S[0].k:LIBRE;
+ const st=S.find(s=>s.k===DB.sel)||null,p=par(),rt=DB.rt[DB.sel]||null;
+ let R=null;if(rt)try{R=simulate(rt,p)}catch(e){say('⚠ No se ha podido calcular la ruta: '+e.message);console.error('AFFPACE',e)}
+ const L=R?sources(DB.sel,rt):[];
+ CUR={key:DB.sel,st,rt,R,p,L};
+ if(!R)ED=null;
+ let h='<label class="pac-sel"><span class="pac-sr">Etapa o ruta</span><select id="pacSel">'+S.map(s=>'<option value="'+esc(s.k)+'"'+(s.k===DB.sel?' selected':'')+'>'+(DB.rt[s.k]?'● ':'')+esc(s.e[0])+' · '+dl(s.e[1])+'</option>').join('')
+  +'<option value="'+LIBRE+'"'+(DB.sel===LIBRE?' selected':'')+'>'+(DB.rt[LIBRE]?'● ':'')+'Ruta libre (fuera de las pruebas)</option></select></label>'+note('top');
+ if(!R){const saved=(DB.fu[DB.sel]||[]).length;
+  h+='<section class="card pac"><h3>Aún no hay recorrido</h3><p class="pac-m">Carga el GPX para ver el perfil, los puertos y los tiempos, y para marcar las fuentes.'+(saved?' Hay '+saved+(saved===1?' fuente guardada: volverá':' fuentes guardadas: volverán')+' al cargarlo.':'')+'</p>'
+   +'<label class="pac-b1 pac-file" tabindex="0">Cargar GPX<input type="file" data-file accept=".gpx,application/gpx+xml" hidden></label></section>'+weekCard(st,p)+parCard(p,rt)}
+ else h+=profileCard(R,L)+(ED?'':figuresCard(R,st)+sourcesCard(R,L)+weekCard(st,p)+parCard(p,rt));
+ el.innerHTML=h;
+ open.forEach(id=>{if($(id))$(id).open=true})}
 
 /* ---------- acciones ---------- */
+/* al cambiar de GPX se conservan nombre y % de los puertos que coinciden en longitud, desnivel y cima */
+function keepClimbs(prev,g){
+ const ov=prev&&prev.cl;if(!ov)return{kept:0,lost:0};
+ const A=climbs(profile(prev)),B=climbs(profile(g)),used=new Set(),cl={};let kept=0,lost=0;
+ A.forEach(a=>{const o=ov[String(Math.round(a.km0))];if(!o||!(o.pct||o.name))return;
+  const c=B.filter(b=>!used.has(b)&&Math.abs(b.len-a.len)<=500&&Math.abs(b.gain-a.gain)<=30&&Math.abs(b.top-a.top)<=30).sort((u,v)=>Math.abs(u.km0-a.km0)-Math.abs(v.km0-a.km0))[0];
+  if(c){used.add(c);cl[String(Math.round(c.km0))]=o;kept++}else lost++});
+ if(kept)g.cl=cl;
+ return{kept,lost}}
 function importText(txt,file){
  const g=parseGpx(txt);if(!g.name)g.name=file||'';
- const prev=db().rt[db().sel];db().rt[db().sel]=g;
- if(!save()){if(prev)db().rt[db().sel]=prev;else delete db().rt[db().sel];return false}
- MSG='GPX cargado: '+nf(g.len/1000,1)+' km.';return true}
+ const key=db().sel,prev=db().rt[key],K=keepClimbs(prev,g);db().rt[key]=g;
+ if(!save()){MSGAT='top';if(prev)db().rt[key]=prev;else delete db().rt[key];return false}
+ SELC='';ED=null;
+ const out=sources(key,g).filter(f=>f.out).length;
+ say('GPX cargado: '+nf(g.len/1000,1)+' km.'+(g.wp.length?' Puntos leídos: '+g.wp.length+'.':'')+(g.ign?' '+g.ign+' de otro tipo, sin leer.':'')+(g.far?' '+g.far+' a más de 150 m, sin leer.':'')
+  +(K.kept?' Puertos con tu nombre o %: '+K.kept+' conservados.':'')+(K.lost?' ⚠ '+K.lost+' sin equivalente: nombre y % perdidos.':'')+(out?' '+out+(out===1?' fuente queda':' fuentes quedan')+' fuera del recorrido.':''));
+ return true}
 function toEvent(){
  const{st,R}=CUR;if(!st||!R)return;
  try{updateEventRecord(st.k,{name:st.e[0],date:st.e[1],km:String(Math.round(R.len/100)/10),ele:String(Math.round(R.up)),priority:st.e[3]||st.b.priority,durationHours:((UP.eventDetails||{})[st.k]||{}).durationHours||''});
-  MSG='Guardado en Pruebas: '+nf(R.len/1000,1)+' km · '+nf(R.up)+' m.'}
- catch(e){MSG='⚠ No se ha podido guardar en Pruebas: '+e.message}
+  say('Guardado en Pruebas: '+nf(R.len/1000,1)+' km · '+nf(R.up)+' m.','act')}
+ catch(e){say('⚠ No se ha podido guardar en Pruebas: '+e.message,'act')}
  render()}
+
+/* ---------- editor de fuentes ---------- */
+const toTop=()=>{const n=$('pacTop');if(n&&n.scrollIntoView)n.scrollIntoView({block:'start'})};
+function openEd(f){ED=f?{id:f.id,src:f.src,km:f.k,c:f.k,n:f.n||'',t:f.t,o:f}:{id:null,src:null,km:null,c:0,n:'',t:'fuente'};SELC='';say('');render();toTop()}
+const readKm=()=>{const v=($('pacKm')?$('pacKm').value:'').trim().replace(',','.');return v!==''&&isFinite(+v)?round1(+v):null};
+function keepFields(){if(!ED)return;if($('pacNom'))ED.n=$('pacNom').value}
+/* mueve la marca sin redibujar los botones (un redibujado al salir del campo se comería el toque en «Guardar») */
+function moveTo(km,recenter){
+ const R=CUR.R,end=R.len/1000;
+ ED.km=Math.max(0,Math.min(lenKm(),round1(km)));
+ if(recenter||ED.a==null||ED.km<ED.a||ED.km>ED.b)ED.c=ED.km;
+ $('pacZoom').innerHTML=zoomHtml();$('pacKm').value=String(ED.km).replace('.',',');
+ const main=document.querySelector('#pacTop [data-prof="main"]');let mk=$('pacMk');
+ if(!mk){mk=document.createElement('i');mk.className='pac-mk';mk.id='pacMk';main.appendChild(mk)}
+ mk.style.left=(Math.min(1,ED.km/end)*100).toFixed(2)+'%';
+ const m=document.querySelector('.pac-ed .pac-msg');if(m)m.style.visibility='hidden';say('')}
+const delMark=(f)=>{const d=db().del,a=d[CUR.key]=d[CUR.key]||[];a.push({s:sigOf(CUR.rt),k:f.k,t:f.t})};
+function commit(mut,msg){
+ const snap=JSON.stringify([db().fu,db().del]);mut();
+ if(!save()){const o=JSON.parse(snap);db().fu=o[0];db().del=o[1];MSGAT=ED?'ed':'fu';return false}
+ say(msg,'fu');return true}
+function saveEd(){
+ keepFields();const km=readKm(),end=lenKm();
+ if(km==null){say('⚠ Falta el km: toca el perfil o escríbelo.','ed');render();return}
+ if(km<0||km>end+1e-9){say('⚠ Fuera del recorrido (0–'+nf(end,1)+' km): no se guarda.','ed');render();$('pacKm').value=String(km).replace('.',',');return}
+ const others=CUR.L.filter(f=>f.id!==ED.id),dup=others.find(f=>Math.abs(f.k-km)<.2-1e-9);
+ if(dup){openEd(dup);say('Ya hay una en el km '+nf(dup.k,1)+': no se duplica. Aquí la tienes.','ed');render();return}
+ const near=others.filter(f=>!f.out&&Math.abs(f.k-km)<1-1e-9).sort((a,b)=>Math.abs(a.k-km)-Math.abs(b.k-km))[0];
+ const e=ED,item={id:e.src==='u'?e.id:'u'+Date.now().toString(36),k:km,n:e.n.trim().slice(0,30),t:e.t,s:sigOf(CUR.rt)};
+ const ok=commit(()=>{const fu=db().fu,a=fu[CUR.key]=fu[CUR.key]||[];
+  if(e.src==='g')delMark(e.o);
+  const i=a.findIndex(f=>f.id===item.id);if(i<0)a.push(item);else a[i]=item},
+  'Guardada: km '+nf(km,1)+'.'+(near?' ⚠ Está a '+nf(Math.abs(near.k-km)*1000)+' m de otra.':''));
+ if(ok){ED=null}render();if(ok){const n=$('pacFu');if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest'})}}
+function removeEd(){
+ const e=ED,f=e.o;
+ const ok=commit(()=>{
+  if(e.src==='g')delMark(f);
+  else{db().fu[CUR.key]=(db().fu[CUR.key]||[]).filter(x=>x.id!==e.id);
+   (CUR.rt.wp||[]).forEach(w=>{if(Math.abs(w.k-f.k)<.2-1e-9)delMark(w)})}},'Borrada.');
+ if(ok)ED=null;render()}
+function confirmFuentes(id){
+ const sig=sigOf(CUR.rt),end=lenKm();
+ commit(()=>(db().fu[CUR.key]||[]).forEach(f=>{if((!id||f.id===id)&&f.k<=end+1e-9)f.s=sig}),id?'Revisada.':'Todas revisadas.');render()}
+function setPct(key,v){
+ const rt=db().rt[db().sel];if(!rt)return;rt.cl=rt.cl||{};const o=rt.cl[key]=rt.cl[key]||{};
+ if(v>=LIM.climb[0]&&v<=LIM.climb[1])o.pct=v;else delete o.pct}
+
+function tapProfile(el,x){
+ const r=el.getBoundingClientRect(),f=Math.max(0,Math.min(1,(x-r.left)/r.width));
+ if(el.dataset.prof==='zoom'){moveTo(ED.a+f*(ED.b-ED.a));return}
+ const km=f*CUR.R.len/1000,px=CUR.R.len/1000/r.width;
+ if(ED){moveTo(km,true);return}
+ const near=CUR.L.filter(q=>!q.out&&Math.abs(q.k-km)<=14*px).sort((a,b)=>Math.abs(a.k-km)-Math.abs(b.k-km))[0];
+ if(near){openEd(near);return}
+ const c=CUR.R.C.find(c=>km>=CUR.R.pr.x[c.i]/1000-6*px&&km<=CUR.R.pr.x[c.j]/1000+6*px);
+ if(c){SELC=c.key;say('');render()}}
+
 function wire(el){
  el.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='pacSel'){db().sel=t.value;MSG='';save();render();return}
-  if(t.id==='pacFile'){const f=t.files&&t.files[0];if(!f)return;
-   if(f.size>15e6){MSG='⚠ El archivo pesa más de 15 MB.';render();return}
-   f.text().then(x=>{importText(x,f.name)}).catch(er=>{MSG='⚠ No se ha cargado: '+er.message}).then(render);return}
+  if(t.id==='pacSel'){db().sel=t.value;SELC='';ED=null;say('');save();render();return}
+  if(t.dataset.file!=null){const f=t.files&&t.files[0];if(!f)return;
+   if(f.size>15e6){say('⚠ El archivo pesa más de 15 MB.');render();return}
+   f.text().then(x=>{importText(x,f.name)}).catch(er=>{say('⚠ No se ha cargado: '+er.message)}).then(()=>{render();window.scrollTo(0,0)});return}
+  if(t.id==='pacKm'){const v=readKm();if(v!=null&&v>=0&&v<=lenKm()+1e-9)moveTo(v,true);else if(v!=null){ED.km=null;$('pacZoom').innerHTML='';const m=$('pacMk');if(m)m.remove()}return}
   if(t.dataset.p){const k=t.dataset.p,v=t.value.trim().replace(',','.');
-   if(v===''){delete db().par[k];MSG=''}
-   else if(!(+v>=LIM[k][0]&&+v<=LIM[k][1]))MSG='⚠ Valor fuera de rango ('+LIM[k][0]+'–'+LIM[k][1]+').';
-   else{db().par[k]=+v;MSG=''}
+   if(v===''){delete db().par[k];say('')}
+   else if(!(+v>=LIM[k][0]&&+v<=LIM[k][1]))say('⚠ Valor fuera de rango ('+LIM[k][0]+'–'+LIM[k][1]+').','par');
+   else{db().par[k]=+v;say('')}
    save();render();return}
   const ck=t.dataset.cp??t.dataset.cn;if(ck==null)return;
-  const rt=db().rt[db().sel];if(!rt)return;rt.cl=rt.cl||{};const o=rt.cl[ck]=rt.cl[ck]||{};
-  if(t.dataset.cp!=null){const v=+t.value.replace(',','.');if(v>=LIM.climb[0]&&v<=LIM.climb[1])o.pct=v;else delete o.pct}
-  else{const v=t.value.trim().slice(0,30);if(v)o.name=v;else delete o.name}
-  MSG='';save();render()});
- el.addEventListener('click',e=>{const b=e.target.closest('[data-pac]');if(!b||!CUR)return;const a=b.dataset.pac;
-  if(a==='del'){if(b.dataset.ok){delete db().rt[db().sel];MSG='GPX quitado.';save();render()}else{b.dataset.ok=1;b.textContent='Toca otra vez para quitar'}}
-  else if(a==='reset'){db().par={};MSG='';save();render()}
+  const rt=db().rt[db().sel];if(!rt)return;
+  if(t.dataset.cp!=null)setPct(ck,+t.value.replace(',','.'));
+  else{rt.cl=rt.cl||{};const o=rt.cl[ck]=rt.cl[ck]||{},v=t.value.trim().slice(0,30);if(v)o.name=v;else delete o.name}
+  say('');save();render()});
+ el.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  if(e.target.matches('.pac-file')){e.preventDefault();e.target.querySelector('input').click()}
+  else if(e.key==='Enter'&&(e.target.id==='pacKm'||e.target.id==='pacNom')){e.preventDefault();saveEd()}});
+ el.addEventListener('click',e=>{
+  if(!CUR)return;
+  const pr=e.target.closest('[data-prof]');if(pr){tapProfile(pr,e.clientX);return}
+  const b=e.target.closest('[data-pac]');if(!b)return;const a=b.dataset.pac;
+  if(a==='climb'){SELC=SELC===b.dataset.k?'':b.dataset.k;say('');render()}
+  else if(a==='pct-'||a==='pct+'){const c=CUR.R.C.find(c=>c.key===b.dataset.k);if(!c)return;const v=Math.max(LIM.climb[0],Math.min(LIM.climb[1],c.pct+(a==='pct+'?1:-1)));setPct(c.key,v);say('');save();render()}
+  else if(a==='add')openEd(null);
+  else if(a==='fopen'){const f=CUR.L.find(f=>f.id===b.dataset.id);if(f)openEd(f)}
+  else if(a==='ok')confirmFuentes(b.dataset.id);
+  else if(a==='okall')confirmFuentes(null);
+  else if(a==='km-'||a==='km+'){const v=readKm();if(v==null){say('⚠ Toca antes el perfil o escribe el km.','ed');keepFields();render();return}moveTo(v+(a==='km+'?.1:-.1))}
+  else if(a==='tipo'){ED.t=b.dataset.t;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  else if(a==='cancel'){ED=null;say('');render()}
+  else if(a==='save')saveEd();
+  else if(a==='fdel'){if(b.dataset.ok)removeEd();else{b.dataset.ok=1;b.textContent='Toca otra vez para borrar'}}
+  else if(a==='del'){if(b.dataset.ok){const n=(db().fu[db().sel]||[]).length;delete db().rt[db().sel];SELC='';say('GPX quitado.'+(n?' Tus fuentes se conservan.':''));save();render();window.scrollTo(0,0)}else{b.dataset.ok=1;b.textContent='Toca otra vez para quitar (tus fuentes se conservan)'}}
+  else if(a==='reset'){db().par={};say('');save();render()}
   else if(a==='ev')toEvent();
   else if(a==='avit'&&CUR.R){
    let has=0;try{has=(JSON.parse(localStorage.getItem('aa-avit-v1')||'{}').B||[]).length}catch(x){}
-   if(has&&!ARM){ARM=true;b.textContent='Sustituirá la estructura actual: toca otra vez';return}ARM=false;const r=sendAvit(CUR.R,CUR.p);if(r){MSG=r.n+' tramos enviados'+(r.miss?' (sin km o pendiente en algunos)':'')+'.';
+   if(has&&!ARM){ARM=true;b.textContent='Sustituirá la estructura actual: toca otra vez';return}ARM=false;const r=sendAvit(CUR.R,CUR.p);if(r){say(r.n+' tramos enviados'+(r.miss?' (sin km o pendiente en algunos)':'')+'.','act');render();
    try{if(window.affToast)window.affToast(r.n+' tramos cargados. Ajusta los parámetros y pulsa «Generar plan».')}catch(x){}}}})}
 
 /* ---------- pestaña ---------- */
@@ -274,9 +472,9 @@ function box(){
 function show(on){
  const el=box();if(!el)return;
  $('p2').classList.toggle('pac-on',on);el.classList.toggle('pac-off',!on);
- if(on)render()}
+ if(on)render();else ED=null}
 document.addEventListener('aff-view',e=>{try{const d=e.detail||{};if(d.n===2)show(d.v==='pacing')}catch(x){console.error('AFFPACE',x)}});
 
 box();
-window.AFFPACE={version:'v165',parseGpx,profile,climbs,speed,simulate,blocksFor,importText,sendAvit,render,state:db};
+window.AFFPACE={version:'v210',parseGpx,profile,climbs,speed,simulate,blocksFor,importText,sendAvit,render,state:db,sources:()=>CUR&&CUR.L};
 }catch(e){console.error('AFFPACE (aff-pacing.js)',e)}})();

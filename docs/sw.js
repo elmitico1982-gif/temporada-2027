@@ -11,6 +11,7 @@
    v201: VERSION aff-v201; interruptores de Avituallamiento a su tamaño (aff-avit-ruta.css ?v=201).
    v202: VERSION aff-v202; Nutrición › Hoy «El día» (aff-nut-hoy.js y .css), aff-comidas.js y aff-cerrar.js ?v=202.
    v203: VERSION aff-v203; Calendario › Mensual «El perfil del mes» (aff-mensual.js y .css). El resto, igual.
+   v210: VERSION aff-v210; Pacing nuevo con fuentes sobre el perfil (aff-pacing.js y .css ?v=210).
    v209: VERSION aff-v209; plan de sueño de las noches (aff-sueno.js y .css nuevos; aff-bien-hoy.js y aff-sync.js ?v=209).
    v208: VERSION aff-v208; Temporada › Plan, parte 1 (aff-plan.js y .css nuevos; aff-planificador.js y aff-veredicto.js ?v=208).
    v207: VERSION aff-v207; chequeo al levantarse (aff-chequeo.js y .css nuevos; aff-inicio, aff-bien-hoy, aff-sync, aff-cierre y aff-extras ?v=207).
@@ -23,7 +24,7 @@
    v195: VERSION aff-v195; Temporada › Resumen (aff-resumen.js y .css).
    v194: VERSION aff-v194; Temporada en Análisis · Plan · Objetivos. SHELL pasa a una línea por recurso, igual que index.html (faltaban nueve y aff-nutricion.js iba con ?v=124).
  */
-const VERSION='aff-v209',SHELL=[
+const VERSION='aff-v210',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -55,7 +56,7 @@ const VERSION='aff-v209',SHELL=[
  'aff-turnobase.css?v=157',
  'aff-durabilidad.css?v=163',
  'aff-capacidades.css?v=164',
- 'aff-pacing.css?v=194',
+ 'aff-pacing.css?v=210',
  'aff-calor.css?v=194',
  'aff-resumen.css?v=195',
  'aff-objetivos.css?v=196',
@@ -110,7 +111,7 @@ const VERSION='aff-v209',SHELL=[
  'aff-cambiodia.js?v=161',
  'aff-durabilidad.js?v=197',
  'aff-capacidades.js?v=164',
- 'aff-pacing.js?v=194',
+ 'aff-pacing.js?v=210',
  'aff-envio.js?v=206',
  'aff-enviar.js?v=170',
  'aff-calor.js?v=194',
