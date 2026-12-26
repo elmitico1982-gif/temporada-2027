@@ -171,6 +171,7 @@
   const dk=Object.keys(com);
   const filas={'Actividades del calendario':cnt(A,a=>a.d>=corte),'Sesiones planificadas':cnt(P,a=>a.d>=corte),'Eventos de Intervals':cnt(Ev,a=>a.d>=corte),'Salidas de bici':cnt(rd,r=>r[0]>=corte),'Otras actividades':cnt(ot,r=>r[0]>=corte),'Días de CTL/ATL':cnt(cl,r=>r.d>=corte),'Días de bienestar':cnt(bi,r=>r.d>=corte),
     'Días de chequeo':(c=>({antes:c.length,quedan:c.filter(k=>k>=corte).length}))(Object.keys((lj('aff-chequeo-v1',null)||{}).d||{})),
+    'Días de déficit según recuperación':(c=>({antes:c.length,quedan:c.filter(k=>k>=corte).length}))(Object.keys((lj('aff-deficit-rec-v1',null)||{}).d||{})),
     'Sesiones de fuerza':{antes:Object.keys(fz).length,quedan:0},'Días de comidas':{antes:dk.length,quedan:dk.filter(k=>k>=corteC).length}};
   /* v136: los niveles de progresión se guardan en el archivo y la temporada nueva empieza de cero */
   try{if(window.AFFNIV&&typeof AFFNIV.estado==='function')filas['Niveles de progresión (salidas)']={antes:AFFNIV.estado().salidas,quedan:0}}catch(e){}
@@ -197,6 +198,8 @@
    [MK]:JSON.stringify({nuevo:ns,nuevoFin:ne,cerrada:hoy,anterior:{inicio:SEASON0,fin:seasonEnd()}})};
   /* v207: el chequeo conserva las mismas 8 semanas; «desde» evita que la sincronización traiga de vuelta lo anterior */
   const ck=lj('aff-chequeo-v1',null);if(ck&&ck.d){const d={};Object.keys(ck.d).forEach(k=>{if(k>=corte)d[k]=ck.d[k]});w['aff-chequeo-v1']=JSON.stringify({v:1,desde:corte,d})}
+  /* v213: déficit según recuperación, mismas 8 semanas y mismo «desde» */
+  const dr=lj('aff-deficit-rec-v1',null);if(dr&&dr.d){const d={};Object.keys(dr.d).forEach(k=>{if(k>=corte)d[k]=dr.d[k]});w['aff-deficit-rec-v1']=JSON.stringify({v:1,desde:corte,d})}
   try{Object.keys(w).forEach(k=>{prev[k]=ls(k);localStorage.setItem(k,w[k])});localStorage.removeItem(AK)}
   catch(e){Object.keys(prev).forEach(k=>{try{if(prev[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,prev[k])}catch(x){}});return{ok:0,m:'No se pudo guardar (almacenamiento lleno o bloqueado). No se ha modificado nada.'}}
   return{ok:1}}

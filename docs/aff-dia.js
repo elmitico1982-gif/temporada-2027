@@ -73,7 +73,7 @@ function scrapeRecalc(k,st){
   return Object.keys(o).length?o:null}catch(e){return null}}
 function nutDay(k){
  const st=nutState(),sn=snapOf(st,k);if(!st||!sn)return null;
- const plan=(st.plan&&st.plan[k])||null,rec=scrapeRecalc(k,st),real=realMeals(k,sn),meals=[];
+ const plan=(st.plan&&st.plan[k])||null,rec=scrapeRecalc(k,st)||(window.AFFDEF&&AFFDEF.cache(k,st)),real=realMeals(k,sn),meals=[];
  MEALS.forEach(([id,n,opt])=>{const s=(sn.m||{})[id];if(!s)return;if(opt&&!s.on)return;
   const base={ch:+s.ch||0,p:+s.p||0,g:+s.g||0};let v=Object.assign({},base);
   if(rec&&rec[id]){if(rec[id].removed&&!real[id])return;v={ch:rec[id].ch,p:rec[id].p,g:rec[id].g}}
@@ -332,6 +332,6 @@ document.addEventListener('click',e=>{
   else{MSG='No se pudo escribir en Nutrición (¿entreno suspendido o sin pauta para hoy?).';window.ini()}}
 });
 
-window.AFFDIA={version:'v113',build,nutDay,comidas:fecha=>comHtml(nutDay(fecha||isoToday()),false),blocksCal,blocksPl,estKj,avitPlan,coherencia};
+window.AFFDIA={version:'v113',build,nutDay,recalcDe:k=>scrapeRecalc(k,nutState()),comidas:fecha=>comHtml(nutDay(fecha||isoToday()),false),blocksCal,blocksPl,estKj,avitPlan,coherencia};
 window.ini();
 }catch(e){console.error('Tu día (aff-dia.js)',e)}})();

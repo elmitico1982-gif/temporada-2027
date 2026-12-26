@@ -11,6 +11,7 @@
    v201: VERSION aff-v201; interruptores de Avituallamiento a su tamaño (aff-avit-ruta.css ?v=201).
    v202: VERSION aff-v202; Nutrición › Hoy «El día» (aff-nut-hoy.js y .css), aff-comidas.js y aff-cerrar.js ?v=202.
    v203: VERSION aff-v203; Calendario › Mensual «El perfil del mes» (aff-mensual.js y .css). El resto, igual.
+   v213: VERSION aff-v213; déficit según recuperación (aff-defrec.js y .css nuevos; aff-dia, aff-sync y aff-cierre ?v=213).
    v212: VERSION aff-v212; días libres seguidos (aff-huecos.js y .css nuevos; aff-planificador.js ?v=212, una línea de solo lectura).
    v211: VERSION aff-v211; hoja de ruta (aff-hoja.js y .css nuevos; aff-avit, aff-pacing, aff-inicio, aff-autopauta, aff-dia y aff-avit-ruta ?v=211).
    v210: VERSION aff-v210; Pacing nuevo con fuentes sobre el perfil (aff-pacing.js y .css ?v=210).
@@ -26,7 +27,7 @@
    v195: VERSION aff-v195; Temporada › Resumen (aff-resumen.js y .css).
    v194: VERSION aff-v194; Temporada en Análisis · Plan · Objetivos. SHELL pasa a una línea por recurso, igual que index.html (faltaban nueve y aff-nutricion.js iba con ?v=124).
  */
-const VERSION='aff-v212',SHELL=[
+const VERSION='aff-v213',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -83,12 +84,12 @@ const VERSION='aff-v212',SHELL=[
  'aff-planificador.js?v=212',
  'aff-avit-plan.js?v=107',
  'aff-skin.js?v=95',
- 'aff-dia.js?v=211',
+ 'aff-dia.js?v=213',
  'aff-comidas.js?v=202',
  'aff-claves.js?v=140',
  'aff-extras.js?v=207',
- 'aff-sync.js?v=209',
- 'aff-cierre.js?v=207',
+ 'aff-sync.js?v=213',
+ 'aff-cierre.js?v=213',
  'aff-turnos.js?v=117',
  'aff-bienestar.js?v=130',
  'aff-calendario.js?v=204',
@@ -132,7 +133,8 @@ const VERSION='aff-v212',SHELL=[
  'aff-diaria.css?v=204',
  'aff-chequeo.js?v=207','aff-chequeo.css?v=207',
  'aff-sueno.js?v=209','aff-sueno.css?v=209',
- 'aff-huecos.js?v=212','aff-huecos.css?v=212'];
+ 'aff-huecos.js?v=212','aff-huecos.css?v=212',
+ 'aff-defrec.js?v=213','aff-defrec.css?v=213'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
