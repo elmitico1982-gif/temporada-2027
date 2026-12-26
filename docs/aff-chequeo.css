@@ -1,0 +1,52 @@
+/* AFF · aff-chequeo.css (v207) — chequeo en Inicio (#ini, prefijo pi-ck) e historial en Bienestar (.ck-). Colores: los que Inicio y Bienestar ya usan. */
+#ini .pi-ck{padding:14px;gap:10px}
+#ini .pi-ckh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ini .pi-ck h5{margin:0 0 5px;padding:0;font-size:13.5px;font-weight:600;color:#14141A;text-transform:none;letter-spacing:0}
+#ini .pi-ckc{text-align:center;margin-top:-4px}
+#ini .pi-ckex{margin-top:7px;font-size:12px}
+#ini .pi-ckex b{color:#14141A}
+#ini .pi-ckseg{display:flex;gap:4px;background:#F3F1F8;border-radius:16px;padding:4px}
+#ini .pi-ckseg button{flex:1 1 auto;min-width:0;min-height:44px;border:0;border-radius:13px;background:none;padding:0 4px;font-size:14px;font-weight:600;color:#3A3947}
+#ini .pi-ckseg button[aria-pressed="true"]{background:#14141A;color:#fff}
+#ini .pi-ckx{min-height:44px;border:1.5px solid #D9D6E6;border-radius:999px;background:#fff;color:#14141A;font-size:13.5px;font-weight:600;padding:0 16px}
+#ini .pi-ckmap{display:flex;justify-content:center;align-items:flex-start;gap:10px}
+#ini .pi-ckmap>span{width:38px;padding-top:20px;text-align:center;font-size:12px;font-weight:600;color:#62626E}
+#ini .pi-ckmap>div{position:relative;flex:none}
+#ini .pi-ckmap svg{display:block}
+#ini .pi-ckz{position:absolute;width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+#ini .pi-ckz i{width:13px;height:13px;box-sizing:border-box;border-radius:50%;background:#fff;border:2.5px solid #62626E}
+#ini .pi-ckz[aria-pressed="true"] i{width:34px;height:34px;background:rgba(217,139,18,.38);border:4px solid #8A5300}
+#ini .pi-ckpk{background:#F3F1F8;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px}
+#ini .pi-ckpk>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ini .pi-ckpk b{font-size:14.5px;font-weight:600}
+#ini .pi-ckpk .pi-ckseg{background:#fff}
+#ini .pi-ck .pi-b[aria-pressed="true"]{background:#14141A;border-color:#14141A;color:#fff}
+/* contestado: una línea */
+#ini .pi-ckl{background:#fff;color:#14141A;width:100%;box-shadow:0 10px 30px rgba(60,50,100,.08)}
+#ini .pi-ckl.av{background:#FCE9C8;color:#5F3B00}
+#ini .pi-ckl.al{background:#FBDDD7;color:#6E2418}
+#ini .pi-ckl b{overflow-wrap:anywhere}
+/* avisos por síntomas */
+#ini .pi-ckw{border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4}
+#ini .pi-ckw.av{background:#FCE9C8;color:#5F3B00}
+#ini .pi-ckw.al{background:#FBDDD7;color:#6E2418;border:2px solid #6E2418}
+#ini .pi-ckw h3{color:inherit}
+#ini .pi-ckw .pi-b{margin-top:2px}
+
+/* Bienestar › Hoy › Chequeos */
+#p5 #bien #ckHist{display:flex;flex-direction:column;gap:10px;color:#14141A}
+#p5 #bien #ckHist .ck-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#p5 #bien #ckHist h3{margin:0;font:600 15px 'DM Sans',system-ui,sans-serif;color:#14141A;text-transform:none;letter-spacing:0}
+#p5 #bien #ckHist small{font-size:12px;color:#62626E}
+#p5 #bien #ckHist .ck-g{display:grid;grid-template-columns:66px repeat(7,minmax(0,1fr));gap:3px;align-items:center;text-align:center}
+#p5 #bien #ckHist .ck-g>small:nth-child(8n+1){text-align:left}
+#p5 #bien #ckHist .ck-g i{height:30px;border-radius:9px;background:#F3F1F8;display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:600;color:#14141A}
+#p5 #bien #ckHist .ck-g i.ok{background:#DDF3E8}
+#p5 #bien #ckHist .ck-g i.av{background:#FCE9C8}
+#p5 #bien #ckHist .ck-g i.al{background:#FBDDD7}
+#p5 #bien #ckHist .ck-g i.nd{background:repeating-linear-gradient(45deg,#E6E3F0 0 3px,#fff 3px 6px)}
+#p5 #bien #ckHist .ck-k{margin:0;font-size:12px;line-height:1.6;color:#62626E}
+#p5 #bien #ckHist .ck-l p{margin:0;display:flex;gap:10px;border-top:1px solid #E9E7F1;padding:9px 0;font-size:13.5px}
+#p5 #bien #ckHist .ck-l b{flex:none;width:52px}
+#p5 #bien #ckHist .ck-n{display:flex;gap:8px;flex-wrap:wrap}
+#p5 #bien #ckHist .ck-n button{min-height:44px;border:1.5px solid #D9D6E6;border-radius:999px;background:#fff;color:#14141A;font:600 13.5px 'DM Sans',system-ui,sans-serif;padding:0 16px}
