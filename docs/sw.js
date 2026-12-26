@@ -32,7 +32,8 @@
    v194: VERSION aff-v194; Temporada en Análisis · Plan · Objetivos. SHELL pasa a una línea por recurso, igual que index.html (faltaban nueve y aff-nutricion.js iba con ?v=124).
  */
 /* v218: VERSION aff-v218; «Comida fuera» (aff-fuera.js y .css nuevos); aff-nutricion.js, aff-comidas.js, aff-cerrar.js y aff-ingesta.js ?v=218. */
-const VERSION='aff-v218',SHELL=[
+/* v219: VERSION aff-v219; aff-ingesta.js ?v=219 (línea de «Semana» fuera de la fila del anillo). */
+const VERSION='aff-v219',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -140,7 +141,7 @@ const VERSION='aff-v218',SHELL=[
  'aff-sueno.js?v=209','aff-sueno.css?v=209',
  'aff-huecos.js?v=212','aff-huecos.css?v=212',
  'aff-defrec.js?v=213','aff-defrec.css?v=213',
- 'aff-ingesta.js?v=218','aff-ingesta.css?v=214',
+ 'aff-ingesta.js?v=219','aff-ingesta.css?v=214',
  'aff-ficha.js?v=215',
  'aff-comparar.js?v=216','aff-ficha.css?v=215',
  'aff-comparar.css?v=216',

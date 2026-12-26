@@ -134,7 +134,8 @@ const box=document.createElement('div');box.id='afIng';box.setAttribute('slot','
 host.insertBefore(box,panel);
 const lin=document.createElement('p');lin.id='ingLin';lin.hidden=true;
 lin.style.cssText='margin:10px 0 0;font-size:12.5px;line-height:1.45;color:var(--mut,#62626E)';
-const ws=q('wsum');if(ws)ws.insertAdjacentElement('afterend',lin);
+/* v219: debajo de la fila del anillo, a todo el ancho (dentro de ella, el texto del déficit quedaba en una columna) */
+const ws=q('wsum');if(ws)ws.parentNode.insertAdjacentElement('afterend',lin);
 function html(E){
  if(!(E.def||E.peso)||E.desc)return'';
  const T=textos(E),semana=E.def&&!E.peso;
@@ -190,6 +191,6 @@ if(ws)new MutationObserver(sched).observe(ws,{childList:true,subtree:true,charac
 sr.addEventListener('change',sched);sr.addEventListener('click',sched);
 ['aff-view','aff-datos','visibilitychange','fz-log'].forEach(n=>document.addEventListener(n,sched));
 setInterval(()=>{if(!document.hidden)sched()},60000);
-window.AFFING={version:'v218',key:KEY,estado,render};
+window.AFFING={version:'v219',key:KEY,estado,render};
 render();setTimeout(sched,900);setTimeout(sched,4500);
 }catch(e){console.error('AFFING (aff-ingesta.js)',e)}})();
