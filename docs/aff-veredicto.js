@@ -251,11 +251,13 @@ function mount(){
   if(!visible())return;
   let el=document.getElementById('vcRoot');
   if(!el){el=document.createElement('div');el.id='vcRoot';el.addEventListener('toggle',e=>{const t=e.target;if(t&&t.matches&&t.matches('details[data-vc]'))OPEN[t.dataset.vc]=t.open},true)}
-  if(el.parentNode!==p13||el.nextSibling!==root)p13.insertBefore(el,root);
+  /* v208 · con la pantalla nueva de Plan va plegado dentro de «Veredicto del ciclo» (#plVc); sin ciclo en pantalla no se muestra */
+  if(window.AFFPLAN){const slot=document.getElementById('plVc');if(!slot){el.remove();return}if(el.parentNode!==slot)slot.appendChild(el)}
+  else if(el.parentNode!==p13||el.nextSibling!==root)p13.insertBefore(el,root);
   LAST=calcular(gather());el.innerHTML=html(LAST);
  }catch(e){console.error('Veredicto del ciclo (aff-veredicto.js)',e)}}
 const sched=()=>{clearTimeout(tmr);tmr=setTimeout(mount,250)};
-try{const root=document.getElementById('plannerRoot');if(root)new MutationObserver(sched).observe(root,{childList:true,subtree:true})}catch(e){console.error('Veredicto: sin MutationObserver',e)}
+try{const root=document.getElementById('plannerRoot');if(root)new MutationObserver(m=>{if(m.some(x=>!(x.target.closest&&x.target.closest('#plVc'))))sched()}).observe(root,{childList:true,subtree:true})}catch(e){console.error('Veredicto: sin MutationObserver',e)}
 try{const p=document.getElementById('p13');if(p)new MutationObserver(sched).observe(p,{attributes:true,attributeFilter:['class','hidden']})}catch(e){}
 try{const o=window.cyclePlanner;if(typeof o==='function')window.cyclePlanner=function(){const r=o.apply(this,arguments);sched();return r}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sched()});
