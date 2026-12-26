@@ -56,6 +56,14 @@ jobs:
           INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
           INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
         run: python scripts/sync_z2.py
+      # v215: series/<id>.json (tiempo, julios y altitud cada 100 m, sin coordenadas) para la ficha de prueba. Si falla, no afecta al resto.
+      - name: Series para la ficha de prueba (v215)
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: python scripts/sync_pruebas.py
       # v216: datos/temporadas/ (resumen de cada temporada anterior de datos/anteriores.json, para «Comparar temporadas»).
       # Solo pide a Intervals si falta un resumen. Si falla, el resto de datos se guarda igual.
       - name: Temporadas anteriores (v216)
