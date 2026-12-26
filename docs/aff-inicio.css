@@ -1,0 +1,173 @@
+/* AFF · aff-inicio.css (v205) — Inicio «El panel». Todo acotado a #ini (prefijo pi-) salvo la cabecera de la página 9.
+   Se carga donde estaba. Marcha atrás: subir la versión anterior de este fichero y de aff-inicio.js. */
+html[data-nv-page="9"] .gh{display:none}
+html:not([data-nv-page="9"]) #piStale{display:none}
+#piStale[hidden]{display:none}
+#ini{max-width:560px;margin:0 auto;color:#14141A;font-variant-numeric:tabular-nums}
+#ini .pi{display:flex;flex-direction:column;gap:12px;min-width:0}
+#ini h3,#ini h4,#ini p,#ini ul{margin:0;padding:0}
+#ini h3{font-size:21px;font-weight:600;line-height:1.25;letter-spacing:-.2px;color:#14141A;overflow-wrap:anywhere}
+#ini h4{font-size:15px;font-weight:600;line-height:1.3;color:#14141A;overflow-wrap:anywhere}
+#ini button{font-family:inherit;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ini button:focus-visible{outline:2px solid #14141A;outline-offset:2px}
+#ini small{font-size:12.5px;color:#62626E;line-height:1.35}
+#ini em{font-style:normal}
+#ini .pi-card{background:#fff;border:0;border-radius:26px;box-shadow:0 10px 30px rgba(60,50,100,.08);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+#ini .pi-card.av,#ini .pi-card.nu{padding:14px;gap:10px}
+#ini .pi-note{font-size:12.5px;line-height:1.45;color:#62626E}
+#ini .pi-strong{font-size:15px;font-weight:600;line-height:1.35}
+#ini .pi-w{font-size:12.5px;font-weight:600;line-height:1.4;color:#5F3B00;background:#FCE9C8;border-radius:14px;padding:8px 12px}
+#ini .pi-lk{display:block;min-height:44px;padding:0;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline}
+#ini .pi-soft{background:#F3F1F8;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4}
+#ini .pi-soft b{display:block;font-weight:600}
+#ini .pi-soft span{color:#62626E;font-size:12.5px}
+#ini .pi-chip{flex:none;align-self:flex-start;font-size:12px;font-weight:600;line-height:1.3;padding:5px 10px;border-radius:999px;background:#EEECF4;color:#3A3947;white-space:nowrap}
+#ini .pi-chip.ok{background:#DDF3E8;color:#145440}
+#ini .pi-chip.am{background:#FCE9C8;color:#5F3B00}
+#ini .pi-b{min-height:48px;border-radius:999px;border:1.5px solid #D9D6E6;background:#fff;color:#14141A;font-size:14.5px;font-weight:600;padding:0 18px}
+#ini .pi-b.p{background:#14141A;border-color:#14141A;color:#fff}
+
+/* estado para entrenar */
+#ini .pi-st{--bg:#17322F;--in:#2A4B47;--tx:#CFE6DF;--ci:#BFF0DA;background:var(--bg);border-radius:26px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;color:#fff}
+#ini .pi-st.av{--bg:#4A3608;--in:#64501F;--tx:#F7E5BC;--ci:#F7D98A}
+#ini .pi-st.al{--bg:#4A1F1A;--in:#66332C;--tx:#F6D9D3;--ci:#FFD3CB}
+#ini .pi-st.nd{--bg:#3A3947;--in:#4C4B5A;--tx:#DCDAE6;--ci:#DCDAE6}
+#ini .pi-sth{display:flex;align-items:center;gap:12px;min-height:46px;border:0;background:none;padding:0;text-align:left;color:var(--tx)}
+#ini .pi-st button:focus-visible{outline-color:#fff}
+#ini .pi-sth>i{flex:none;width:46px;height:46px;border-radius:50%;background:var(--ci);color:var(--bg);display:grid;place-items:center}
+#ini .pi-sth>span{flex:1;min-width:0;display:block}
+#ini .pi-sth>svg{flex:none}
+#ini .pi-sth b{display:block;font-size:21px;font-weight:600;line-height:1.25;color:#fff}
+#ini .pi-sth small,#ini .pi-falta{display:block;font-size:13px;font-weight:500;color:var(--tx);line-height:1.35}
+#ini .pi-falta{color:#fff;font-weight:600}
+#ini .pi-cap{font-size:12px;color:var(--tx);line-height:1.3}
+#ini .pi-sig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#ini .pi-sig>div{border-radius:15px;padding:8px 8px;background:var(--in);min-width:0}
+#ini .pi-sig small{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--tx)}
+#ini .pi-sig i{flex:none;width:8px;height:8px;border-radius:50%;background:#B9B7C6}
+#ini .pi-sig .ok i{background:#5DBE96}
+#ini .pi-sig .mal i{background:#FF8A75;box-shadow:0 0 0 2px #fff}
+#ini .pi-sig b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+#ini .pi-rev{min-height:46px;border:0;border-radius:999px;background:#fff;color:var(--bg);font-size:14.5px;font-weight:600}
+#ini .pi-line{display:flex;align-items:center;gap:12px;min-height:58px;border:0;border-radius:20px;background:#DDF3E8;color:#145440;text-align:left;padding:11px 16px}
+#ini .pi-line.av{background:#FCE9C8;color:#5F3B00}
+#ini .pi-line.al{background:#FBDDD7;color:#6E2418}
+#ini .pi-line.nd{background:#E6E4EF;color:#3A3947}
+#ini .pi-line>span{flex:1;min-width:0}
+#ini .pi-line b{display:block;font-size:15px;font-weight:600}
+#ini .pi-line small{display:block;color:inherit}
+#ini .pi-line svg{flex:none}
+
+/* sesiones */
+#ini .pi-h{display:flex;align-items:flex-start;gap:12px}
+#ini .pi-h>div{flex:1;min-width:0}
+#ini .pi-h>div>small{display:block;font-weight:500}
+#ini .pi-h>h4{flex:1}
+#ini .pi-h>.pi-side{flex:none;max-width:38%;text-align:right;align-self:center}
+#ini .pi-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+#ini .pi-ic.bike{background:#1F7A5C}
+#ini .pi-ic.gym{background:#5B5BD6}
+#ini .pi-ic.rest{background:#E6E3F0}
+#ini .pi-ok{flex:none;width:44px;height:44px;border-radius:50%;background:#BFF0DA;color:#17322F;display:grid;place-items:center}
+#ini .pi-reg{display:block;font-size:12.5px;font-weight:600;color:#145440}
+#ini .pi-sub{display:block;font-size:12.5px;color:#62626E;line-height:1.35}
+#ini .pi-prof{display:block;overflow:visible;height:auto}
+#ini .pi-kp{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#ini .pi-kp b{display:block;font-size:17px;font-weight:600;line-height:1.3}
+#ini .pi-kp span{display:block;font-size:12px;font-weight:500;color:#62626E}
+#ini .pi-zb{display:flex;gap:2px;height:20px;border-radius:999px;overflow:hidden}
+#ini .pi-zb i{display:block;min-width:2px}
+#ini .pi-zl{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#62626E}
+#ini .pi-zl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#ini .pi-ss{border-top:1px solid #E9E7F1;padding-top:12px;display:flex;flex-direction:column;gap:10px}
+#ini .pi-gap{text-align:center}
+#ini .pi-gap span{display:inline-block;font-size:12.5px;font-weight:600;color:#62626E;background:#F3F1F8;border-radius:999px;padding:4px 12px}
+#ini .pi-xl{list-style:none;display:flex;flex-direction:column}
+#ini .pi-xl li{display:flex;align-items:center;gap:10px;min-height:42px;border-top:1px solid #E9E7F1}
+#ini .pi-xl b{flex:1;min-width:0;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+#ini .pi-xl span{flex:none;font-size:13px;color:#62626E}
+#ini .pi-xl em{flex:none;min-width:66px;text-align:center;background:#E4E3FB;color:#33309B;border-radius:10px;padding:5px 8px;font-size:14px;font-weight:600}
+#ini .pi-xl .done em{background:#DDF3E8;color:#145440}
+#ini .pi-xl .off b{color:#62626E}
+#ini .pi-xl .off em{background:#F3F1F8;color:#62626E}
+#ini .pi-xl.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#ini .pi-xl.grid li{gap:6px;min-height:36px;border:0;background:#F3F1F8;border-radius:12px;padding:6px 9px}
+#ini .pi-xl.grid b{font-size:13px;font-weight:500}
+#ini .pi-xl.grid em{min-width:0;background:none;color:#14141A;padding:0;font-size:13.5px;white-space:nowrap}
+
+/* avituallamiento */
+#ini .pi-ch{display:flex;align-items:center;gap:8px;min-height:44px;margin:-6px 0;border:0;background:none;padding:0;text-align:left;color:#62626E;width:100%}
+#ini .pi-ch h4{flex:1;min-width:0;font-size:14.5px}
+#ini .pi-ch em{font-size:13px;font-weight:600;color:#62626E}
+#ini .pi-ch svg{flex:none}
+#ini .pi-ch .pi-chip{align-self:center}
+#ini .pi-ch.done>i{flex:none;width:34px;height:34px;border-radius:50%;background:#1F7A5C;color:#fff;display:grid;place-items:center}
+#ini .pi-ch.done>span{flex:1;min-width:0}
+#ini .pi-ch.done small{display:block}
+#ini .pi-cts{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#ini .pi-cts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ini .pi-cts.n1{grid-template-columns:minmax(0,1fr)}
+#ini .pi-ct{min-width:0;background:#F3F1F8;border-radius:18px;padding:10px 5px;text-align:center}
+#ini .pi-ci{height:66px;display:flex;align-items:flex-end;justify-content:center}
+#ini .pi-ct>b{display:block;margin-top:6px;font-size:13.5px;font-weight:600}
+#ini .pi-ct>small{display:block;font-size:12px}
+#ini .pi-g,#ini .pi-e{display:block;border-radius:10px;padding:4px 0;margin-top:7px;background:#5DBE96;color:#0F2A24;font-size:14px;font-weight:700}
+#ini .pi-e{margin-top:4px;background:#CFE4F5;color:#12405F;font-size:12px;font-weight:600;letter-spacing:-.2px}
+#ini .pi-ct>small:last-child{margin-top:6px}
+#ini .pi-sols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#ini .pi-sols>div{display:flex;align-items:center;gap:8px;background:#F3F1F8;border-radius:15px;padding:7px 9px;min-width:0}
+#ini .pi-sols svg{flex:none}
+#ini .pi-sols b{display:block;font-size:14px;font-weight:600}
+#ini .pi-sols small{display:block}
+#ini .pi-dgd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;border:0;background:none;padding:0;text-align:left;font-size:14px;font-weight:600;color:#14141A}
+#ini .pi-dgd em{font-size:13px;color:#62626E;text-decoration:underline}
+#ini .pi-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#ini .pi-seg button{min-height:50px;border:0;border-radius:15px;background:#F3F1F8;padding:0;color:#14141A}
+#ini .pi-seg b{display:block;font-size:16px;font-weight:600}
+#ini .pi-seg span{display:block;font-size:12px;font-weight:500;color:#62626E}
+#ini .pi-seg [aria-pressed="true"]{background:#14141A;color:#fff}
+#ini .pi-seg [aria-pressed="true"] span{color:#fff}
+
+/* nutrición */
+#ini .pi-rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+#ini .pi-rings>div>b{display:block;margin-top:4px;font-size:13.5px;font-weight:600}
+#ini .pi-rings>div>small{display:block}
+#ini .pi-ring{position:relative;width:92px;max-width:92%;aspect-ratio:1;margin:0 auto}
+#ini .pi-ring svg{display:block;width:100%;height:100%}
+#ini .pi-ring>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ini .pi-ring b{font-size:20px;font-weight:600;line-height:1.2}
+#ini .pi-ring small{font-size:12px}
+#ini .pi-ring .over small{color:#8A5300;font-weight:600}
+#ini .pi-next{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:52px;border:0;border-radius:15px;background:#F3F1F8;padding:8px 12px;text-align:left;color:#14141A}
+#ini .pi-next svg{flex:none}
+#ini .pi-next span{flex:1;min-width:0}
+#ini .pi-next small{display:block;font-size:12px}
+#ini .pi-next b{display:block;font-size:15px;font-weight:600}
+#ini .pi-next em{flex:none;font-size:13px;font-weight:600}
+#ini .pi-next.late{background:#FCE9C8}
+#ini .pi-next.late small{color:#5F3B00;font-weight:700}
+#ini .pi-next.all{background:#DDF3E8;color:#0F3D2F}
+
+/* esta semana */
+#ini .pi-wk{width:100%;text-align:left;color:#14141A;padding:14px;gap:9px}
+#ini .pi-wk .pi-ch{margin:0;min-height:0}
+#ini .pi-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:100%;align-items:end}
+#ini .pi-day{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-height:80px}
+#ini .pi-day i{display:block;width:100%;border-radius:8px;box-sizing:border-box;font-style:normal;text-align:center;font-size:12px;line-height:15px;color:#4A4A55}
+#ini .pi-day i.pl{border:2px dashed}
+#ini .pi-day i.miss{border:1.5px solid #8E8C9C;background:repeating-linear-gradient(45deg,#E6E3F0 0 3px,#fff 3px 6px)}
+#ini .pi-day b{width:24px;height:22px;margin-top:2px;border-radius:8px;display:grid;place-items:center;font-size:12.5px;font-weight:600;color:#62626E}
+#ini .pi-day b.tod{background:#14141A;color:#fff}
+
+@media(max-width:360px){
+ #ini .pi-card{padding:14px}
+ #ini .pi-next{flex-wrap:wrap}
+ #ini .pi-next em{width:100%;padding-left:32px}
+ #ini .pi-st{padding:14px 12px}
+ #ini .pi-sig small{gap:3px}
+ #ini .pi-sig i{width:7px;height:7px}
+ #ini .pi-sig>div{padding:8px 4px}
+ #ini .pi-ct>.pi-g{font-size:13px}
+}
+html[data-nv-page="9"] #av{font-size:21px;line-height:1.25}
+@media(max-width:360px){html[data-nv-page="9"] #av{font-size:18px}}
