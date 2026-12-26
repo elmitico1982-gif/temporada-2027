@@ -4026,6 +4026,7 @@ function cpGenerar(){
 }
 window.cyclePlanner=cyclePlanner;
 window.AFFP={intervalsText,cyclePdfBytes,ENGINE,latestReadiness,readinessLegacy,wellnessState,sufficientAt,feelSignal,learningProfile,recordRecoveryOutcome,goalLifecycle,postStage,postStageForWeek,setGoalConfirm,syncGoalHistory,makeCycle,phaseForWeek,phaseForRange,phaseCtx,seasonRoadmap,seasonContextFor,seasonPhase,anchorBlocks,planningCompetitionBlocks,cycleCoherence,cycleEvaluation,weeklyReview,adelantoAviso,adelantoHtml,cicloPrevioRef,bellNotes:()=>HY.bellNotes(),trainingLoadProfile,getSeasonCfg,setSeasonCfg,effectiveMainId,eventWarnings,eventSession,getState:()=>state,setState:s=>{state=Object.assign(state,s)}};
+window.AFFP.huecos=()=>JSON.parse(JSON.stringify({slots:BLK_SLOTS,minDtg:BLK_MIN_DTG,desplaza:BLK_DESPLAZA,prio:BLK_PRIO})); // v212: solo lectura, para aff-huecos.js
 window.AFFP.replaceState=function(s){
  if(!s||typeof s!=='object'||Array.isArray(s))throw new Error('Ciclo no válido');
  const n=Object.assign({},defaults,JSON.parse(JSON.stringify(s)));
