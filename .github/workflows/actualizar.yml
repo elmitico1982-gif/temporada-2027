@@ -56,6 +56,15 @@ jobs:
           INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
           INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
         run: python scripts/sync_z2.py
+      # v216: datos/temporadas/ (resumen de cada temporada anterior de datos/anteriores.json, para «Comparar temporadas»).
+      # Solo pide a Intervals si falta un resumen. Si falla, el resto de datos se guarda igual.
+      - name: Temporadas anteriores (v216)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: python scripts/sync_temporadas.py
       - name: Guardar cambios
         run: |
           git config user.name "actualizador"
