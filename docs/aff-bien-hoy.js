@@ -1,4 +1,4 @@
-/* AFF · aff-bien-hoy.js (v207; v200) · Bienestar «Hoy»: estado con franjas, sueño y turnos, sueño tras las noches y peso.
+/* AFF · aff-bien-hoy.js (v209; v207; v200) · Bienestar «Hoy»: estado con franjas, sueño y turnos, sueño tras las noches y peso.
    Envuelve la pantalla desde fuera: no cambia aff-core.js ni el Planificador, ni el estado, las bases o los avisos.
    El estado se calcula igual que en bien() del core (7 días frente a los 28 anteriores, AFFSIG.evalSignal).
    No mueve las tarjetas que dibujan otros módulos: las ordena con CSS y las pliega con una clase.
@@ -135,6 +135,8 @@ function top(){
  const e=mk('bhTop','tend'),D=datos();let h=recHtml(D)+porque(D);
  if(D.sinHoy)h+='<div class="bh-note n"><b>Aún no hay dato de hoy</b><p>Se ve la media de los últimos datos, sin el punto de hoy. Aparece al sincronizar Intervals.icu.</p></div>';
  if(D.base<14)h+='<div class="bh-note av"><b>Tu base aún es corta</b><p>Con menos de 14 días de base, el aviso de HRV usa un 8 % fijo en vez de tu umbral. Con menos de 7, la comparación es poco fiable.</p></div>';
+ /* v209: plan de sueño de las noches (aff-sueno.js) */
+ if(window.AFFSUE)h+=AFFSUE.html();
  setH(e,h+weekHtml()+nochesHtml()+pesoHtml());e.style.order=10}
 let lastTb=null,busy=false;
 function hoy(){

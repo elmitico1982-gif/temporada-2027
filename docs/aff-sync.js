@@ -92,6 +92,8 @@ function mergeUpl(ls,rs,bf){
   if(f==='upd'){const u=Object.assign({},l.upd,r.upd);Object.keys(u).forEach(k=>{const x=(l.upd||{})[k],y=(r.upd||{})[k];u[k]=x&&y?(x>y?x:y):(x||y)});out.upd=u;continue}
   const c=bf[f];let t;
   if(c!==undefined&&a===c)t='r';else if(c!==undefined&&b===c)t='l';
+  /* v209: ajustes del plan de sueño (UP.sueno): gana el guardado más reciente */
+  else if(f==='sueno'){const x=l[f],y=r[f];t=!x?'r':!y?'l':(+x.t||0)>=(+y.t||0)?'l':'r'}
   else if(DATA.includes(f)){const x=(l.upd||{})[f],y=(r.upd||{})[f];if(x&&y&&x!==y)t=x>y?'l':'r';else return null}
   else return null;
   const v=t==='l'?l[f]:r[f];if(v!==undefined)out[f]=v}
