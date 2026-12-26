@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "temporadas": [
+  {
+   "inicio": "2025-10-27",
+   "fin": "2026-11-08",
+   "objetivo": {"nombre": "Pirineos", "inicio": "2026-07-06", "fin": "2026-07-10"}
+  }
+ ]
+}
