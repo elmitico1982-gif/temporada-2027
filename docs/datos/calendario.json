@@ -8,6 +8,8 @@
   {
    "id": "i208341812",
    "fecha": "2026-11-10",
+   "hora": "16:24",
+   "rodillo": 0,
    "nombre": "Reactivación",
    "tipo": "fuerza",
    "subtipo": null,
@@ -40,6 +42,8 @@
   {
    "id": "i208657919",
    "fecha": "2026-11-11",
+   "hora": "10:34",
+   "rodillo": 0,
    "nombre": "LIBRE",
    "tipo": "bici",
    "subtipo": null,
@@ -89,6 +93,8 @@
   {
    "id": "i209088204",
    "fecha": "2026-11-12",
+   "hora": "11:35",
+   "rodillo": 0,
    "nombre": "Reactivación",
    "tipo": "fuerza",
    "subtipo": null,
@@ -121,6 +127,8 @@
   {
    "id": "i209606888",
    "fecha": "2026-11-13",
+   "hora": "15:06",
+   "rodillo": 0,
    "nombre": "Valdés Caminar",
    "tipo": "caminata",
    "subtipo": null,
@@ -151,6 +159,8 @@
   {
    "id": "i210330645",
    "fecha": "2026-11-15",
+   "hora": "12:01",
+   "rodillo": 0,
    "nombre": "LIBRE",
    "tipo": "bici",
    "subtipo": null,
@@ -200,6 +210,8 @@
   {
    "id": "i210710916",
    "fecha": "2026-11-16",
+   "hora": "09:43",
+   "rodillo": 0,
    "nombre": "Rodaje largo ondulado Z2",
    "tipo": "bici",
    "subtipo": null,
@@ -258,6 +270,8 @@
   {
    "id": "i211670180",
    "fecha": "2026-11-17",
+   "hora": "00:00",
+   "rodillo": 0,
    "nombre": "Reactivación SESIÓN A (reducid",
    "tipo": "fuerza",
    "subtipo": null,
@@ -280,6 +294,8 @@
   {
    "id": "i211144529",
    "fecha": "2026-11-17",
+   "hora": "10:00",
+   "rodillo": 0,
    "nombre": "Reactivación SESIÓN A (reducid",
    "tipo": "fuerza",
    "subtipo": null,
@@ -310,6 +326,8 @@
   {
    "id": "i211650880",
    "fecha": "2026-11-18",
+   "hora": "12:54",
+   "rodillo": 0,
    "nombre": "Caminata llana Z1",
    "tipo": "caminata",
    "subtipo": null,
@@ -342,6 +360,8 @@
   {
    "id": "i212102613",
    "fecha": "2026-11-19",
+   "hora": "15:18",
+   "rodillo": 0,
    "nombre": "Reactivación SESIÓN B (reducid",
    "tipo": "fuerza",
    "subtipo": null,
@@ -374,6 +394,8 @@
   {
    "id": "i212417768",
    "fecha": "2026-11-20",
+   "hora": "09:55",
+   "rodillo": 0,
    "nombre": "Rodaje suave Z1-Z2",
    "tipo": "bici",
    "subtipo": null,
@@ -495,6 +517,8 @@
   {
    "id": "i213629069",
    "fecha": "2026-11-23",
+   "hora": "11:16",
+   "rodillo": 0,
    "nombre": "Z2 con 6*30\" Alta Cadencia",
    "tipo": "bici",
    "subtipo": null,
@@ -634,6 +658,8 @@
   {
    "id": "i214114623",
    "fecha": "2026-11-24",
+   "hora": "15:05",
+   "rodillo": 0,
    "nombre": "SESIÓN A [2x8-10 RIR4]",
    "tipo": "fuerza",
    "subtipo": null,
@@ -666,6 +692,8 @@
   {
    "id": "i214918955",
    "fecha": "2026-11-26",
+   "hora": "10:46",
+   "rodillo": 0,
    "nombre": "Resistencia muscular",
    "tipo": "bici",
    "subtipo": null,
@@ -787,6 +815,8 @@
   {
    "id": "i215261483",
    "fecha": "2026-11-27",
+   "hora": "10:34",
+   "rodillo": 0,
    "nombre": "SESIÓN B [2x8-10 RIR4]",
    "tipo": "fuerza",
    "subtipo": null,
@@ -819,6 +849,8 @@
   {
    "id": "i215313852",
    "fecha": "2026-11-27",
+   "hora": "12:07",
+   "rodillo": 0,
    "nombre": "Post Fuerza",
    "tipo": "bici",
    "subtipo": null,
@@ -877,6 +909,8 @@
   {
    "id": "i215732964",
    "fecha": "2026-11-28",
+   "hora": "12:51",
+   "rodillo": 0,
    "nombre": "Z2 con 4*1' Alta Cadencia",
    "tipo": "bici",
    "subtipo": null,
@@ -1016,6 +1050,8 @@
   {
    "id": "i216136821",
    "fecha": "2026-11-29",
+   "hora": "15:31",
+   "rodillo": 0,
    "nombre": "Regenerativo",
    "tipo": "bici",
    "subtipo": null,
@@ -1065,6 +1101,8 @@
   {
    "id": "i216530838",
    "fecha": "2026-11-30",
+   "hora": "14:28",
+   "rodillo": 0,
    "nombre": "4*4' Torque",
    "tipo": "bici",
    "subtipo": null,
@@ -1204,6 +1242,8 @@
   {
    "id": "i216857865",
    "fecha": "2026-12-01",
+   "hora": "09:37",
+   "rodillo": 0,
    "nombre": "SESIÓN A [3x8-10 RIR3]",
    "tipo": "fuerza",
    "subtipo": null,
@@ -1236,6 +1276,8 @@
   {
    "id": "i217302307",
    "fecha": "2026-12-02",
+   "hora": "10:16",
+   "rodillo": 0,
    "nombre": "Rodar",
    "tipo": "bici",
    "subtipo": null,
@@ -1285,6 +1327,8 @@
   {
    "id": "i217792205",
    "fecha": "2026-12-03",
+   "hora": "11:28",
+   "rodillo": 0,
    "nombre": "3*12' SS",
    "tipo": "bici",
    "subtipo": null,
@@ -1397,6 +1441,8 @@
   {
    "id": "i218213858",
    "fecha": "2026-12-04",
+   "hora": "13:26",
+   "rodillo": 0,
    "nombre": "Post Fuerza",
    "tipo": "bici",
    "subtipo": null,
@@ -1446,6 +1492,8 @@
   {
    "id": "i218252890",
    "fecha": "2026-12-04",
+   "hora": "15:41",
+   "rodillo": 0,
    "nombre": "SESIÓN B [3x8-10 RIR3]",
    "tipo": "fuerza",
    "subtipo": null,
@@ -1478,6 +1526,8 @@
   {
    "id": "i218628977",
    "fecha": "2026-12-05",
+   "hora": "12:59",
+   "rodillo": 0,
    "nombre": "Valdés - Regenerativo",
    "tipo": "bici",
    "subtipo": null,
@@ -1534,6 +1584,8 @@
   {
    "id": "i219027820",
    "fecha": "2026-12-06",
+   "hora": "09:55",
+   "rodillo": 0,
    "nombre": "Durabilidad ligera",
    "tipo": "bici",
    "subtipo": null,
@@ -1772,6 +1824,8 @@
   {
    "id": "i219454470",
    "fecha": "2026-12-07",
+   "hora": "10:40",
+   "rodillo": 0,
    "nombre": "3x15 SS",
    "tipo": "bici",
    "subtipo": null,
@@ -1884,6 +1938,8 @@
   {
    "id": "i219921559",
    "fecha": "2026-12-08",
+   "hora": "10:46",
+   "rodillo": 0,
    "nombre": "Larga",
    "tipo": "bici",
    "subtipo": null,
@@ -1942,6 +1998,8 @@
   {
    "id": "i220512322",
    "fecha": "2026-12-09",
+   "hora": "17:44",
+   "rodillo": 0,
    "nombre": "SESIÓN A [3x6-8 RIR3]",
    "tipo": "fuerza",
    "subtipo": null,
@@ -1974,6 +2032,8 @@
   {
    "id": "i220930586",
    "fecha": "2026-12-10",
+   "hora": "15:41",
+   "rodillo": 0,
    "nombre": "Resistencia aeróbica",
    "tipo": "bici",
    "subtipo": null,
@@ -2041,6 +2101,8 @@
   {
    "id": "i221215207",
    "fecha": "2026-12-11",
+   "hora": "10:40",
+   "rodillo": 0,
    "nombre": "SESIÓN B [3x6-8 RIR3]",
    "tipo": "fuerza",
    "subtipo": null,
@@ -2073,6 +2135,8 @@
   {
    "id": "i222086655",
    "fecha": "2026-12-13",
+   "hora": "10:47",
+   "rodillo": 0,
    "nombre": "Durabilidad ligera",
    "tipo": "bici",
    "subtipo": null,
@@ -2176,6 +2240,8 @@
   {
    "id": "i222601150",
    "fecha": "2026-12-14",
+   "hora": "11:10",
+   "rodillo": 0,
    "nombre": "[CLAVE] Salida larga Z2",
    "tipo": "bici",
    "subtipo": null,
@@ -2243,6 +2309,8 @@
   {
    "id": "i223151314",
    "fecha": "2026-12-15",
+   "hora": "15:15",
+   "rodillo": 0,
    "nombre": "[COM] Resistencia aeróbica",
    "tipo": "bici",
    "subtipo": null,
@@ -2310,6 +2378,8 @@
   {
    "id": "i223588309",
    "fecha": "2026-12-16",
+   "hora": "16:34",
+   "rodillo": 0,
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "tipo": "fuerza",
    "subtipo": null,
@@ -2342,6 +2412,8 @@
   {
    "id": "i223944089",
    "fecha": "2026-12-17",
+   "hora": "10:20",
+   "rodillo": 0,
    "nombre": "[CLAVE] Sweet Spot progresivo",
    "tipo": "bici",
    "subtipo": null,
@@ -2463,6 +2535,8 @@
   {
    "id": "i224374795",
    "fecha": "2026-12-18",
+   "hora": "10:17",
+   "rodillo": 0,
    "nombre": "[SEC] Fuerza · Sesión B (base)",
    "tipo": "fuerza",
    "subtipo": null,
@@ -2495,6 +2569,8 @@
   {
    "id": "i225938152",
    "fecha": "2026-12-21",
+   "hora": "16:37",
+   "rodillo": 0,
    "nombre": "[SEC] Fuerza · Sesión A (base)",
    "tipo": "fuerza",
    "subtipo": null,
@@ -2527,6 +2603,8 @@
   {
    "id": "i226818002",
    "fecha": "2026-12-23",
+   "hora": "10:30",
+   "rodillo": 0,
    "nombre": "[SEC] Resistencia aeróbica",
    "tipo": "bici",
    "subtipo": null,
@@ -2603,6 +2681,8 @@
   {
    "id": "i227291783",
    "fecha": "2026-12-24",
+   "hora": "09:53",
+   "rodillo": 0,
    "nombre": "[CLAVE] Salida larga Z2",
    "tipo": "bici",
    "subtipo": null,
@@ -2661,6 +2741,8 @@
   {
    "id": "i227639136",
    "fecha": "2026-12-25",
+   "hora": "11:00",
+   "rodillo": 0,
    "nombre": "[COM] Resistencia aeróbica",
    "tipo": "bici",
    "subtipo": null,
@@ -2737,6 +2819,8 @@
   {
    "id": "i227980935",
    "fecha": "2026-12-26",
+   "hora": "11:46",
+   "rodillo": 0,
    "nombre": "[SEC] Fuerza · Sesión B (base)",
    "tipo": "fuerza",
    "subtipo": null,
