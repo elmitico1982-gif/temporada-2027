@@ -56,7 +56,7 @@ function info(c){
   o.t=T.find(x=>x.k===k)||null;
   const nm=(jget('aa-avit-v1',{})||{}).name;
   o.name=o.t&&o.t.name?o.t.name:nm==='ruta'?'Ruta manual':!nm||nm==='texto'?'Entrenamiento cargado':nm;
-  if(own&&o.t)o.pide='Nutrición pide '+nf(o.t.g)+' g'}
+  if(own&&o.t)o.pide=(o.t.src==='hoja'?'Objetivo ':'Nutrición pide ')+nf(o.t.g)+' g'}
  return o}
 
 /* ---------- perfil ---------- */
@@ -103,7 +103,7 @@ function hours(c){const v=c.vm,T=v.T,ev=v.ev,H=Math.max(1,Math.ceil(T/60-1e-9));
  const list=ev.filter(e=>inH(e,SEL)&&!isStart(e)),rows=[],done={};
  const row=(t,ic,title,sub,g)=>'<div class="avr-row"><time>'+hm(t)+'</time><i>'+ic+'</i><div><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+(g?'<em>'+g+'</em>':'')+'</div>';
  list.forEach(e=>{
-  if(isRef(e)){const b=bagNo(e),rb=c.r&&c.r.bag;rows.push([e.t,0,row(e.t,b?icon('bag',28):icon('drop',26),b?'Rellena y disuelve la bolsa '+b:'Rellena agua',b&&rb?nf(rb.w,1)+' g de polvo en el bidón':'','')])}
+  if(isRef(e)){const b=bagNo(e),rb=c.r&&c.r.bag;rows.push([e.t,0,row(e.t,b?icon('bag',28):icon('drop',26),b?'Rellena y disuelve la bolsa '+b:'Rellena agua',e.how?esc(e.q):b&&rb?nf(rb.w,1)+' g de polvo en el bidón':'','')])}
   else if(isSol(e)){const k=who(e);rows.push([e.t,2,row(e.t,icon(k,28),esc(e.p),'1 unidad entera'+(e.na?' · '+nf(e.na)+' mg de sodio':''),e.ch?nf(e.ch)+' g':'')])}
   else{if(done[e.p])return;done[e.p]=1;const g=list.filter(x=>x.p===e.p&&!isRef(x)&&!isSol(x)),ml=x=>Math.round(c.mode==='auto'?parseFloat(x.q):x.ml),mls=[...new Set(g.map(ml))],water=!g.some(x=>x.ch>.5),what=c.mode==='dur'&&e.p.includes(' · ')?e.p.split(' · ').slice(1).join(' · '):'';
    let title,sub;const times=g.map(x=>hm(x.t)).join(' · ');
@@ -161,13 +161,13 @@ function empty(){
 /* ---------- avisos propios de la pauta ---------- */
 function banners(c,i){
  let h='';const T=targets();
- if(T.length&&(manual()||(c.mode==='auto'&&!i.own)))h+='<div class="avr-am"><b>'+(manual()?'Cambiada a mano':'No es la automática de hoy')+'</b><span>'+(manual()?'Hoy no se sobrescribe. Volver recupera':'Has cargado otra pauta. La de hoy lleva')+' los '+nf(T[0].g)+' g de CH de Nutrición.</span><button type="button" class="avr-b p" data-r="back">Volver a la automática</button></div>';
+ if(T.length&&(manual()||(c.mode==='auto'&&!i.own)))h+='<div class="avr-am"><b>'+(manual()?'Cambiada a mano':'No es la automática de hoy')+'</b><span>'+(manual()?'Hoy no se sobrescribe. Volver recupera':'Has cargado otra pauta. La de hoy lleva')+' los '+nf(T[0].g)+' g de CH'+(T[0].src==='hoja'?' de la etapa.':' de Nutrición.')+'</span><button type="button" class="avr-b p" data-r="back">Volver a la automática</button></div>';
  if(i.t&&i.t.miss>=1)h+='<div class="avr-am"><b>Faltan '+nf(i.t.miss)+' min en la pauta</b><span>La sesión dura '+nf(i.t.min)+' min y los bloques con potencia suman '+nf(i.t.min-i.t.miss)+'. La pauta solo cubre esos; el resto no tiene intensidad y no se inventa.</span></div>';
  (c.vm.warns||[]).forEach(w=>h+='<div class="avr-am"><span>'+w+'</span></div>');
  (c.vm.chips||[]).filter(x=>/u-chip w/.test(x)).forEach(x=>h+='<div class="avr-am">'+x+'</div>');
  return h}
 function deviation(c,i){if(c.mode!=='auto')return'';const goal=i.own&&i.t?i.t.g:c.vm.Ctot,d=c.vm.CH-goal;if(Math.abs(d)<15)return'';
- return'<div class="avr-am"><b>'+(d<0?'Faltan ':'Sobran ')+nf(Math.abs(d))+' g de CH</b><span>La pauta lleva '+nf(c.vm.CH)+' g y '+(i.own?'Nutrición prevé ':'el objetivo es ')+nf(goal)+' g. Geles y guayaba van enteros.</span></div>'}
+ return'<div class="avr-am"><b>'+(d<0?'Faltan ':'Sobran ')+nf(Math.abs(d))+' g de CH</b><span>La pauta lleva '+nf(c.vm.CH)+' g y '+(i.own&&!(i.t&&i.t.src==='hoja')?'Nutrición prevé ':'el objetivo es ')+nf(goal)+' g. Geles y guayaba van enteros.</span></div>'}
 
 /* ---------- dibujo ---------- */
 function notes(){const st=CHK.cur||(CHK.cur={ck:{},t:'',s:'',n:''}),sv=CHK.saved||[];

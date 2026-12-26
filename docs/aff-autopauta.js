@@ -1,4 +1,4 @@
-/* AFF · aff-autopauta.js (v205; v199) · Pauta de avituallamiento automática desde Inicio
+/* AFF · aff-autopauta.js (v211; v205; v199) · Pauta de avituallamiento automática desde Inicio
    Reglas aprobadas el 25-12-2026:
    1) Objetivo de CH = intra de Nutrición del día. El ajuste guardado en «Según el entrenamiento» no cambia.
    2) La pauta se carga sola en Avituallamiento al dibujarse Inicio, sin botón ni cambio de pantalla.
@@ -30,10 +30,10 @@ const sig=B=>B.map(b=>(+(+b.min).toFixed(2))+'|'+b.pct).join(';');
 function targets(){
  try{const td=today(),I=window.NUT&&NUT.intra?NUT.intra(td):null;
   return AFFINI.sessions(td).filter(s=>s.kind==='bici'&&!s.done&&s.blocks).map(s=>{
-   const n=AFFINI.needIntra(s,I);if(!(n.need&&n.src==='nut'&&n.g>0))return null;
+   const n=AFFINI.needIntra(s,I);if(!(n.need&&(n.src==='nut'||n.src==='hoja')&&n.g>0))return null;
    const B=toAvit(s.blocks),h=B.reduce((a,b)=>a+b.min,0)/60;if(!(h>0))return null;
    const min=Math.round((+s.s||0)/60),miss=Math.max(0,min-Math.round(h*60));
-   return{B,k:sig(B),g:n.g,chh:Math.round(n.g/h*10)/10,i:s.pj!=null?s.pj:-1,name:s.name||'',min,miss}}).filter(Boolean)}catch(e){return[]}}
+   return{B,k:sig(B),g:n.g,src:n.src,chh:s.hoja&&n.chh?n.chh:Math.round(n.g/h*10)/10,i:s.pj!=null?s.pj:-1,name:s.name||'',min,miss}}).filter(Boolean)}catch(e){return[]}}
 const params=()=>{
  const p=Object.assign({ch:70,calor:1,rf:60,combo:'550+750',na:550,ftp:297,mx:90,bx:false},jget(AK,{}).p||{}),NA=window.AVNAR||[[0,0,550],[0,0,550],[0,0,550]];
  p.na=NA[Math.min(2,Math.max(0,+p.calor||0))][2];return p};
@@ -55,7 +55,7 @@ D.coherencia=function(td,r,intReal,warns){
 
 /* carga en Avituallamiento por sus propios controles, sin cambiar de pantalla */
 let done='',mine=null;
-const key=t=>today()+'#'+t.k+'#'+t.g+'#'+JSON.stringify(Object.assign(params(),{ch:0}))+'#'+(localStorage.getItem('avit')||'');
+const key=t=>today()+'#'+t.k+'#'+t.g+'#'+JSON.stringify(Object.assign(params(),{ch:0}))+'#'+(localStorage.getItem('avit')||'')+'#'+(window.AFFHOJA?AFFHOJA.sig():'');
 function load(t){
  const k=key(t);
  if(done===k&&AFA.res())return true;
@@ -73,7 +73,7 @@ function load(t){
   done=k;mine=AFA.res();
   if(window.AVMODE)AVMODE.set('auto');
   const out=$('aaOut');
-  if(out)out.insertAdjacentHTML('beforebegin','<p class="u-note">Pauta automática: '+nf(t.g)+' g CH ('+nf(t.chh)+' g/h) según Nutrición. Tu CH objetivo guardado ('+String(+saved)+' g/h) no cambia.</p>');
+  if(out)out.insertAdjacentHTML('beforebegin','<p class="u-note">Pauta automática: '+nf(t.g)+' g CH ('+nf(t.chh)+' g/h) según '+(t.src==='hoja'?'tu cifra de la hoja':'Nutrición')+'. Tu CH objetivo guardado ('+String(+saved)+' g/h) no cambia.</p>');
   return true
  }catch(e){console.error('Pauta automática',e);return false}
  finally{const ch=q('input[data-p="ch"]');if(ch&&saved!==null){ev(ch,saved);const s=$('aaSum');if(s)s.textContent=s.textContent.replace(/CH \S+ g\/h/,'CH '+saved+' g/h')}}}
@@ -97,8 +97,10 @@ new MutationObserver(()=>{if(pend)return;pend=true;setTimeout(()=>{pend=false;ru
 let seen=null,ticks=0;
 const state=()=>JSON.stringify(targets().map(t=>[t.k,t.g,t.i]));
 const watch=setInterval(()=>{const s=state();if(seen!==null&&s!==seen){window.ini();if(window.AVRUTA)AVRUTA.draw()}seen=s;if(++ticks>=30)clearInterval(watch)},800);
+/* v211: la hoja de ruta cambia la etapa de hoy y hay que volver a cargarla */
+function reset(){done='';if(window.AFA&&AFA.stale&&!manual())AFA.stale();window.ini()}
 function back(){setManual(false);done='';const T=targets();if(T.length)load(T[0]);window.ini()}
-window.AFFAUTO={version:'v205',run,targets,manual,setManual,back,own:r=>!!r&&r===mine};
+window.AFFAUTO={version:'v211',reset,run,targets,manual,setManual,back,own:r=>!!r&&r===mine};
 window.ini();
 run();
 seen=state();

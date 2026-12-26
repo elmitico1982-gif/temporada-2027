@@ -11,6 +11,7 @@
    v201: VERSION aff-v201; interruptores de Avituallamiento a su tamaño (aff-avit-ruta.css ?v=201).
    v202: VERSION aff-v202; Nutrición › Hoy «El día» (aff-nut-hoy.js y .css), aff-comidas.js y aff-cerrar.js ?v=202.
    v203: VERSION aff-v203; Calendario › Mensual «El perfil del mes» (aff-mensual.js y .css). El resto, igual.
+   v211: VERSION aff-v211; hoja de ruta (aff-hoja.js y .css nuevos; aff-avit, aff-pacing, aff-inicio, aff-autopauta, aff-dia y aff-avit-ruta ?v=211).
    v210: VERSION aff-v210; Pacing nuevo con fuentes sobre el perfil (aff-pacing.js y .css ?v=210).
    v209: VERSION aff-v209; plan de sueño de las noches (aff-sueno.js y .css nuevos; aff-bien-hoy.js y aff-sync.js ?v=209).
    v208: VERSION aff-v208; Temporada › Plan, parte 1 (aff-plan.js y .css nuevos; aff-planificador.js y aff-veredicto.js ?v=208).
@@ -24,7 +25,7 @@
    v195: VERSION aff-v195; Temporada › Resumen (aff-resumen.js y .css).
    v194: VERSION aff-v194; Temporada en Análisis · Plan · Objetivos. SHELL pasa a una línea por recurso, igual que index.html (faltaban nueve y aff-nutricion.js iba con ?v=124).
  */
-const VERSION='aff-v210',SHELL=[
+const VERSION='aff-v211',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -57,6 +58,7 @@ const VERSION='aff-v210',SHELL=[
  'aff-durabilidad.css?v=163',
  'aff-capacidades.css?v=164',
  'aff-pacing.css?v=210',
+ 'aff-hoja.css?v=211',
  'aff-calor.css?v=194',
  'aff-resumen.css?v=195',
  'aff-objetivos.css?v=196',
@@ -76,11 +78,11 @@ const VERSION='aff-v210',SHELL=[
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
- 'aff-avit.js?v=107',
+ 'aff-avit.js?v=211',
  'aff-planificador.js?v=208',
  'aff-avit-plan.js?v=107',
  'aff-skin.js?v=95',
- 'aff-dia.js?v=113',
+ 'aff-dia.js?v=211',
  'aff-comidas.js?v=202',
  'aff-claves.js?v=140',
  'aff-extras.js?v=207',
@@ -103,7 +105,7 @@ const VERSION='aff-v210',SHELL=[
  'aff-niveles.js?v=194',
  'aff-nivplan.js?v=137',
  'aff-niveles-motivo.js?v=144',
- 'aff-inicio.js?v=207',
+ 'aff-inicio.js?v=211',
  'aff-preparacion.js?v=205',
  'aff-veredicto.js?v=208',
  'aff-turnobase.js?v=157',
@@ -111,17 +113,18 @@ const VERSION='aff-v210',SHELL=[
  'aff-cambiodia.js?v=161',
  'aff-durabilidad.js?v=197',
  'aff-capacidades.js?v=164',
- 'aff-pacing.js?v=210',
+ 'aff-pacing.js?v=211',
+ 'aff-hoja.js?v=211',
  'aff-envio.js?v=206',
  'aff-enviar.js?v=170',
  'aff-calor.js?v=194',
  'aff-cerrar.js?v=202',
  'aff-uso.js?v=177',
- 'aff-autopauta.js?v=205',
+ 'aff-autopauta.js?v=211',
  'aff-resumen.js?v=196',
  'aff-objetivos.js?v=196',
  'aff-analisis.js?v=198',
- 'aff-avit-ruta.js?v=199',
+ 'aff-avit-ruta.js?v=211',
  'aff-bien-hoy.js?v=209','aff-bien-hoy.css?v=200',
  'aff-nut-hoy.js?v=202','aff-nut-hoy.css?v=202',
  'aff-mensual.js?v=203','aff-mensual.css?v=203',

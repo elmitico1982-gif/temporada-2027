@@ -1,4 +1,4 @@
-/* AFF · aff-pacing.js (v210, A4 entrega 1) — Temporada › Objetivos › Pacing
+/* AFF · aff-pacing.js (v211: botón «Hoja de ruta»; v210, A4 entrega 1) — Temporada › Objetivos › Pacing
    Perfil con puertos y fuentes, cifras de la etapa, lista de fuentes, la prueba entera y ajustes.
    El modelo (perfil, puertos, vatios, tiempos, IF, TSS y tramos para Avituallamiento) es el de la v165, sin cambios.
    TODO SON ESTIMACIONES DE MODELO (sin viento; rodadura y aerodinámica supuestas), no mediciones.
@@ -205,6 +205,16 @@ function sources(key,rt){
 /* segundos en movimiento hasta un km (del mismo cálculo de la etapa) */
 function timeAt(R,km){const m=km*1000;let T=0;for(const q of R.seg){const a=R.pr.x[q.i];if(m>=a+q.L){T+=q.t;continue}if(m>a)T+=q.t*(m-a)/q.L;break}return T}
 
+/* v211: datos de una etapa con GPX para la hoja de ruta, Inicio y Avituallamiento */
+function stageData(key){
+ const rt=db().rt[key];if(!rt)return null;
+ const p=par();let R;try{R=simulate(rt,p)}catch(e){console.error('AFFPACE',e);return null}
+ R.ftp=+p.ftp;
+ const st=stages().find(s=>s.k===key)||null,km=R.len/1000;
+ const srcs=sources(key,rt).filter(f=>!f.out).map(f=>{const i=R.C.findIndex(c=>f.k>c.km0+.5&&f.k<c.km0+c.len/1000-.5);
+  return{km:f.k,tm:timeAt(R,f.k)/60,tipo:f.t,n:f.n||'',rev:!!f.rev,mid:i<0?0:i+1}});
+ return{key,name:st?st.e[0]:key===LIBRE?'Ruta libre':rt.name||'Ruta',date:st?st.e[1]:null,R,p,km,up:R.up,T:R.T/60,blocks:blocksFor(R),srcs,at:k=>timeAt(R,k)/60}}
+
 /* ---------- vista ---------- */
 let CUR=null,SELC='',ED=null;
 const nm=f=>f.n||TIPO[f.t];
@@ -271,7 +281,8 @@ function figuresCard(R,st){
   +(R.IF>.755?'<p class="pac-warn">Con estos vatios la etapa sale a IF '+nf(R.IF,2)+', por encima de 0,75. Baja el % de los puertos o del resto si es una etapa a encadenar.</p>':'')
   +'<div class="pac-3"><div><b>'+nf(R.len/1000,1)+'</b><span>km · '+nf(R.len/R.T*3.6,1)+' km/h</span></div><div><b>'+nf(R.up)+'</b><span>m de desnivel</span></div><div><b>'+nf(R.kJ)+'</b><span>kJ · NP '+nf(R.np)+' W</span></div></div>'
   +'<p class="pac-m">A IF 0,70 → '+nf(R.T/3600*49)+' TSS · a IF 0,75 → '+nf(R.T/3600*56.25)+' TSS. Estimación de un modelo sin viento, no una medición.</p>'
-  +'<button type="button" class="pac-b1" data-pac="avit">Enviar a Avituallamiento</button>'
+  +(window.AFFHOJA?'<button type="button" class="pac-b1" data-pac="hoja">Hoja de ruta</button>':'')
+  +'<button type="button" class="'+(window.AFFHOJA?'pac-b2':'pac-b1')+'" data-pac="avit">Enviar a Avituallamiento</button>'
   +(st?'<button type="button" class="pac-b2" data-pac="ev">Poner km y desnivel en Pruebas</button>':'')+note('act')+'</section>'}
 
 function sourcesCard(R,L){
@@ -460,6 +471,7 @@ function wire(el){
   else if(a==='del'){if(b.dataset.ok){const n=(db().fu[db().sel]||[]).length;delete db().rt[db().sel];SELC='';say('GPX quitado.'+(n?' Tus fuentes se conservan.':''));save();render();window.scrollTo(0,0)}else{b.dataset.ok=1;b.textContent='Toca otra vez para quitar (tus fuentes se conservan)'}}
   else if(a==='reset'){db().par={};say('');save();render()}
   else if(a==='ev')toEvent();
+  else if(a==='hoja'){if(window.AFFHOJA)AFFHOJA.open(CUR.key)}
   else if(a==='avit'&&CUR.R){
    let has=0;try{has=(JSON.parse(localStorage.getItem('aa-avit-v1')||'{}').B||[]).length}catch(x){}
    if(has&&!ARM){ARM=true;b.textContent='Sustituirá la estructura actual: toca otra vez';return}ARM=false;const r=sendAvit(CUR.R,CUR.p);if(r){say(r.n+' tramos enviados'+(r.miss?' (sin km o pendiente en algunos)':'')+'.','act');render();
@@ -476,5 +488,5 @@ function show(on){
 document.addEventListener('aff-view',e=>{try{const d=e.detail||{};if(d.n===2)show(d.v==='pacing')}catch(x){console.error('AFFPACE',x)}});
 
 box();
-window.AFFPACE={version:'v210',parseGpx,profile,climbs,speed,simulate,blocksFor,importText,sendAvit,render,state:db,sources:()=>CUR&&CUR.L};
+window.AFFPACE={version:'v211',stageData,stages,save,timeAt,parseGpx,profile,climbs,speed,simulate,blocksFor,importText,sendAvit,render,state:db,sources:()=>CUR&&CUR.L};
 }catch(e){console.error('AFFPACE (aff-pacing.js)',e)}})();

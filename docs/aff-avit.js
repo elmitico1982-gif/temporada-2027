@@ -1,4 +1,5 @@
-/* AFF · Avituallamiento (v107)
+/* AFF · Avituallamiento (v211)
+   v211: plan() admite las fuentes de una etapa (paradas, mezcla en bidones, bolsas y sales). Sin ellas calcula como la v107.
    Un único apartado con dos modos:
    - «Por duración»: pauta por duración y CH/h (motor en aff-core.js).
    - «Según el entrenamiento»: importa la estructura de la salida y reparte las tomas por bloques (este archivo).
@@ -71,21 +72,62 @@ function pNL(t){const B=[],N=[],num=s=>parseFloat(String(s).replace(',','.')),tk
  if(tk&&num(tk)>km+.5)B.push(nb({n:'Resto de la ruta',km:Math.round((num(tk)-km)*10)/10}));
  if(!B.length)throw Error('no se han identificado segmentos (ej.: "10 km al 6 % a ritmo de paso")');
  N.push('Faltan duración e intensidad de algunos bloques: introdúcelas tú, no se estiman.');return{B,N,tot:th?Math.round(num(th)*60):''}}
+/* ---------- v211 · paradas en las fuentes de la etapa (solo si llegan «srcs»; sin ellas, el cálculo es el de la v210) ----------
+   srcs: [{km, tm (min en movimiento), tipo (fuente|pueblo|bar), n, rev, mid (nº de puerto si cae a mitad)}] */
+const RES_MIN=15,LIM_CH=.1,q05=x=>Math.round(x*2)/2;
+/* mínimas paradas; a igualdad, menos paradas a mitad de puerto; a igualdad, la fuente más lejana */
+function paradas(srcs,T,Lh,V){
+ const S=srcs.filter(s=>s.tm>0&&s.tm<T).slice().sort((a,b)=>a.tm-b.tm),N=S.length,cap=V/Lh*60,best=new Array(N+1);
+ const edge=(t0,j)=>{const leg=(j<N?S[j].tm:T)-t0;return{short:Math.max(0,leg-cap),low:Math.max(0,leg+RES_MIN-cap)}};
+ const less=(a,b)=>{for(const k of['short','low','n','mid'])if(Math.abs(a[k]-b[k])>1e-9)return a[k]<b[k];return false};
+ const from=(t0,i0)=>{let b=null;for(let j=N;j>=i0;j--){const e=edge(t0,j),nx=j<N?best[j]:null,c={short:e.short+(nx?nx.short:0),low:e.low+(nx?nx.low:0),n:nx?nx.n+1:0,mid:nx?nx.mid+(S[j].mid?1:0):0,next:j};
+   if(!b||less(c,b))b=c}return b};
+ for(let i=N-1;i>=0;i--)best[i]=from(S[i].tm,i+1);
+ const out=[];let c=from(0,0);while(c&&c.next<N){out.push(Object.assign({t:S[c.next].tm},S[c.next]));c=best[c.next]}
+ return out}
+/* reparto de agua y mezcla en cada bidón a lo largo de la etapa; bags: {índice de parada: nº de bolsa} */
+function bidones(Z,bots,caps,Lh,T,bags,bag,tbEnd){
+ const big=caps[1]>=caps[0]?1:0,sm=1-big,B=caps.map((c,i)=>({cap:c,ml:bots[i]?bots[i].ml:0,ch:bots[i]?bots[i].ch:0,e:bots[i]?bots[i].e||0:0}));
+ let order=[0,1],t=0,ok=true,bagEnd=tbEnd;
+ const drink=ml=>order.forEach(i=>{const b=B[i],x=Math.min(ml,b.ml);if(x>0){const k=(b.ml-x)/b.ml;b.ml-=x;b.ch*=k;b.e*=k;ml-=x}});
+ const lvl=(b,need)=>need>b.ml+1?Math.max(b.ml,Math.min(b.cap,Math.ceil(need/b.cap*4-1e-6)/4*b.cap)):b.ml;
+ const out=Z.map((z,k)=>{
+  drink(Lh*(z.t-t)/60);t=z.t;
+  const need=Lh*((k+1<Z.length?Z[k+1].t:T)-z.t+RES_MIN)/60,left=B.map(b=>b.ml),n=bags[k]||0,L=left.slice();let j=-1;
+  if(n&&bag){const fit=i=>(B[i].ch+bag.ch)/B[i].cap<=LIM_CH+1e-9&&(B[i].e+bag.e)/B[i].cap<=EVc+1e-9;
+   const c=[0,1].sort((a,b)=>B[a].ml-B[b].ml||B[a].cap-B[b].cap).filter(fit);
+   if(!c.length)ok=false;else j=c[0]}
+  if(j>=0){const o=1-j;L[j]=B[j].cap;L[o]=lvl(B[o],need-L[j])}
+  else{L[big]=lvl(B[big],Math.min(B[big].cap,need-B[sm].ml));L[sm]=lvl(B[sm],need-L[big])}
+  const add=L[0]+L[1]-left[0]-left[1];B.forEach((b,i)=>b.ml=L[i]);
+  if(j>=0){const o=1-j,start=Math.max(z.t,bagEnd);B[j].ch+=bag.ch;B[j].e+=bag.e;
+   order=B[o].ml>0&&B[o].ch/B[o].ml>.02&&z.t<bagEnd-1?[o,j]:[j,o];bagEnd=start+caps[j]/Lh*60}
+  else{const cc=i=>B[i].ml?B[i].ch/B[i].ml:0;order=cc(sm)>cc(big)+.001?[sm,big]:[big,sm]}
+  return{left,level:L,add,bagAt:j,first:order[0],conc:B.map(b=>({ch:b.ml?b.ch/b.ml*100:0,e:b.ml?b.e/b.ml*100:0})),eIn:B.map(b=>b.e)}});
+ return{ok,out}}
+const nivel=(ml,cap)=>{const r=ml/cap;return r<=.02?'vacío':r<=.26?'un cuarto':r<=.51?'hasta la mitad':r<=.76?'tres cuartos':'lleno'};
+const legFalta=(Z,T,Lh,V)=>{let t=0,m=0;Z.concat([{t:T}]).forEach(z=>{m+=Math.max(0,Lh*(z.t-t)/60-V);t=z.t});return m};
 /* ---------- motor ---------- */
 function plan(B,p){
+ /* v211: el día de una etapa con GPX, sus tramos se calculan con sus fuentes en todos los apartados (aff-hoja.js) */
+ if(!p.srcs&&window.AFFHOJA&&window.AFFHOJA.para){const h=window.AFFHOJA.para(B);if(h)p=Object.assign({},p,h)}
  if(window.AVEX)window.AVEX.sync();
  const T=B.reduce((a,b)=>a+b.min,0),tl=[];let t0=0;B.forEach(b=>{tl.push({...b,s:t0,e:t0+b.min});t0+=b.min});
  const blk=t=>tl.find(b=>t>=b.s&&t<b.e)||tl[tl.length-1],nxt=t=>tl.find(b=>b.s>t),caps=p.combo.split('+').map(Number),V=caps[0]+caps[1],cMin=Math.min(...caps);
  /* Reglas del modo por duración: líquido por nivel de calor y ratio maltodextrina:fructosa según CH/h */
- const Lh=LHT[+p.calor]||LHT[1],RT=p.ch>60?.8:.5,NMX=EVc*NAg,W=Lh*T/60,R=+p.rf||0,nRef=R>0?Math.floor((T-1)/R):0,Wp=Math.min(W,V*(1+nRef)),Ctot=Math.round(p.ch*T/60),NaT=(+p.na||0)*T/60;
+ const Lh=LHT[+p.calor]||LHT[1],RT=p.ch>60?.8:.5,NMX=EVc*NAg,W=Lh*T/60,R=+p.rf||0,Z=p.srcs&&p.srcs.length?paradas(p.srcs,T,Lh,V):null,nRef=Z?Z.length:R>0?Math.floor((T-1)/R):0,Wp=Z?Math.min(W,Math.max(V,W-legFalta(Z,T,Lh,V))):Math.min(W,V*(1+nRef)),Ctot=Math.round(p.ch*T/60),NaT=(+p.na||0)*T/60;
  const hardAny=tl.some(b=>b.pct>=89),wt=b=>b.pct>=89?1.15:b.pct>=76?1:.9,cw=tl.reduce((a,b)=>a+wt(b)*b.min,0),target=t=>Ctot*tl.reduce((a,b)=>a+wt(b)*Math.max(0,Math.min(t,b.e)-b.s),0)/cw;
  /* bidones iniciales */
  const vi=Math.min(V,Wp),tb=vi/Lh*60,b1=Math.min(caps[0],vi),bots=[{cap:caps[0],ml:b1},{cap:caps[1],ml:vi-b1}].filter(b=>b.ml>0);
  const mx=+p.mx>0?+p.mx:90;let Dc0=Math.min(.09*vi,.7*Math.min(p.ch,mx)*tb/60),m0=fl5(Dc0/(MDc+RT*FRc)),f0=fl5(RT*m0);
  let Dc=0;const setB=m=>{const ff=fl5(RT*m);bots.forEach(b=>{const sh=b.ml/vi;b.m=r5(m*sh);b.f=r5(ff*sh);b.ch=b.m*MDc+b.f*FRc});Dc=bots.reduce((a,b)=>a+b.ch,0)};setB(m0);const mMax=m0;
  /* bolsas */
- const bt=cMin/Lh*60,bagT=[],bagOn=!!p.bx&&R>0&&nRef>=1;let bag=null,nbag=0;
- if(bagOn){const mk=e=>{const mm=fl5(Math.min((60-e)/(MDc+RT*FRc),.095*cMin/(MDc+RT*FRc))),ff=fl5(RT*mm);return{m:mm,f:ff,e,w:mm+ff+e,ch:mm*MDc+ff*FRc,na:e*NAg}};bag=mk(2.5);nbag=Math.min(4,nRef,Math.ceil(Math.max(0,Ctot*.4-Dc)/bag.ch));{let t0=tb;const n0=nbag;nbag=0;for(let k=0;k<n0;k++){const rp=Math.ceil(t0/R-1e-9)*R;if(rp>=T-bt*.5)break;bagT.push(rp);nbag++;t0=rp+bt}}if(nbag&&NaT>0){const eb=Math.max(2.5,Math.min(10,fl5(EVc*cMin),r5(Math.max(0,NaT-NMX*vi)/nbag/NAg)));bag=mk(eb)}}
+ const bt=cMin/Lh*60,bagT=[],bagOn=!!p.bx&&(Z?true:R>0)&&nRef>=1;let bag=null,nbag=0;const bagS={};
+ if(bagOn){const mk=e=>{const mm=fl5(Math.min((60-e)/(MDc+RT*FRc),.095*cMin/(MDc+RT*FRc))),ff=fl5(RT*mm);return{m:mm,f:ff,e,w:mm+ff+e,ch:mm*MDc+ff*FRc,na:e*NAg}};bag=mk(2.5);nbag=Math.min(4,nRef,Math.ceil(Math.max(0,Ctot*.4-Dc)/bag.ch));if(Z){let t0=tb;const n0=nbag;nbag=0;const worst=Object.assign({},bag,{e:fl5(EVc*cMin)});
+  for(let k=0;k<n0;k++){const free=Z.map((z,i)=>i).filter(i=>!bagS[i]),cand=free.filter(i=>Z[i].t<=t0).reverse().concat(free.filter(i=>Z[i].t>t0));
+   const at=cand.find(i=>Math.max(Z[i].t,t0)<T-bt*.5&&(bagS[i]=nbag+1,bidones(Z,bots,caps,Lh,T,bagS,worst,tb).ok||(delete bagS[i],false)));
+   if(at==null)break;const q=Math.max(Z[at].t,t0);bagT.push(q);nbag++;t0=q+bt}}
+ else{let t0=tb;const n0=nbag;nbag=0;for(let k=0;k<n0;k++){const rp=Math.ceil(t0/R-1e-9)*R;if(rp>=T-bt*.5)break;bagT.push(rp);nbag++;t0=rp+bt}}if(nbag&&NaT>0){const eb=Math.max(2.5,Math.min(10,fl5(EVc*cMin),r5(Math.max(0,NaT-NMX*vi)/nbag/NAg)));bag=mk(eb)}}
  const ov=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c)),dd=(a,b)=>{let x=Dc*ov(a,b,0,tb)/tb;bagT.forEach(q=>x+=bag.ch*ov(a,b,q,q+bt)/bt);return x};
  /* tomas */
  const sl=[];for(let t=10;t<T-4;t+=20)sl.push({t,a:t-10,b:Math.min(T,t+10)});
@@ -107,11 +149,27 @@ function plan(B,p){
  /* cronología */
  const ev=[],ml0=sl.map(s=>Lh*(s.b-s.a)/60);let fu=0;
  ev.push({t:0,b:tl[0].n,p:'Salida con '+bots.length+' bidón(es) preparado(s)',q:'',ch:0,ml:0,na:0});
- for(let k=1;k<=nRef;k++)if(k*R<T&&fu<Wp)ev.push({t:k*R,b:blk(k*R).n,p:'Rellenar agua'+(bagT.indexOf(k*R)>-1?' + disolver bolsa '+(bagT.indexOf(k*R)+1):''),q:bagT.indexOf(k*R)>-1?'1 bolsa':'',ch:0,ml:0,na:0,ref:1});
+ let FL=null;
+ if(Z){FL=bidones(Z,bots,caps,Lh,T,bagS,bag,tb).out;
+  Z.forEach((z,k)=>{const x=FL[k],bn=bagS[k]&&x.bagAt>=0?bagS[k]:0,nb_=i=>'bidón '+caps[i]+': '+(x.level[i]>x.left[i]+1?nivel(x.level[i],caps[i]):'sin añadir')+(x.bagAt===i?' con la bolsa '+bn:'');
+   const txt=[1,0].map(nb_);
+   ev.push({t:z.t,b:blk(z.t).n,p:'Rellenar agua'+(bn?' + disolver bolsa '+bn:''),q:'añade '+f(Math.ceil(x.add/100-1e-6)/10,1)+' L · '+txt.join(' · '),ch:0,ml:0,na:0,ref:1,how:txt.join(' · '),stop:k})})}
+ else for(let k=1;k<=nRef;k++)if(k*R<T&&fu<Wp)ev.push({t:k*R,b:blk(k*R).n,p:'Rellenar agua'+(bagT.indexOf(k*R)>-1?' + disolver bolsa '+(bagT.indexOf(k*R)+1):''),q:bagT.indexOf(k*R)>-1?'1 bolsa':'',ch:0,ml:0,na:0,ref:1});
  sl.forEach((s,i)=>{const ml=Math.max(0,Math.min(ml0[i],Wp-fu));fu+=ml;const na=NaIni*(ov(s.a,s.b,0,tb)/tb)+(()=>{let x=0;bagT.forEach(q=>x+=bag.na*ov(s.a,s.b,q,q+bt)/bt);return x})();
   ev.push({t:s.t,b:s.c.n,p:s.dr>0.5?'Bebida con CH':'Agua',q:Math.round(ml)+' ml',ch:s.dr,ml,na});
   if(s.u)ev.push({t:s.t,b:s.c.n,p:CAT[s.u].n,q:'1 ud.',ch:CAT[s.u].ch,ml:0,na:CAT[s.u].na,sol:s.u})});
- ev.sort((a,b)=>a.t-b.t);if(window.AVNA)window.AVNA.addPills(ev,+p.na||0,T,t=>blk(t).n);const CH=ev.reduce((a,e)=>a+e.ch,0),NA=ev.reduce((a,e)=>a+e.na,0),LQ=ev.reduce((a,e)=>a+e.ml,0),avg=CH/(T/60);
+ ev.sort((a,b)=>a.t-b.t);if(window.AVNA)window.AVNA.addPills(ev,+p.na||0,T,t=>blk(t).n);
+ /* v211: sales de Evolytes en los rellenos sin bolsa (opcionales: solo suman si se activan); cuentan para el máximo de 4 bolsas */
+ let sales=null;
+ if(Z){const miss=NaT-ev.reduce((a,e)=>a+e.na,0),big=caps[1]>=caps[0]?1:0,doses=[];
+  if(miss>=(window.AVNA?window.AVNA.TH:150)){const free=Z.map((z,k)=>k).filter(k=>!(bagS[k]&&FL[k].bagAt>=0)&&FL[k].level[big]>FL[k].left[big]+1&&Z[k].t<T-15).slice(0,Math.max(0,4-nbag));let rem=miss/NAg,left=free.length;
+   free.forEach(k=>{const x=FL[k],mx=fl5(EVc*x.level[big]-x.eIn[big]),g=Math.min(mx,Math.max(.5,q05(rem/left)));left--;
+    if(g>=.5&&rem>.25){/* el bidón con sales se bebe primero; en la última parada solo cuenta lo que da tiempo a beber antes de meta */
+     const fr_=k===Z.length-1?Math.min(1,Lh*(T-Z[k].t)/60/x.level[big]):1;
+     doses.push({stop:k,g,na:g*NAg*fr_,full:g*NAg,cap:caps[big],conc:(x.eIn[big]+g)/x.level[big]*100});rem-=g*fr_}})}
+  const tot_=doses.reduce((a,d)=>a+d.na,0);sales={on:!!p.sales,doses,na:tot_,miss,rest:Math.max(0,miss-tot_)};
+  if(p.sales)doses.forEach((d,i)=>{const a=Z[d.stop].t,b=d.stop+1<Z.length?Z[d.stop+1].t:T;let L_=ev.filter(e=>!e.ref&&e.ml>0&&e.t>=a&&e.t<b);if(!L_.length)L_=ev.filter(e=>!e.ref&&e.ml>0).slice(-1);
+   L_.forEach(e=>e.na+=d.na/L_.length);const r_=ev.find(e=>e.ref&&e.stop===d.stop);r_.q+=' · sales '+(i+1)+' ('+f(d.g,1)+' g Evolytes) en el '+d.cap;r_.how+=' · sales: '+f(d.g,1)+' g de Evolytes en el '+d.cap})}const CH=ev.reduce((a,e)=>a+e.ch,0),NA=ev.reduce((a,e)=>a+e.na,0),LQ=ev.reduce((a,e)=>a+e.ml,0),avg=CH/(T/60);
  const byH={},byB={};ev.forEach(e=>{if(!e.ch)return;const h=Math.floor(e.t/60)+1;byH[h]=(byH[h]||0)+e.ch;byB[e.b]=(byB[e.b]||0)+e.ch});
  const V_=[],ck=(ok,t,soft)=>V_.push({ok,t,soft});
  ck(Math.abs(avg-p.ch)<=Math.max(.05*p.ch,4),'CH/h: objetivo '+f(p.ch,1)+', obtenido '+f(avg,1)+' ('+(avg>=p.ch?'+':'')+f(avg-p.ch,1)+' g/h)');
@@ -130,14 +188,19 @@ function plan(B,p){
  ck(Object.values(used).every(Number.isInteger),'Productos comerciales en unidades completas: '+used.g30+' Gel30, '+used.g45+' Gel45, '+used.gua+' guayaba'+XK.filter(k=>used[k]).map(k=>', '+used[k]+' '+CAT[k].n).join(''));
  if(XK.some(k=>used[k]))ck(XK.every(k=>used[k]<=CAT[k].u),'Productos extra dentro de las unidades disponibles: '+XK.filter(k=>used[k]).map(k=>used[k]+'/'+CAT[k].u+' '+CAT[k].n+(CAT[k].nac?'':' (sin sodio indicado: no se atribuye)')).join(' · '));
  ck(NaT===0||NA>=.8*NaT,NaT?'Sodio ≥ 80 % del objetivo: objetivo '+Math.round(NaT)+' mg, planificado '+Math.round(NA)+' mg ('+(NA>=NaT?'+':'')+Math.round(NA-NaT)+' mg)'+(NA<NaT?'; el resto va en sales extra (checklist)':''):'Sodio: sin objetivo definido ('+Math.round(NA)+' mg planificados)',1);
+ if(Z){let t_=0,k_=0;Z.concat([{t:T,km:null}]).forEach(z=>{const m=Lh*(z.t-t_)/60-V;if(m>1)ck(false,'Agua: entre '+(k_?'el km '+f(k_,1):'la salida')+' y '+(z.km!=null?'el km '+f(z.km,1):'meta')+' faltan ≈'+Math.round(m)+' ml: no hay fuente marcada antes');else if(m+Lh*RES_MIN/60>1)ck(false,'Agua: llegas '+(z.km!=null?'al km '+f(z.km,1):'a meta')+' con menos de '+RES_MIN+' min de reserva',1);t_=z.t;k_=z.km})}
+ if(sales&&sales.on&&sales.doses.length)ck(nbag+sales.doses.length<=4,'Bolsas contando las de sales: '+(nbag+sales.doses.length)+' (máx. 4)');
  ck(Wp>=W-1,'Agua: necesitas '+Math.round(W)+' ml, disponibles '+Math.round(Wp)+' ml'+(Wp<W-1?' → faltan '+Math.round(W-Wp)+' ml (sin puntos de recarga suficientes)':''));
  ck(ev.every((e,i)=>e.t>=0&&e.t<=T&&(i===0||e.t>=ev[i-1].t)),'Cronología coherente: '+ev.length+' eventos entre 0 y '+f(T)+' min');
- return{T,tl,Ctot,CH,NA,NaT,LQ,avg,bots,bag,nbag,used,XK,naH:+p.na||0,eTot,vi,Lh,W,Wp,ev,byH,byB,val:V_,nRef,R,Dc,m0:bots.reduce((a,b)=>a+b.m,0),f0:bots.reduce((a,b)=>a+b.f,0)}}
+ const OUT={T,tl,Ctot,CH,NA,NaT,LQ,avg,bots,bag,nbag,used,XK,naH:+p.na||0,eTot,vi,Lh,W,Wp,ev,byH,byB,val:V_,nRef,R,Dc,m0:bots.reduce((a,b)=>a+b.m,0),f0:bots.reduce((a,b)=>a+b.f,0)};
+ if(Z){OUT.sales=sales;OUT.caps=caps;OUT.stops=Z.map((z,k)=>{const x=FL[k],d=sales.doses.findIndex(d=>d.stop===k);return Object.assign({},z,x,{bag:x.bagAt>=0?bagS[k]||0:0,dose:d<0?null:Object.assign({n:d+1},sales.doses[d])})})}
+ return OUT}
 /* ---------- checklist pre-salida (lo consume aff-core.js a través de chkItems) ---------- */
 function items(){if(!RES)return null;const r=RES,L=[];
  r.bots.forEach((b,i)=>{const pr=[b.m?f(b.m,1)+' g maltodextrina':'',b.f?f(b.f,1)+' g fructosa':'',b.e?f(b.e,1)+' g Evolytes':''].filter(Boolean).join(' + ');L.push('Bidón '+(i+1)+' ('+b.cap+' ml): '+Math.round(b.ml)+' ml de agua'+(pr?' · '+pr:''))});
  if(r.used.g30)L.push('Gel30 × '+r.used.g30);if(r.used.g45)L.push('Gel45 × '+r.used.g45);if(r.used.gua)L.push('Guayaba × '+r.used.gua);r.XK.forEach(k=>{if(r.used[k])L.push(CAT[k].n+' × '+r.used[k])});{const pg={};r.ev.filter(e=>e.pill).forEach(e=>pg[e.p]=(pg[e.p]||0)+1);Object.keys(pg).forEach(n=>L.push(n+' × '+pg[n]+' (pastillas de sales)'))}
  if(r.bag)for(let k=0;k<r.nbag;k++)L.push('Bolsa '+(k+1)+': '+f(r.bag.m,1)+' g maltodextrina + '+f(r.bag.f,1)+' g fructosa + '+f(r.bag.e,1)+' g Evolytes ('+f(r.bag.w,1)+' g)');
+ if(r.sales&&r.sales.on)r.sales.doses.forEach((d,i)=>L.push('Sales '+(i+1)+': '+f(d.g,1)+' g Evolytes (bidón '+d.cap+', en la parada '+(d.stop+1)+')'));
  const rl=r.ev.filter(e=>e.ref);if(rl.length)L.push('Rellenos de agua previstos: '+rl.length);
  rl.forEach(e=>L.push('Hacia el min '+Math.round(e.t)+' ('+hm(e.t)+' h): '+e.p));
  const al=window.AVNA?window.AVNA.alarm(r.ev,r.naH,r.T):null,sal=al?al.txt:'Sin objetivo de sodio definido (la pauta aporta '+Math.round(r.NA)+' mg)';
@@ -146,10 +209,11 @@ function ptext(){if(!RES)return'';const r=RES,L=[],ln=e=>hm(e.t)+' · '+e.p+(e.q
  L.push('PAUTA SEGÚN ENTRENAMIENTO · '+f(r.T/60,1)+' h · '+f(r.avg,0)+' g CH/h · sodio '+Math.round(r.NA)+' mg · líquido '+Math.round(r.LQ)+' ml','','PREPARACIÓN');
  r.bots.forEach((b,i)=>L.push('- Bidón '+(i+1)+' ('+b.cap+' ml): '+Math.round(b.ml)+' ml · '+f(b.m,1)+' g maltodextrina + '+f(b.f,1)+' g fructosa + '+f(b.e,1)+' g Evolytes ('+f(b.ch,1)+' g CH · '+Math.round(b.na)+' mg Na)'));
  if(r.bag)for(let k=0;k<r.nbag;k++)L.push('- Bolsa '+(k+1)+': '+f(r.bag.m,1)+' g maltodextrina + '+f(r.bag.f,1)+' g fructosa + '+f(r.bag.e,1)+' g Evolytes ('+f(r.bag.w,1)+' g)');
+ if(r.sales&&r.sales.on)r.sales.doses.forEach((d,i)=>L.push('- Sales '+(i+1)+': '+f(d.g,1)+' g Evolytes'));
  const pr=[];Object.keys(r.used).forEach(k=>{if(r.used[k])pr.push(r.used[k]+' × '+CAT[k].n)});if(pr.length)L.push('- '+pr.join(' · '));
  L.push('','CRONOLOGÍA (h:mm)');r.ev.forEach(e=>L.push(ln(e)));
  const al=window.AVNA?window.AVNA.alarm(r.ev,r.naH,r.T):null;if(al)L.push('','SODIO: '+al.txt);return L.join('\n')}
-window.AFA={plan,pText,pZwo,pMrc,pNL,items,text:ptext,res:()=>RES,stale:()=>{if(RES){RES=null;out()}}};
+window.AFA={nivel,plan,pText,pZwo,pMrc,pNL,items,text:ptext,res:()=>RES,stale:()=>{if(RES){RES=null;out()}}};
 /* ---------- interfaz ---------- */
 const tot=()=>ST.B.reduce((a,b)=>a+(+b.min||0),0);
 function validate(){const e=[];if(!ST.B.length)e.push('Añade al menos un bloque.');ST.B.forEach((b,i)=>{if(!(+b.min>0))e.push('Bloque '+(i+1)+': falta la duración.');if(b.pct===null||b.pct===''||isNaN(+b.pct))e.push('Bloque '+(i+1)+': falta la intensidad (%FTP).')});

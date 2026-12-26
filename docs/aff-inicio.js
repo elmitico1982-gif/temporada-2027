@@ -140,6 +140,11 @@ function sessions(td){
  if(!out.some(x=>x.kind==='bici')){
   try{const pl=window.AFFAVP&&AFFAVP.list?AFFAVP.list().find(o=>o.date===td):null,B=pl?blocksFromPl(pl.s):null;
    if(B)out.unshift({kind:'bici',done:false,a:null,p:null,pj:-1,name:(pl.s&&pl.s.type)||'Sesión del Planificador',s:sumS(B),blocks:B,pl,h:null,fromPl:true})}catch(e){}}
+ /* v211: el día de una etapa con GPX, la salida de bici pendiente es la de Pacing (una sola pauta) */
+ let H=null;try{H=window.AFFHOJA&&AFFHOJA.sesion(td)}catch(e){console.error('Inicio · etapa',e)}
+ if(H&&!out.some(x=>x.kind==='bici'&&x.done)){
+  const i=out.findIndex(x=>x.kind==='bici'),x=i>=0?out[i]:{kind:'bici',done:false,a:null,p:null,pj:-1,name:H.name,h:null};
+  const rest=out.filter(o=>o.kind!=='bici');out.length=0;out.push(Object.assign({},x,{s:H.s,blocks:H.blocks,fromPl:false,hoja:true}),...rest)}
  out.sort((x,y)=>(x.kind===y.kind?0:x.kind==='bici'?-1:1)||(x.h&&y.h?(x.h<y.h?-1:1):0));
  return out}
 
@@ -203,6 +208,7 @@ function intensaDe(s){
  return(m4!=null&&m4>=z4)||(+o.iff>=(+P.intIF||0.8))||/sweet|umbral|threshold|vo2|series|subidas|test/i.test(s.name||'')}
 /* ¿pide aporte de CH la sesión? Primero lo que prevé Nutrición (NUT.intra); sin pauta suya, la tabla con sus parámetros */
 function needIntra(s,I){
+ if(s&&s.hoja){const n=window.AFFHOJA&&AFFHOJA.need();if(n)return n}
  if(I&&I.man)return{need:+I.g>0,g:+I.g||0,chh:null,src:'nut',man:true};
  if(I&&Array.isArray(I.ss)&&I.ss.length){
   const q=s.pj!=null&&s.pj>=0?I.ss[s.pj]:(I.ss.length===1?I.ss[0]:null);
@@ -437,6 +443,7 @@ let PLEG=true;
 function pautaDe(s){
  const D=window.AFFDIA,B=toAvit(s.blocks);
  let res=null;try{res=window.AFA&&AFA.res()}catch(e){}
+ if(s.hoja&&res&&!!res.stops!==!!(window.AFFHOJA&&AFFHOJA.para(B.map(b=>({min:b.min,pct:b.pct})))))res=null;
  const auto=!window.AVMODE||AVMODE.get()==='auto';
  if(res&&auto&&res.tl&&sigB(res.tl)===sigB(B))return{r:res,B,live:true};
  if(!D||!D.avitPlan)return{err:'El módulo de avituallamiento no está disponible.',B};
@@ -470,7 +477,7 @@ function avCuerpo(r,t){
 function avCard(s,td,I,two){
  const tit='Avituallamiento'+(two?' · bici':''),nd=needIntra(s,I);
  if(!nd.need)return card(avHead(tit,chip('Sin intra previsto',''))+'<p class="pi-note">Nutrición no lo pide para esta salida.</p>','av',tit);
- const prevé=nd.src==='nut'&&nd.g>0?'Nutrición prevé '+nf(nd.g)+' g CH'+(nd.chh?' ('+nf(nd.chh)+' g/h)':'')+(nd.man?', indicados a mano':'')+'.':'La tabla de intra pide aporte de CH.';
+ const prevé=nd.src==='hoja'?'Etapa: '+nf(nd.chh)+' g/h, '+nf(nd.g)+' g CH (tu cifra, sin intra de Nutrición).':s.hoja&&nd.g>0?'Nutrición: '+nf(nd.chh)+' g/h, '+nf(nd.g)+' g CH para esta etapa.':nd.src==='nut'&&nd.g>0?'Nutrición prevé '+nf(nd.g)+' g CH'+(nd.chh?' ('+nf(nd.chh)+' g/h)':'')+(nd.man?', indicados a mano':'')+'.':'La tabla de intra pide aporte de CH.';
  if(!s.blocks)return card(avHead(tit,chip('Sin pauta','am'))+'<p class="pi-strong">'+prevé+'</p><p class="pi-note">La sesión no trae pasos: prepara la pauta a mano en Avituallamiento.</p><button type="button" class="pi-b p" data-pi="mano">Calcular a mano</button>','av',tit);
  const P=pautaDe(s);
  if(!P.r)return card(avHead(tit,chip('Sin cálculo','am'))+'<p class="pi-w">No se pudo calcular la pauta'+(P.err?' ('+esc(P.err)+')':'')+'.</p><button type="button" class="pi-b p" data-ia="avopen">Abrir Avituallamiento</button>','av',tit);
@@ -478,12 +485,14 @@ function avCard(s,td,I,two){
  const horas=(+r.T||sumS(s.blocks)/60)/60,total=nf(r.CH)+' g CH';
  const sol=solidos(r).reduce((a,x)=>a+x[0],0),nbo=(r.bots||[]).length,nba=r.bag?r.nbag||0:0;
  const warns=[];
+ if(s.hoja){r.autoG=nd.g;if(nd.nutMin&&Math.abs(nd.nutMin-(+s.s)/60)>=1)warns.push('La etapa del GPX dura '+hmin((+s.s)/60)+' y Nutrición cuenta '+hmin(nd.nutMin)+'.')}
  const stale=!P.live&&L&&L.date===td&&window.AFFAVP&&AFFAVP.stale?AFFAVP.stale():null;
  if(stale)warns.push('Pauta desactualizada. '+stale);
  try{if(r.val&&!r.val.every(v=>v.ok||v.soft))warns.push('El plan tiene desviaciones: revisa las comprobaciones en Avituallamiento.')}catch(e){}
  try{const D=window.AFFDIA;if(D&&D.coherencia){const n2=D.nutDay?D.nutDay(td):null,ir=n2&&n2.meals?n2.meals.find(x=>x.id==='int'):null;D.coherencia(td,r,ir,warns)}}catch(e){}
  const miss=Math.max(0,rd((+s.s||0)/60)-rd(sumS(s.blocks)/60));
  if(miss>=1)warns.push('Faltan '+nf(miss)+' min en la pauta: los bloques con potencia no cubren toda la sesión.');
+ if(s.hoja&&r.sales&&!r.sales.on&&r.sales.doses.length)warns.push('Puedes cubrir sodio con sales de Evolytes: actívalas en la hoja de ruta.');
  const w=warns.map(x=>'<p class="pi-w">'+esc(x)+'</p>').join('');
  const foot=man?'<p class="pi-note">'+(P.live?'Pauta modificada a mano hoy.':'Hoy has modificado la pauta a mano en Avituallamiento. Aquí se ve la calculada con la sesión.')+'</p><button type="button" class="pi-b" data-autopauta="1">Volver a la automática</button>'
   :(!loaded||stale||!P.live?'<button type="button" class="pi-b" data-ia="avload">'+(stale?'Volver a cargar':'Cargar en Avituallamiento')+'</button>':'');
@@ -491,6 +500,8 @@ function avCard(s,td,I,two){
   const res=total+' · '+[nbo?nbo+(nbo===1?' bidón':' bidones'):'',nba?nba+(nba===1?' bolsa':' bolsas'):'',sol?sol+(sol===1?' sólido':' sólidos'):''].filter(Boolean).join(', ');
   return card('<button type="button" class="pi-ch done" data-pi="pleg" aria-expanded="'+!PLEG+'"><i>'+CHECK+'</i><span><h4>Avituallamiento listo</h4><small>'+res+'</small></span>'+CHEVD+'</button>'+(PLEG?'':avCuerpo(r)+'<button type="button" class="pi-b" data-ia="avopen">Abrir pauta</button>')+w+(man?foot:''),'av',tit)}
  return card(avHead(tit,chip(total+' · '+nf(r.CH/horas)+' g/h','ok'),true)+avCuerpo(r)+w+foot,'av',tit)}
+
+const hmin=m=>{const v=Math.round(m);return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
 
 /* salida(s) hechas: tomado frente a pauta y nota de digestión (mismo dato que Nutrición) */
 let DGEDIT={};
@@ -625,7 +636,7 @@ host.addEventListener('click',e=>{
  else if(a==='avload'){
   const s=sessions(td).find(x=>x.kind==='bici'&&!x.done&&x.blocks);let ok=false;
   try{const pl=window.AFFAVP&&AFFAVP.list?AFFAVP.list().find(o=>o.date===td):null;
-   if(pl&&s&&blocksFromPl(pl.s)&&Math.abs(sumS(blocksFromPl(pl.s))-sumS(s.blocks))<=120&&AFFAVP.open){ok=AFFAVP.open(pl.s,pl.date,pl.i);if(ok){const g=document.querySelector('#avAutoRoot [data-a="go"]');if(g)g.click()}}}catch(er){ok=false}
+   if(pl&&s&&!s.hoja&&blocksFromPl(pl.s)&&Math.abs(sumS(blocksFromPl(pl.s))-sumS(s.blocks))<=120&&AFFAVP.open){ok=AFFAVP.open(pl.s,pl.date,pl.i);if(ok){const g=document.querySelector('#avAutoRoot [data-a="go"]');if(g)g.click()}}}catch(er){ok=false}
   if(!ok&&s)ok=loadAvit(toAvit(s.blocks));
   if(!ok){const n=b.closest('.pi-card');if(n&&!n.querySelector('.pi-w.err'))n.insertAdjacentHTML('beforeend','<p class="pi-w err">No se pudo cargar la sesión en Avituallamiento.</p>')}}
  else if(a==='dg'){const j=+b.dataset.j,v=+b.dataset.v,cur=digGet(td,j).d;DGEDIT[j]=0;digSet(td,j,'g',cur===v?'':v);render()}});
