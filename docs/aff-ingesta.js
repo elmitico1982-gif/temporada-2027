@@ -49,14 +49,15 @@ function mira(k,s,com,c){
  const bici=salida(c,k);
  if((!sn&&bici)||(sn&&!sn.susp&&vac(sn.kjR)&&(bici||num(sn.kjP)>0)))return{falta:bici?'salida sin kJ':'bici prevista sin actividad'};
  if(bici&&nd&&!nd.susp&&Array.isArray(nd.meals)){const it=nd.meals.find(m=>m.id==='int');if(it&&it.ch>0&&!it.real&&!tiene('int'))return{falta:'intra sin registrar'}}
- return{ok:1,g:+e.g,k:+e.k,dP:num(e.dP)}}
+ const est=Object.keys(d).filter(m=>Array.isArray(d[m])&&d[m].some(x=>x&&x.est)&&(m!=='int'&&(m!=='sna'||!!(sn&&sn.m&&sn.m.sna&&sn.m.sna.on)))).length; /* v218 */
+ return{ok:1,g:+e.g,k:+e.k,dP:num(e.dP),est}}
 
 /* ---------- evaluación ---------- */
 function estado(fecha){
  const td=fecha||today(),s=S(),com=lj('comidas',{}),c=cal(),dias=[];
  for(let i=7;i>=1;i--){const k=add(td,-i);dias.push(Object.assign({f:k},mira(k,s,com,c)))}
  const ok=dias.filter(d=>d.ok),wk=+s.wk||0;
- const E={td,dias,n:ok.length,ini:add(td,-7),fin:add(td,-1),wk,def:false,peso:false,pct:null,lim:null,kcal:null,medias:null,caida:null,noBaja:false,rec:'',desc:null};
+ const E={td,dias,nEst:ok.reduce((a,d)=>a+(d.est||0),0),n:ok.length,ini:add(td,-7),fin:add(td,-1),wk,def:false,peso:false,pct:null,lim:null,kcal:null,medias:null,caida:null,noBaja:false,rec:'',desc:null};
  if(E.n>=MIN_DIAS&&wk>0){
   const g=ok.reduce((a,d)=>a+d.g,0),kc=ok.reduce((a,d)=>a+d.k,0);
   E.kcal=g-kc;E.pct=(g-kc)/g*100;
@@ -89,6 +90,7 @@ function descarta(){const E=estado(),o=todo();if(!E.def&&!E.peso)return;
  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 
 /* ---------- textos ---------- */
+const estTxt=E=>'Incluye '+E.nEst+(E.nEst===1?' comida estimada.':' comidas estimadas.');
 const AV='Es un aviso, no un diagnóstico. No cambia tus pautas.';
 const recTxt=r=>r==='comprometida'?'recuperación comprometida':'recuperación en precaución';
 const medTxt=E=>E.medias.map(f1).join(' → ')+' kg';
@@ -109,6 +111,7 @@ function textos(E){
  if(E.def&&E.peso)p.push('No sigas con este déficit: sube algún día a mantenimiento y revisa los déficits por tipo de día.');
  else if(E.def)p.push(E.rec?'Con la recuperación así, pasa algún día a mantenimiento y mira qué comida se queda corta.':'Mira qué comida se queda corta. Puedes pasar algún día a mantenimiento.');
  else p.push('Revisa el déficit por tipo de día'+(E.pct==null?' y registra las cuatro comidas.':'.'));
+ if(E.nEst)p.push(estTxt(E));
  return{firme,t,why,p}}
 function campana(E){
  const x=[];
@@ -121,6 +124,7 @@ function linea(E){
  if(E.pct==null){const no=E.dias.filter(d=>!d.ok).map(d=>dia(d.f)+' ('+d.falta+')');
   t=h+(E.wk>0?'sin dato ('+E.n+' de '+MIN_DIAS+' días completos).'+(no.length?' No cuentan: '+no.join(', ')+'.':''):'sin dato (no hay objetivo semanal).')}
  else t=h+'déficit real '+f1(E.pct)+' % en '+E.n+' días completos.';
+ if(E.nEst)t+=' '+estTxt(E);
  if(E.def||E.peso)t+=E.desc?' Aviso descartado hasta el '+dia(E.desc)+'.':' Aviso arriba.';
  else if(E.pct!=null)t+=' Sin aviso.';
  return t}
@@ -186,6 +190,6 @@ if(ws)new MutationObserver(sched).observe(ws,{childList:true,subtree:true,charac
 sr.addEventListener('change',sched);sr.addEventListener('click',sched);
 ['aff-view','aff-datos','visibilitychange','fz-log'].forEach(n=>document.addEventListener(n,sched));
 setInterval(()=>{if(!document.hidden)sched()},60000);
-window.AFFING={version:'v214',key:KEY,estado,render};
+window.AFFING={version:'v218',key:KEY,estado,render};
 render();setTimeout(sched,900);setTimeout(sched,4500);
 }catch(e){console.error('AFFING (aff-ingesta.js)',e)}})();

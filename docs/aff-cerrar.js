@@ -46,6 +46,18 @@ function cerrar(id){
  AFFCOM.render();return true}
 function abrir(id){if(!cerrada(id))return false;set(id,0);if(NOTE&&NOTE.id===id)NOTE=null;AFFCOM.render();return true}
 
+/* v218 · diferencia, parte compensada y parte asumida de una comida estimada */
+function estHtml(E,on){
+ const d=Math.round(E.dif),c=Math.round(E.comp),a=Math.round(E.asum),w=E.why||{},fila=(t,v)=>'<span style="display:flex;justify-content:space-between;gap:8px"><span>'+t+'</span><b style="display:inline">'+v+' kcal</b></span>';
+ const cambios=E.cambios.map(x=>esc(x.n)+': '+[['CH',x.ch],['P',x.p],['G',x.g]].filter(q=>q[1]).map(q=>q[0]+' '+sg(q[1])).join(', ')+' g');
+ const notas=[];
+ if(w.sin)notas.push('No quedan comidas abiertas: se asume todo.');
+ if(w.ent)notas.push('Los hidratos de antes y después del entreno no se recortan.');
+ if(w.gra)notas.push('La grasa del día no se recorta por debajo de '+nf(E.gMin)+' g.');
+ if(w.min)notas.push('Ninguna comida baja del '+E.cMin+' % de su plan.');
+ return'<div class="cz cz-est'+(on?' cz-on':' cz-am')+'"><p>'+fila('Diferencia con el plan',sg(d))+fila(on?'Compensado hoy':'Se compensa hoy',c*d<0?sg(c):nf(c))+fila(d<0&&a<0?'Queda sin cubrir':'Se asume',nf(a))+'</p>'
+  +(cambios.length?'<p>'+cambios.join('<br>')+'</p>':'')+(notas.length?'<p>'+notas.join(' ')+'</p>':'')+'</div>'}
+
 /* ---------- pintado: añade lo suyo al panel que ya dibuja aff-comidas.js ---------- */
 function deco(){
  const nd=day();if(!nd||!nd.meals)return;
@@ -59,11 +71,22 @@ function deco(){
   const fa=box.querySelector('.u-fa');
   if(!m||!fa||box.querySelector('.cz')||!can(id))return;
   const on=cerrada(id);
-  if(on){
+  let es=false;try{es=!!(N.est&&N.est().k===nd.k&&N.est().meals[id])}catch(e){}
+  if(on&&!es){
    fa.insertAdjacentHTML('beforebegin','<div class="cz cz-on"><b>Fija con lo registrado</b><p>Plan inicial: CH '+nf(m.base.ch)+' · P '+nf(m.base.p)+' · G '+nf(m.base.g)+' g.</p>'
     +(NOTE&&NOTE.k===nd.k&&NOTE.id===id?'<p>'+esc(NOTE.t)+'</p>':'')+'</div>');
    fa.insertAdjacentHTML('afterbegin','<button type="button" class="nh-btn s" data-cz="a" data-m="'+id+'">Reabrir</button>');return}
   if(!m.real)return;
+  /* v218: comida estimada, con las cifras del motor (NUT.est), sin calcular nada aquí */
+  let E=null;try{const x=N.est&&N.est();if(x&&x.k===nd.k)E=x.meals[id]||null}catch(e){}
+  if(E){
+   const h=estHtml(E,on);
+   if(on){const old=box.querySelector('.cz-on');if(old)old.remove();
+    fa.insertAdjacentHTML('beforebegin','<div class="cz cz-on"><b>Fija con lo estimado</b><p>Plan inicial: CH '+nf(m.base.ch)+' · P '+nf(m.base.p)+' · G '+nf(m.base.g)+' g.</p></div>'+h);
+    fa.insertAdjacentHTML('afterbegin','<button type="button" class="nh-btn s" data-cz="a" data-m="'+id+'">Reabrir</button>');return}
+   if(!m.real)return;
+   fa.insertAdjacentHTML('beforebegin',h);
+   fa.insertAdjacentHTML('afterbegin','<button type="button" class="nh-btn p" data-cz="c" data-m="'+id+'">Cerrar comida</button>');return}
   const d=Math.round(kc(m.real)-kc(m));
   /* ¿queda otra comida que pueda absorber la diferencia? */
   const s=S(),otras=nd.meals.some(x=>x.id!==id&&x.id!=='int'&&!cerrada(x.id)&&!(s.lock&&s.lock[x.id]));
@@ -79,6 +102,6 @@ new MutationObserver(sched).observe(panel,{childList:true});
 /* ¿está puesto el cambio de una línea en aff-nutricion.js? (intra y snack) */
 try{const s=document.querySelector('script[src*="aff-nutricion.js"]');
  if(s&&window.fetch)fetch(s.src).then(r=>r.ok?r.text():'').then(t=>{if(t.indexOf('S.hec[m.id]===1&&')>-1){optOk=true;AFFCOM.render()}}).catch(()=>{})}catch(e){}
-window.AFFCERRAR={version:'v202',cerrar:cerrar,abrir:abrir,cerrada:cerrada};
+window.AFFCERRAR={version:'v218',cerrar:cerrar,abrir:abrir,cerrada:cerrada};
 sched();
 }catch(e){console.error('AFFCERRAR (aff-cerrar.js)',e)}})();

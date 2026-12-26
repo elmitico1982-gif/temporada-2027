@@ -94,8 +94,12 @@ function model(){const k=cur(),L=getLog(),d=L[k];return{k,nd:AFFDIA.nutDay(k),it
 const itemsOf=(M,id)=>Array.isArray(M.items[id])?M.items[id]:[];
 
 /* ---------- piezas del panel ---------- */
+/* v218 · «Comida fuera»: un elemento con marca «est»; como mucho uno por comida */
+const estIx=(M,id)=>itemsOf(M,id).findIndex(x=>x&&x.est);
+const fuera=(M,id,cls)=>id!=='int'&&window.AFFFUERA?'<button class="nh-btn '+cls+'" type="button" data-act="fuera" data-m="'+id+'">'+(estIx(M,id)>-1?'Editar estimación':'Comida fuera')+'</button>':'';
 function foodRow(M,mid,i){
- const x=itemsOf(M,mid)[i];if(!x)return'';const v=macrosOf(x,+x.q||0),u=x.m==='u'?'ud.':'g';
+ const x=itemsOf(M,mid)[i];if(!x)return'';
+ if(x.est)return'<div class="u-f'+(FLASH===mid+':'+i?' flash':'')+'"><div class="t"><b>≈ Comida estimada</b><small><span class="u-ch nw">CH '+fm(x.ch)+'</span> · <span class="u-p nw">P '+fm(x.p)+'</span> · <span class="u-g nw">G '+fm(x.g)+'</span> · <span class="nw">'+gf(x.ch*4+x.p*4+x.g*9)+' kcal</span></small></div><div class="u-ia"><button class="u-ib" type="button" data-act="fuera" data-m="'+mid+'" aria-label="Editar estimación">'+ic('pen',16)+'</button><button class="u-ib d" type="button" data-act="rm" data-m="'+mid+'" data-i="'+i+'" aria-label="Eliminar estimación">'+ic('trash',16)+'</button></div></div>';const v=macrosOf(x,+x.q||0),u=x.m==='u'?'ud.':'g';
  if(ED&&ED.m===mid&&ED.i===i)return'<div class="u-f"><div class="t"><b>'+esc(x.n)+'</b><div class="u-q"><input class="u-in" id="cpEd" inputmode="decimal" maxlength="6" value="'+esc(String(x.q).replace('.',','))+'" aria-label="'+(x.m==='u'?'Unidades':'Gramos')+'"><span class="u">'+u+'</span><button class="u-ib p" type="button" data-act="sv" aria-label="Guardar">'+ic('check')+'</button><button class="u-ib" type="button" data-act="ce" aria-label="Cancelar">'+ic('x')+'</button></div><div class="u-vr" id="cpEdPv"></div></div></div>';
  return'<div class="u-f'+(FLASH===mid+':'+i?' flash':'')+'"><div class="t"><b>'+esc(x.n)+'</b><small><span class="q">'+fm(x.q)+' '+u+'</span> · <span class="u-ch nw">CH '+fm(v.ch)+'</span> · <span class="u-p nw">P '+fm(v.p)+'</span> · <span class="u-g nw">G '+fm(v.g)+'</span> · <span class="nw">'+Math.round(v.k)+' kcal</span></small></div><div class="u-ia"><button class="u-ib" type="button" data-act="ed" data-m="'+mid+'" data-i="'+i+'" aria-label="Editar cantidad">'+ic('pen',16)+'</button><button class="u-ib d" type="button" data-act="rm" data-m="'+mid+'" data-i="'+i+'" aria-label="Eliminar alimento">'+ic('trash',16)+'</button></div></div>'}
 /* v202 · solo presentación: estados de cada comida (mismos datos que antes) */
@@ -115,25 +119,26 @@ const addBtn=(id,cls,txt)=>'<button class="nh-btn '+cls+'" type="button" data-ac
 function nextHtml(M,m){
  const late=m.hora&&m.hora<hm();
  return'<div class="nh-card nh-next" data-next="'+m.id+'"><div class="nh-hd" role="button" tabindex="0" data-act="tg" data-m="'+m.id+'" aria-label="Abrir '+esc(m.n)+'"><span class="nh-fk">'+FORK+'</span><div class="t"><small>'+(late?'Pendiente':'Siguiente')+(m.hora?' · '+m.hora:'')+'</small><b>'+esc(m.n)+'</b></div><span class="kc">'+gf(kc3(m))+' kcal</span></div>'+
-  boxes(m)+(m.id==='sna'?'<p class="nh-note">Sale de las comidas de después: el total del día no cambia.</p>':'')+addBtn(m.id,'p','Añadir alimento')+'</div>'}
+  boxes(m)+(m.id==='sna'?'<p class="nh-note">Sale de las comidas de después: el total del día no cambia.</p>':'')+addBtn(m.id,'p','Añadir alimento')+fuera(M,m.id,'s')+'</div>'}
 function openHtml(M,m){
  const L=itemsOf(M,m.id),on=closed(m.id),lk=locked(m.id),e=effm(m);
  const st=on?'cerrada':lk?'bloqueada':m.real?'abierta':'sin registrar';
- const sub=(m.id==='int'?'en la salida':m.hora||'')+(m.id==='int'||m.hora?' · ':'')+st;
+ const es=estIx(M,m.id)>-1,ap=es?'≈ ':'';
+ const sub=(m.id==='int'?'en la salida':m.hora||'')+(m.id==='int'||m.hora?' · ':'')+st+(es?' · ≈ estimada':'');
  let foot;
  if(L.length||m.real)foot='<div class="u-fa">'+(on?'':addBtn(m.id,'s','Añadir'))+'</div>';
  else foot='<div class="u-fa">'+addBtn(m.id,'p','Añadir alimento')+'</div>';
  const cp=L.length?'<button class="nh-lnk" type="button" data-act="cp" data-m="'+m.id+'" aria-expanded="'+(CPY===m.id)+'">'+ic('copy',15)+' Copiar esta comida a otro día</button>':'';
  const days=CPY===m.id?'<div class="u-days">'+(wdays(M.k).length?wdays(M.k).map(d=>'<button class="u-chip s" type="button" data-act="cpt" data-m="'+m.id+'" data-d="'+d+'">'+esc(dlab(d))+'</button>').join(''):'<p>Carga una pauta en Settings para elegir otro día.</p>')+'</div>':'';
- return'<div class="nh-card nh-open'+(on?' on':'')+'" data-open="'+m.id+'"><div class="nh-hd" role="button" tabindex="0" data-act="tg" data-m="'+m.id+'" aria-expanded="true" aria-label="Plegar '+esc(m.n)+'"><div class="t"><b>'+esc(m.n)+'</b><small>'+sub+'</small></div><div class="kc"><b>'+gf(kc3(e))+' kcal</b>'+(m.real&&!on?'<small>de '+gf(kc3(m))+'</small>':'')+'</div></div>'+
-  boxes(e,m.real&&!on?m:null)+'<div class="u-fd">'+(L.length?L.map((_,k)=>foodRow(M,m.id,k)).join(''):'<p class="nh-note">Sin alimentos registrados. Se muestra el plan.</p>')+foot+cp+days+'</div></div>'}
+ return'<div class="nh-card nh-open'+(on?' on':'')+'" data-open="'+m.id+'"><div class="nh-hd" role="button" tabindex="0" data-act="tg" data-m="'+m.id+'" aria-expanded="true" aria-label="Plegar '+esc(m.n)+'"><div class="t"><b>'+esc(m.n)+'</b><small>'+sub+'</small></div><div class="kc"><b>'+ap+gf(kc3(e))+' kcal</b>'+(m.real&&!on?'<small>de '+gf(kc3(m))+'</small>':'')+'</div></div>'+
+  boxes(e,m.real&&!on?m:null)+'<div class="u-fd">'+(L.length?L.map((_,k)=>foodRow(M,m.id,k)).join(''):'<p class="nh-note">Sin alimentos registrados. Se muestra el plan.</p>')+foot+fuera(M,m.id,'s')+cp+days+'</div></div>'}
 function rowHtml(M,m){
  const on=closed(m.id),lk=locked(m.id),reg=!!m.real,past=M.k<isoToday(),e=effm(m);
  const dot=on?'<span class="nh-dot done" aria-label="Cerrada">'+ic('check',15)+'</span>':lk?'<span class="nh-dot lock" aria-label="Bloqueada">'+ic('lock',15)+'</span>':'<span class="nh-dot'+(reg?' reg':'')+'" aria-label="'+(reg?'Registrada y abierta':'Sin registrar')+'"></span>';
  const hr=m.id==='int'?'en la salida':m.hora||'',mc='CH '+gf(m.ch)+' · P '+gf(m.p)+' · G '+gf(m.g);
  let t;
  if(on)t='cerrada';else if(lk)t='bloqueada · '+mc;else if(reg)t=past?'plan '+gf(kc3(m)):'registrada · abierta';else t=past?'sin registrar':mc;
- return'<div class="nh-r'+(reg||on?' reg':'')+'" role="button" tabindex="0" data-act="tg" data-m="'+m.id+'">'+dot+'<div class="t"><b>'+esc(m.n)+'</b><small>'+(hr?hr+' · ':'')+t+'</small></div><span class="kc">'+gf(kc3(e))+'</span><span class="chv">'+ic('chev',16)+'</span></div>'}
+ return'<div class="nh-r'+(reg||on?' reg':'')+'" role="button" tabindex="0" data-act="tg" data-m="'+m.id+'">'+dot+'<div class="t"><b>'+esc(m.n)+'</b><small>'+(hr?hr+' · ':'')+t+(estIx(M,m.id)>-1?' · ≈ estimada':'')+'</small></div><span class="kc">'+(estIx(M,m.id)>-1?'≈ ':'')+gf(kc3(e))+'</span><span class="chv">'+ic('chev',16)+'</span></div>'}
 const FORK='<svg width="26" height="26" viewBox="-11 -11 22 22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M-5,-8V-2A3,3 0 0 0 1,-2V-8M-2,-8V8M6,8V-8C3,-6 3,-1 3,1H6"/></svg>';
 const foodById=id=>ALIM.list().filter(x=>x.id===id)[0];
 const defMeal=nd=>{const m=nd&&nd.meals.find(x=>!x.real&&x.id!=='int');return m?m.id:(nd&&nd.meals[0]?nd.meals[0].id:'')};
@@ -202,7 +207,7 @@ function paintTop(){
  if(CQ.pick)h+='<div class="u-chips cps-pk" role="group" aria-label="Comida">'+MD.nd.meals.map(x=>'<button class="u-chip s'+(x.id===m.id?' on':'')+(x.real?' reg':'')+'" type="button" data-act="pm" data-m="'+x.id+'">'+esc(x.n)+'</button>').join('')+'</div>';
  h+='<p class="cps-tot" id="cpsTot">'+totHtml()+'</p>';
  if(items.length){
-  h+='<div class="cps-st" id="cpsSt">'+items.map((x,i)=>'<button class="cps-it'+(CQ.se===i?' on':'')+(CQ.flash===i?' fl':'')+'" type="button" data-act="so" data-i="'+i+'" aria-expanded="'+(CQ.se===i)+'"><span class="n">'+esc(x.n)+'</span> <b>'+fm(x.q)+' '+(x.m==='u'?'ud.':'g')+'</b></button>').join('')+'</div>';
+  h+='<div class="cps-st" id="cpsSt">'+items.map((x,i)=>'<button class="cps-it'+(CQ.se===i?' on':'')+(CQ.flash===i?' fl':'')+'" type="button" data-act="so" data-i="'+i+'" aria-expanded="'+(CQ.se===i)+'"><span class="n">'+(x.est?'≈ ':'')+esc(x.n)+'</span> <b>'+(x.est?Math.round(x.ch*4+x.p*4+x.g*9)+' kcal':fm(x.q)+' '+(x.m==='u'?'ud.':'g'))+'</b></button>').join('')+'</div>';
   if(CQ.se!=null){const x=items[CQ.se];
    h+='<div class="cps-se"><b>'+esc(x.n)+'</b><div class="cps-qr"><input class="u-in" id="cpSe" inputmode="decimal" maxlength="6" value="'+esc(fq(+x.q||0))+'" aria-label="'+(x.m==='u'?'Unidades':'Gramos')+'"><span class="u">'+(x.m==='u'?'ud.':'g')+'</span><button class="u-ib p" type="button" data-act="ss" aria-label="Guardar">'+ic('check')+'</button><button class="u-ib d" type="button" data-act="sx" aria-label="Quitar de la comida">'+ic('trash',16)+'</button><button class="u-ib" type="button" data-act="sc" aria-label="Cancelar">'+ic('x')+'</button></div></div>'}}
  el.innerHTML=h;
@@ -312,6 +317,7 @@ panel.addEventListener('click',e=>{
  if(a==='tg'){const was=!!panel.querySelector('.nh-open[data-open="'+m+'"]');OPEN=was?null:m;ED=null;CPY=null;redraw();if(!was)setTimeout(()=>{const x=panel.querySelector('.nh-open');if(x&&x.scrollIntoView)x.scrollIntoView({block:'nearest',behavior:'smooth'})},30)}
  else if(a==='gen'){const b=nsr.getElementById('regen');if(b){b.click();setTimeout(redraw,60)}}
  else if(a==='add')openSheet(m||defMeal(nd),m);
+ else if(a==='fuera'){if(window.AFFFUERA)AFFFUERA.open(m)}
  else if(a==='ed'){ED={m:m,i:+i};FOCUS={id:'cpEd',sel:1};redraw()}
  else if(a==='ce'){ED=null;redraw()}
  else if(a==='sv'){const inp=$('cpEd'),n=inp?pq(inp.value):0;if(!n){if(inp)inp.focus();return}const mid=ED.m,ix=ED.i;
@@ -320,7 +326,7 @@ panel.addEventListener('click',e=>{
  else if(a==='rm'){mutate(L=>{const arr=L[k]&&L[k][m];if(!Array.isArray(arr)||!arr[+i])return false;arr.splice(+i,1);if(!arr.length)delete L[k][m]});ED=null;redraw()}
  else if(a==='cp'){CPY=CPY===m?null:m;redraw()}
  else if(a==='cpt'){const to=t.dataset.d;let n=0;
-  if(!mutate(L=>{const src=L[k]&&L[k][m];if(!Array.isArray(src)||!src.length)return false;const d=L[to]||(L[to]={}),arr=Array.isArray(d[m])?d[m]:(d[m]=[]);src.forEach(it=>arr.push(clone(it)));n=src.length}))return;
+  if(!mutate(L=>{const src=L[k]&&L[k][m];if(!Array.isArray(src)||!src.length)return false;const d=L[to]||(L[to]={}),arr=Array.isArray(d[m])?d[m]:(d[m]=[]);if(src.some(it=>it&&it.est))for(let j=arr.length-1;j>=0;j--)if(arr[j]&&arr[j].est)arr.splice(j,1);src.forEach(it=>arr.push(clone(it)));n=src.length}))return;
   CPY=null;redraw();toast(n+' alimento(s) copiado(s) a '+dlab(to))}
 });
 panel.addEventListener('input',e=>{if(e.target.id==='cpEd')edPrev()});
@@ -352,6 +358,7 @@ sheet.addEventListener('click',e=>{
   CQ.qty=fq(v);const g=$('cpG');if(g)g.value=CQ.qty;cmpPrev()}
  else if(a==='ok'){const f=foodById(CQ.sel),n=pq(CQ.qty);if(!f||!n)return;addFood(f,n,true)}
  else if(a==='qa'){const f=foodById(i),n=f?qOf(f):0;if(!f||!n)return;addFood(f,n,false)}
+ else if(a==='so'&&(itemsOf(MD,CQ.m)[+i]||{}).est){const mid=CQ.m;closeSheet();if(window.AFFFUERA)AFFFUERA.open(mid)}
  else if(a==='so'){CQ.se=CQ.se===+i?null:+i;paintTop();const s=$('cpSe');if(s){s.focus();try{s.select()}catch(x){}}}
  else if(a==='sc'){CQ.se=null;paintTop()}
  else if(a==='ss'){const inp=$('cpSe'),n=inp?pq(inp.value):0;if(!n){if(inp)inp.focus();return}const mid=CQ.m,ix=CQ.se;let fid='';
@@ -394,5 +401,11 @@ oldOut.style.display='none';trim();
 let tm=0;
 new MutationObserver(()=>{trim();if(!tm)tm=setTimeout(()=>{tm=0;try{render()}catch(er){console.error('Comidas (panel)',er)}},0)}).observe(oldOut,{childList:true});
 window.CMX=Object.assign(window.CMX||{},{ing});
-window.AFFCOM={version:'v202',render:()=>render(true),ing,open:m=>{try{if(!MD||!MD.nd)render(true);if(MD&&MD.nd)openSheet(m&&MD.nd.meals.some(x=>x.id===m)?m:defMeal(MD.nd))}catch(e){}},close:()=>closeSheet()};
+/* v218 · guardar o sustituir la estimación de una comida del día abierto (lo usa aff-fuera.js) */
+function setEst(mid,v,est){
+ const k=cur();
+ const ok=mutate(L=>{const d=L[k]||(L[k]={}),arr=Array.isArray(d[mid])?d[mid]:(d[mid]=[]),it={n:'Comida estimada',m:'u',ch:v.ch,p:v.p,g:v.g,q:1,est:est},j=arr.findIndex(x=>x&&x.est);if(j>-1)arr[j]=it;else arr.push(it)});
+ if(ok){OPEN=mid;redraw()}return ok}
+function estOf(mid){const d=getLog()[cur()],a=d&&d[mid];return Array.isArray(a)?a.find(x=>x&&x.est)||null:null}
+window.AFFCOM={setEst:setEst,estOf:estOf,day:cur,version:'v202',render:()=>render(true),ing,open:m=>{try{if(!MD||!MD.nd)render(true);if(MD&&MD.nd)openSheet(m&&MD.nd.meals.some(x=>x.id===m)?m:defMeal(MD.nd))}catch(e){}},close:()=>closeSheet()};
 }catch(e){console.error('Comidas (aff-comidas.js)',e)}})();

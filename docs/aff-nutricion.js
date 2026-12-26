@@ -1525,6 +1525,9 @@ function renderProg(CLg){
   b.innerHTML=h;
 }
 /* lo registrado en Comidas para una comida: {ch,p,g} en g (misma regla que Comidas), o null si no hay nada */
+/* v218: comida con parte estimada («Comida fuera»): se trata entera como estimada */
+var EST={k:"",meals:{}};
+function esEstimada(it){return Array.isArray(it)&&it.some(function(x){return !!(x&&x.est);});}
 function regMeal(it){
   if(!Array.isArray(it)||!it.length)return null;
   var c=0,p=0,g=0;
@@ -1555,19 +1558,23 @@ function calc(){
   var pl=S.plan[S.date],RO={},BK=0,HR={};
   if(pl&&pl.comidas){M4.forEach(function(id){var c=pl.comidas[id];if(c){if(c.rol)RO[id]=c.rol;if(c.hora&&hm2m(c.hora)!=null)HR[id]=c.hora;}});BK=pl.eng&&pl.eng.bk?1:0;}
   var CLg=comLog(),dl=CLg[S.date]||{},thH=+P("hechaMin")||0;
+  /* v218: el reparto va en reparte() para poder calcularlo también «como si» una comida estimada estuviera cerrada o abierta.
+     force = {id:comida, done:true|false} o null. No toca la pantalla ni lo guardado. */
+  var reparte=function(force){
   var adj=act.map(function(m){
     var r={id:m.id,n:m.n,ch:m.ch,p:m.p,g:m.g,lock:m.lock,o:m,removed:false,done:false,real:null,st:"free"};
     if(m.lock&&m.id!=="int")r.st="pin";
-    else if(m.main||(S.hec[m.id]===1&&!(m.id==="int"&&S.susp))){
+    else if(m.main||(force&&force.id===m.id)||(S.hec[m.id]===1&&!(m.id==="int"&&S.susp))){
       var rg=regMeal(dl[m.id]),hv=S.hec[m.id],dn=hv===1?true:hv===0?false:(!!rg&&(thH<=0||kc(rg)>=thH/100*kc(m)));
+      if(force&&force.id===m.id)dn=force.done;
       if(dn){r.done=true;r.lock=true;r.st="done";if(rg){r.real=rg;r.ch=rg.ch;r.p=rg.p;r.g=rg.g;}}
     }
+    r.est=r.done&&!!r.real&&esEstimada(dl[m.id]);
     return r;});
-  ST={};adj.forEach(function(m){ST[m.id]=m.st;});
   /* lo que las comidas tomadas se han desviado de lo planificado lo compensan las abiertas, macro a macro */
-  var dv={ch:0,p:0,g:0};
-  adj.forEach(function(m){if(m.done&&m.real){dv.ch+=m.o.ch-m.real.ch;dv.p+=m.o.p-m.real.p;dv.g+=m.o.g-m.real.g;}});
-  if(pl&&pl.eng&&pl.eng.et&&pl.eng.et.mode&&isAuto(S.date))renderAuto();
+  var dv={ch:0,p:0,g:0},dvE={ch:0,p:0,g:0},nE=0,difE=0; /* v218: de una comida estimada solo se compensa la mitad, y aparte */
+  adj.forEach(function(m){if(m.est){nE++;dvE.ch+=(m.o.ch-m.real.ch)/2;dvE.p+=(m.o.p-m.real.p)/2;dvE.g+=(m.o.g-m.real.g)/2;difE+=kc(m.real)-kc(m.o);}
+    else if(m.done&&m.real){dv.ch+=m.o.ch-m.real.ch;dv.p+=m.o.p-m.real.p;dv.g+=m.o.g-m.real.g;}});
   var resid=eff,etD=pl&&isAuto(S.date)&&pl.eng&&pl.eng.et&&pl.eng.et.mode;
   adj.forEach(function(m){if(m.id==="int"&&S.susp){resid+=kc(m.o);m.ch=0;m.p=0;m.g=0;m.removed=true;}});
   var open=adj.filter(function(m){return !m.lock;});
@@ -1594,7 +1601,55 @@ function calc(){
   if(u2<0)asum-=u2;else unc+=u2;
   if(uncP<0){asum-=uncP*4;uncP=0;}
   var rr=function(x){return S.rnd?Math.round(x/5)*5:Math.round(x);};
-  open.forEach(function(m,i){m.ch=Math.max(0,m.o.ch+rr(iC[i].v-m.o.ch));m.g=Math.max(0,m.o.g+rr(iG[i].v-m.o.g));m.p=Math.max(0,m.o.p+rr(iP[i].v-m.o.p));});
+  var valor=function(o,v){return Math.max(0,o+rr(v-o));};
+  var base=open.map(function(m,i){return {ch:valor(m.o.ch,iC[i].v),p:valor(m.o.p,iP[i].v),g:valor(m.o.g,iG[i].v)};});
+  open.forEach(function(m,i){m.ch=base[i].ch;m.p=base[i].p;m.g=base[i].g;});
+  /* 3) v218: la mitad de lo estimado. No recorta CH de previa ni posterior, no baja la grasa del día de FLOOR.g g/kg
+        y ningún redondeo deja una comida por debajo de compMin. Sin comidas estimadas no se ejecuta nada de esto. */
+  var est=null;
+  if(nE){
+    var why={},gSuelo=FLOOR.g*(S.peso||68.5),gDia=0;
+    adj.forEach(function(m){gDia+=m.g;});
+    var gMin=Math.min(gSuelo,gDia),gCabe=Math.max(0,gDia-gSuelo);
+    var piso=[iC,iG,iP].map(function(A){return A.map(function(it){return it.lo;});});
+    /* los CH de previa y posterior no bajan ni siquiera al convertir grasa en CH */
+    iC.forEach(function(it){if(it.role==="pre"||it.role==="post"){it.lo=Math.max(it.lo,it.v);if(dvE.ch<0||dvE.g<0)why.ent=1;}});
+    var lo=(dvE.ch-moveD(iC,dvE.ch,pst))*4,dG=dvE.g+lo/9,dGx=dG<0?Math.max(dG,-gCabe):dG;
+    if(dG<-gCabe-0.5)why.gra=1;
+    var mG=moveD(iG,dGx,0),lo2=(dG-mG)*9;
+    if(Math.abs(lo2)>1)moveD(iC,lo2/4,pst);
+    moveD(iP,dvE.p,0);
+    var paso=S.rnd?5:1;
+    [["ch",iC,0],["g",iG,1],["p",iP,2]].forEach(function(q){var k=q[0];open.forEach(function(m,i){
+      var v=valor(m.o[k],q[1][i].v),min=piso[q[2]][i],b=base[i][k];
+      if(v<b&&v<min-0.001){v=Math.min(b,m.o[k]+Math.ceil((min-m.o[k])/paso-1e-9)*paso);why.min=1;}
+      if(q[1][i].v<b&&q[1][i].v<=min+0.001&&(k!=="ch"||!why.ent))why.min=1;
+      m[k]=v;});});
+    /* el redondeo tampoco puede llevar la grasa del día por debajo del suelo */
+    var gNow=function(){return adj.reduce(function(a,m){return a+m.g;},0);};
+    for(var n=0;n<200&&gNow()<gMin-0.001;n++){
+      var c=-1,dmax=0;open.forEach(function(m,i){var d=base[i].g-m.g;if(d>dmax){dmax=d;c=i;}});
+      if(c<0)break;open[c].g=Math.min(base[c].g,open[c].g+paso);why.gra=1;}
+    var comp=0,cambios=[];
+    open.forEach(function(m,i){var d={id:m.id,n:m.n,ch:m.ch-base[i].ch,p:m.p-base[i].p,g:m.g-base[i].g};
+      comp-=d.ch*4+d.p*4+d.g*9;if(d.ch||d.p||d.g)cambios.push(d);});
+    if(!open.length)why.sin=1;
+    est={n:nE,dif:difE,comp:comp,asum:difE-comp,cambios:cambios,why:why,gMin:Math.round(gSuelo)};
+  }
+  return {adj:adj,dv:dv,open:open,resid:resid,unc:unc,uncP:uncP,asum:asum,cMin:cMin,est:est};
+  };
+  if(pl&&pl.eng&&pl.eng.et&&pl.eng.et.mode&&isAuto(S.date))renderAuto();
+  var R=reparte(null),adj=R.adj,dv=R.dv,open=R.open,resid=R.resid,unc=R.unc,uncP=R.uncP,asum=R.asum,cMin=R.cMin;
+  ST={};adj.forEach(function(m){ST[m.id]=m.st;});
+  /* v218: lo que supone cada comida estimada, esté cerrada o no (con ella y sin ella) */
+  EST={k:S.date,meals:{}};
+  adj.forEach(function(m){
+    if((m.id==="int")||(m.lock&&!m.done)||!esEstimada(dl[m.id]))return;
+    var A=reparte({id:m.id,done:true}),B=reparte({id:m.id,done:false}),x=A.adj.filter(function(y){return y.id===m.id;})[0];
+    if(!A.est||!x||!x.real)return;
+    var dif=kc(x.real)-kc(x.o),comp=A.est.comp-(B.est?B.est.comp:0);
+    EST.meals[m.id]={done:m.done,dif:dif,comp:comp,asum:dif-comp,cambios:A.est.cambios,why:A.est.why,gMin:A.est.gMin,cMin:Math.round(A.cMin*100),plan:{ch:x.o.ch,p:x.o.p,g:x.o.g}};
+  });
 
   var tgt=planK+eff,fin={ch:0,p:0,g:0,k:0};
   adj.forEach(function(m){fin.ch+=m.ch;fin.p+=m.p;fin.g+=m.g;});
@@ -1622,7 +1677,7 @@ function calc(){
     if(Math.abs(dKj)<=kjThr&&Math.abs(dDef)<1)info='<div class="note">Diferencia de '+dfmt(dKj)+' kJ, por debajo del umbral ('+fmt(kjThr)+' kJ): mantén el plan.</div>';
     else if(Math.abs(dKj)>kjThr)info='<div class="note">Diferencia de '+dfmt(dKj)+' kJ, sobre el umbral ('+fmt(kjThr)+' kJ): se repone el '+Math.round(frac*100)+' % ('+(prot?"día protegido":"día con déficit")+").</div>";
   }
-  var dn=adj.filter(function(m){return m.done;});
+  var dn=adj.filter(function(m){return m.done&&!m.est;});
   if(dn.length)info+='<div class="note">Comida tomada: '+dn.map(function(m){return m.n.toLowerCase()+(m.real?" (registrado "+m.real.ch+" CH · "+m.real.p+" P · "+m.real.g+" G)":" (marcada, con lo planificado)");}).join("; ")+". Queda fija y el resto compensa la diferencia"+(Math.abs(dv.ch)+Math.abs(dv.p)+Math.abs(dv.g)>=1?" ("+dfmt(dv.ch)+" CH · "+dfmt(dv.p)+" P · "+dfmt(dv.g)+" G sobre lo planificado, a repartir en las abiertas)":"")+".</div>";
   if(!open.length&&pend<-1)asum=-pend;
   if(open.length&&asum>=25)info+='<div class="note">Se asumen '+fmt(asum)+' kcal de más: al compensar, ninguna comida baja del '+Math.round(cMin*100)+' % de su plan.</div>';
@@ -1637,7 +1692,8 @@ function calc(){
       if(m.p<+P("postPMin")-1)w.push(m.n+" (posterior al entreno): proteína "+m.p+" g, por debajo del mínimo de "+P("postPMin")+" g.");
     }else if(r==="pre"&&m.g>+P("preGMax")+1)w.push(m.n+" (previa al entreno): grasa "+m.g+" g, por encima del máximo de "+P("preGMax")+" g.");
   });
-  if(Math.abs(fin.k-tgt-asum)>(S.rnd?70:25)&&!w.length)w.push("La suma final ("+fmt(fin.k)+" kcal) difiere del objetivo ("+fmt(tgt)+" kcal) por los totales del plan.");
+  if(R.est)info+='<div class="note">Comida estimada: '+dfmt(R.est.dif)+" kcal sobre su plan; se compensan "+fmt(Math.abs(R.est.comp))+" y se asumen "+fmt(Math.abs(R.est.asum))+" kcal.</div>";
+  if(Math.abs(fin.k-tgt-asum-(R.est?R.est.asum:0))>(S.rnd?70:25)&&!w.length)w.push("La suma final ("+fmt(fin.k)+" kcal) difiere del objetivo ("+fmt(tgt)+" kcal) por los totales del plan.");
   if(fin.p/kg<FLOOR.p)w.push("Proteína por debajo de 2,0 g/kg ("+(fin.p/kg).toFixed(1).replace(".",",")+").");
   if(fin.g/kg<FLOOR.g)w.push("Grasas por debajo de 0,8 g/kg ("+(fin.g/kg).toFixed(2).replace(".",",")+"). Considera reducir el déficit.");
   if(fin.ch/kg<FLOOR.ch)w.push("CH por debajo de 3 g/kg ("+(fin.ch/kg).toFixed(1).replace(".",",")+").");
@@ -2402,5 +2458,6 @@ window.NUT={refresh:function(){try{progRun();finRepaso();calc()}catch(e){}},
     return {ok:1,n:st.plan.ch.length,same:st.plan.same,er:st.plan.er,ig:st.plan.ig,ch:JSON.parse(JSON.stringify(st.plan.ch)),mot:st.mot,m:"vista previa"};
   }catch(e){return {ok:0,m:e.message};}},
   informe:function(a,b){try{var R=informe(a,b);return R;}catch(e){return {ok:0,m:e.message};}},
+  est:function(){return JSON.parse(JSON.stringify(EST))},
   _s:function(){return S}};
 })();

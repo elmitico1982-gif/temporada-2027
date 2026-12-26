@@ -31,7 +31,8 @@
    v195: VERSION aff-v195; Temporada › Resumen (aff-resumen.js y .css).
    v194: VERSION aff-v194; Temporada en Análisis · Plan · Objetivos. SHELL pasa a una línea por recurso, igual que index.html (faltaban nueve y aff-nutricion.js iba con ?v=124).
  */
-const VERSION='aff-v217',SHELL=[
+/* v218: VERSION aff-v218; «Comida fuera» (aff-fuera.js y .css nuevos); aff-nutricion.js, aff-comidas.js, aff-cerrar.js y aff-ingesta.js ?v=218. */
+const VERSION='aff-v218',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -80,7 +81,7 @@ const VERSION='aff-v217',SHELL=[
  'aff-datos.js?v=131',
  'aff-calfix.js?v=83',
  'aff-proyeccion.js?v=197',
- 'aff-nutricion.js?v=214',
+ 'aff-nutricion.js?v=218',
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
@@ -89,7 +90,7 @@ const VERSION='aff-v217',SHELL=[
  'aff-avit-plan.js?v=107',
  'aff-skin.js?v=95',
  'aff-dia.js?v=213',
- 'aff-comidas.js?v=202',
+ 'aff-comidas.js?v=218',
  'aff-claves.js?v=140',
  'aff-extras.js?v=207',
  'aff-sync.js?v=217',
@@ -124,7 +125,7 @@ const VERSION='aff-v217',SHELL=[
  'aff-envio.js?v=206',
  'aff-enviar.js?v=170',
  'aff-calor.js?v=194',
- 'aff-cerrar.js?v=202',
+ 'aff-cerrar.js?v=218',
  'aff-uso.js?v=177',
  'aff-autopauta.js?v=211',
  'aff-resumen.js?v=196',
@@ -139,11 +140,12 @@ const VERSION='aff-v217',SHELL=[
  'aff-sueno.js?v=209','aff-sueno.css?v=209',
  'aff-huecos.js?v=212','aff-huecos.css?v=212',
  'aff-defrec.js?v=213','aff-defrec.css?v=213',
- 'aff-ingesta.js?v=214','aff-ingesta.css?v=214',
+ 'aff-ingesta.js?v=218','aff-ingesta.css?v=214',
  'aff-ficha.js?v=215',
  'aff-comparar.js?v=216','aff-ficha.css?v=215',
  'aff-comparar.css?v=216',
- 'aff-turnorend.js?v=217','aff-turnorend.css?v=217'];
+ 'aff-turnorend.js?v=217','aff-turnorend.css?v=217',
+ 'aff-fuera.js?v=218','aff-fuera.css?v=218'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
