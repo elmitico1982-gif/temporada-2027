@@ -7,6 +7,8 @@
    v136: si existe window.AFFNIV (aff-niveles.js), el archivo lleva aff_archivo.niveles, el resumen (.md y PDF) una sección «Niveles de progresión»
    y la tabla de borrado una fila con sus salidas. Los niveles de la temporada que se cierra pasan solos a UP.niv.hist cuando la web arranca con el inicio nuevo
    y la temporada nueva empieza de cero (lo hace aff-niveles.js). Sin AFFNIV este módulo funciona exactamente como en la v100.
+   v216: al cerrar se guarda en seasonConfig.cerradas el objetivo A de la temporada, y la tarjeta da el contenido completo de
+   datos/anteriores.json (lo que lee «Comparar temporadas»). Sin temporadas cerradas no pide ni muestra nada nuevo.
    v140: las claves del archivo (aff_backup.claves) salen de aff-claves.js (window.AFFKEYS), igual que la copia completa de Settings: así el archivo lleva también
    los ajustes de Niveles, los pasos, el inicio de temporada, etc. Sin aff-claves.js, la lista de 15 claves de siempre. Lo demás, igual que la v136. */
 (function(){
@@ -178,6 +180,34 @@
   try{if(window.AFFNIV&&typeof AFFNIV.estado==='function')filas['Niveles de progresión (salidas)']={antes:AFFNIV.estado().salidas,quedan:0}}catch(e){}
   return{ref,corte,corteComidas:corteC,filas}}
 
+ /* ---------- v216 · temporadas anteriores (datos/anteriores.json) ---------- */
+ function objetivoTemporada(mainId,hasta){
+  try{const A=eventCompetitionBlocks().filter(b=>b&&b.priority==='A'&&b.start>SEASON0&&b.start<=hasta),b=A.find(x=>x.id===mainId)||A[A.length-1];
+   return b?{nombre:b.name,inicio:b.start,fin:b.end}:null}catch(e){return null}}
+ let ANT=null,pidiendoAnt=false;
+ const cerradas=()=>{const c=UP.seasonConfig;return(c&&Array.isArray(c.cerradas)?c.cerradas:[]).filter(x=>x&&ISO.test(String(x.inicio))&&ISO.test(String(x.hasta)))};
+ function leerAnt(){
+  if(pidiendoAnt||!/^https?:$/.test(location.protocol))return;pidiendoAnt=true;
+  fetch('datos/anteriores.json',{cache:'no-store'}).then(r=>r.status===404?{e:'falta'}:!r.ok?{e:'red'}:r.text().then(t=>{try{const j=JSON.parse(t),l=j.temporadas;
+    return j.version===1&&Array.isArray(l)&&l.every(x=>x&&ISO.test(x.inicio)&&ISO.test(x.fin))?{l}:{e:'mal'}}catch(x){return{e:'mal'}}}))
+   .catch(()=>({e:'red'})).then(x=>{ANT=x;pidiendoAnt=false;render()})}
+ /* contenido completo del fichero: lo que ya había más las temporadas cerradas en la web que falten */
+ function ficheroAnt(actual){
+  const m={};(actual||[]).forEach(t=>{m[t.inicio]=t});
+  cerradas().forEach(c=>{if(!m[c.inicio])m[c.inicio]=Object.assign({inicio:c.inicio,fin:c.hasta},c.objetivo?{objetivo:c.objetivo}:{})});
+  return JSON.stringify({version:1,temporadas:Object.keys(m).sort().map(k=>m[k])},null,1)}
+ function bloqueAnt(){
+  if(!cerradas().length)return'';
+  if(!ANT){leerAnt();return''}
+  const tit='<h3 style="margin:16px 0 6px;font-size:.95rem">Temporadas anteriores, para compararlas</h3>';
+  if(ANT.e==='red')return tit+'<p class="note">No se ha podido leer datos/anteriores.json, así que no puedo darte su contenido completo.</p>'+btn('antre','Reintentar',sec);
+  if(!ANT.e&&cerradas().every(c=>ANT.l.some(t=>t.inicio===c.inicio)))return'';
+  const sin=cerradas().filter(c=>!c.objetivo).map(c=>fl(c.inicio));
+  return tit+(ANT.e?'<div class="warnbox">datos/anteriores.json '+(ANT.e==='falta'?'no existe':'está mal escrito')+': el texto de abajo solo lleva las temporadas cerradas en la web. Las anteriores (25/26 venía en el ZIP de la v216) tendrás que añadirlas.</div>':'')
+   +(sin.length?'<p class="note">Sin objetivo A registrado: temporada que empezó el '+E(sin.join(', '))+'.</p>':'')
+   +'<p class="note">En GitHub, abre <b>docs/datos/anteriores.json</b>, lápiz, borra todo, pega esto y guarda. Después: Actions › Run workflow.</p>'
+   +'<pre id="cierreAnt" style="white-space:pre-wrap;word-break:break-word;font-size:12px;margin:8px 0">'+E(ficheroAnt(ANT.l))+'</pre>'+btn('copyant','Copiar el fichero')}
+
  /* ---------- cierre ---------- */
  function cerrar(ns,ne){
   const P=plan(),corte=P.corte,prev={};
@@ -191,7 +221,8 @@
   if(Array.isArray(up.bie))up.bie=keep(up.bie,r=>r.d>=corte);
   if(up.ren)up.ren=Object.assign({},up.ren,{t:{}});
   const sc=Object.assign({},up.seasonConfig||{}),hist=Array.isArray(sc.cerradas)?sc.cerradas.slice():[];
-  hist.push({inicio:SEASON0,fin:seasonEnd(),cerrada:hoy,datos_hasta:P.ref});
+  /* v216: el objetivo se lee antes de vaciar mainGoalId */
+  hist.push({inicio:SEASON0,fin:seasonEnd(),cerrada:hoy,datos_hasta:P.ref,hasta:addD(ns,-1),objetivo:objetivoTemporada(sc.mainGoalId,addD(ns,-1))});
   Object.assign(sc,{start:ns,end:ne,mainGoalId:'',cerradas:hist,updated:new Date().toISOString()});up.seasonConfig=sc;
   up.arranque=Object.assign({cerrada:hoy},foto0);
   const com=lj('comidas',{});Object.keys(com).forEach(k=>{if(k<P.corteComidas)delete com[k]});
@@ -240,6 +271,7 @@
    +'<div class="kpi"><small>TSS/sem · 4 semanas</small><b>'+nf(F.media_tss_semana_4)+'</b></div><div class="kpi"><small>TSS/sem · '+F.semanas_con_datos_8+' sem. con datos</small><b>'+nf(F.media_tss_semana_8)+'</b></div>'
    +'<div class="kpi"><small>CTL (referencia)</small><b>'+(F.ctl_atl_ultimo_dia?nf(F.ctl_atl_ultimo_dia.ctl,1):'—')+'</b></div><div class="kpi"><small>FTP</small><b>'+(F.ftp?F.ftp.ftp+' W':'—')+'</b></div></div>'
    +'<p class="note">Referencia '+E(fl(F.referencia))+'. El CTL real sale de Intervals en la fecha de inicio.</p>'+btn('foto','Descargar foto de arranque (.md)',sec)}
+  h+=bloqueAnt();
   h+='<p class="note" id="cierreM" style="'+(msgK==='err'?'color:var(--coral);font-weight:600':msgK==='ok'?'color:var(--btn);font-weight:600':'')+'">'+E(msgT)+'</p>';
   host.innerHTML=h}
  function msg(t,k){msgT=t||'';msgK=k||'';const e=document.getElementById('cierreM');if(e){e.textContent=msgT;e.style.color=k==='err'?'var(--coral)':k==='ok'?'var(--btn)':'';e.style.fontWeight=k?'600':''}}
@@ -253,6 +285,8 @@
    else if(a==='open'){abierto=true;render()}
    else if(a==='cancel'){abierto=false;render()}
    else if(a==='copy'){const t=document.getElementById('cierreLn').textContent;(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Línea copiada.','ok')).catch(()=>{try{const r=document.createRange();r.selectNodeContents(document.getElementById('cierreLn'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('Selecciónala y cópiala.')}catch(x){}})}
+   else if(a==='antre'){ANT=null;render()}
+   else if(a==='copyant'){const t=document.getElementById('cierreAnt').textContent;(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Fichero copiado.','ok')).catch(()=>{try{const r=document.createRange();r.selectNodeContents(document.getElementById('cierreAnt'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('Selecciónalo y cópialo.')}catch(x){}})}
    else if(a==='close'){
     const ns=document.getElementById('cierreNs').value,ne=document.getElementById('cierreNe').value;
     if(window.twice&&!twice(b,'cerrar temporada'))return;
