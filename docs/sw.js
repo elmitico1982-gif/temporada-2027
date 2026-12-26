@@ -11,6 +11,7 @@
    v201: VERSION aff-v201; interruptores de Avituallamiento a su tamaño (aff-avit-ruta.css ?v=201).
    v202: VERSION aff-v202; Nutrición › Hoy «El día» (aff-nut-hoy.js y .css), aff-comidas.js y aff-cerrar.js ?v=202.
    v203: VERSION aff-v203; Calendario › Mensual «El perfil del mes» (aff-mensual.js y .css). El resto, igual.
+   v215: VERSION aff-v215; ficha de prueba (aff-ficha.js y .css nuevos; aff-objetivos y aff-sync ?v=215). datos/series/ no se guarda en la caché.
    v214: VERSION aff-v214; aviso de ingesta baja (aff-ingesta.js y .css nuevos; aff-nutricion, aff-sync y aff-cierre ?v=214).
    v213: VERSION aff-v213; déficit según recuperación (aff-defrec.js y .css nuevos; aff-dia, aff-sync y aff-cierre ?v=213).
    v212: VERSION aff-v212; días libres seguidos (aff-huecos.js y .css nuevos; aff-planificador.js ?v=212, una línea de solo lectura).
@@ -28,7 +29,7 @@
    v195: VERSION aff-v195; Temporada › Resumen (aff-resumen.js y .css).
    v194: VERSION aff-v194; Temporada en Análisis · Plan · Objetivos. SHELL pasa a una línea por recurso, igual que index.html (faltaban nueve y aff-nutricion.js iba con ?v=124).
  */
-const VERSION='aff-v214',SHELL=[
+const VERSION='aff-v215',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -89,7 +90,7 @@ const VERSION='aff-v214',SHELL=[
  'aff-comidas.js?v=202',
  'aff-claves.js?v=140',
  'aff-extras.js?v=207',
- 'aff-sync.js?v=214',
+ 'aff-sync.js?v=215',
  'aff-cierre.js?v=214',
  'aff-turnos.js?v=117',
  'aff-bienestar.js?v=130',
@@ -125,7 +126,7 @@ const VERSION='aff-v214',SHELL=[
  'aff-uso.js?v=177',
  'aff-autopauta.js?v=211',
  'aff-resumen.js?v=196',
- 'aff-objetivos.js?v=196',
+ 'aff-objetivos.js?v=215',
  'aff-analisis.js?v=198',
  'aff-avit-ruta.js?v=211',
  'aff-bien-hoy.js?v=209','aff-bien-hoy.css?v=200',
@@ -136,7 +137,8 @@ const VERSION='aff-v214',SHELL=[
  'aff-sueno.js?v=209','aff-sueno.css?v=209',
  'aff-huecos.js?v=212','aff-huecos.css?v=212',
  'aff-defrec.js?v=213','aff-defrec.css?v=213',
- 'aff-ingesta.js?v=214','aff-ingesta.css?v=214'];
+ 'aff-ingesta.js?v=214','aff-ingesta.css?v=214',
+ 'aff-ficha.js?v=215','aff-ficha.css?v=215'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -146,5 +148,7 @@ self.addEventListener('fetch',e=>{
   e.respondWith(caches.open(VERSION).then(c=>c.match(r).then(h=>h||fetch(r).then(x=>{if(x&&(x.ok||x.type==='opaque'))c.put(r,x.clone());return x}).catch(()=>h))));return}
  if(u.origin!==self.location.origin)return;
  if(/\/datos\/estado\.json$/.test(u.pathname)){e.respondWith(fetch(r));return}
+ /* v215: las series de las salidas no se guardan para usar sin conexión (lo necesario queda en la ficha) */
+ if(/\/datos\/series\//.test(u.pathname)){e.respondWith(fetch(r));return}
  e.respondWith(fetch(r).then(x=>{if(x&&x.ok){const cp=x.clone();caches.open(VERSION).then(c=>c.put(r,cp))}return x})
   .catch(()=>caches.match(r).then(h=>h||(r.mode==='navigate'?(caches.match('index.html').then(i=>i||caches.match('./'))):undefined)||new Response('Sin conexión',{status:503,statusText:'Sin conexión'}))))});

@@ -95,16 +95,22 @@ function arriba(t){
  let h='';
  if(fu.length)h+='<div class="ob-cab"><span>'+(fu.length===1?'1 prueba':fu.length+' pruebas')+'</span></div>';
  h+=camino(t,P,b&&b.id);
- if(b)h+=ficha(t,b)+accesos(b);
+ if(b)h+=ficha(t,b)+accesos(b)+fichas(b);
  else h+='<div class="card"><h2 class="ob-t">Aún no tienes pruebas</h2><p class="ob-mute">'+(P.length?'Tu plan sigue por ciclos. Cuando añadas una prueba, aparecerá en el camino con su cuenta atrás.':'No hay pruebas ni ciclo en curso. Añade una prueba para ver el camino y su cuenta atrás.')+'</p></div>'
   +'<div class="card ob-act"><b>Qué se activa con una prueba</b>'+ACTIVA.map(a=>'<p><i>'+a[0]+'</i><span><b>'+a[1]+'</b><small>'+a[2]+'</small></span></p>').join('')+'</div>';
  return h}
+/* v215: entradas a las fichas de prueba (aff-ficha.js). Sin fichas, todo queda como en la v214. */
+function fichas(b){try{return window.AFFFICHA&&b.end>=today()?AFFFICHA.botones(b.id):''}catch(e){console.error('Objetivos fichas',e);return''}}
 function abajo(t){
  const old=bloques().filter(b=>b.end<t).sort((a,b)=>a.start<b.start?1:-1);
  let real=0;try{real=(UP.cal?UP.cal.act:[]).filter(a=>a.st==='carrera').length}catch(e){}
- const s=[old.length?old.length+(old.length===1?' registrada terminada':' registradas terminadas'):'',real?real+(real===1?' carrera realizada':' carreras realizadas'):''].filter(Boolean).join(' · ');
+ let FI=null;try{if(window.AFFFICHA)FI=AFFFICHA.lista(new Set(bloques().filter(b=>b.end>=t).map(b=>String(b.id))))}catch(e){console.error('Objetivos fichas',e)}
+ /* fichas de pruebas que ya no están en la lista (borradas o de temporadas cerradas) */
+ const otras=FI?FI.ids.filter(id=>!old.some(b=>String(b.id)===id)):[];
+ const s=[old.length?old.length+(old.length===1?' registrada terminada':' registradas terminadas'):'',otras.length?otras.length+(otras.length===1?' ficha guardada':' fichas guardadas'):'',real?real+(real===1?' carrera realizada':' carreras realizadas'):''].filter(Boolean).join(' · ');
  let h='<button type="button" class="ob-past-t" data-ob="past" aria-expanded="'+PAST+'"><span><b>Pruebas pasadas</b><small>'+(s||'Las terminadas se guardan aquí')+'</small></span><i aria-hidden="true">'+(PAST?'▴':'▾')+'</i></button>';
- if(PAST&&old.length)h+='<div class="card">'+old.map(b=>'<div class="ob-et"><b>'+esc(b.priority)+' · '+esc(b.name)+'</b><small>'+dd(b.start,1)+(b.end!==b.start?' – '+dd(b.end,1):'')+(b.stages.length>1?' · '+b.stages.length+' etapas':'')+'</small>'+b.stages.map(e=>'<small>'+(b.stages.length>1?esc(e[0])+' · ':'')+esc(e[2]||'Pendiente')+(horas(e,b)?' · '+F(horas(e,b),2)+' h':'')+'</small>').join('')+'</div>').join('')+'</div>';
+ if(PAST&&old.length)h+='<div class="card">'+old.map(b=>'<div class="ob-et"><b>'+esc(b.priority)+' · '+esc(b.name)+'</b><small>'+dd(b.start,1)+(b.end!==b.start?' – '+dd(b.end,1):'')+(b.stages.length>1?' · '+b.stages.length+' etapas':'')+'</small>'+b.stages.map(e=>'<small>'+(b.stages.length>1?esc(e[0])+' · ':'')+esc(e[2]||'Pendiente')+(horas(e,b)?' · '+F(horas(e,b),2)+' h':'')+'</small>').join('')+(FI?FI.de(String(b.id)):'')+'</div>').join('')+'</div>';
+ if(PAST&&otras.length)h+='<div class="card">'+otras.map(id=>'<div class="ob-et">'+FI.de(id)+'</div>').join('')+'</div>';
  return h}
 
 /* ---------- colocar los formularios de siempre ---------- */
@@ -155,5 +161,5 @@ document.addEventListener('aff-view',e=>{if(!e.detail||e.detail.n!==2){SEL=EDIT=
 box();
 if($('season'))new MutationObserver(sched).observe($('season'),{childList:true});
 sched();
-window.AFFOBJ={version:'v196',render};
+window.AFFOBJ={version:'v215',render};
 }catch(e){console.error('Objetivos (aff-objetivos.js)',e)}})();
