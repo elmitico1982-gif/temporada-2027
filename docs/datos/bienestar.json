@@ -425,8 +425,17 @@
    "fc_reposo": 47,
    "sueno_h": 8.2,
    "peso": 69.5,
-   "pasos": 7354,
+   "pasos": 10354,
    "fatiga": 1
+  },
+  {
+   "fecha": "2026-12-26",
+   "hrv": null,
+   "fc_reposo": 47,
+   "sueno_h": null,
+   "peso": null,
+   "pasos": 69,
+   "fatiga": null
   }
  ]
 }
