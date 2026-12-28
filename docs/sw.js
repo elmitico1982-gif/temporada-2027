@@ -49,7 +49,8 @@
 /* v235: VERSION aff-v235; «Quitar esta pauta» en Avituallamiento y al quitar el GPX en Pacing. */
 /* v237: VERSION aff-v237; RPE esperado frente a real (M3): aff-esfuerzo.js y .css nuevos; aff-inicio.js ?v=237. */
 /* v238: VERSION aff-v238; datos cifrados (aff-cifra.js y configurar.html nuevos; aff-core.js ?v=238 sin datos personales). La caché guarda los datos cifrados. */
-const VERSION='aff-v238',SHELL=[
+/* v239: VERSION aff-v239; kJ de los tests (aff-libre.js nuevo) e intra del Paso y de 2-2 h 30 (aff-nutricion, datos, dia e inicio ?v=239). */
+const VERSION='aff-v239',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -97,10 +98,11 @@ const VERSION='aff-v238',SHELL=[
  'aff-upfix.js?v=119',
  'aff-pantallas.js?v=197',
  'aff-evt.js?v=111',
- 'aff-datos.js?v=131',
+ 'aff-datos.js?v=239',
+ 'aff-libre.js?v=239',
  'aff-calfix.js?v=83',
  'aff-proyeccion.js?v=197',
- 'aff-nutricion.js?v=234',
+ 'aff-nutricion.js?v=239',
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
@@ -109,7 +111,7 @@ const VERSION='aff-v238',SHELL=[
  'aff-paron.js?v=227',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
- 'aff-dia.js?v=233',
+ 'aff-dia.js?v=239',
  'aff-comidas.js?v=218',
  'aff-claves.js?v=140',
  'aff-extras.js?v=207',
@@ -132,7 +134,7 @@ const VERSION='aff-v238',SHELL=[
  'aff-niveles.js?v=194',
  'aff-nivplan.js?v=137',
  'aff-niveles-motivo.js?v=144',
- 'aff-inicio.js?v=237',
+ 'aff-inicio.js?v=239',
  'aff-preparacion.js?v=205',
  'aff-veredicto.js?v=208',
  'aff-turnobase.js?v=157',

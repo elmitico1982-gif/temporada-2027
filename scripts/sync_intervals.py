@@ -637,6 +637,13 @@ def main():
             WARN.append(f"Curva de potencia vacia: {nom}")
         elif not ids:
             WARN.append(f"Curva de potencia sin id de actividad: {nom}")
+    # v239: curva de 90 dias (kJ de un test). Si falla, la ejecucion sigue y la web usa el historico
+    try:
+        c90 = curva("90d")[0]
+    except SystemExit:
+        c90 = {}
+    if not c90:
+        WARN.append("Curva de potencia vacia: 90 dias")
     act27, act45, acthis = actividades_potencias(c27, i27, n27), actividades_potencias(c45, i45, n45), actividades_potencias(chis, ihis, nhis)
     sin_fecha = sum(1 for o in (act27, act45, acthis) for x in o.values() if not x["fecha"])
     if sin_fecha:
@@ -644,6 +651,7 @@ def main():
     rend = {"tipo": "rendimiento", **meta,
             "temporada27": {"desde": d0, "hasta": hoy.isoformat(), "potencias": potencias(c27), "actividades": act27},
             "u45": {"desde": (hoy - timedelta(days=45)).isoformat(), "hasta": hoy.isoformat(), "potencias": potencias(c45), "actividades": act45},
+            "u90": {"desde": (hoy - timedelta(days=90)).isoformat(), "hasta": hoy.isoformat(), "potencias": potencias(c90)},
             "historico": {"potencias": potencias(chis), "actividades": acthis}}
     if ef:
         rend["eftp"] = ef

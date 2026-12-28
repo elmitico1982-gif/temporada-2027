@@ -66,7 +66,8 @@ function evHora(td,n,s){const c=cal(),ev=(c&&c.ev)||[];for(const x of ev){if(x&&
 /* pasos del evento planificado → [{s seg, p1, p2 (%FTP al inicio y al final del paso)}] */
 function blocksOf(p){
  if(!p||!Array.isArray(p.bl)||!p.bl.length)return null;
- const B=p.bl.map(b=>{const z=cz(b.z),z2=b.z2!=null?cz(b.z2):z;return{s:+b.s,p1:ZMID[z],p2:ZMID[z2]}}).filter(b=>b.s>0);
+ const B=p.bl.map(b=>{if(b.libre){const q=window.AFFLIBRE&&AFFLIBRE.w(+b.s);if(q){const v=Math.round(q.w/ftpV()*100);return{s:+b.s,p1:v,p2:v}}}
+  const z=cz(b.z),z2=b.z2!=null?cz(b.z2):z;return{s:+b.s,p1:ZMID[z],p2:ZMID[z2]}}).filter(b=>b.s>0);
  return B.length?B:null}
 function blocksFromPl(s){
  try{if(!window.AFFDIA||!AFFDIA.blocksPl)return null;const B=AFFDIA.blocksPl(s);

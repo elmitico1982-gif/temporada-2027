@@ -53,9 +53,11 @@ function ren(txt){
    if(s&&v!=null&&a&&a.id)r[s]={v:Math.round(v),id:String(a.id),f:day(a.fecha)}});return r};
  const act={t:blk(j.temporada27),u:blk(j.u45),h:blk(j.historico)};
  const any=Object.keys(act.t).length+Object.keys(act.u).length+Object.keys(act.h).length>0;
- const prev=JSON.stringify(UP.ren.act||null);
+ const prev=JSON.stringify([UP.ren.act||null,UP.ren.u90||null]);
+ /* v239: mejores marcas de 90 días (kJ de un test, aff-libre.js) */
+ const p90=j.u90&&j.u90.potencias;if(p90&&Object.keys(p90).length)UP.ren.u90=p90;else delete UP.ren.u90;
  if(any){UP.ren.act=act}else delete UP.ren.act;
- return JSON.stringify(UP.ren.act||null)!==prev}
+ return JSON.stringify([UP.ren.act||null,UP.ren.u90||null])!==prev}
 window.loadFile=loadFile=function(slot,txt){
  const r=lf0.apply(this,arguments);
  try{

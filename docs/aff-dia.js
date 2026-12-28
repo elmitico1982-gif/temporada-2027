@@ -36,7 +36,8 @@ const zOf=p=>p<=56?1:p<=75?2:p<=88?3:p<=95?4:p<=106?5:p<=121?6:7;
 /* pasos de la sesión planificada del calendario (bl: [{s segundos, z zona, z2 zona final}]) */
 function blocksCal(p){
  if(!p||!Array.isArray(p.bl)||!p.bl.length)return null;
- const B=p.bl.map(b=>{const z=Math.min(7,Math.max(1,Math.round(+b.z)||1)),z2=Math.min(7,Math.max(1,Math.round(+b.z2)||z)),pct=Math.round((ZMID[z]+ZMID[z2])/2);
+ const B=p.bl.map(b=>{if(b.libre){const q=window.AFFLIBRE&&AFFLIBRE.w(+b.s);if(q)return{n:'Test (estimado)',min:(+b.s)/60,pct:Math.round(q.w/((typeof ftpN==='function'&&ftpN())||297)*100)}}
+  const z=Math.min(7,Math.max(1,Math.round(+b.z)||1)),z2=Math.min(7,Math.max(1,Math.round(+b.z2)||z)),pct=Math.round((ZMID[z]+ZMID[z2])/2);
   return{n:ZN[zOf(pct)-1],min:(+b.s)/60,pct}}).filter(b=>b.min>0);
  return B.length?B:null}
 /* pasos de la sesión del Planificador (aff-avit-plan.js) */

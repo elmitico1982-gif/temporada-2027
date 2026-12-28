@@ -377,6 +377,9 @@ var PD=[
   {k:"iD3",l:"Salida larga hasta",h:"Por encima: tramo muy largo",u:"min",d:210,min:90,max:480},
   {k:"iCorta",l:"Salida corta, intensa",h:"Tabla 6.1: 60–90 min intensa = 30",u:"g/h",d:30,min:0,max:90},
   {k:"iCortaS",l:"Salida corta, no intensa",h:"La tabla solo dice «suave: sin aporte»; para moderada es una interpretación",u:"g/h",d:0,min:0,max:90},
+  {k:"iPasoMin",l:"Paso previsto: intra de salida corta desde",h:"Paso como calidad, de esta duración hasta «Salida corta hasta»: mismo CH/h que la corta intensa",u:"min",d:75,min:30,max:240},
+  {k:"iRampIni",l:"Salida media moderada: subir el CH/h a partir de",h:"Desde «mínimo» a esta duración hasta el valor de abajo al final del tramo",u:"min",d:120,min:60,max:360},
+  {k:"iRampFin",l:"Salida media moderada: CH/h al final del tramo",h:"Al llegar a «Salida media hasta»; nunca por encima del escalón",u:"g/h",d:50,min:0,max:90},
   {k:"iMdMlo",l:"Salida media, moderada · mínimo",u:"g/h",d:30,min:0,max:90},
   {k:"iMdMhi",l:"Salida media, moderada · máximo",u:"g/h",d:45,min:0,max:90},
   {k:"iMdIlo",l:"Salida media, intensa · mínimo",u:"g/h",d:45,min:0,max:90},
@@ -478,7 +481,9 @@ function kjBl(x){
   var ftp=ftpV(),k=0,i;
   if(x.kjFix>0)return x.kjFix;
   if(x.bl&&x.bl.length){
-    for(i=0;i<x.bl.length;i++){var b=x.bl[i],z=zn(b.z),z2=b.z2!=null?(Math.min(7,Math.max(1,Math.round(+b.z2)||z))):z,s=+b.s;if(s>0)k+=s*(Math.round((ZM[z]+ZM[z2])/2)/100)*ftp/1000;}
+    for(i=0;i<x.bl.length;i++){var b=x.bl[i];
+      if(b.libre){var q=window.AFFLIBRE&&AFFLIBRE.w(+b.s);if(q)k+=b.s*q.w/1000;continue;} /* v239: tramo libre de un test (aff-libre.js) */
+      var z=zn(b.z),z2=b.z2!=null?(Math.min(7,Math.max(1,Math.round(+b.z2)||z))):z,s=+b.s;if(s>0)k+=s*(Math.round((ZM[z]+ZM[z2])/2)/100)*ftp/1000;}
     return k;
   }
   var f=+x.iff>0?+x.iff:((+x.tss>0&&x.s>0)?Math.sqrt(x.tss*36/x.s):0);
@@ -522,14 +527,15 @@ function fzInfo(k){
   return null;
 }
 function dayLoad(k){
-  var td=iso(new Date()),ss=sess(k,k<=td),kj=0,sec=0,nm=[],unk=0,ftp=ftpV();
+  var td=iso(new Date()),ss=sess(k,k<=td),kj=0,sec=0,nm=[],unk=0,ftp=ftpV(),lib=[];
   ss.forEach(function(x){
+    (x.bl||[]).forEach(function(b){if(!b.libre)return;var q=window.AFFLIBRE&&AFFLIBRE.w(+b.s);lib.push({s:+b.s,w:q?q.w:0,src:q?q.src:"",kj:q?b.s*q.w/1000:0});});
     var e=kjBl(x);if(e==null){unk++;e=0;}
     x.kj=e;x.f=+x.iff>0?+x.iff:(e>0&&x.s>0?e*1000/(x.s*ftp):0);
     kj+=e;sec+=x.s;nm.push(x.n);
   });
   var fi=fzInfo(k);
-  return {ss:ss,kj:Math.round(kj),sec:sec,min:Math.round(sec/60),names:nm,unk:unk,fz:hasFz(k),fh:fi?fi.h:null,fmin:fi?fi.min:0};
+  return {ss:ss,kj:Math.round(kj),sec:sec,min:Math.round(sec/60),names:nm,unk:unk,lib:lib,fz:hasFz(k),fh:fi?fi.h:null,fmin:fi?fi.min:0};
 }
 function listOf(key){return String(P(key)).split(",").map(function(w){return nrm(w).trim();}).filter(Boolean);}
 function tipoSess(x){
@@ -564,10 +570,12 @@ function actIntensa(a){
   var z=null;if(Array.isArray(a.zp)&&a.zp.length>=7)z=Math.round((+a.zp[3]+(+a.zp[4])+(+a.zp[5])+(+a.zp[6]))/60);
   return tipoSess({n:a.n||"",f:+a.iff||0})==="intenso"||(z!=null&&z>=+P("z4min"));
 }
-function tierOf(m,I,f){
+/* v239 (M7): Paso previsto como calidad (por nombre) y no suave */
+function esPaso(x){return /\bpaso\b/.test(nrm(x.n||""))&&tipoSess(x)!=="suave";}
+function tierOf(m,I,f,paso){
   var d0=+P("iD0"),d1=+P("iD1"),d2=+P("iD2"),d3=+P("iD3");
   if(!(m>d0))return {id:"0",lo:0,hi:0};
-  if(m<=d1){var v=I?+P("iCorta"):+P("iCortaS");return v>0?{id:"a",lo:v,hi:v}:{id:"0",lo:0,hi:0};}
+  if(m<=d1){var v=I||(paso&&m>=+P("iPasoMin"))?+P("iCorta"):+P("iCortaS");return v>0?{id:"a",lo:v,hi:v}:{id:"0",lo:0,hi:0};}
   if(m<=d2)return I?{id:"c",lo:+P("iMdIlo"),hi:+P("iMdIhi")}:{id:"b",lo:+P("iMdMlo"),hi:+P("iMdMhi")};
   if(m<=d3&&!(f>=+P("exigIF")))return {id:"d",lo:+P("iLaLo"),hi:+P("iLaHi")};
   return {id:"e",lo:+P("iMlLo"),hi:+P("iMlHi")};
@@ -596,7 +604,7 @@ function decLook(k,tid){
   var n=+P("decDias")||14,d0=addDays(k,-n),L=CLX||comLog(),best=null;
   U.act.forEach(function(a){
     if(!a||a.d<d0||a.d>=k||String(a.ty||"").toLowerCase()!=="bici"||!(+a.s>0))return;
-    if(tierOf(a.s/60,actIntensa(a),+a.iff||0).id!==tid)return;
+    if(tierOf(a.s/60,actIntensa(a),+a.iff||0,esPaso({n:a.n||"",f:+a.iff||0})).id!==tid)return;
     var dc=+a.dc,vi=(+a.np>0&&+a.pm>0)?a.np/a.pm:null;
     if(!(dc>+P("decPct"))||vi==null||vi>+P("decVI"))return;
     var c=comDia(L,a.d);if(!c||!(c.ci>0))return; /* sin intra registrado ese día: no evaluable */
@@ -624,7 +632,7 @@ function cenaX(d1,d2){
 }
 /* intra de una sesión: x = sesión del día (dayLoad), cx = contexto del día */
 function intraSes(x,cx){
-  var m=x.s/60,I=esIntensa(x),t=tierOf(m,I,+x.f||0),ec=cx.ec,why=[],note=[],
+  var m=x.s/60,I=esIntensa(x),t=tierOf(m,I,+x.f||0,esPaso(x)),ec=cx.ec,why=[],note=[],
   o={tr:t.id,min:Math.round(m),i:I?1:0,chh:0,g:0,base:0,mod:0,why:why,note:note,n:x.n||"Bici"};
   if(t.id==="0")return o;
   /* v187: en una salida cuya duración permite subir, el intra previsto es el escalón vigente (sin resta por Z2 con déficit ni tope del tramo) */
@@ -643,6 +651,12 @@ function intraSes(x,cx){
   if(dd!==0)why.push((dd>0?"+":"−")+Math.abs(dd)+" g/h: "+(dd>0?up:dn).join("; "));
   if(dd>0&&v<base+dd)note.push("la subida queda limitada por el escalón ("+ec+" g/h)");
   if(t.id==="e"&&ec<lo)note.push("tramo de "+lo+"–"+hi+" g/h sin tolerancia entrenada: se limita al escalón");
+  /* v239 (M7): transición de la salida media moderada a la larga (2 h 15 = 40, 2 h 30 = 50); así alargar no salta de golpe */
+  var r0=+P("iRampIni"),d2=+P("iD2");
+  if(t.id==="b"&&m>r0&&d2>r0){
+    var rp=Math.min(lo+(+P("iRampFin")-lo)*Math.min(1,(m-r0)/(d2-r0)),ec);
+    if(rp>v){v=rp;why.push("transición hacia la salida larga: mínimo "+gk(rp)+" g/h con esta duración");}
+  }
   o.base=Math.round(base);o.chh=Math.round(v);o.mod=Math.round(v-base);o.g=r5(v*m/60);
   return o;
 }
@@ -650,7 +664,7 @@ function intraDay(k,L,sc,c0){
   var ec=+P("esc"),d1=c0.d1,res={on:1,esc:ec,ss:[],g:0,min:0,chh:0,man:0},mi=0,
   ex=(d1&&d1.plan&&(d1.tipo==="intenso"||d1.tipo==="fondo"||d1.kj>+P("cenaKj")))?(TL[d1.tipo]+", "+fmt(d1.kj)+" kJ"):null;
   L.ss.forEach(function(x,i){
-    var t0=i===0?sc.hsm:(x.h?hm2m(x.h):null),tt=tierOf(x.s/60,esIntensa(x),+x.f||0),
+    var t0=i===0?sc.hsm:(x.h?hm2m(x.h):null),tt=tierOf(x.s/60,esIntensa(x),+x.f||0,esPaso(x)),
     cx={ec:ec,kg:c0.kg,def:c0.def,ex:ex,chPre:c0.pre,gap:t0!=null?gapPrev(t0,sc):null,dec:tt.id==="0"?null:decLook(k,tt.id)},
     o=intraSes(x,cx);
     res.ss.push(o);res.g+=o.g;res.min+=o.min;if(o.g>0)mi+=o.min;
@@ -1048,7 +1062,10 @@ function genDay(k,L){
   if(L.unk)W.push(L.unk+" sesión(es) sin pasos ni IF: sus kJ no se pueden estimar (cuentan 0).");
   if(L.min>=+P("intraAvisoMin")&&intra===0&&(ov.intra!=null||P("intraOn")==="0"))W.push("Salida de "+durTx(L.min)+" sin CH de intraentreno: indícalo en «Intra» (tabla 6.1).");
   W.push.apply(W,sc.w);
-  var ent=L.ss.length?(L.names.filter(Boolean).join(" + ")||"Bici")+" · "+durTx(L.min)+" · "+Math.round(kj)+" kJ":(L.fz?"Fuerza":sp?"Entreno suspendido":"Descanso");
+  /* v239: kJ del test, marcados como estimación; con kJ escritos a mano no se muestran */
+  var lib=(!sp&&ov.kj==null&&L.lib)||[],libKj=Math.round(lib.reduce(function(a,q){return a+q.kj;},0));
+  lib.forEach(function(q){W.push(q.w?"Test: "+durTx(Math.round(q.s/60))+" sin vatios en el plan. Estimación: "+q.w+" W ("+q.src+") = "+Math.round(q.kj)+" kJ. Al hacer la salida mandan los kJ reales.":"Test: "+durTx(Math.round(q.s/60))+" sin vatios en el plan ni marca de referencia: cuenta 0 kJ.");});
+  var ent=L.ss.length?(L.names.filter(Boolean).join(" + ")||"Bici")+" · "+durTx(L.min)+" · "+Math.round(kj)+" kJ"+(libKj?" (≈"+libKj+" del test, estimados)":""):(L.fz?"Fuerza":sp?"Entreno suspendido":"Descanso");
   var mom=sc.win.length?(sc.hsm<(hm2m(P("hCorte"))||780)?"m":"t"):(P("momDef")==="t"?"t":"m");
   var d={auto:1,fecha:k,comidas:com,totales:tot,kjPrev:Math.round(kj),deficit:Math.round(def),momento:mom,entreno:ent,fzKcal:fzK,
     eng:{tipo:tipo,vis:vis,kj:L.kj,fz:L.fz?1:0,min:L.min,chk:r1(etM||(et&&et.post1)?chK:chK0),hs:sc.hs,he:sc.he,src:sc.src,bk:bk,w:W,fin:fin,et:et?{id:et.id,name:et.name,stage:et.stage,h:et.h,src:et.src,susp:et.susp?1:0,post1:et.post1||0,mode:etM?1:0,miss:etMiss,est:etEst,chgk:etM?r1(chK):null}:null,
