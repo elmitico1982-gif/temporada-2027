@@ -55,7 +55,8 @@
 /* v242: VERSION aff-v242; aceptar vale solo para los motivos vistos, replanificar con mala recuperación, test de FTP en día limpio y segunda calidad solo en día limpio (aff-planificador.js y aff-veredicto.js ?v=242). */
 /* v243: VERSION aff-v243; gasto real estimado, fase 1 (aff-gasto.js nuevo; aff-ingesta.js y aff-sync.js ?v=243). */
 /* v244: VERSION aff-v244; excluir días sueltos en el gasto real (aff-gasto.js ?v=244). */
-const VERSION='aff-v244',SHELL=[
+/* v245: VERSION aff-v245; gasto real, fase 2: «Aplicar» y «Dejar» (aff-gasto.js ?v=245). */
+const VERSION='aff-v245',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -172,7 +173,7 @@ const VERSION='aff-v244',SHELL=[
  'aff-comparar.js?v=216','aff-ficha.css?v=215',
  'aff-comparar.css?v=216',
  'aff-turnorend.js?v=217',
- 'aff-gasto.js?v=244',
+ 'aff-gasto.js?v=245',
  'aff-campana.js?v=220','aff-turnorend.css?v=217','aff-sudor.js?v=233','aff-sudor.css?v=233',
  'aff-ruta90.js?v=234','aff-ruta90.css?v=234',
  'aff-fuera.js?v=218','aff-fuera.css?v=218',

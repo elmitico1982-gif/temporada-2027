@@ -1,4 +1,4 @@
-/* AFF · aff-gasto.js (v243; v244: excluir días sueltos) — «Gasto real estimado» (M8), fase 1: contador y cálculo solo a la vista. No cambia la base ni ninguna pauta.
+/* AFF · aff-gasto.js (v243; v244: excluir días sueltos; v245: fase 2) — «Gasto real estimado» (M8). La base solo cambia si pulsas «Aplicar» y confirmas.
    base = media diaria de (comidas − kcal de bici − kcal de fuerza) − (cambio de peso en kg × 7.700 ÷ días)
    - Semanas de 7 días desde «Empezar a contar». La cifra sale de las 4 semanas terminadas más recientes, seguidas y sin ninguna excluida.
    - Mínimos: 23 días completos (la misma definición que aff-ingesta.js) y 4 pesajes en cada semana. Peso: media de la 4ª semana − media de la 1ª (21 días).
@@ -6,8 +6,10 @@
    - Propuesta: pasos de 50 kcal, 100 como mucho, y no más de una cada 14 días. Con más de 250 kcal por debajo de la base no propone nada.
      No propone bajar con recuperación en precaución o comprometida, ni con el aviso de ingesta baja.
    v244: un día excluido sale de la media, sin reiniciar la cuenta; su semana, sus pesajes, el seguimiento y el aviso de ingesta no cambian.
-   Clave «aff-gasto-v1» = {v:1, t, ini, exc:[primer día de semana], excD:[días], prop:{f,base,val}}. Entra en copia y sincronización.
-   Marcha atrás: claude/v244/LEEME_v244.md. API: AFFGASTO {version, key, estado(fecha), render()} */
+   Clave «aff-gasto-v1» = {v:1, t, ini, exc:[primer día de semana], excD:[días], prop:{f,base,val,r?}}.
+   v245: r = 'ok' (aplicada) o 'no' (dejada); f pasa a ser el día de la respuesta y no hay otra propuesta en 14 días. «Aplicar» escribe en «Base sin entreno»
+   como si la teclearas (queda en el registro de cambios del motor) y antes guarda los días pasados pendientes con la base anterior. Entra en copia y sincronización.
+   Marcha atrás: claude/v245/LEEME_v245.md. API: AFFGASTO {version, key, estado(fecha), render()} */
 (function(){try{
 if(window.AFFGASTO)return;
 const $=id=>document.getElementById(id);
@@ -76,6 +78,7 @@ function estado(f){
  if(E.dif<-FRENO){E.fase='dudoso';return E}
  const paso=Math.max(-PASO,Math.min(PASO,Math.round(E.dif/RED)*RED));
  const P=o.prop,vigente=P&&td<add(P.f,CADA);
+ if(vigente&&P.r){E.fase='hecha';E.r=P.r;E.de=P.base;E.a=P.val;E.f=P.f;E.hasta=add(P.f,CADA);return E}
  if(vigente&&P.base!==base){E.fase='espera';E.hasta=add(P.f,CADA);return E}
  const val=vigente?P.val:base+paso;
  if(val===base){E.fase='cuadra';return E}
@@ -120,13 +123,16 @@ function cuerpo(E){
  if(E.fase==='junta')return reuniendo(E);
  let h='';
  if(E.fase==='propuesta')h+='<div class="gs-2"><div><small>Base actual</small><b>'+nf(E.base)+'</b></div><div class="p"><small>Propuesta</small><b>'+nf(E.val)+'</b></div></div>'
-  +'<p class="gs-n">Propuesta del '+fecha(E.f)+' ('+sig(E.val-E.base)+' kcal). De momento es solo informativa: la base no cambia sola.</p>';
+  +'<p class="gs-n">Propuesta del '+fecha(E.f)+' ('+sig(E.val-E.base)+' kcal).</p>'
+  +(conf===E.val?'<p class="gs-a" role="alert"><b>¿Cambiar tu base de '+nf(E.base)+' a '+nf(E.val)+' kcal?</b> Se recalculan las pautas automáticas de hoy en adelante.</p><div class="gs-bs">'+bt('si','Confirmar','p')+bt('cancel','Cancelar')+'</div>'
+   :'<div class="gs-bs">'+bt('apl','Aplicar '+nf(E.val),'p')+bt('dejar','Dejar '+nf(E.base))+'</div>');
+ else if(E.fase==='hecha')h+='<p><b>'+(E.r==='ok'?'Base cambiada de '+nf(E.de)+' a '+nf(E.a)+' kcal':'Has dejado la base en '+nf(E.de)+' kcal')+'</b> el '+fecha(E.f)+'. La próxima propuesta, a partir del '+fecha(E.hasta)+'.</p>';
  else if(E.fase==='dudoso')h+='<p class="gs-a"><b>Registro poco fiable.</b> Sale '+nf(-E.dif)+' kcal por debajo de tu base. Lo más probable es que falte comida por anotar: revisa el registro. No se propone ningún cambio.</p>';
  else if(E.fase==='frenado')h+='<p class="gs-a"><b>No se propone bajar</b> con '+E.frenos.join(' y ')+'.</p>';
  else if(E.fase==='espera')h+='<p>Sin propuesta nueva hasta el '+fecha(E.hasta)+': como mucho, una cada 2 semanas.</p>';
  else h+='<p><b>Tu base cuadra</b> con lo registrado: no hay cambio que proponer.</p>';
  return h+cuentas(E)}
-let abierto=false;const dAb={};
+let abierto=false,conf=null;const dAb={};
 function html(E){
  let h='<h3>Gasto real estimado</h3>'+cuerpo(E);
  if(E.W)h+='<details class="gs-d"'+(abierto?' open':'')+'><summary>Semanas</summary>'+semanas(E)+'<div class="gs-bs">'+bt('re','Volver a empezar hoy')+'</div></details>';
@@ -165,6 +171,7 @@ function render(){
  let E=estado();
  /* la fecha de la propuesta se anota una vez, cuando ya han cargado calendario y seguimiento */
  if(E.fase==='propuesta'&&E.nueva&&performance.now()-t0>6000){const o=lee();o.prop={f:E.td,base:E.base,val:E.val};guarda(o);E=estado()}
+ if(E.fase!=='propuesta'||E.val!==conf)conf=null;
  const h=html(E);if(h!==lastC){card.innerHTML=h;lastC=h}
  const l=E.fase==='propuesta'&&s.date===E.td?'<span>Tu base podría ser <b>'+nf(E.val)+' kcal</b></span><button type="button" data-gs="ver">Ver</button>':'';
  if(l!==lastL){lin.innerHTML=l;lastL=l}lin.hidden=!l;
@@ -173,13 +180,29 @@ let tm=0;
 function sched(){clearTimeout(tm);tm=setTimeout(()=>{try{render()}catch(e){console.error('AFFGASTO',e)}},150)}
 
 card.addEventListener('toggle',e=>{const c=e.target.classList;if(!c)return;if(c.contains('gs-d'))abierto=e.target.open;else if(c.contains('gs-dd'))dAb[e.target.dataset.s]=e.target.open},true);
+/* una propuesta ya contestada se conserva: cuenta para «una cada 2 semanas» */
+function olvida(o){if(o.prop&&!o.prop.r)delete o.prop}
+function responde(a){
+ const E=estado();
+ if(a==='cancel'||E.fase!=='propuesta')conf=null;
+ else if(a==='apl')conf=E.val;
+ else if(a==='dejar'){const o=lee();o.prop={f:E.td,base:E.base,val:E.val,r:'no'};guarda(o);conf=null}
+ else if(a==='si'&&conf===E.val){
+  try{if(window.AFFUSO&&AFFUSO.guardar)AFFUSO.guardar()}catch(e){console.error('AFFGASTO',e)}
+  baseIn.value=String(E.val);baseIn.dispatchEvent(new Event('change',{bubbles:true}));
+  if(num(S().base)===E.val){const o=lee();o.prop={f:E.td,base:E.base,val:E.val,r:'ok'};guarda(o)}
+  else console.error('AFFGASTO: la base no ha cambiado');
+  conf=null}
+ render();
+ const n=card.querySelector(a==='apl'?'[data-gs="si"]':'[data-gs="apl"]');if(n)try{n.focus({preventScroll:true})}catch(e){}}
 card.addEventListener('click',ev=>{
  const b=ev.target.closest&&ev.target.closest('[data-gs]');if(!b)return;
  const a=b.dataset.gs,o=lee(),td=today();
- if(a==='ini'){o.ini=td;o.exc=[];o.excD=[];delete o.prop}
- else if(a==='re'){if(typeof window.twice==='function'&&!window.twice(b,'volver a empezar'))return;o.ini=td;o.exc=[];o.excD=[];delete o.prop}
- else if(a==='exc'){const k=b.dataset.w,i=o.exc.indexOf(k);if(i>-1)o.exc.splice(i,1);else o.exc.push(k);delete o.prop}
- else if(a==='dia'){const k=b.dataset.d,i=o.excD.indexOf(k);if(i>-1)o.excD.splice(i,1);else o.excD.push(k);delete o.prop}
+ if(a==='apl'||a==='cancel'||a==='si'||a==='dejar'){try{responde(a)}catch(e){console.error('AFFGASTO',e)}return}
+ if(a==='ini'){o.ini=td;o.exc=[];o.excD=[];olvida(o)}
+ else if(a==='re'){if(typeof window.twice==='function'&&!window.twice(b,'volver a empezar'))return;o.ini=td;o.exc=[];o.excD=[];olvida(o)}
+ else if(a==='exc'){const k=b.dataset.w,i=o.exc.indexOf(k);if(i>-1)o.exc.splice(i,1);else o.exc.push(k);olvida(o)}
+ else if(a==='dia'){const k=b.dataset.d,i=o.excD.indexOf(k);if(i>-1)o.excD.splice(i,1);else o.excD.push(k);olvida(o)}
  guarda(o);
  try{render()}catch(e){console.error('AFFGASTO',e)}
  if(a==='exc'){const n=card.querySelector('[data-gs="exc"][data-w="'+b.dataset.w+'"]');if(n)try{n.focus({preventScroll:true})}catch(e){}}
@@ -192,6 +215,6 @@ const ws=q('wsum');if(ws)new MutationObserver(sched).observe(ws,{childList:true,
 sr.addEventListener('change',sched);
 ['aff-view','aff-datos','visibilitychange','fz-log'].forEach(n=>document.addEventListener(n,sched));
 setInterval(()=>{if(!document.hidden)sched()},60000);
-window.AFFGASTO={version:'v244',key:KEY,estado,render};
+window.AFFGASTO={version:'v245',key:KEY,estado,render};
 render();setTimeout(sched,1200);setTimeout(sched,6500);
 }catch(e){console.error('AFFGASTO (aff-gasto.js)',e)}})();
