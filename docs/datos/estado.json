@@ -1,0 +1,37 @@
+{
+ "generado": "2026-12-28T06:43:57+01:00",
+ "rango": [
+  "2026-11-09",
+  "2026-12-28"
+ ],
+ "modo": "completo",
+ "motivo": "la ventana cubre toda la temporada",
+ "ventana": [
+  "2026-11-09",
+  "2026-12-28"
+ ],
+ "actividades": 43,
+ "dias_wellness": 50,
+ "dias_ctl_atl": 50,
+ "dias_bienestar_exportados": 50,
+ "dias_con_pasos": 50,
+ "dias_con_fatiga": 47,
+ "planificadas": 13,
+ "eventos": 52,
+ "eventos_emparejados": 38,
+ "eventos_con_hora": 29,
+ "eventos_con_id": 52,
+ "notas": 11,
+ "notas_con_id": 11,
+ "mejores_potencias_con_actividad": [
+  13,
+  13,
+  13
+ ],
+ "bicis_20min": 26,
+ "bicis_con_intervalos": 26,
+ "intervalos_pedidos": 26,
+ "intervalos_reutilizados": 0,
+ "bicis_con_rpe": 26,
+ "avisos": []
+}
