@@ -1,0 +1,46 @@
+/* AFF · aff-veredicto.css (v156) — tarjeta «Veredicto del ciclo» sobre el Planificador (aff-veredicto.js). Acotado a #p13 #vcRoot.
+   Estado = símbolo + texto + color (el color no es lo único que informa). Zonas táctiles ≥ 44 px. */
+#p13 #vcRoot{margin-bottom:14px}
+#p13 #vcRoot .vc{padding-bottom:6px}
+#p13 #vcRoot .vc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+#p13 #vcRoot .vc-h h2{margin:0}
+#p13 #vcRoot .vc-h .note{margin:4px 0 0}
+#p13 #vcRoot .vc-v{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.86rem;background:#EDEBF2;color:#44444F;white-space:nowrap}
+#p13 #vcRoot .vc-v i{font-style:normal}
+#p13 #vcRoot .vc-v.vc-adecuado{background:#DDF1E8;color:#17604A}
+#p13 #vcRoot .vc-v.vc-flojo{background:#FBEFD2;color:#7A5A12}
+#p13 #vcRoot .vc-v.vc-excesivo{background:#F8DDD9;color:#8E2A22}
+#p13 #vcRoot .vc-v.vc-inconcluso,#p13 #vcRoot .vc-v.vc-nd{background:#EDEBF2;color:#6A6A76}
+#p13 #vcRoot .vc-top{margin:12px 0 6px;font-size:.92rem;line-height:1.4}
+#p13 #vcRoot .vc-prov{display:inline-block;color:var(--mute,#6A6A76);font-size:.8rem}
+#p13 #vcRoot .vc-ev{list-style:none;margin:4px 0 6px;padding:0}
+#p13 #vcRoot .vc-ev li{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;line-height:1.4;padding:3px 0}
+#p13 #vcRoot .vc-ev li i{font-style:normal;font-weight:700;flex:0 0 18px;text-align:center}
+#p13 #vcRoot .vc-e-exceso i{color:#8E2A22}
+#p13 #vcRoot .vc-e-flojo i{color:#7A5A12}
+#p13 #vcRoot .vc-e-ok i{color:#17604A}
+#p13 #vcRoot .vc-rows{margin-top:6px}
+#p13 #vcRoot .vc-r{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;padding:10px 0;border-top:1px solid var(--bar,#E4E1EC)}
+#p13 #vcRoot .vc-l{min-width:0;flex:1 1 auto}
+#p13 #vcRoot .vc-l b{display:block;font-size:.92rem;font-weight:600}
+#p13 #vcRoot .vc-l small{display:block;margin-top:2px;font-size:.76rem;line-height:1.35;color:var(--mute,#6A6A76);overflow-wrap:anywhere}
+#p13 #vcRoot .vc-rt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
+#p13 #vcRoot .vc-dv{font:600 .92rem 'Space Mono',ui-monospace,monospace;white-space:nowrap}
+#p13 #vcRoot .vc-st{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:600;white-space:nowrap}
+#p13 #vcRoot .vc-st i{font-style:normal;font-size:.7rem}
+#p13 #vcRoot .vc-st.vc-cumple,#p13 #vcRoot .vc-st.vc-rango,#p13 #vcRoot .vc-st.vc-buena{color:#17604A}
+#p13 #vcRoot .vc-st.vc-baja,#p13 #vcRoot .vc-st.vc-mala{color:#8E2A22}
+#p13 #vcRoot .vc-st.vc-superada,#p13 #vcRoot .vc-st.vc-alta,#p13 #vcRoot .vc-st.vc-parcial,#p13 #vcRoot .vc-st.vc-atencion{color:#7A5A12}
+#p13 #vcRoot .vc-st.vc-nd{color:#6A6A76}
+#p13 #vcRoot .vc-det{border-top:1px solid var(--bar,#E4E1EC);padding:0}
+#p13 #vcRoot .vc-det>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;list-style:none;font-weight:600;font-size:.9rem}
+#p13 #vcRoot .vc-det>summary::-webkit-details-marker{display:none}
+#p13 #vcRoot .vc-det>summary::after{content:"›";font-size:1.4rem;color:var(--mute,#6A6A76);transition:transform .2s}
+#p13 #vcRoot .vc-det[open]>summary::after{transform:rotate(90deg)}
+#p13 #vcRoot .vc-tw{overflow-x:auto}
+#p13 #vcRoot .vc-tw table{width:100%;border-collapse:collapse;font-size:.8rem}
+#p13 #vcRoot .vc-tw th,#p13 #vcRoot .vc-tw td{padding:6px 4px;text-align:left;white-space:nowrap}
+#p13 #vcRoot .vc-tw th.n,#p13 #vcRoot .vc-tw td.n{text-align:right}
+#p13 #vcRoot .vc-tw small{color:var(--mute,#6A6A76)}
+#p13 #vcRoot .vc-n{padding-left:18px;margin:8px 0}
+#p13 #vcRoot .vc-pie{margin-top:8px}

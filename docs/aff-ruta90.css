@@ -1,0 +1,26 @@
+/* AFF · aff-ruta90.css (v234) · Ruta a 90 g/h */
+#r90Av{margin-top:12px;min-width:0;color:#14141A;line-height:1.4}
+#r90Av .avr-fh em.ok{background:#DDF3E8;color:#145440}
+#r90Av .avr-fh em.am{background:#FCE9C8;color:#6B4300}
+#r90Av .avr-fh em.ro{background:#F9DAD3;color:#842610}
+#r90Av small{font-size:12px;color:#62626E}
+.r90-big{display:flex;align-items:baseline;gap:8px}.r90-big b{font-size:34px;line-height:1.1}.r90-big span{color:#62626E;font-size:14px}
+.r90-bar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.r90-bar i{display:block;height:14px;border-radius:6px;background:#E4E2EC}
+.r90-bar i.c{background:#C9BFF2}.r90-bar i.h{background:#14141A}
+.r90-esc{position:relative;height:18px;margin-top:4px;font-size:12px;color:#62626E}
+.r90-esc span{position:absolute;top:0;transform:translateX(-50%)}
+.r90-esc span:first-child{transform:none}.r90-esc span:last-child{transform:translateX(-100%)}
+.r90-tr{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.r90-sec{border-top:1px solid #E9E7F1;padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.r90-row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.r90-row>span:last-child{text-align:right;flex:none}
+.r90-row small{display:block}
+.r90-date{font-size:20px;font-weight:700}
+.r90-w{border-radius:14px;padding:10px 12px;font-size:13px;background:#F6F5FA}
+.r90-w.am{background:#FCE9C8;color:#6B4300}.r90-w.ro{background:#F9DAD3;color:#842610}
+.r90-ln{border-top:1px solid #E9E7F1;margin-top:10px;padding-top:10px;font-size:14px;color:#14141A;line-height:1.4}
+.r90-ln .r90-row b.ok{color:#145440}.r90-ln .r90-row b.am{color:#6B4300}.r90-ln .r90-row b.ro{color:#842610}
+.r90-ln small{display:block;font-size:12px;color:#62626E}
+.r90-solo{background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(60,50,100,.08);padding:12px 16px;margin:0 0 12px;border-top:0}
+#r90Av [hidden]{display:none!important}

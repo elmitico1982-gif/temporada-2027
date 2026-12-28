@@ -1,0 +1,18 @@
+/* AFF · v212 · Días libres seguidos (Calendario › Turnos) */
+#affHuecos{display:flex;flex-direction:column;gap:14px;margin:0 0 14px;min-width:0}
+#affHuecos[hidden]{display:none}
+#affHuecos h2,#p7 #affHuecos.card h2{margin:0;font:600 1.1rem/1.3 "DM Sans",system-ui,sans-serif;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+#affHuecos p{margin:0}
+#affHuecos .hu-s{font-size:.82rem;color:var(--mute);line-height:1.45;overflow-wrap:anywhere}
+#affHuecos .hu-row{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+#affHuecos .hu-row.past{color:var(--mute)}
+#affHuecos .hu-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#affHuecos .hu-top b{font-size:.94rem;font-weight:700;min-width:0}
+#affHuecos .hu-l{font-size:.9rem;line-height:1.4}
+#affHuecos .hu-pill{flex:none;font-size:.78rem;font-weight:700;padding:5px 11px;border-radius:99px;white-space:nowrap;background:#EFEEF4;color:#4A4A55}
+#affHuecos .hu-pill.cabe{background:#DDF3E8;color:#17664F}
+#affHuecos .hu-pill.no{background:#FCE9E3;color:#8F3A22}
+#affHuecos .hu-pill.corta,#affHuecos .hu-pill.faltan{background:#FFF1D6;color:#8A5A00}
+#affHuecos .hu-btn{min-height:44px;border:0;border-radius:99px;background:var(--soft);color:var(--ink);font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+#affHuecos .hu-ul{margin:0;padding-left:18px;font-size:.82rem;color:var(--mute);display:flex;flex-direction:column;gap:6px;line-height:1.45}
+#affHuecos .hu-ul li{list-style:disc}

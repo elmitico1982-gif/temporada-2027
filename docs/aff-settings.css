@@ -1,0 +1,87 @@
+/* AFF · aff-settings.css (v125, fase 1.14h) — Settings del diseño B (maquetas «Settings-datos», «Settings-copia», «Settings-temporada»)
+   Se carga después de aff-calendario.css y antes de aff-nutri.css (cualquier posición tras aff-skin-b.css vale). Solo CSS + los atributos data-sv/data-st que pone aff-settings.js.
+   Medidas de las maquetas (390 px): tarjeta blanca de 26 px de radio, padding 18, sombra var(--sh); título 18/600 con subtítulo 11,5/#6B6B76;
+   campos de 46 px con radio 14 y fondo #F6F5FA; botón principal negro de 46 px y secundario blanco de 44 px con borde #E3E0EE;
+   insignias «Al día» (#DDF3E8/#17664F) y «Desactualizado» (#FFF1D6/#8A5A00); aviso ámbar #FFF1D6/#7A4E00.
+   Reversible: quitar este <link> y aff-settings.js de index.html (Settings se ve entera, con las tarjetas apiladas). */
+
+/* ===== 1 · Vistas: solo se ve el bloque de la pestaña elegida ===== */
+#p8[data-sv] [data-st]{display:none}
+#p8[data-sv="datos"] [data-st="datos"],#p8[data-sv="copia"] [data-st="copia"],#p8[data-sv="temporada"] [data-st="temporada"]{display:block}
+#p8{max-width:1080px;margin:0 auto}
+@media(min-width:900px){
+ #p8:not(.hidden){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ #p8 [data-st]>.st-c:last-child{margin-bottom:0}
+}
+
+/* ===== 2 · Tarjetas con título y subtítulo ===== */
+html #p8 .st-c,html #p8 #ftpreg>.card{background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:18px;box-shadow:var(--sh);margin:0 0 14px}
+html #p8 .st-h{margin:0 0 14px}
+html #p8 .st-h .st-t,html #p8 #ftpreg>h2{margin:0;font:600 18px/1.25 'DM Sans',system-ui,sans-serif;letter-spacing:-.2px;text-transform:none;color:var(--ink)}
+html #p8 #ftpreg>h2{margin:18px 4px 10px}
+html #p8 #ftpreg>h2:first-child{margin-top:0}
+html #p8 .st-sub,html #p8 .st-lead{margin:2px 0 0;font-size:11.5px;font-weight:500;line-height:1.4;color:#6B6B76}
+html #p8 .st-lead{margin:0 4px 12px;font-size:12.5px}
+html #p8 .st-foot{margin:12px 2px 0;font-size:12px;line-height:1.45;color:#6B6B76}
+html #p8 [data-st]>.st-foot:last-child{margin-bottom:14px}
+html #p8 .note,html #p8 .pn-note{font-size:12.5px;line-height:1.45;color:#6B6B76;margin:10px 0 0}
+html #p8 .st-c>.note:first-child,html #p8 .st-c>.pn-note:first-child,html #p8 .st-c [id]>.note:first-child{margin-top:0}
+/* el bloque que dibuja un módulo (#bkp, #sync, #cierre, #xio, #sst) va dentro de la tarjeta: sin fondo propio, con radio para el resalte de las alertas */
+html #p8 .st-c>[id]{border-radius:18px;background:transparent;padding:0;box-shadow:none;margin:0}
+
+/* ===== 3 · Cargar archivos ===== */
+html #p8 .st-drop{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px;border:1.5px dashed var(--sk-line);border-radius:20px;background:var(--soft);text-align:center}
+html #p8 .st-drop .st-dh{margin:0;font-size:12px;line-height:1.4;color:#6B6B76}
+html #p8 .st-pick{min-height:46px}
+
+/* ===== 4 · Botones, campos y mensajes ===== */
+html #p8 :is(.btn.upb,.pn-b,.fb,.tn-btn){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:600 14px/1 'DM Sans',system-ui,sans-serif;cursor:pointer;width:auto;margin:2px 6px 2px 0}
+html #p8 :is(.btn.upb,.fb.p,.pn-b.p){background:var(--btn);color:var(--onbtn);border:1px solid transparent}
+html #p8 :is(label.btn.upb,.fb:not(.p),.pn-b:not(.p)){background:#fff;color:var(--ink);border:1px solid var(--sk-line)}
+html #p8 .btn.upb[style*="--soft"]{background:#fff!important;border:1px solid var(--sk-line)}
+html #p8 .pn-b svg{width:18px;height:18px}
+html #p8 :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){min-height:46px;padding:0 14px;border-radius:14px;background:var(--soft);border:1px solid var(--sk-line);color:var(--ink);font:400 15px 'DM Sans',system-ui,sans-serif;max-width:100%}
+html #p8 input[type=checkbox]{width:20px;height:20px}
+html #p8 .pn-fld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html #p8 .pn-fld label{display:flex;flex-direction:column;gap:6px;font:600 11.5px 'DM Sans',system-ui,sans-serif;letter-spacing:.02em;text-transform:none;color:#6B6B76}
+html #p8 .pn-fld input{width:100%;min-width:0;text-transform:none;letter-spacing:0}
+html #p8 .pn-fld+.pn-b{margin-top:14px;width:100%}
+html #p8 .upm{font-size:12.5px;line-height:1.45;margin-top:8px;color:#7A4E00}
+html #p8 .upm.ok{color:var(--ok)}
+html #p8 .upm:empty{display:none}
+html #p8 .warnbox{background:#FFF1D6;color:#7A4E00;border-radius:18px;padding:12px 14px;font-size:12.5px;line-height:1.45;font-weight:500;margin-top:12px}
+html #p8 .x{width:28px;height:28px}
+
+/* ===== 5 · Estado de los archivos (insignias) ===== */
+html #p8 .pn-sl .pn-st{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-top:1px solid var(--bar)}
+html #p8 .pn-sl .pn-st:first-child{padding-top:0;border-top:0}
+html #p8 .pn-sl .pn-st:last-child{padding-bottom:0}
+html #p8 .pn-st .pn-t b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+html #p8 .pn-st .pn-t small{display:block;margin-top:2px;font:500 12px/1.45 'DM Sans',system-ui,sans-serif;color:#6B6B76}
+html #p8 .pn-chip{flex:none;display:inline-flex;align-items:center;min-height:26px;padding:0 11px;border-radius:999px;font-size:11.5px;font-weight:600;background:#DDF3E8;color:#17664F;border:0}
+html #p8 .pn-chip.w{background:#FFF1D6;color:#8A5A00}
+html #p8 .pn-chip.b{background:#FCE9E3;color:#8F3A22}
+html #p8 .pn-chip.s{background:var(--soft);color:var(--ink);border:1px solid var(--sk-line)}
+
+/* ===== 6 · Registro de FTP ===== */
+html #p8 .pn-tw,html #p8 #ftpreg .scroll{overflow-x:auto}
+html #p8 .pn-tb th{font:600 11px 'DM Sans',system-ui,sans-serif;letter-spacing:.04em;color:#6B6B76}
+html #p8 .pn-tb td{font-size:14px}
+html #p8 #ftpreg .pn-card .pn-note:last-child{margin-bottom:0}
+html #p8 #fmsg{font-weight:600;color:var(--ok)}
+
+/* ===== 7 · Copia, sincronización, cierre y exportar/importar ===== */
+html #p8 :is(#bkp,#sync,#cierre,#xio) .chips{gap:6px}
+html #p8 :is(#bkp,#sync,#cierre,#xio) .chip{font-size:11.5px;font-weight:600;min-height:26px;display:inline-flex;align-items:center}
+html #p8 #sync .exg,html #p8 #cierre .exg{gap:10px}
+html #p8 #sync :is(.addn,input[type=password],input[type=text]){width:100%}
+html #p8 #xio>div[style*="justify-content:space-between"]{padding:14px 0}
+html #p8 #xio .fa,html #p8 #bkp .fa{display:flex;gap:8px;flex-wrap:wrap}
+html #p8 #cierre .kpis{gap:10px}
+html #p8 #cierre .card.kp{background:var(--soft);box-shadow:none;border:0;border-radius:18px;padding:14px}
+
+/* ===== 8 · Pantalla estrecha ===== */
+@media(max-width:380px){
+ html #p8 .st-c,html #p8 #ftpreg>.card{padding:16px 14px}
+ html #p8 .pn-fld{gap:10px}
+}

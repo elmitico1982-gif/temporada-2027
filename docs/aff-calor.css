@@ -1,0 +1,20 @@
+/* v171 (E8) · Temporada › Calor. Todas las clases empiezan por «cal8-» (no «ca»: choca con el calendario). */
+.cal8-off,#p2.cal8-on>:not(#calor):not(.tm-seg){display:none!important}
+.card.cal8{margin-bottom:12px;min-width:0}
+.cal8 h2,.cal8 h3{margin:0 0 6px}
+.cal8 summary{cursor:pointer;font-weight:700}
+.cal8 ul{margin:8px 0 0;padding-left:18px;font-size:.82rem;line-height:1.45}
+.cal8-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cal8-f{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:.74rem;color:var(--mute)}
+.cal8-f input,.cal8-f select{border:0;border-radius:12px;background:var(--soft);padding:10px;font:inherit;font-size:16px;color:var(--ink);width:100%;min-width:0;min-height:42px;box-sizing:border-box}
+.cal8-wide{grid-column:1/-1}
+.cal8-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cal8-bt .btn{cursor:pointer;min-height:40px}
+.cal8-b2{border:0;border-radius:99px;background:var(--soft);color:var(--ink);font:inherit;font-size:.85rem;padding:8px 14px;min-height:40px;cursor:pointer}
+.cal8-v{font-weight:700;margin:4px 0}
+.cal8-no{color:var(--coral)}
+.cal8-r{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--bar);padding:8px 0;font-size:.84rem}
+.cal8-r>span{min-width:0}
+.cal8-r small{display:block;color:var(--mute)}
+.cal8-r b{flex:none}
+.cal8-w{color:var(--coral);font-weight:600}

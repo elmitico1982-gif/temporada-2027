@@ -1,0 +1,21 @@
+/* AFF · aff-tactil.css (v147, N12) — zonas táctiles ≥ 44 px SIN cambiar el diseño.
+   Cada regla añade un ::after transparente que amplía el área de toque (mismo recurso que .ni-go y .cm-hoy). Nada cambia de tamaño ni de sitio.
+   Controles que ya llegaban a ≥ 44 px (no se tocan): .ni-go, .cm-hoy, #cp, #cn, .x, #bagSw, celdas del Mensual, .hp-day.
+   Sin ampliar a propósito (están apilados o tocan al vecino; cumplen el mínimo de 24 px de WCAG 2.2): filas .u-r de Avituallamiento,
+   celdas .cd del Mensual, botones «−/+» del paso de horas (.hp-btn[data-d]) y el resumen «Leyenda». Marcha atrás: quitar el <link> de index.html. */
+
+/* Bienestar › Por turno: «Añadir en Turnos» (enlace-botón de 14 px de alto, el único por debajo de 24 px) */
+.tn-go{position:relative}
+.tn-go::after{content:"";position:absolute;inset:-15px -6px}
+
+/* Mensual: interruptor de turnos (la regla base daba 40 px de alto) */
+#p7 .cm-swb::after{inset:-9px -5px}
+
+/* Plan vs realizado: «Semanas» / «Meses» (32 px de alto; sin ampliar en horizontal, los dos botones están a 4 px) */
+button[data-ad]{position:relative}
+button[data-ad]::after{content:"";position:absolute;inset:-6px 0}
+
+/* Planificador: «Ver detalles», «Ver pruebas» (36 px) y «‹ Anterior» / «Siguiente ›» (40 px) */
+#p13 button#cpEngToggle,#p13 button#cpEvToggle,#p13 #plannerRoot #cpCycPrev,#p13 #plannerRoot #cpCycNext{position:relative}
+#p13 button#cpEngToggle::after,#p13 button#cpEvToggle::after{content:"";position:absolute;inset:-5px 0}  /* borde de 1 px: el ::after se mide desde el borde interior */
+#p13 #plannerRoot #cpCycPrev::after,#p13 #plannerRoot #cpCycNext::after{content:"";position:absolute;inset:-3px 0}

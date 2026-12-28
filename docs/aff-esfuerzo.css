@@ -1,0 +1,40 @@
+/* AFF · aff-esfuerzo.css (v237, M3) — línea de Inicio y tarjeta «Esfuerzo: esperado y real». */
+/* Inicio */
+#ini .esf-l{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:0;padding:8px 0 0;border:0;border-top:1px solid #E8E6EF;border-radius:0;background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.esf-chip{font-size:13px;padding:4px 12px;border-radius:14px;white-space:nowrap;background:#EEECF5;color:#3B3847}
+.esf-chip.esf-dura{background:#FCE8C6;color:#6B4300}
+.esf-chip.esf-facil{background:#DDF3E8;color:#14563F}
+/* Análisis › Rendimiento: tras la durabilidad */
+#p6.an-on #anEsf{order:8;scroll-margin-top:120px}
+#anEsf p{margin:0}
+#anEsf .esf-k{font-size:15px;font-weight:600}
+#anEsf .esf-ley{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12px;color:var(--mute)}
+#anEsf .esf-ley span{display:inline-flex;align-items:center;gap:5px}
+#anEsf .esf-ley i{display:inline-block;border-radius:50%;box-sizing:border-box}
+#anEsf .esf-ley .esf-e{width:12px;height:12px;border:2px solid #6E6A80}
+#anEsf .esf-ley .esf-r{width:8px;height:8px;background:#2F6F66}
+#anEsf .esf-f{display:grid;grid-template-columns:52px minmax(0,1fr) 92px;gap:8px;align-items:center;width:100%;min-height:44px;margin:0;padding:0;border:0;border-top:1px solid #E8E6EF;border-radius:0;background:none;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+#anEsf .esf-b{display:block;padding:0 8px}
+#anEsf .esf-b>span{position:relative;display:block;height:16px}
+#anEsf .esf-b>span:before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:#D6D2E2}
+#anEsf .esf-b i{position:absolute;box-sizing:border-box;border-radius:50%;transform:translateX(-50%)}
+#anEsf .esf-b .esf-e{width:16px;height:16px;top:0;border:2px solid #6E6A80;background:#fff}
+#anEsf .esf-b .esf-r{width:8px;height:8px;top:4px;background:#2F6F66}
+#anEsf .esf-f.esf-dura .esf-r{background:#A86A00}
+#anEsf .esf-f.esf-dura .esf-t{color:#8A5600;font-weight:600}
+#anEsf .esf-f.esf-facil .esf-t{color:#14563F;font-weight:600}
+#anEsf .esf-d{display:flex;flex-direction:column;gap:8px;padding:4px 0 12px}
+#anEsf .esf-n{font-size:13px;color:var(--mute)}
+#anEsf .esf-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#anEsf .esf-2>div{background:#F3F1F8;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+#anEsf .esf-2 small{font-size:12px;color:var(--mute)}
+#anEsf .esf-2 b{font-size:24px;font-weight:600}
+#anEsf .esf-av{background:#EEECF5;color:#3B3847;border-radius:12px;padding:8px 10px;font-size:13px}
+#anEsf .esf-av.esf-dura{background:#FCE8C6;color:#6B4300}
+#anEsf .esf-av.esf-facil{background:#DDF3E8;color:#14563F}
+#anEsf dl{margin:0;font-size:13px}
+#anEsf dl>div,#anEsf .esf-s{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #E8E6EF}
+#anEsf dt,#anEsf .esf-s>span:first-child{color:var(--mute);flex:none}
+#anEsf dd,#anEsf .esf-s>span:last-child{margin:0;text-align:right;min-width:0}
+#anEsf .esf-s{font-size:13px}
+#anEsf .esf-s>span:first-child{flex:0 1 auto}

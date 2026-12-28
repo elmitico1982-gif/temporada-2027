@@ -1,0 +1,30 @@
+/* AFF · aff-turnorend.css (v217) — tarjeta «Rendimiento según el turno» (Bienestar › Por turno). Solo #p5 #bien #trCard. */
+#p5 #bien #trCard button{font-family:inherit;cursor:pointer;color:inherit;text-transform:none;letter-spacing:0}
+#p5 #bien #trCard .tr-tit{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;border:0;background:none;padding:0;margin:0;text-align:left;color:var(--ink)}
+#p5 #bien #trCard .tr-tit span{display:flex;flex-direction:column;gap:2px;min-width:0}
+#p5 #bien #trCard .tr-tit b{font-size:1.05rem;font-weight:600}
+#p5 #bien #trCard .tr-tit small{font-size:12px;color:var(--mute)}
+#p5 #bien #trCard .tr-tit i{font-style:normal;font-size:20px;color:var(--mute)}
+#p5 #bien #trCard .tr-n,#p5 #bien #trCard .tr-pie{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--mute)}
+#p5 #bien #trCard .tr-pie{border-top:1px solid var(--sk-line,var(--line));padding-top:10px}
+#p5 #bien #trCard .tr-av{margin:10px 0 0;font-size:12.5px;line-height:1.5;background:#FFF2D6;color:#6B430A;border-radius:14px;padding:11px 12px}
+#p5 #bien #trCard .tr-box{margin:10px 0 0;font-size:12px;line-height:1.5;background:var(--soft);border-radius:14px;padding:11px 12px}
+#p5 #bien #trCard .tr-seg{display:flex;gap:4px;margin-top:10px;background:var(--soft);border-radius:999px;padding:4px}
+#p5 #bien #trCard .tr-seg button{flex:1 1 auto;min-width:44px;min-height:44px;border:0;border-radius:999px;background:transparent;padding:0 4px;font-size:12px;font-weight:600}
+#p5 #bien #trCard .tr-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#p5 #bien #trCard .tr-sub{display:flex;gap:6px;margin-top:8px}
+#p5 #bien #trCard .tr-sub button{flex:1;min-height:44px;border:1px solid var(--sk-line,#c9c7bd);border-radius:999px;background:#fff;font-size:12px;font-weight:600}
+#p5 #bien #trCard .tr-sub button[aria-pressed=true]{background:var(--soft);border-color:var(--ink)}
+#p5 #bien #trCard .tr-l{list-style:none;margin:8px 0 0;padding:0}
+#p5 #bien #trCard .tr-l li{border-top:1px solid var(--sk-line,var(--line));margin:0;padding:0}
+#p5 #bien #trCard .tr-f{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;border:0;background:none;padding:4px 0;margin:0;text-align:left}
+#p5 #bien #trCard .tr-f i{flex:none;width:30px;height:30px;border-radius:9px;color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+#p5 #bien #trCard .tr-a{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#p5 #bien #trCard .tr-a b{font-size:14px;font-weight:600}
+#p5 #bien #trCard .tr-c{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+#p5 #bien #trCard .tr-c b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#p5 #bien #trCard .tr-f small{font-size:12px;color:var(--mute);font-weight:400}
+#p5 #bien #trCard .tr-no b{font-size:13px;font-weight:500;color:var(--mute)}
+#p5 #bien #trCard .tr-mal b,#p5 #bien #trCard .tr-mal small{color:#9a3d0c}
+#p5 #bien #trCard .tr-bien b,#p5 #bien #trCard .tr-bien small{color:#1d4f91}
+#p5 #bien #trCard .tr-det{margin:0 0 10px 40px;font-size:12px;line-height:1.5;color:var(--mute)}

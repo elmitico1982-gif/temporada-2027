@@ -1,0 +1,23 @@
+/* AFF · aff-durabilidad.css (v163) — «Histórico de durabilidad» en Temporada › Rendimiento. Acotado a #rend #duRoot. */
+#rend #duRoot{margin-top:12px}
+#rend #duRoot h2{margin:0}
+#rend #duRoot .du-h .note{margin:4px 0 0}
+#rend #duRoot .du-seg{display:flex;gap:6px;margin-top:10px}
+#rend #duRoot .du-seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:var(--soft,#F3F1F8);color:inherit;font:inherit;font-size:.82rem;cursor:pointer}
+#rend #duRoot .du-seg button[aria-pressed="true"]{background:var(--btn,#222);color:var(--onbtn,#fff);font-weight:700}
+#rend #duRoot .du-k{margin:12px 0 8px;font-size:.9rem;line-height:1.4}
+#rend #duRoot .du-tw{overflow-x:auto}
+#rend #duRoot table{width:100%;border-collapse:collapse;font-size:.78rem}
+#rend #duRoot th,#rend #duRoot td{padding:6px 3px;text-align:left;border-top:1px solid var(--bar,#E4E1EC);vertical-align:top;white-space:nowrap}
+#rend #duRoot th.n,#rend #duRoot td.n{text-align:right}
+#rend #duRoot td small{display:block;font-size:.68rem;color:var(--mute,#6A6A76)}
+#rend #duRoot tr.du-nd td{color:var(--mute,#6A6A76)}
+#rend #duRoot .du-n{padding-left:18px;margin:8px 0}
+/* v236: CH/h */
+#rend #duRoot .du-av{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#FFF1D6;color:#6B4300;font-size:.82rem;line-height:1.4}
+#rend #duRoot .du-av.du-avnd{background:var(--soft,#F3F1F8);color:inherit}
+#rend #duRoot h3.du-b{margin:12px 0 4px;font-size:.88rem}
+#rend #duRoot .du-bl{list-style:none;margin:0;padding:0;font-size:.82rem}
+#rend #duRoot .du-bl li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:6px 0;border-top:1px solid var(--bar,#E4E1EC)}
+#rend #duRoot .du-bl small{flex-basis:100%;color:var(--mute,#6A6A76)}
+#rend #duRoot .du-bl small.du-bav{color:#8A5600;font-weight:600}

@@ -1,0 +1,19 @@
+/* AFF · aff-comparar.css (v216) — tarjeta «Comparar temporadas» al final de Temporada › Análisis › Forma. */
+#p3.tm-res #cmpT{display:none!important}
+#p3.an-on #cmpT{order:15}
+#cmpT .cp-tit{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;border:0;background:none;padding:0;color:var(--ink);font:600 16px 'DM Sans',system-ui,sans-serif;text-align:left;cursor:pointer}
+#cmpT .cp-tit i{font-style:normal;font-size:20px;color:var(--mute);transition:transform .15s}
+#cmpT .cp-tit[aria-expanded=true] i{transform:rotate(90deg)}
+#cmpT .cp-n{margin:0;font-size:12px;line-height:1.45;color:var(--mute)}
+#cmpT .cp-r{margin:0;font-size:13px;line-height:1.4}
+#cmpT small{font-size:12px}
+#cmpT .cp-r small{color:var(--mute)}
+#cmpT .cp-av{margin:0;padding:8px 10px;border-radius:12px;background:var(--soft);font-size:12px;line-height:1.45}
+#cmpT .an-seg button{white-space:normal;line-height:1.2;padding:4px 6px}
+#cmpT .an-seg button:disabled{opacity:.45;cursor:default}
+#cmpT .cp-g{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:6px;padding:8px 0 0;border-top:1px solid #ECEAF3;font-size:14px;align-items:baseline;font-variant-numeric:tabular-nums}
+#cmpT .cp-g>span:nth-child(n+2){text-align:right}
+#cmpT .cp-g small{display:block;font-size:12px;line-height:1.35;color:var(--mute)}
+#cmpT .cp-cab{border-top:0;padding-top:0;font-weight:600}
+#cmpT svg{display:block;width:100%;height:auto}
+#cmpT svg text{font-size:12px;fill:var(--mute)}

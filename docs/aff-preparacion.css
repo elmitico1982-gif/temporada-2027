@@ -1,0 +1,11 @@
+/* AFF · aff-preparacion.css (v153) — línea de encaje de la sesión de hoy en Inicio (aff-preparacion.js). Acotado a #ini .pp-line; después de aff-inicio.css.
+   Estado = punto de color + texto (el color no es lo único que informa). Zona táctil ≥ 44 px. */
+#ini .pp-line{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-height:44px;margin:2px 0 10px;padding:8px 12px;border:0;border-radius:14px;background:var(--soft,#F3F1F8);color:inherit;font:inherit;font-size:.86rem;line-height:1.35;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ini .pp-line .pp-d{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:#9A9AA6}
+#ini .pp-line .pp-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#ini .pp-line svg{flex:0 0 auto;opacity:.55}
+#ini .pp-line.pp-ok .pp-d{background:#2A8C6B}
+#ini .pp-line.pp-av .pp-d{background:#E2B21F}
+#ini .pp-line.pp-al .pp-d{background:#D8453A}
+#ini .pp-line.pp-nd .pp-d{background:#9A9AA6}
+#ini .pp-line:focus-visible{outline:2px solid currentColor;outline-offset:2px}

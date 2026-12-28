@@ -1,0 +1,77 @@
+/* AFF · aff-temporada.css (v124, fase 1.14g) — Temporada: Forma, Rendimiento, Planificador y Pruebas (piel de la maqueta). Tokens de aff-skin-b.css. */
+/* Forma: desplegable con lo que ya no va arriba */
+#p3 .tp-more{margin-top:12px;padding:0}
+#p3 .tp-more>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:12px 16px;cursor:pointer;list-style:none;font-weight:600}
+#p3 .tp-more>summary::-webkit-details-marker{display:none}
+#p3 .tp-more>summary span{display:flex;flex-direction:column;min-width:0}
+#p3 .tp-more>summary small{font-weight:400;font-size:.76rem;color:var(--mute)}
+#p3 .tp-more>summary::after{content:"›";font-size:1.4rem;color:var(--mute);transition:transform .2s;flex:none}
+#p3 .tp-more[open]>summary::after{transform:rotate(90deg)}
+#p3 .tp-mb{padding:0 12px 12px}
+#p3 .tp-mb>.pn-card{box-shadow:none;background:var(--soft);border-radius:20px;margin:10px 0 0}
+/* Rendimiento */
+#p6 .tp-btn{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:999px;background:var(--btn);color:var(--onbtn,#fff);font:inherit;font-weight:600;font-size:.95rem;cursor:pointer}
+#p6 .tp-lk{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:0;min-height:44px;font-size:.74rem;color:var(--ink);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+#p6 .tp-lk svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#p6 .tp-pf{display:block;margin:0;text-align:right;font-size:.7rem;color:var(--mute)}
+#p6 td.n{white-space:nowrap}
+/* Planificador: la piel del bloque superior (el generador ya es del diseño B desde la v114/v117) */
+#p13 .card>h2:first-child,#p13 section.card>h2{font:600 1.05rem 'DM Sans',system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
+#p13 label{color:var(--ink)}
+#p13 input:not([type=checkbox]):not([type=radio]),#p13 select{min-height:48px}
+#p13 .btn,#p13 button.pn-b,#p13 .pbtn{border-radius:999px;min-height:48px}
+/* Pruebas */
+#p2 .sg .card{border-radius:26px;padding:18px}
+#p2 .sg .card b{font-size:1.25rem}
+#p2 .kpis .kpi{border-radius:22px}
+#p2 details.card>summary{min-height:48px;display:flex;align-items:center;font-weight:600;list-style:none}
+#p2 details.card>summary::-webkit-details-marker{display:none}
+#p2 details.card input:not([type=checkbox]),#p2 details.card select{min-height:48px}
+#p2 details.card .btn{min-height:48px;border-radius:999px}
+#p2 .card.kp[data-tp] .ev{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:12px;padding:14px 0;border-top:1px solid var(--sk-line,var(--line))}
+#p2 .card.kp[data-tp] .ev:first-child{border-top:0}
+#p2 .tp-db{width:52px;border-radius:16px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;line-height:1.05}
+#p2 .tp-db b{font-size:1.25rem;font-weight:600}
+#p2 .tp-db small{font-size:.72rem;color:var(--mute);text-transform:uppercase;margin:0}
+#p2 .tp-rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#p2 .tp-rt .pr{margin:0}
+#p2 .tp-rt .d{font-size:1.05rem;font-weight:600;text-align:right;line-height:1.1}
+#p2 .tp-rt .d small{display:block;font-size:.7rem;font-weight:400;color:var(--mute)}
+#p2 .card.kp[data-tp] .ev>div b{font-size:1rem;font-weight:600}
+#p2 .tp-stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:10px 0 6px}
+#p2 .tp-stt{background:var(--card,#fff);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+#p2 .tp-stt b{font-size:.8rem;font-weight:600}
+#p2 .tp-stt span{font-size:.76rem;color:var(--ink);overflow-wrap:anywhere}
+#p2 .tp-stt small{font-size:.7rem;color:var(--mute);margin:0!important;display:block}
+#p2 details.card>summary::after{content:"›";margin-left:auto;font-size:1.4rem;color:var(--mute);transition:transform .2s}
+#p2 details.card[open]>summary::after{transform:rotate(90deg)}
+/* áreas táctiles de 44 px (06 §1) */
+#p2 details summary{min-height:44px;display:flex;align-items:center}
+#p3 #pjRoot input,#p3 #pjRoot select{min-height:44px}
+#p3 #pjRoot summary{min-height:44px;display:flex;align-items:center}
+#p13 .hp-arrow{width:44px;height:44px}
+#p13 .hp-btn,#p13 button[id^="cp"]{min-height:44px}
+/* v194 · selector interior de Análisis y Objetivos */
+.tm-seg{display:flex;gap:3px;background:var(--card,#fff);border-radius:999px;padding:4px;margin:0 0 12px;box-shadow:0 4px 12px rgba(60,50,100,.06)}
+.tm-seg button{flex:1;min-width:0;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--mute);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+.tm-seg button[aria-pressed=true]{background:var(--btn,#14141a);color:var(--onbtn,#fff)}
+.tm-seg button[hidden]{display:none}
+/* v194 · tarjetas plegadas */
+.tm-card:not(.tm-open)>:not(.tm-h){display:none!important}
+.tm-card .tm-dup{display:none!important}
+.tm-card:not(.tm-open){padding-top:6px!important;padding-bottom:6px!important}
+.tm-h{display:flex!important;align-items:center;gap:10px;width:100%;min-height:52px;padding:4px 0;margin:0;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tm-open>.tm-h{margin-bottom:8px}
+.tm-h .tm-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.tm-h .tm-t b{font-size:.98rem;font-weight:600;line-height:1.3}
+.tm-h .tm-t small{font-size:.76rem;color:var(--mute);line-height:1.3}
+.tm-h .tm-k{flex:none;max-width:48%;padding:5px 10px;border-radius:999px;background:var(--soft);font-size:.74rem;font-weight:600;line-height:1.25;text-align:center;font-variant-numeric:tabular-nums}
+.tm-h .tm-k.ok{color:var(--ok,#0f7a5c)}
+.tm-h .tm-k.ko{color:var(--warnt,#a35a00)}
+.tm-h>i{flex:none;font-style:normal;font-size:1.4rem;color:var(--mute);transition:transform .2s}
+.tm-open>.tm-h>i{transform:rotate(90deg)}
+/* #durR es de Rendimiento: no se enseña en Niveles */
+#p6 #niveles:not(.nl-off)~#durR{display:none}
+/* v194 · pestañas de Temporada: 44 px */
+html[data-nv-page="2"] #nvTabs .nv-tab,html[data-nv-page="3"] #nvTabs .nv-tab,html[data-nv-page="6"] #nvTabs .nv-tab,html[data-nv-page="13"] #nvTabs .nv-tab{min-height:44px}
+#p6 #durR{margin-top:12px}

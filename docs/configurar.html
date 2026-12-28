@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#EAE7F3"><title>Configurar este dispositivo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EAE7F3;color:#1B1833;font:16px/1.5 "DM Sans",system-ui,sans-serif;padding:28px 16px 40px}
+main{max-width:520px;margin:0 auto}h1{font-size:1.5rem;line-height:1.2;margin:0 0 6px}h2{font-size:1.05rem;margin:0 0 6px}p{margin:0 0 12px}
+.c{background:#fff;border-radius:22px;padding:18px;margin-top:14px}.s{color:#5B5772;font-size:.92rem}
+input[type=text]{width:100%;min-height:48px;border:1.5px solid #8A86A3;border-radius:14px;padding:0 12px;font:16px ui-monospace,monospace;color:inherit;background:#fff}
+button,.f{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:99px;font:inherit;font-weight:600;background:#1B1833;color:#fff;cursor:pointer;margin-top:10px;padding:0 16px;text-align:center}
+.l{background:#ECEAF5;color:#1B1833}.f input{position:absolute;opacity:0;width:1px;height:1px}.f:focus-within,button:focus-visible,input:focus-visible{outline:3px solid #6C5CE0;outline-offset:2px}
+.m{margin:10px 0 0;font-size:.92rem;font-weight:600}.ok{color:#17694D}.ko{color:#B3261E}
+</style></head><body><main>
+<h1>Configurar este dispositivo</h1><p class="s">Se hace una vez. Lo que ya tienes guardado aquí no se borra.</p>
+<section class="c"><h2>1. Datos de partida</h2><p class="s">Carga el archivo <b>AFF_base.json</b>: tus pruebas y tu bienestar anterior a la temporada.</p>
+<label class="f">Elegir AFF_base.json<input type="file" id="fb" accept=".json,application/json"></label><p class="m" id="mb" role="status"></p></section>
+<section class="c"><h2>2. Frase</h2><p class="s">La misma que guardas en GitHub como <b>AFF_FRASE</b>. En el primer dispositivo, créala aquí.</p>
+<label for="fr" class="s">Frase</label><input type="text" id="fr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+<button class="l" id="cr" type="button">Crear una frase nueva</button><button class="l" id="co" type="button">Copiar la frase</button>
+<button id="gu" type="button">Guardar la frase</button><p class="m" id="mf" role="status"></p>
+<p class="s" style="margin-top:10px">Apúntala también en un lugar seguro. No la envíes por chat ni por correo.</p></section>
+<section class="c"><button id="ab" type="button" style="margin-top:0">Abrir la web</button><p class="m" id="ma" role="status"></p></section>
+</main>
+<script>window.AFFCIFRA_SOLO=1</script><script src="aff-cifra.js?v=238"></script>
+<script>
+const $=i=>document.getElementById(i),L=localStorage,KF='affcifra-v1',KB='aff-base-v1',KS='affcifra-sinbase';
+const say=(id,t,ok)=>{$(id).textContent=t;$(id).className='m '+(ok?'ok':'ko')};
+let avisado=false;
+if(L.getItem(KB))say('mb','Ya cargados en este dispositivo.',1);
+try{const f=JSON.parse(L.getItem(KF)||'{}').frase;if(f){$('fr').value=f;say('mf','Frase guardada en este dispositivo.',1)}}catch(e){}
+$('fb').onchange=async e=>{const x=e.target.files[0];if(!x)return;
+ try{const j=JSON.parse(await x.text());if(j.aff_base!==1||!Array.isArray(j.EV)||!j.BI||!Array.isArray(j.BI.hrv))throw 0;L.setItem(KB,JSON.stringify(j));L.removeItem(KS);say('mb','Cargados: '+j.EV.length+' pruebas y '+j.BI.hrv.length+' días de bienestar.',1)}
+ catch(er){say('mb','Ese archivo no es AFF_base.json. No se ha cambiado nada.')}e.target.value=''};
+let otra=false;
+$('cr').onclick=()=>{if($('fr').value&&!otra){otra=true;return say('mf','Ya hay una frase. Si creas otra, tendrás que cambiarla en GitHub y en tus dispositivos. Pulsa otra vez para crearla.')}otra=false;$('fr').value=AFFCIFRA.crear();say('mf','Frase creada. Cópiala, ponla en GitHub y pulsa «Guardar la frase».',1)};
+$('co').onclick=async()=>{const v=$('fr').value.trim();if(!v)return say('mf','Aún no hay frase.');try{await navigator.clipboard.writeText(v);say('mf','Frase copiada.',1)}catch(e){$('fr').select();say('mf','No se pudo copiar sola: mantén pulsada la frase y copia.')}};
+$('gu').onclick=async()=>{const v=$('fr').value.trim();if(AFFCIFRA.norm(v).length<20)return say('mf','La frase debe tener al menos 20 caracteres.');
+ let t=null;try{const r=await fetch('datos/temporada.json',{cache:'no-store'});if(r.ok)t=await r.text();else if(r.status!==404)throw 0}catch(e){t=undefined}
+ if(t){try{await AFFCIFRA.leer(t,v)}catch(e){return say('mf',e.code==='mal'?'Esta frase no abre los datos publicados. Revisa que sea la misma que en GitHub. No se ha guardado.':e.message)}}
+ L.setItem(KF,JSON.stringify({frase:v}));
+ say('mf',t?'Correcta: abre tus datos. Guardada.':t===null?'Guardada. Aún no hay datos publicados para comprobarla.':'Guardada sin comprobar: no hay conexión.',1)};
+$('ab').onclick=()=>{if(!L.getItem(KB)&&!avisado){avisado=true;return say('ma','Falta AFF_base.json: sin él la web no tendrá tus pruebas de partida. Pulsa otra vez para seguir sin él.')}
+ if(!L.getItem(KB))L.setItem(KS,'1');location.href='index.html'};
+</script></body></html>

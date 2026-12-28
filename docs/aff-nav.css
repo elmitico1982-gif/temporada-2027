@@ -1,0 +1,67 @@
+/* AFF · aff-nav.css (v115, fase 1.14b) — navegación del diseño B
+   Se carga el ÚLTIMO (después de aff-skin-b.css). Cabecera interior (menú + título + fecha + campana), pestañas internas y menú desplegable.
+   Sustituye al menú lateral (.sidebar) y al botón flotante (.mobile-menu-toggle) de v114: el HTML ya no los contiene.
+   Reversible: quitar su <link> y aff-nav.js de index.html, o volver a index.html v114.
+   Medidas de las maquetas «Menu-desplegable» e «Interior-Nutricion» (lo que sale de ellas es real; el reparto en escritorio es una adaptación). */
+
+/* ===== 1 · Contenedor: sin hueco para el menú lateral ===== */
+.main-content{margin-left:0;padding:0 16px;min-width:0}
+@media(min-width:769px){.main-content{padding:0 24px}}
+/* antes .pg dejaba 110 px abajo para no tapar el botón flotante; ya no existe */
+.main-content .pg{padding:16px 0 max(28px,env(safe-area-inset-bottom,0px))}
+/* las pantallas con pestañas no repiten el saludo grande; Inicio lo conserva hasta que 1.14c la rehaga */
+html:not([data-nv-page="9"]) .gh{display:none}
+html[data-nv-page="9"] .main-content .pg{padding-top:8px}
+
+/* ===== 2 · Cabecera interior ===== */
+.nv-head{position:relative;max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 20px) 0 0}
+.nv-row{display:flex;align-items:center;gap:12px}
+.nv-ttl{flex:1;min-width:0}
+.nv-head .page-title{margin:0;font-size:24px;line-height:1.15;font-weight:600;letter-spacing:-.5px;color:var(--ink);overflow-wrap:anywhere}
+.nv-head .nv-date{display:block;margin:2px 0 0;font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--mute);line-height:1.3}
+.nv-ib{position:relative;flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--sk-line);background:#fff;color:var(--ink);box-shadow:var(--sk-pop);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nv-ib svg{width:22px;height:22px;margin:0;max-width:none}
+.nv-ib:active{transform:scale(.96)}
+.nv-bell .notification-dot{top:8px;right:9px;width:9px;height:9px;box-sizing:content-box;border:2px solid #fff;box-shadow:none;background:#F08CB4}
+.nv-bell .notification-dot[hidden]{display:none}
+/* el panel de alertas del core cuelga de la cabecera */
+.nv-head .alerts{right:0;top:calc(100% + 6px)}
+
+/* ===== 3 · Pestañas internas ===== */
+.nv-tabs{display:flex;gap:5px;max-width:1080px;margin:14px auto 0;padding:2px 0 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nv-tabs[hidden]{display:none}
+.nv-tabs::-webkit-scrollbar{display:none}
+.nv-tab{position:relative;flex:none;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--sk-line);background:#fff;color:var(--ink);font-size:12.5px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nv-tab::after{content:"";position:absolute;inset:-4px -2px}   /* área táctil 44 px sin agrandar lo que se ve */
+.nv-tab[aria-selected="true"]{background:#111114;border-color:#111114;color:#fff;font-weight:600}
+
+/* ===== 4 · Menú desplegable ===== */
+html.nv-lock,html.nv-lock body{overflow:hidden}
+.nv-ov{position:fixed;inset:0;z-index:1000;background:rgba(20,20,34,.42);opacity:0;transition:opacity .2s ease}
+.nv-ov[hidden]{display:none}
+.nv-ov.open{opacity:1}
+.nv-sheet{position:absolute;top:0;left:0;width:100%;max-width:440px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#fff,#F7F6FB);border-radius:0 0 32px 32px;box-shadow:0 20px 50px rgba(20,20,40,.28);padding:calc(env(safe-area-inset-top,0px) + 28px) 16px 18px;transform:translateY(-16px);transition:transform .22s ease}
+.nv-ov.open .nv-sheet{transform:none}
+@media(min-width:600px){.nv-sheet{left:max(0px,calc(50vw - 540px))}}
+.nv-sh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.nv-sh h2{flex:1;margin:0;font-size:22px;font-weight:600;letter-spacing:-.4px;line-height:1.2;color:var(--ink)}
+.nv-ib.nv-x{background:#111114;border-color:#111114;color:#fff;box-shadow:none}
+.nv-nav{display:flex;flex-direction:column;gap:2px}
+.nv-it{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 14px 9px 10px;border:0;border-radius:20px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nv-it:hover{background:#F1EFF8}
+.nv-ic{flex:none;width:40px;height:40px;border-radius:50%;background:#F1EFF8;display:grid;place-items:center}
+.nv-ic svg,.nv-ch svg{margin:0;max-width:none}
+.nv-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.nv-t{font-size:16.5px;font-weight:600;letter-spacing:-.2px;line-height:1.25}
+.nv-s{margin-top:1px;font-size:11.5px;font-weight:500;line-height:1.3;color:#6B6B76}
+.nv-ch{flex:none;display:grid;place-items:center;color:#9A98A8}
+.nv-it[aria-current="page"]{background:#111114;color:#fff}
+.nv-it[aria-current="page"] .nv-ic{background:rgba(255,255,255,.16)}
+.nv-it[aria-current="page"] .nv-s{color:rgba(255,255,255,.74)}
+.nv-it[aria-current="page"] .nv-ch{color:#fff}
+.nv-ft{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #EEECF4}
+.nv-av{flex:none;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#CDEFE0,#CFE6F8);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--ink)}
+.nv-nm{font-size:14px;font-weight:600;line-height:1.3}
+.nv-rl{font-size:11.5px;color:#6B6B76;line-height:1.3}
+.nv-gr{width:38px;height:4px;border-radius:2px;background:#D2D0DC;margin:14px auto 0}
+@media(prefers-reduced-motion:reduce){.nv-ov,.nv-sheet{transition:none}.nv-ib:active{transform:none}}

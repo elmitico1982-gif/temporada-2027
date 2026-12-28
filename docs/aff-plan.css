@@ -1,0 +1,234 @@
+/* AFF · aff-plan.css (v223) — Temporada › Plan, parte 1. Va después de aff-planificador.css y aff-veredicto.css. */
+#p13 [hidden]{display:none!important}
+#p13 .hyRoot.hp-plan,#hySheet.hyRoot{--r-clave:#B5432B;--r-secundaria:#B58A0F;--r-comodin:#1F7A5C;--r-fz:#5B5BD6}
+#p13 .hp-plan .hp-view,#p13 .hp-plan #cpSeasonOutput,#p13 .hp-plan #plForm{display:flex;flex-direction:column;gap:12px;min-width:0}
+#p13 .hp-plan #plCiclo>.card{margin:0}
+#p13 .hp-plan .hp-card{background:#fff;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh,0 1px 3px rgba(20,20,26,.07));min-width:0}
+#p13 .hp-plan .hp-card .hp-card,#p13 .hp-plan .hp-card .card{box-shadow:none;background:var(--soft);border-radius:16px;padding:12px}
+#p13 .hp-plan .hp-note,#p13 .hp-plan .note,#hySheet .hp-note{font-size:12.5px}
+#p13 .hp-plan .hp-pill,#hySheet .hp-pill{font-size:12px}
+#p13 .hp-plan .hp-btn,#p13 .hp-plan .hp-btn.sm,#hySheet.hyRoot .hp-btn,#hySheet.hyRoot .hp-btn.sm{min-height:44px;font-size:13px}
+#p13 .hp-plan input:not([type=checkbox]),#p13 .hp-plan select{min-height:44px;font-size:16px}
+#p13 .hp-plan summary{min-height:44px;cursor:pointer}
+/* selector */
+#p13 .hp-plan .hp-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;border-radius:999px;padding:4px}
+#p13 #plannerRoot .hp-plan button.hp-segb{border-radius:999px!important;min-height:44px!important;border:0!important;box-shadow:none!important;background:transparent!important;font-size:14px!important}
+#p13 #plannerRoot .hp-plan button.hp-segb.on{background:#111114!important;color:#fff!important}
+#p13 .hp-plan .hp-back{align-self:flex-start}
+/* cabecera oscura */
+#p13 .hp-hero{background:linear-gradient(160deg,#17322F,#10241F);color:#fff;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:6px}
+#p13 .hp-plan .hp-hero h2{color:#fff;font-size:1.45rem;margin:0}
+#p13 .hp-hk{font-size:12px;font-weight:700;color:#A8E0C8;text-transform:uppercase;letter-spacing:.04em}
+#p13 .hp-hs,#p13 .hp-cap{font-size:12.5px;color:#C9DAD5}
+#p13 .hp-wbars{display:grid;gap:6px;margin-top:4px}
+#p13 #plannerRoot .hp-wbars button.hp-wbar{display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:12px!important;padding:6px 2px!important;color:#fff!important;min-width:0}
+#p13 #plannerRoot .hp-wbars button.hp-wbar.on{background:rgba(255,255,255,.1)!important;border-color:#A8E0C8!important}
+#p13 .hp-wt,#p13 .hp-wl,#p13 .hp-wn{font-size:12px;white-space:nowrap}
+#p13 .hp-wc{height:64px;width:70%;display:flex;align-items:flex-end}
+#p13 .hp-wh{width:100%;background:rgba(255,255,255,.18);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}
+#p13 .hp-wh i{display:block;width:100%;background:#A8E0C8}
+/* semana */
+#p13 .hp-days{display:grid;gap:3px}
+#p13 #plannerRoot .hp-days button.hp-dc{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:108px;min-width:0;padding:6px 0!important;border-radius:12px!important;border:1px solid var(--sk-line)!important;background:#fff!important;box-shadow:none!important;color:var(--ink)!important}
+#p13 #plannerRoot .hp-days button.hp-dc.sel{border:2px solid #111114!important;background:#F6F5FA!important}
+#p13 .hp-dc.today .hp-dn{background:#111114;color:#fff;border-radius:999px;min-width:22px}
+#p13 .hp-dw,#p13 .hp-sh{font-size:12px;color:var(--mute);font-weight:500}
+#p13 .hp-dn{font-size:14px;font-weight:700;line-height:22px}
+#p13 .hp-chip{display:block;width:calc(100% - 4px);border-radius:7px;background:var(--k);color:#fff;border:2px solid var(--k);font-size:12px;font-weight:700;line-height:1.35;overflow:hidden;white-space:nowrap;letter-spacing:-.02em}
+#p13 .hp-chip.cut{border-style:dashed;border-color:#111114}
+#p13 .hp-chip.hole{background:transparent;color:var(--k);border-color:var(--k)}
+#p13 .hp-chip.free{background:transparent;color:var(--mute);border-color:transparent;font-weight:500}
+#p13 .hp-chip.ev{background:#111114;border-color:#111114}
+#p13 .hp-cutl{font-size:12px;color:var(--mute);line-height:1;white-space:nowrap}
+#p13 .hp-mk{font-size:12px;border-radius:6px;padding:0 4px;line-height:1.3}
+#p13 .hp-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute)}
+#p13 .hp-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+#p13 .hp-plan .hp-week .hp-fold{padding:0 12px}
+/* desplegables */
+#p13 .hp-plan details.hp-fold>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;list-style:none;padding:2px 0}
+#p13 .hp-plan details.hp-fold>summary::-webkit-details-marker{display:none}
+#p13 .hp-plan details.hp-fold>summary::after{content:'▾';margin-left:auto;order:2;color:var(--mute)}
+#p13 .hp-plan details.hp-fold[open]>summary::after{content:'▴'}
+#p13 .hp-st{font-size:14px;font-weight:600;order:1;min-width:0}
+#p13 .hp-st small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+#p13 .hp-plan .hp-flag{order:3;flex:1 0 100%;font-size:12.5px;font-weight:700;color:#8A3D00;background:#FFF1D6;border-radius:10px;padding:6px 10px;margin:0}
+#p13 .hp-fb{display:flex;flex-direction:column;gap:10px;padding:4px 0 6px;min-width:0}
+#p13 .hp-fb>.card,#p13 .hp-fb>.hp-card{margin:0!important}
+#p13 .hp-fb #vcRoot .card,#p13 .hp-fb #cpActions,#p13 .hp-fb>.hp-card{padding:12px}
+/* ficha */
+#p13 .hp-plan .hp-day-card .hp-sess{display:flex;flex-direction:column;gap:10px;border:0;border-left:4px solid var(--k,var(--line));border-radius:0;padding:2px 0 4px 10px;min-width:0;background:none}
+#p13 .hp-rk{background:var(--k);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+#p13 .hp-plan .hp-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}
+#p13 .hp-kv>div{background:#F6F5FA;border-radius:12px;padding:8px 6px;text-align:center}
+#p13 .hp-kv b{display:block;font-size:1.05rem}
+#p13 .hp-kv span{font-size:12px;color:var(--mute)}
+#p13 .hp-obj{font-size:13px;margin:0}
+.hp-chart{position:relative;height:56px;display:flex;align-items:flex-end}
+.hp-chart .hp-bars,.hp-chart .hp-ghost{display:flex;align-items:flex-end;gap:2px;height:100%}
+.hp-chart .hp-ghost{position:absolute;inset:0}
+.hp-chart .hp-ghost i{box-sizing:border-box;border:1px dashed #9a98a6;border-radius:3px}
+.hp-chart .hp-bars{position:relative}
+.hp-chart .hp-bars i{border-radius:3px;min-width:2px}
+.hp-chart .hp-ghost i{min-width:0}
+#p13 .hp-blocks{display:flex;flex-direction:column}
+#p13 .hp-blk{display:grid;grid-template-columns:4px 38px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+#p13 .hp-blk i{height:18px;border-radius:2px}
+#p13 .hp-blk em{font-style:normal;color:var(--mute);font-size:12px;white-space:nowrap;text-align:right}
+#p13 .hp-hora{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#p13 .hp-hora label{flex-direction:row!important;font-size:13px}
+#p13 .hp-plan .hp-hora input{width:auto;min-width:104px}
+#p13 .hp-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#p13 #plannerRoot .hp-acts button.hp-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:6px 0!important;border-radius:14px!important;border:1px solid var(--sk-line)!important;background:#fff!important;color:var(--ink)!important;font-size:12px!important;font-weight:600!important;box-shadow:none!important;min-width:0}
+#p13 #plannerRoot .hp-acts button.hp-act:disabled{opacity:.4}
+#p13 .hp-act i{font-style:normal;font-size:17px;line-height:1}
+#p13 .hp-wo,#p13 .hp-plan pre{white-space:pre-wrap;word-break:break-word;font-size:12px}
+/* versión corta */
+#p13 .hp-plan .cr-box.hp-crb{border:0;padding:0;gap:8px}
+#p13 .hp-crh{background:#17322F;color:#fff;border-radius:12px;padding:10px 12px}
+#p13 .hp-crb.no .hp-crh{background:#5A3A24}
+#p13 .hp-crh b{display:block;font-size:14px}
+#p13 .hp-crh span{font-size:12.5px;color:#D5E3DF}
+#hySheet .hp-crstep{display:flex;gap:8px;align-items:center;justify-content:center}
+#hySheet .hp-crstep .hp-btn{width:52px;font-size:20px;padding:0}
+#hySheet .hp-crstep input.hp-num{width:96px;height:44px}
+#hySheet .hp-st,#hySheet .hp-leg{font-size:12.5px}
+#hySheet .hp-opt{min-height:44px}
+/* próximo ciclo / temporada */
+#p13 .hp-plan .hp-next{flex-direction:row;align-items:center;justify-content:space-between;background:#E3F3EB}
+#p13 .hp-next b{display:block;font-size:14px}
+#p13 .hp-sil{position:relative;height:104px;margin-top:8px}
+#p13 .hp-silb{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;align-items:flex-end;gap:1px}
+#p13 .hp-silb i{border-radius:4px 4px 0 0;min-width:1px}
+#p13 .hp-marks{position:absolute;left:8px;right:8px;top:0;height:20px}
+#p13 .hp-marks span{position:absolute;transform:translateX(-50%);font-size:12px;font-weight:700;background:#fff;color:#17322F;border-radius:999px;min-width:18px;text-align:center;line-height:18px}
+#p13 .hp-marks span.pA{background:#F7E3A6;z-index:2}
+#p13 .hp-marks span.pB{top:2px}
+#p13 .hp-marks span.pC{top:-14px}
+#p13 .hp-now{position:absolute;top:22px;bottom:0;width:2px;background:#fff}
+#p13 .hp-now span{position:absolute;top:-4px;left:4px;font-size:12px;font-weight:700}
+#p13 .hp-fase{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+#p13 .hp-fase i{align-self:stretch;border-radius:3px}
+#p13 .hp-fase b{display:block;font-size:13.5px}
+#p13 .hp-fase em{font-style:normal;font-size:12.5px;color:var(--mute)}
+#p13 .hp-seqc{border-top:1px solid var(--line);padding:8px 0}
+#p13 .hp-seqc b{display:block;font-size:13.5px}
+#p13 .hp-seqc ul{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px}
+#p13 .hp-seqc li span{display:inline-block;min-width:52px;color:var(--mute)}
+#p13 .hp-ask{display:flex;flex-direction:column;gap:8px}
+#p13 .hp-ask .hp-flag{display:block}
+/* texto mínimo 12 px y botones de 44 px también en las piezas heredadas */
+#p13 .hp-plan .chip,#p13 .hp-plan label:not(.hp-chk),#p13 .hp-plan th,#p13 .hp-plan td,#p13 .hp-plan .hp-wo,#p13 .hp-plan .rc,#p13 .hp-plan .dw,#p13 .hp-plan .sh,#p13 .hp-plan small,#p13 .hp-plan .mark,#p13 .hp-plan summary::after,#p13 .hp-plan .vc-v i,#p13 .hp-plan .vc-ev i,#p13 .hp-plan .vc-pill,#p13 .hp-plan .vc-dv{font-size:12px!important}
+#hySheet th,#hySheet td{font-size:12px}
+#p13 .hp-plan .vc-st i,#p13 .hp-plan .cpKV dt,#p13 .hp-plan .cpLineK,#p13 .hp-plan #cpClear span,#p13 .hp-plan .dots b,#p13 .hp-plan .hp-leg>summary{font-size:12px!important}
+#p13 .hp-plan .hp-leg>summary{min-height:44px;line-height:44px}
+#p13 .hp-plan #cpActions button span,#p13 .hp-plan #cpActions button[id] span,#p13 .hp-plan .hp-day .dots b{font-size:12px!important}
+#p13 .hp-plan .hp-card.hp-week{padding:14px 8px}
+#p13 .hp-ok{font-size:12px;font-weight:700;color:var(--ok);line-height:1}
+#p13 #plannerRoot .hp-plan #cpActions button{border-radius:14px!important;padding:10px 12px!important}
+@media (max-width:359px){#p13 .hp-plan .hp-days{gap:2px}#p13 .hp-plan .hp-chip{width:100%;border-width:1px;letter-spacing:-.04em;border-radius:5px}}
+
+/* ---------- v223 · «Preparar ciclo» ---------- */
+#p13 #plPrep:has(.hw)>.hp-back{display:none}
+#p13 .hw{display:flex;flex-direction:column;gap:12px;min-width:0}
+#p13 .hw h2{font-size:17px;margin:0}
+#p13 .hw h3{font-size:15px;margin:4px 0 0}
+#p13 .hw p{margin:0}
+#p13 .hw-p{font-size:13.5px}
+#p13 .hw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#p13 .hw-row.base{justify-content:flex-start;align-items:baseline}
+#p13 .hw-big{font-size:30px;font-weight:700}
+#p13 .hw-cab{display:flex;align-items:center;gap:12px}
+#p13 .hw-cab h2{font-size:22px}
+#p13 #plannerRoot .hp-plan .hw button.hw-volver{width:44px;height:44px;min-height:44px;flex:none;border:0!important;border-radius:50%!important;background:#fff!important;color:#14141A!important;display:grid;place-items:center;padding:0!important}
+#p13 .hw-pasos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#p13 #plannerRoot .hp-plan .hw-pasos button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important;min-height:44px;text-align:left;color:#62626E!important;font-size:12.5px!important;font-weight:500}
+#p13 .hw-pasos i{display:block;height:7px;border-radius:4px;background:#D5D1E2;margin-bottom:6px}
+#p13 .hw-pasos .hecho i{background:#1F7A5C}
+#p13 .hw-pasos .on i{background:#14141A}
+#p13 #plannerRoot .hp-plan .hw-pasos button.on{color:#14141A!important;font-weight:700}
+#p13 .hw-pasos span{display:flex;align-items:center;gap:3px;white-space:nowrap}
+#p13 .hp-plan .hw-soft{background:#ECE9F3;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:13px;color:#4A4A55}
+#p13 .hp-plan .hw-soft b{font-size:14.5px;color:#14141A}
+#p13 .hp-plan .hw-soft.warn{background:#FBEFCB;color:#4A3A0A}
+#p13 .hp-plan .hw-soft.warn b{color:#3D2E00}
+#p13 .hw-pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#ECE9F3;color:#4A4A55;align-self:flex-start}
+#p13 .hw-pill.ok{background:#DDF3E8;color:#145440}
+#p13 .hw-pill.warn{background:#FBEFCB;color:#5A4300}
+#p13 .hp-plan .hp-lab,#p13 #cpActions .hp-lab{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#62626E;min-width:0}
+#p13 .hp-plan .hw input[type=date],#p13 .hp-plan .hw input[type=number],#p13 .hp-plan .hw select{width:100%;box-sizing:border-box;min-width:0}
+#p13 .hw-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#p13 .hp-plan .hw label.hw-chk{display:flex;flex-direction:row;align-items:center;gap:12px;min-height:46px;margin:0}
+#p13 .hp-plan .hw .hw-chk input{width:26px;height:26px;flex:none;accent-color:#14141A;margin:0}
+#p13 .hw-chk span{display:flex;flex-direction:column;font-size:14.5px;color:#14141A}
+#p13 .hw-chk small{font-size:12.5px;font-weight:400;color:#62626E}
+#p13 .hw-pie{display:flex;gap:10px}
+#p13 .hp-plan .hw-pie .hp-btn{flex:1;min-height:50px;font-size:15px}
+#p13 .hp-plan .hw-pie .hp-btn.pri{flex:2}
+#p13 .hp-plan .hw .hp-btn:disabled{background:#D5D1E2!important;color:#4A4A55!important;border-color:transparent!important;opacity:1}
+#p13 .hw-semt{font-size:12.5px;font-weight:700;color:#62626E}
+#p13 .hw-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#p13 #plannerRoot .hp-plan .hw button.hw-dia{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:96px;padding:6px 0!important;border-radius:12px!important;border:2px solid transparent!important;background:#F3F1F8!important;box-shadow:none!important;color:#14141A!important;font-size:12px!important}
+#p13 #plannerRoot .hp-plan .hw button.hw-dia.sel{border-color:#14141A!important;background:#fff!important}
+#p13 #plannerRoot .hp-plan .hw button.hw-dia.falta{border:2px dashed #8A86A0!important;background:transparent!important}
+#p13 #plannerRoot .hp-plan .hw button.hw-dia.falta.sel{border-color:#14141A!important}
+#p13 .hw-dw{color:#62626E;font-size:12px}
+#p13 .hw-dn{font-size:14px;font-weight:700}
+#p13 .hw-t{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#62626E}
+#p13 .hw-t.tM{background:#F3D27A;color:#3D2E00}
+#p13 .hw-t.tT{background:#C2503E;color:#fff}
+#p13 .hw-t.tN{background:#5B5BD6;color:#fff}
+#p13 .hw-t.tD{background:#1F7A5C;color:#fff}
+#p13 .hw-h{font-size:12px;font-weight:500}
+#p13 .hw-f{font-size:12px;font-weight:700;color:#8F3A22;line-height:1}
+#p13 .hw-panel{background:#F6F5FA;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#p13 .hw-step{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+#p13 .hw-step>span{flex:1;min-width:0}
+#p13 .hw-step>b{width:42px;text-align:center;font-size:17px}
+#p13 .hw-step.caja{background:#F3F1F8;border-radius:18px;padding:6px 8px 6px 14px}
+#p13 #plannerRoot .hp-plan .hw .hw-step button{width:44px;height:44px;min-height:44px;flex:none;border:0!important;border-radius:50%!important;background:#fff!important;color:#14141A!important;display:grid;place-items:center;padding:0!important;box-shadow:0 1px 3px rgba(20,20,26,.12)!important}
+#p13 .hp-plan .hw .hw-step input{width:72px;text-align:center;flex:none}
+#p13 .hw-sem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#p13 .hw-sem.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#p13 .hw-sem>div{background:#F3F1F8;border-radius:14px;padding:8px}
+#p13 .hw-sem span{display:block;font-size:12px;color:#62626E}
+#p13 .hw-sem b{font-size:15px;white-space:nowrap}
+#p13 .hw-k{font-size:13px;font-weight:700;color:#62626E}
+#p13 .hw-or{font-size:19px;line-height:1.3}
+#p13 .hw-linea{display:flex;align-items:center;gap:10px;min-height:46px}
+#p13 .hw-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:#ECE9F3;color:#4A4A55}
+#p13 .hw-ic.ok{background:#DDF3E8;color:#145440}
+#p13 .hw-ic.warn{background:#FBEFCB;color:#5A4300}
+#p13 .hw-ic.bad{background:#F8DDD6;color:#8F3A22}
+#p13 .hw-lt{flex:1;min-width:0;display:flex;flex-direction:column}
+#p13 .hw-lt b{font-size:14.5px}
+#p13 .hw-lt small{font-size:12.5px;color:#62626E}
+#p13 #plannerRoot .hp-plan .hw button.hw-cambiar{border:0!important;background:transparent!important;box-shadow:none!important;color:#1F7A5C!important;min-height:44px;min-width:56px;padding:0!important;font-size:13px!important;font-weight:700}
+#p13 .hp-plan .hw-error{color:#8F3A22;font-weight:700;font-size:14px}
+#p13 .hw-error:empty,#p13 .hw-error:empty+.hw-errnota{display:none}
+/* ---------- v223 · panel «Acciones del ciclo» ---------- */
+html.hp-noscroll{overflow:hidden}
+#p13 .hp-plan button.hp-accbtn{border:0!important;cursor:pointer;text-align:left;min-height:52px;font-family:inherit;font-size:15px;color:#14141A}
+#p13 .hp-ov{position:fixed;inset:0;z-index:1000;background:rgba(20,20,26,.45);display:flex;align-items:flex-end;justify-content:center}
+#p13 .hp-sheet{background:#fff;width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;padding:14px 18px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
+#p13 .hp-sheet [data-accv]{display:flex;flex-direction:column;gap:8px}
+#p13 .hp-sheet h2{margin:0;font-size:20px;flex:1}
+#p13 .hp-sheet h3{margin:8px 0 0;font-size:13px;color:#62626E}
+#p13 .hp-sheet p{margin:0}
+#p13 .hp-ach{display:flex;align-items:center;gap:10px}
+#p13 .hp-sheet ul{margin:4px 0 8px;padding-left:18px}
+#p13 .hp-plan .hp-sheet button.hp-fila{display:flex;align-items:center;gap:13px;min-height:54px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:14px!important;text-align:left;color:#14141A!important;font-family:inherit;cursor:pointer}
+#p13 .hp-ico{width:42px;height:42px;border-radius:14px;background:#F3F1F8;display:grid;place-items:center;flex:none}
+#p13 .hp-ft{flex:1;min-width:0;display:flex;flex-direction:column}
+#p13 .hp-ft b{font-size:15px}
+#p13 .hp-ft span{font-size:12.5px;color:#62626E}
+#p13 .hp-plan .hp-sheet button.hp-fila:disabled{color:#62626E!important;cursor:default}
+#p13 .hp-plan .hp-sheet button.hp-fila:disabled{opacity:1!important}
+#p13 .hp-fila:disabled .hp-ico{opacity:.5}
+#p13 .hp-plan .hp-sheet button.hp-fila.dan,#p13 .hp-plan .hp-sheet .hp-btn.dan{color:#8F3A22!important}
+#p13 .hp-plan .hp-sheet .hp-btn.dan{border-color:#8F3A22!important}
+#p13 .hp-plan .hp-sheet button.hp-fila.armed .hp-ft b{color:#8F3A22}
+#p13 .hp-plan .hp-sheet textarea{width:100%;min-height:160px;box-sizing:border-box}
+/* v223 · «Sobre este ciclo»: la etiqueta «Progresión» ya no se monta sobre el texto en pantallas estrechas */
+#p13 .hp-plan .cpKV>div{grid-template-columns:92px minmax(0,1fr);gap:8px}
+#p13 .hp-plan .cpKV dt{font-size:12px;letter-spacing:0}
+#p13 .hp-plan .cpKV dd small{font-size:12px}

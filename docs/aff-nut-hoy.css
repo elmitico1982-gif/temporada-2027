@@ -1,0 +1,123 @@
+/* AFF · aff-nut-hoy.css (v202) — Nutrición › Hoy, diseño «El día». Todo acotado a #nutri (#nhTop, #cpanel, #nhDig, #cnotas). */
+#nutri>#nuhoy{display:none!important}
+#nutri>#nhTop,#nutri>#cpanel,#nutri>#nhDig{display:block;min-width:0;font-variant-numeric:tabular-nums}
+#nutri .nh-card,#nutri .nh-hero,#nutri .nh-bn{box-sizing:border-box;margin:0 0 12px;min-width:0}
+#nutri .nh-card{background:#fff;color:#14141A;border-radius:26px;box-shadow:0 10px 30px rgba(60,50,100,.08);padding:16px;display:flex;flex-direction:column;gap:12px}
+
+/* cabecera del día */
+#nutri .nh-hero{background:#17322F;color:#fff;border-radius:26px;overflow:hidden}
+#nutri .nh-hero .h1{display:flex;gap:10px;justify-content:space-between;padding:14px 18px 0}
+#nutri .nh-hero span{display:block;font-size:12.5px;font-weight:500;color:#CFE6DF;line-height:1.3}
+#nutri .nh-hero .big{display:block;font-size:30px;font-weight:600;line-height:1.3;color:#fff}
+#nutri .nh-hero .big.y{color:#F7D98A}
+#nutri .nh-hero .r{text-align:right;padding-top:3px}
+#nutri .nh-hero .r b{display:block;font-size:20px;font-weight:600;line-height:1.3}
+#nutri .nh-ini{display:block;margin-top:2px;font-size:12px;color:#A9CBC2}
+#nutri .nh-hero svg{display:block;width:100%;height:auto;font-family:inherit}
+#nutri .nh-hero .h2{background:#10241F;margin-top:6px;padding:10px 18px 12px}
+#nutri .nh-hero .h2 p{margin:0 0 8px;font-size:12px;line-height:1.4;color:#CFE6DF}
+#nutri .nh-hero .m{display:flex;justify-content:space-between;gap:8px}
+#nutri .nh-hero .m b{display:block;font-size:17px;font-weight:600;line-height:1.3}
+#nutri .nh-hero .m span{display:flex;align-items:center;gap:5px;font-size:12px}
+#nutri .nh-hero .m i,#nutri .nh-bx i{width:9px;height:9px;border-radius:50%;flex:none}
+#nutri .c0,#nutri .nh-bch i{background:#4DBF8C}#nutri .c1,#nutri .nh-bp i{background:#F08CB4}#nutri .c2,#nutri .nh-bg i{background:#F2C94C}
+
+/* avisos */
+#nutri .nh-bn{border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+#nutri .nh-bn.am{background:#FCE9C8;color:#6B4300}
+#nutri .nh-bn.nu{background:#E7E4F2;color:#14141A}
+#nutri .nh-bn b{font-size:14px;font-weight:600}
+#nutri .nh-bn p{margin:0;font-size:12.5px;line-height:1.45}
+
+/* botones */
+#nutri .nh-btn{box-sizing:border-box;min-height:48px;width:100%;margin:0;padding:0 18px;border-radius:999px;font-family:inherit;font-size:14.5px;font-weight:600;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nutri .nh-btn.p{background:#14141A;color:#fff;border:0}
+#nutri .nh-btn.s{background:#fff;color:#14141A;border:1px solid #D9D7E3}
+#nutri .nh-lnk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border:0;background:none;color:#1F7A5C;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#nutri .nh-lnk svg{flex:none;width:15px;height:15px}
+#nutri [role="button"]{cursor:pointer}
+#nutri [role="button"]:focus-visible,#nutri .nh-btn:focus-visible,#nutri .nh-lv button:focus-visible{outline:2px solid #14141A;outline-offset:2px}
+
+/* comida siguiente y comida abierta */
+#nutri .nh-hd{display:flex;align-items:center;gap:12px;min-height:44px}
+#nutri .nh-hd .t{flex:1;min-width:0}
+#nutri .nh-hd .t small{display:block;font-size:12.5px;color:#62626E}
+#nutri .nh-hd .t b{display:block;font-size:20px;font-weight:600;line-height:1.3}
+#nutri .nh-hd .kc{text-align:right;font-size:16px;font-weight:600;white-space:nowrap}
+#nutri .nh-hd .kc b{font-size:16px;font-weight:600}
+#nutri .nh-hd .kc small{display:block;font-size:12px;font-weight:400;color:#62626E}
+#nutri .nh-fk{width:46px;height:46px;flex:none;border-radius:50%;background:#F7D98A;display:grid;place-items:center;color:#14141A}
+#nutri .nh-bx{display:flex;gap:8px}
+#nutri .nh-bx>div{flex:1;min-width:0;background:#F3F1F8;border-radius:16px;padding:9px 10px}
+#nutri .nh-bx span{display:flex;align-items:center;gap:6px;font-size:12px;color:#62626E}
+#nutri .nh-bx b{display:block;font-size:17px;font-weight:600}
+#nutri .nh-bx small{display:block;font-size:12px;color:#62626E}
+#nutri .nh-note{margin:0;font-size:12.5px;line-height:1.45;color:#62626E}
+#nutri .nh-open .u-fd{padding:0;gap:8px}
+#nutri .nh-open .u-f small{font-family:inherit;font-size:12px}
+#nutri .nh-open .u-fa{border-top:0;padding-top:4px;flex-wrap:nowrap}
+#nutri .nh-open .u-fa .nh-btn{width:auto;flex:none}
+#nutri .nh-open .u-fa .nh-btn:first-child{flex:1}
+#nutri .nh-open .u-fa:empty{display:none}
+#nutri .cz{border-radius:18px;padding:12px 14px;font-size:14px}
+#nutri .cz b{font-weight:600}
+#nutri .cz p{margin:4px 0 0;font-size:12.5px;line-height:1.45}
+#nutri .cz-am{background:#FCE9C8;color:#6B4300}
+#nutri .cz-ok{background:#F3F1F8}
+#nutri .cz-on{background:#DDF3E8;color:#145440}
+
+/* lista de comidas */
+#nutri .nh-list{gap:0;padding:16px 16px 8px}
+#nutri .nh-lh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#nutri .nh-lh b{flex:1;font-size:16px;font-weight:600}
+#nutri .nh-badge{flex:none;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:#F6F5FA;color:#62626E;white-space:nowrap}
+#nutri .nh-badge.ok{background:#DDF3E8;color:#145440}
+#nutri .nh-badge.am{background:#FCE9C8;color:#6B4300}
+#nutri .nh-r{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-top:1px solid #E9E7F1}
+#nutri .nh-r .t{flex:1;min-width:0}
+#nutri .nh-r .t b{display:block;font-size:15px;font-weight:600}
+#nutri .nh-r .t small{display:block;font-size:12.5px;color:#62626E;line-height:1.35}
+#nutri .nh-r .kc{font-size:15px;font-weight:600;white-space:nowrap}
+#nutri .nh-r .chv{flex:none;display:grid;transform:rotate(-90deg)}
+#nutri .nh-dot{box-sizing:border-box;width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px solid #8A8798}
+#nutri .nh-dot.reg{border:3px solid #1F7A5C}
+#nutri .nh-dot.done{border:0;background:#1F7A5C;color:#fff}
+#nutri .nh-dot.lock{border:0;background:#E7E4F2;color:#14141A}
+#nutri .nh-list>.nh-btn{margin:8px 0}
+#nutri .nh-none b{font-size:18px;font-weight:600}
+#nutri .nh-none p{margin:0;font-size:13.5px;line-height:1.5;color:#62626E}
+
+/* digestión */
+#nutri .nh-dg.closed{border-radius:20px;padding:6px 16px;gap:4px}
+#nutri .nh-dg.closed .nh-note{padding-bottom:8px}
+#nutri .nh-dh{display:flex;align-items:center;gap:10px;min-height:44px}
+#nutri .nh-dh .t{flex:1;min-width:0}
+#nutri .nh-dh .t b{display:block;font-size:15px;font-weight:600}
+#nutri .nh-dh .t small{display:block;font-size:12.5px;color:#62626E}
+#nutri .nh-ds{display:flex;flex-direction:column;gap:8px}
+#nutri .nh-ds+.nh-ds{border-top:1px solid #E9E7F1;padding-top:12px}
+#nutri .nh-ds>p{margin:0;font-size:12.5px;color:#62626E}
+#nutri .nh-lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#nutri .nh-lv button{min-height:52px;margin:0;padding:4px 0;border:0;border-radius:16px;background:#F3F1F8;color:#14141A;font-family:inherit;cursor:pointer}
+#nutri .nh-lv b{display:block;font-size:16px;font-weight:600}
+#nutri .nh-lv span{display:block;font-size:12px;color:#62626E}
+#nutri .nh-lv button[aria-pressed="true"]{background:#14141A;color:#fff}
+#nutri .nh-lv button[aria-pressed="true"] span{color:#D9D7E3}
+#nutri .nh-du{display:flex;align-items:flex-end;gap:10px}
+#nutri .nh-du label{margin:0;font-size:12px;color:#62626E}
+#nutri .nh-du input[type=text]{display:block;box-sizing:border-box;width:86px;min-height:44px;margin:4px 0 0;padding:0 8px;border:1px solid #E3E0EE;border-radius:14px;background:#fff;color:#14141A;font-family:inherit;font-size:16px;font-weight:600;text-align:center}
+#nutri .nh-du .ck{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:#14141A}
+#nutri .nh-du .ck input{width:22px;height:22px;flex:none;margin:0;accent-color:#14141A}
+
+/* notas dentro de su plegable */
+#nutri>#cnotas{display:block;min-width:0}
+#nutri>#cnotas .card{margin:0;padding:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#nutri>#cnotas .hh{display:none}
+#nutri>#cnotas textarea{box-sizing:border-box;width:100%;font-size:16px}
+:is(#p10,#nutri)[data-nv="param"] :is(#nhTop,#nhDig),#p10[data-nv="alimentos"] :is(#nhTop,#nhDig){display:none!important}
+
+@media(max-width:359px){
+ #nutri .nh-card{padding:14px 12px}
+ #nutri .nh-hero .big{font-size:26px}
+ #nutri .nh-du{flex-direction:column;align-items:stretch}
+}

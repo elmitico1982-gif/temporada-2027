@@ -1,0 +1,66 @@
+/* AFF · aff-objetivos.css (v196) — Temporada › Objetivos */
+#p2.ob-on{display:flex;flex-direction:column;gap:12px}
+#p2.ob-on.hidden{display:none}
+#p2.ob-on>#season{display:contents}
+#p2.ob-on>#season>*{display:none!important}
+#p2.ob-on>#season>.ob-show{display:block!important;order:2;margin:0!important}
+#p2.ob-on>#season>.ob-old{display:block!important;order:4;margin:0!important}
+#p2.ob-on>#season>.ob-foot{display:block!important;order:5;margin:0!important}
+#obTop{order:1;display:flex;flex-direction:column;gap:12px;font-variant-numeric:tabular-nums}
+#obPast{order:3;display:flex;flex-direction:column;gap:12px}
+#obTop[hidden],#obPast[hidden]{display:none}
+#obTop>.card,#obPast>.card{margin:0}
+#p2 button.ob-back{align-self:flex-start;min-height:44px;margin:0 0 12px;padding:0 16px;border:0;border-radius:999px;background:var(--card,#fff);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+#p2 button.ob-back[hidden]{display:none}
+#p2#p2.pac-on>button.ob-back:not([hidden]),#p2#p2.cal8-on>button.ob-back:not([hidden]){display:block!important}
+#obTop button,#obPast button{font:inherit;cursor:pointer;color:var(--ink)}
+.ob-cab{display:flex;justify-content:flex-end;margin-bottom:-6px}
+.ob-cab span{font-size:.76rem;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--card,#fff)}
+.ob-road{background:#EEF6F3;border-radius:26px;overflow:hidden}
+.ob-road svg{display:block;width:100%;height:auto;font-family:inherit}
+.ob-pt{cursor:pointer}
+.ob-ficha{display:flex;flex-direction:column;gap:12px}
+.ob-ficha p{margin:0}
+.ob-tt{display:flex;align-items:flex-start;gap:10px}
+.ob-tt>div{flex:1;min-width:0}
+#obTop .ob-tt h2,#obTop h2.ob-t{margin:0 0 2px!important;text-transform:none!important;letter-spacing:0!important;font-size:1.25rem!important;font-weight:600;color:var(--ink)!important;overflow-wrap:anywhere}
+.ob-prio{font-size:.74rem;font-weight:600;padding:5px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.ob-mute{font-size:.8rem;color:var(--mute);line-height:1.45}
+.ob-cta{font-size:.9rem}
+.ob-3{display:flex;gap:7px}
+.ob-3 span{flex:1;min-width:0;background:#F3F1F8;border-radius:18px;padding:11px 9px;display:flex;flex-direction:column;justify-content:space-between}
+.ob-3 b{font-size:.95rem;font-weight:600}
+.ob-3 small{font-size:.7rem;color:var(--mute)}
+.ob-sub{font-size:.82rem}
+.ob-bars{display:flex;gap:5px;align-items:flex-end;overflow-x:auto}
+.ob-bars span{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap}
+.ob-bars i{width:100%;border-radius:9px 9px 4px 4px;background:#1F7A5C}
+.ob-bars i.nd{background:#D9D5E6}
+.ob-bars b{font-size:.78rem}
+.ob-bars small{font-size:.64rem;color:var(--mute)}
+.ob-bars .ob-v{font-size:.68rem;font-weight:600;color:var(--ink)}
+.ob-perfil{display:block;width:100%;height:auto}
+.ob-hueco{border:2px dashed #BDB7CF;border-radius:18px;padding:22px 10px;text-align:center;display:flex;flex-direction:column}
+.ob-hueco small{font-size:.76rem;color:var(--mute)}
+.ob-det summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.ob-et{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line,#E3E0EE);overflow-wrap:anywhere}
+.ob-et:first-of-type{border-top:0}
+.ob-et b{font-size:.86rem}
+.ob-et small{font-size:.76rem;color:var(--mute)}
+.ob-btn{width:100%;min-height:48px;border-radius:999px;font-weight:600!important}
+.ob-2{border:1px solid var(--line,#E3E0EE);background:var(--card,#fff)}
+.ob-acc{display:flex;gap:10px}
+.ob-acc button{flex:1;min-width:0;min-height:60px;border:0;border-radius:20px;background:var(--card,#fff);box-shadow:0 6px 18px rgba(60,50,100,.06);text-align:left;padding:11px 14px;display:flex;flex-direction:column;justify-content:center}
+.ob-acc small,.ob-past-t small,.ob-act small{font-size:.76rem;color:var(--mute)}
+.ob-act p{display:flex;align-items:center;gap:10px;min-height:46px;margin:0}
+.ob-act i{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-weight:700;background:#DDF3E8;color:#145440}
+.ob-act span{display:flex;flex-direction:column}
+.ob-past-t{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;border:0;border-radius:20px;background:var(--card,#fff);text-align:left;padding:11px 16px}
+.ob-past-t span{flex:1;display:flex;flex-direction:column}
+.ob-past-t i{font-style:normal;color:var(--mute)}
+#p2.ob-on>#season>.ob-alta summary{min-height:48px;display:flex;align-items:center;justify-content:center}
+#p2.ob-on>#season>.ob-show summary,#p2.ob-on>#season>.ob-show button{min-height:44px}
+#p2.ob-on>#season>.ob-show summary{line-height:1.3;padding-top:4px;padding-bottom:4px}
+#p2.ob-on>#season>.ob-show input,#p2.ob-on>#season>.ob-show select{min-height:44px;max-width:100%}
+#p2.ob-on>#season>.ob-show input[type=date]{min-width:0}
+#pacing button,#calor button,#pacing select,#pacing summary,#calor summary,#calor select,#calor input{min-height:44px}

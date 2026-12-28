@@ -1,0 +1,47 @@
+/* AFF · aff-sudor.css (v232) · Sudoración */
+#sudNut:empty{display:none}
+.sud-card{margin:0 0 12px;padding:6px 16px 14px;background:#fff;color:#14141A;border-radius:20px;box-shadow:0 10px 30px rgba(60,50,100,.08);font-size:14px;line-height:1.4}
+.sud-h{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:0;margin:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sud-h:only-child{margin-bottom:-8px}
+.sud-h span,.sud-h small,.sud-r label,.sud-r b,.sud-r small,.sud-t small,.sud-sw small,.sud-l small,.sud-ini small{display:block}
+.sud-card small,#sudAv small,.sud-ini small{font-size:12px;color:#62626E;font-weight:400}
+.sud-h b{font-size:15px}
+.sud-h em,.sud-ini em{flex:none;font-style:normal;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:#F6F5FA;color:#62626E}
+.sud-h em.ok{background:#DDF3E8;color:#145440}.sud-h em.am,.sud-ini em{background:#FCE9C8;color:#6B4300}
+.sud-r,.sud-sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #E9E7F1;margin:0}
+.sud-r label{min-width:0;flex:1;margin:0;font-size:14px;color:#14141A}
+.sud-r>span,.sud-ini>span{flex:none;display:flex;align-items:center;gap:6px}
+.sud-r i,.sud-ini i{font-style:normal;font-size:13px;color:#62626E;min-width:18px}
+.sud-r input[type=text],.sud-ini input[type=text]{width:86px;min-height:44px;margin:0;padding:6px 10px;text-align:right;font:600 16px/1.2 inherit;border:1px solid #D9D7E3;border-radius:12px;background:#fff;color:#14141A;box-sizing:border-box}
+.sud-fix{font-weight:600;font-size:16px}
+.sud-st button{width:44px;height:44px;padding:0;margin:0;border:1px solid #D9D7E3;border-radius:12px;background:#fff;color:#14141A;font-size:20px;cursor:pointer}
+.sud-st>b{min-width:22px;text-align:center;font-size:16px}
+.sud-t{border-top:1px solid #E9E7F1;padding:8px 0 6px}
+.sud-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sud-seg button{min-height:48px;margin:0;padding:4px 2px;border:1px solid #D9D7E3;border-radius:12px;background:#fff;color:#14141A;font:600 13px/1.25 inherit;cursor:pointer}
+.sud-seg button small{display:block}
+.sud-seg button[aria-pressed=true]{background:#14141A;border-color:#14141A;color:#fff}.sud-seg button[aria-pressed=true] small{color:#D9D7E3}
+.sud-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 4px;padding:12px 8px;border-radius:14px;background:#DDF3E8;text-align:center}
+.sud-res.am{background:#FCE9C8}.sud-res.n3{background:#F6F5FA}.sud-res.n1{grid-template-columns:1fr;background:#F6F5FA}
+.sud-res b{display:block;font-size:18px}.sud-res small{display:block}
+.sud-n{margin:8px 0;font-size:12.5px;color:#62626E}
+.sud-w{margin:8px 0;padding:10px 12px;border-radius:14px;background:#FCE9C8;color:#6B4300;font-size:13px}.sud-w p{margin:0 0 6px}
+.sud-e{margin:6px 0 0;font-size:12.5px;color:#9A2F1B}.sud-e:empty{display:none}
+.sud-b{min-height:44px;margin:0;padding:8px 12px;border:1px solid #D9D7E3;border-radius:12px;background:#fff;color:#14141A;font:600 13px/1.2 inherit;cursor:pointer}
+.sud-b.p{display:block;width:100%;margin-top:10px;background:#14141A;border-color:#14141A;color:#fff}
+.sud-b:disabled{opacity:.4;cursor:default}
+.sud-sw{border-top:0;cursor:pointer}.sud-sw b{display:block;font-size:14px}
+.sud-sw input{width:28px;height:28px;min-height:28px;flex:none;margin:8px;accent-color:#1F7A5C}
+.sud-l{list-style:none;margin:8px 0;padding:0}
+.sud-l li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #E9E7F1}
+.sud-l p{margin:0;min-width:0;font-size:13.5px}.sud-l li>span{flex:none;display:flex;gap:6px}
+.sud-ini{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #E9E7F1}
+.sud-ini label,.sud-ini p:not(.sud-e){flex:1;min-width:0;margin:0}
+.sud-ini b{display:block;font-size:14px}
+.sud-ini .sud-e{flex-basis:100%}
+.sud-ini .pi-b{flex-basis:100%;margin:0}
+/* v233 · separación con los demás plegables y línea de agua en la pauta */
+#sudAv{margin-top:12px}
+.sud-prop{margin:10px 0;padding:10px 12px;border-radius:14px;background:#E3F1FA;color:#17324A;font-size:13px;line-height:1.45}
+.sud-prop p{margin:0 0 6px}.sud-prop p:last-child{margin-bottom:0}
+.sud-prop .sud-b{display:block;width:100%;margin:0 0 6px}

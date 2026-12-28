@@ -1,0 +1,94 @@
+/* AFF · aff-comidas.css (v132, ajuste 1.15) — hoja inferior «Añadir alimento» (#cpSheet, la crea aff-comidas.js y cuelga de body)
+   Se carga DESPUÉS de aff-nufix.css. Todo acotado a #cpSheet (salvo el bloqueo de scroll de <html>), sin tocar el resto de la web.
+   Reversible: quitar este <link> y volver a aff-comidas.js v92 (el panel de Comidas no depende de este archivo).
+   Medidas: escritorio y móvil con el mismo reparto; objetivos táctiles ≥ 44 px (los más pequeños se amplían con ::after). */
+
+html.cps-lock,html.cps-lock body{overflow:hidden}
+#cpSheet{position:fixed;inset:0;z-index:9000}
+#cpSheet[hidden]{display:none}
+#cpSheet *{box-sizing:border-box}
+#cpSheet button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+#cpSheet .cps-bg{position:absolute;inset:0;background:rgba(20,20,26,.42);opacity:0;transition:opacity .2s}
+#cpSheet.on .cps-bg{opacity:1}
+#cpSheet .cps-box{position:absolute;left:0;right:0;bottom:var(--cps-b,0px);margin:0 auto;width:100%;max-width:640px;height:var(--cps-h,min(88dvh,720px));display:flex;flex-direction:column;min-height:0;overflow:hidden;
+ background:#fff;color:var(--ink,#14141A);border-radius:28px 28px 0 0;box-shadow:0 -10px 30px rgba(30,40,70,.16);transform:translateY(28px);opacity:0;transition:transform .22s ease,opacity .18s}
+#cpSheet.on .cps-box{transform:none;opacity:1}
+#cpSheet .cps-grip{flex:none;display:block;width:40px;height:4px;margin:8px auto 0;border-radius:2px;background:#D9D6E4}
+
+/* ----- franja superior: comida, lo que lleva y lo ya registrado ----- */
+#cpSheet .cps-top{flex:none;max-height:52%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:8px 16px 4px}
+#cpSheet .cps-r1{display:flex;align-items:center;gap:8px}
+#cpSheet .cps-mp{flex:1;min-width:0;min-height:52px;display:flex;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--sk-line,#E3E0EE);border-radius:18px;background:var(--soft,#F6F5FA);color:var(--ink,#14141A);text-align:left;cursor:pointer}
+#cpSheet .cps-mp .tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+#cpSheet .cps-mp .l{font-size:.68rem;font-weight:500;color:var(--mute,#62626E)}
+#cpSheet .cps-mp b{max-width:100%;font-size:1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cpSheet .cps-mp b i{font-style:normal;font-weight:400;font-size:.8rem;color:var(--mute,#62626E);margin-left:4px}
+#cpSheet .cps-mp .chv{flex:none;display:grid;place-items:center;color:var(--mute,#62626E);transition:transform .2s}
+#cpSheet .cps-mp[aria-expanded="true"] .chv{transform:rotate(180deg)}
+#cpSheet .cps-done{flex:none;min-height:52px;padding:0 20px;justify-content:center;font-size:.9rem}
+#cpSheet .cps-pk{gap:6px}
+#cpSheet .cps-pk .u-chip{min-height:40px;padding:0 14px}
+#cpSheet .cps-pk .u-chip.reg::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--mch,#4DBF8C);vertical-align:middle}
+#cpSheet .cps-pk .u-chip.on.reg::before{background:currentColor}
+#cpSheet .cps-tot{margin:0;font:.68rem/1.6 'Space Mono',ui-monospace,monospace;color:var(--mute,#62626E)}
+#cpSheet .cps-tot b{font-weight:700}
+#cpSheet .cps-tot i{font-style:normal;font-weight:700;color:var(--ink,#14141A)}
+#cpSheet .cps-tot .nw{white-space:nowrap}
+#cpSheet .cps-st{display:flex;flex-wrap:wrap;gap:6px;max-height:92px;overflow-y:auto;overscroll-behavior:contain;padding:1px}
+#cpSheet .cps-it{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:40px;padding:0 12px;border:1px solid var(--sk-line,#E3E0EE);border-radius:999px;background:#fff;color:var(--ink,#14141A);font-size:.8rem;cursor:pointer}
+#cpSheet .cps-it .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cpSheet .cps-it b{flex:none;font-weight:700;white-space:nowrap}
+#cpSheet .cps-it.on{background:var(--btn,#14141A);border-color:transparent;color:var(--onbtn,#fff)}
+#cpSheet .cps-it.fl{animation:cps-fl 1.3s ease-out}
+@keyframes cps-fl{0%{background:#BFE9D3;border-color:#8FD6B5}100%{background:#fff}}
+#cpSheet .cps-se{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:18px;background:var(--soft,#F6F5FA)}
+#cpSheet .cps-se>b{font-weight:500;font-size:.9rem;line-height:1.3}
+
+/* ----- cantidad (en la franja y dentro de la fila) ----- */
+#cpSheet .cps-qr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#cpSheet .cps-qr .u-in{width:92px;height:48px;padding:0 8px;border-radius:14px;text-align:center;font-size:16px;font-weight:600;background:#fff;border:1px solid var(--sk-line,#E3E0EE);color:var(--ink,#14141A)}
+#cpSheet .cps-qr .u{font-size:.9rem;color:var(--mute,#62626E)}
+#cpSheet .cps-qr .u-ib{width:44px;height:44px}
+#cpSheet .cps-stp{min-width:60px;height:44px;padding:0 12px;border:1px solid var(--sk-line,#E3E0EE);border-radius:999px;background:#fff;color:var(--ink,#14141A);font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+#cpSheet .cps-stp:active{background:var(--soft,#F6F5FA)}
+
+/* ----- buscador y lista ----- */
+#cpSheet .cps-sr{flex:none;padding:6px 16px 0}
+#cpSheet .cps-search{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px 0 16px;border-radius:999px;background:var(--soft,#F6F5FA);border:1px solid var(--sk-line,#E3E0EE);color:var(--mute,#62626E);min-width:0}
+#cpSheet .cps-search:focus-within{border-color:var(--ink,#14141A)}
+#cpSheet .cps-search input{flex:1;min-width:0;width:auto;height:46px;margin:0;padding:0;border:0;border-radius:0;background:none;outline:none;box-shadow:none;color:var(--ink,#14141A);font:inherit;font-size:16px}
+#cpSheet .cps-qc{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--mute,#62626E);display:grid;place-items:center;cursor:pointer}
+#cpSheet .cps-qc[hidden]{display:none}
+#cpSheet .cps-tabs{display:flex;gap:6px;padding:10px 0 6px;transition:opacity .15s}
+#cpSheet .cps-tabs.dim{opacity:.45}
+#cpSheet .cps-tabs .u-chip{min-height:36px;padding:0 14px;cursor:pointer}
+#cpSheet .cps-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 16px max(16px,env(safe-area-inset-bottom,0px))}
+#cpSheet .cps-em{margin:14px 2px;font-size:.88rem;line-height:1.4;color:var(--mute,#62626E)}
+#cpSheet .cps-fi{border-top:1px solid var(--sk-line,#E3E0EE)}
+#cpSheet .cps-list>.cps-fi:first-child{border-top:0}
+#cpSheet .cps-fr{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 0;cursor:pointer;border-radius:14px}
+#cpSheet .cps-fr:focus-visible{outline:2px solid var(--ink,#14141A);outline-offset:2px}
+#cpSheet .cps-fr .t{flex:1;min-width:0}
+#cpSheet .cps-fr .t>b{display:block;font-weight:500;font-size:.95rem;line-height:1.25;overflow-wrap:anywhere}
+#cpSheet .cps-fr .t small{display:block;font:.64rem/1.5 'Space Mono',ui-monospace,monospace;color:var(--mute,#62626E)}
+#cpSheet .cps-qa{position:relative;flex:none;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--btn,#14141A);color:var(--onbtn,#fff);font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+#cpSheet .cps-qa::after{content:"";position:absolute;inset:-6px -2px}
+#cpSheet .cps-qa:active{transform:scale(.97)}
+#cpSheet .cps-fi.o{margin:6px -8px;padding:0 8px;border-top-color:transparent;border-radius:20px;background:var(--soft,#F6F5FA)}
+#cpSheet .cps-fi.o+.cps-fi{border-top-color:transparent}
+#cpSheet .cps-ed{display:flex;flex-direction:column;gap:10px;padding:2px 0 12px}
+#cpSheet .cps-tl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#cpSheet .cps-tl div{padding:6px 2px;border:1px solid var(--sk-line,#E3E0EE);border-radius:14px;background:#fff;text-align:center}
+#cpSheet .cps-tl b{display:block;font:700 .92rem 'Space Mono',ui-monospace,monospace}
+#cpSheet .cps-tl small{font:.56rem 'Space Mono',ui-monospace,monospace;color:var(--mute,#62626E);text-transform:uppercase}
+#cpSheet .cps-ok{width:100%;min-height:48px;justify-content:center;font-size:.92rem}
+#cpSheet .cps-ok:disabled{opacity:.45}
+
+@media(max-width:359px){
+ #cpSheet .cps-top,#cpSheet .cps-sr{padding-left:12px;padding-right:12px}
+ #cpSheet .cps-list{padding-left:12px;padding-right:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #cpSheet .cps-bg,#cpSheet .cps-box,#cpSheet .cps-mp .chv,#cpSheet .cps-tabs{transition:none}
+ #cpSheet .cps-it.fl{animation:none}
+}
