@@ -99,6 +99,7 @@ function ensureSets(e){if(!useSets(e)){e.sets=rowsOf(e)}return e.sets}
 function stamp(e){ /* series previstas y rango del momento en que se marca la primera serie */
  if(AFFSETS.done(e.sets).length>1)return;const p=plan(e.n);
  if(p&&p.red)e.red=true;else delete e.red; /* v228 */
+ if(p&&p.desc)e.desc=true;else delete e.desc; /* v247: la descarga no cuenta en la progresión */
  if(p){e.ps=p.s;if(Array.isArray(p.rng))e.pr=p.rng.slice()}else{delete e.ps;delete e.pr}}
 function commit(e){Object.assign(e,AFFSETS.summary(e.sets));save()}
 function dateNow(){const s=sesW();if(!s.d){s.d=tIso();if(viewNow()==='sesion'){const d=$('fzxDate');if(d)d.value=s.d;hint()}}}

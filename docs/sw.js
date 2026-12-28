@@ -57,7 +57,8 @@
 /* v244: VERSION aff-v244; excluir días sueltos en el gasto real (aff-gasto.js ?v=244). */
 /* v245: VERSION aff-v245; gasto real, fase 2: «Aplicar» y «Dejar» (aff-gasto.js ?v=245). */
 /* v246: VERSION aff-v246; «Press lap» antes de cada serie en el texto para Intervals (aff-planificador.js ?v=246). */
-const VERSION='aff-v246',SHELL=[
+/* v247: VERSION aff-v247; la descarga de fuerza no cuenta en la progresión y pide parar en el RIR (aff-planificador.js y aff-fuerza.js ?v=247). */
+const VERSION='aff-v247',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -114,7 +115,7 @@ const VERSION='aff-v246',SHELL=[
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
  'aff-avit.js?v=235',
- 'aff-planificador.js?v=246',
+ 'aff-planificador.js?v=247',
  'aff-paron.js?v=227',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
@@ -132,7 +133,7 @@ const VERSION='aff-v246',SHELL=[
  'aff-rotulos.js?v=141',
  'aff-peso.js?v=142',
  'aff-salud.js?v=143',
- 'aff-fuerza.js?v=229',
+ 'aff-fuerza.js?v=247',
  'aff-temporada.js?v=198',
  'aff-progresion.js?v=155',
  'aff-z2.js?v=197',

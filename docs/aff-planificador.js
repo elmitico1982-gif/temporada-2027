@@ -2526,7 +2526,7 @@ function rxHistory(name,beforeISO){
   if(date>=beforeISO)return;
   ses.ex.forEach(e=>{if(!e||e.n!==name||!rxN(e.s)||!rxN(e.r)||!rxN(e.k)||e.s<=0||e.r<=0||e.k<=0)return;
    const det=rxDetail(e);
-   out.push({date,red:!!e.red,s:e.s,r:e.r,k:e.k,i:rxN(e.i)?e.i:NaN,det,ps:det&&rxN(e.ps)&&e.ps>0?e.ps:det?e.sets.length:null,pr:det&&Array.isArray(e.pr)?e.pr:null})})});
+   out.push({date,red:!!e.red,desc:!!e.desc,s:e.s,r:e.r,k:e.k,i:rxN(e.i)?e.i:NaN,det,ps:det&&rxN(e.ps)&&e.ps>0?e.ps:det?e.sets.length:null,pr:det&&Array.isArray(e.pr)?e.pr:null})})});
  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
 }
 // Carga prevista para un ejercicio: progresión doble con la última sesión registrada como ancla.
@@ -2577,10 +2577,11 @@ function strengthRxFor(session,date,gk,deloadWeek,today,opt){
  const rirDe=R=>{let t=R.rir+(deload?1:0),x=deload?(R.rir+1)+'–'+(R.rir+2):R.rirTxt;if(single&&t<=3){t=3;x='3–4'}return{t,x}};
  const rows=names.map(n=>{
   const c=RXE[n]||['acc',2.5],R=H&&c[0]==='main'?H:P,rng=c[0]==='main'?R.main:c[0]==='hi'?P.hi:P.acc,{t:rirT,x:rirTxt}=rirDe(R),rr=rng[0]+'–'+rng[1];
-  const todo=rxHistory(n,date),normal=todo.filter(x=>!x.red),h=normal.length?normal:todo,row={n,s:sets,rr,rng:[rng[0],rng[1]],rir:rirTxt,extra:single&&n===opt.extra,k:null,kTxt:'carga de prueba',est:false,why:'sin registro previo: elige un peso con el que completes el rango a RIR '+(rirT+1)+' y anótalo',last:''};
+  const todo=rxHistory(n,date),entera=todo.filter(x=>!x.red),sinDesc=entera.filter(x=>!x.desc),h=sinDesc.length?sinDesc:entera.length?entera:todo,row={n,s:sets,rr,rng:[rng[0],rng[1]],rir:rirTxt,extra:single&&n===opt.extra,desc:deload&&!opt.paron,k:null,kTxt:'carga de prueba',est:false,why:'sin registro previo: elige un peso con el que completes el rango a RIR '+(rirT+1)+' y anótalo',last:''};
   if(h.length){const l=todo[todo.length-1],r=rxLoad(h,rng,rirT,c[1],P,deload,Math.max(0,daysBetween(l.date,today&&today<date?today:date)));
    row.k=r.k;row.est=r.est;row.kTxt=(r.est?'≈':'')+rxF(r.k)+' kg'+(n==='Sentadilla búlgara'?' por pierna':'');row.why=r.why;
    const d=l.det;
+   if(row.desc)row.why=(r.why.indexOf('descarga:')===0?'descarga: misma carga y una serie menos':r.why)+'; para en RIR '+rirTxt+' aunque salgan menos repeticiones';
    row.lastRed=l.red;row.last=d?d.map(x=>x.r).join('/')+' @ '+(d.every(x=>x.k===d[0].k)?rxF(d[0].k):d.map(x=>rxF(x.k)).join('/'))+' kg'+(d.some(x=>rxN(x.i))?' (RIR '+d.map(x=>rxN(x.i)?rxF(x.i):'–').join('/')+')':''):l.s+'×'+l.r+' @ '+rxF(l.k)+' kg'+(rxN(l.i)?' (RIR '+rxF(l.i)+')':'')}
   return row});
  const lines=rows.map(rxLine);
@@ -2604,7 +2605,7 @@ function applyStrengthRx(c){
   // Una sesión por semana = A; dos = A y B.
   list.forEach((x,i)=>{x.s.template=list.length===1?1:(i%2)+1});
   list.forEach(x=>{
-   const par=!!(x.s.paron&&x.s.paron.fz),ws=lunesDe(x.date),opt={};
+   const par=!!(x.s.paron&&x.s.paron.fz),ws=lunesDe(x.date),opt={paron:par};
    const B=(w.phase||'general')==='general'&&!par?bloqueDe(ws):null;
    if(B&&bloqueResp(B.id)==='si'&&!(state.fzBase&&state.fzBase[ws]))opt.stage=B.stage;
    if(list.length===1&&!par){opt.single=true;
