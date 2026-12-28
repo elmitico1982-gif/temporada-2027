@@ -51,7 +51,8 @@
 /* v238: VERSION aff-v238; datos cifrados (aff-cifra.js y configurar.html nuevos; aff-core.js ?v=238 sin datos personales). La caché guarda los datos cifrados. */
 /* v239: VERSION aff-v239; kJ de los tests (aff-libre.js nuevo) e intra del Paso y de 2-2 h 30 (aff-nutricion, datos, dia e inicio ?v=239). */
 /* v240: VERSION aff-v240; noches, víspera del ciclo y cambio de semana en el planificador (M5: aff-planificador.js ?v=240). */
-const VERSION='aff-v240',SHELL=[
+/* v241: VERSION aff-v241; la calidad sale aunque no haya día limpio, con aviso, aceptar, reducir o Z2 (aff-planificador.js y aff-plan.js ?v=241). */
+const VERSION='aff-v241',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -79,7 +80,7 @@ const VERSION='aff-v240',SHELL=[
  'aff-z2.css?v=174',
  'aff-veredicto.css?v=156',
  'aff-plan.css?v=224',
- 'aff-plan.js?v=230',
+ 'aff-plan.js?v=241',
  'aff-asistente.js?v=227',
  'aff-turnobase.css?v=157',
  'aff-durabilidad.css?v=236',
@@ -108,7 +109,7 @@ const VERSION='aff-v240',SHELL=[
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
  'aff-avit.js?v=235',
- 'aff-planificador.js?v=240',
+ 'aff-planificador.js?v=241',
  'aff-paron.js?v=227',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',

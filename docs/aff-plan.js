@@ -104,7 +104,7 @@ function ficha(P){
   const act=(a,txt,ico,dis)=>'<button type="button" class="hp-act" data-hy="'+a+'" data-id="'+s.id+'"'+(dis?' disabled':'')+'><i aria-hidden="true">'+ico+'</i>'+txt+'</button>';
   return '<div class="hp-sess" style="--k:'+color(s)+'"><div class="hp-row hp-sp"><h3>'+esc(s.type)+'</h3><span class="hp-row"><span class="hp-rk">'+(s.kind==='fuerza'?'Fuerza':RANK[s.rank])+'</span>'+state+'</span></div>'+
    '<div class="hp-kv">'+tile(s.dur,'duración')+tile(s.tss,s.est?'TSS estimado':'TSS previsto')+tile(s.h||'—',s.man?'hora fijada':'hora')+(s.done&&s.done.actH?tile(String(Math.round(s.done.actH*100)/100).replace('.',',')+' h','hechas'):'')+'</div>'+
-   s.corta+s.chart+s.blocks+(s.objective?'<p class="hp-obj">'+esc(s.objective)+'</p>':'')+(s.notes?'<p class="hp-note">'+s.notes+'</p>':'')+s.hora+
+   (s.aviso||'')+s.corta+s.chart+s.blocks+(s.objective?'<p class="hp-obj">'+esc(s.objective)+'</p>':'')+(s.notes?'<p class="hp-note">'+s.notes+'</p>':'')+s.hora+
    '<div class="hp-acts">'+act('move','Mover','↪',P.locked)+act('swap','Cambiar','⇄',P.locked)+act('unf','Imprevisto','!',P.locked)+act('avit','Avituallar','◍',!s.avit)+'</div>'+
    (s.copy?'<button type="button" class="hp-btn pri cpWoCopy" data-wo="'+s.copy+'">Copiar para Intervals</button>':'')+s.wo+'</div>'}).join('');
  if(!P.event)h+='<div class="hp-row">'+btn('data-hy="bring" data-date="'+P.sel+'"'+(P.locked?' disabled':''),'Traer '+(P.sessions.length?'otra':'una')+' sesión aquí…')+(P.undoHere&&!P.sessions.some(s=>s.corta)?btn('data-hy="undo"','↶ Deshacer'):'')+'</div>';
