@@ -52,7 +52,8 @@
 /* v239: VERSION aff-v239; kJ de los tests (aff-libre.js nuevo) e intra del Paso y de 2-2 h 30 (aff-nutricion, datos, dia e inicio ?v=239). */
 /* v240: VERSION aff-v240; noches, víspera del ciclo y cambio de semana en el planificador (M5: aff-planificador.js ?v=240). */
 /* v241: VERSION aff-v241; la calidad sale aunque no haya día limpio, con aviso, aceptar, reducir o Z2 (aff-planificador.js y aff-plan.js ?v=241). */
-const VERSION='aff-v241',SHELL=[
+/* v242: VERSION aff-v242; aceptar vale solo para los motivos vistos, replanificar con mala recuperación, test de FTP en día limpio y segunda calidad solo en día limpio (aff-planificador.js y aff-veredicto.js ?v=242). */
+const VERSION='aff-v242',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -109,7 +110,7 @@ const VERSION='aff-v241',SHELL=[
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
  'aff-avit.js?v=235',
- 'aff-planificador.js?v=241',
+ 'aff-planificador.js?v=242',
  'aff-paron.js?v=227',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
@@ -138,7 +139,7 @@ const VERSION='aff-v241',SHELL=[
  'aff-niveles-motivo.js?v=144',
  'aff-inicio.js?v=239',
  'aff-preparacion.js?v=205',
- 'aff-veredicto.js?v=208',
+ 'aff-veredicto.js?v=242',
  'aff-turnobase.js?v=157',
  'aff-horasesion.js?v=158',
  'aff-cambiodia.js?v=161',

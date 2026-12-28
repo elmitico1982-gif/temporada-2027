@@ -1,4 +1,6 @@
 /* AFF · FASE 3 — Generador de borradores de ciclos */
+/* v242: ajustes de la v241 aprobados el 28-12-2026. 1) Aceptar vale solo para los motivos vistos (session.nlMot): un motivo nuevo vuelve a avisar. 2) Al replanificar con mala recuperación solo se respeta lo decidido para hoy y mañana; el resto se suaviza y se puede volver a la original (session.nlRep).
+   3) El test de FTP usa antes un día limpio vacío o con un rodaje corto que un día no limpio. 4) La segunda calidad solo sale en día limpio y se puede reducir. Lo reducido por el usuario ya no lleva hyAdj: recibe las propuestas de la mañana. ENGINE sigue en 53. Marcha atrás: restaurar aff-planificador.js, aff-veredicto.js, index.html y sw.js de la v241. */
 /* v241 (M5b, reglas aprobadas el 28-12-2026): la calidad que toca sale aunque no haya día limpio, con aviso y decisión del usuario (aceptar, reducir o Z2).
    Orden: día limpio; si no, se mueve la salida larga; libre tras la última noche; día con trabajo tras la noche; 48 h o junto a la larga. Nunca entre dos noches, pegada a una prueba, dentro de un bloque ni sin horas.
    Campos nuevos, opcionales: session.nlOk (aceptada en esa fecha) y session.nlAntes (original antes de reducir). ENGINE sigue en 53. Marcha atrás: restaurar aff-planificador.js, aff-plan.js, index.html y sw.js de la v239. */
@@ -172,13 +174,17 @@ function latestReadiness(asOf){
 }
 /* v240 (M5) · noches. Turno de un día: registro de turnos y, si falta, el respaldo. */
 const TRAS_NOTA='Día tras noche: por la tarde y según cómo estés. Puedes aceptarla, reducirla o pasarla a Z2.';
-const NL_CAMPOS=['type','hours','zone','objective','priority','estimatedTss','steps','intervalSpec','longRideSpec','ifac'];
+const NL_CAMPOS=['type','hours','zone','objective','priority','estimatedTss','steps','intervalSpec','longRideSpec','ifac','hyAdj','dur5','durBase','durFtp'];
+const nlFoto=x=>{const o={};NL_CAMPOS.forEach(k=>{if(x[k]!==undefined)o[k]=JSON.parse(JSON.stringify(x[k]))});return o};
+/* v242 · ¿está aceptado ese motivo, en esa fecha? Claves: 'noche', 'cal:fecha' y 'larga:fecha' */
+const nlVale=(s,date,k)=>!!s&&s.nlOk===date+'|'+s.type&&Array.isArray(s.nlMot)&&s.nlMot.includes(k);
 /* v241 · reducciones que se ofrecen para cada calidad que no cae en un día limpio */
 function nlDosis(x){const sp=x.intervalSpec||{},z=String(sp.zone||x.zone||''),n=Number(sp.sets)||0,m=Number(sp.workMin)||0;return{sp,z,n,m,pat:sp.pattern||'steady'}}
 function nlOpciones(x){const {sp,z,n,m,pat}=nlDosis(x),o=[];
  if(x.priority==='test')return[['z2','Dejar para otra descarga']];
- if(x.priority==='calidad'&&!sp.secondary&&!['lowcad','activation'].includes(pat)&&n&&m){
-  if(pat==='surges'){if(n>2)o.push(['reps2','2 repeticiones menos: '+Math.max(2,n-2)+' × '+m+' min']);o.push(['paso','Paso continuo: 2 × '+Math.max(5,Math.round(n*m/10)*5)+' min'])}
+ if(['calidad','calidad2'].includes(x.priority)&&pat!=='activation'&&n&&m){
+  if(pat==='lowcad'||(pat==='steady'&&z==='Z6')){if(n>1)o.push(['serie','Una serie menos: '+(n-1)+' × '+m+' min'])}
+  else if(pat==='surges'){if(n>2)o.push(['reps2','2 repeticiones menos: '+Math.max(2,n-2)+' × '+m+' min']);o.push(['paso','Paso continuo: 2 × '+Math.max(5,Math.round(n*m/10)*5)+' min'])}
   else if(pat==='micro'){if(n>1)o.push(['serie','Una serie menos: '+(n-1)]);o.push(['ss','Sweet Spot: '+n+' × '+m+' min'])}
   else if(z==='Z5'){if(n>1)o.push(['serie','Una serie menos: '+(n-1)+' × '+m+' min']);else if(m>5)o.push(['menos5','5 min menos: '+n+' × '+(m-5)+' min']);o.push(['ss','Sweet Spot: '+n+' × '+m+' min'])}
   else if(z==='Z4'){const [a,b]=escalonMenos(n,m);o.push(['escalon','Un escalón menos: '+a+' × '+b+' min']);o.push(['paso','En Paso: '+n+' × '+m+' min'])}
@@ -188,9 +194,9 @@ function nlOpciones(x){const {sp,z,n,m,pat}=nlDosis(x),o=[];
  o.push(['z2','Pasar a Z2']);return o}
 function nlCambia(x,op,phase){
  if(!nlOpciones(x).some(o=>o[0]===op))return false;
- const antes={};NL_CAMPOS.forEach(k=>{if(x[k]!==undefined)antes[k]=JSON.parse(JSON.stringify(x[k]))});
+ const antes=nlFoto(x);
  const {sp,n,m}=nlDosis(x);
- if(op==='z2'){x.type='Resistencia Z2';x.zone='Z2';x.priority='volumen';x.ifac=.68;x.intervalSpec=null;x.objective=(antes.priority==='test'?'Test aplazado a otra descarga.':'Cambiada por ti a Z2.')+' Rodaje aeróbico cómodo, sin intensidad.'}
+ if(op==='z2'){x.type='Resistencia Z2';x.zone='Z2';x.priority='volumen';x.ifac=.68;x.intervalSpec=null;delete x.dur5;delete x.durBase;delete x.durFtp;x.objective=(antes.priority==='test'?'Test aplazado a otra descarga.':'Cambiada por ti a Z2.')+' Rodaje aeróbico cómodo, sin intensidad.'}
  else{let q={...sp},zona=String(sp.zone||x.zone);
   if(op==='escalon'){const [a,b]=escalonMenos(n,m);q.sets=a;q.workMin=b}
   if(op==='menos5')q.workMin=m-5;
@@ -199,8 +205,10 @@ function nlCambia(x,op,phase){
   if(op==='ss'){zona='Z4';q={pattern:'steady',sets:n,workMin:m,recoveryMin:5,zone:zona,label:'Intervalo Sweet Spot'};x.type='Sweet Spot';x.ifac=.90}
   if(op==='paso'){zona='Z3';q={pattern:'steady',sets:sp.pattern==='surges'?2:n,workMin:sp.pattern==='surges'?Math.max(5,Math.round(n*m/10)*5):m,recoveryMin:5,zone:zona,label:'Intervalo en Paso (Z3)'};x.type='Paso controlado (Z3)';x.ifac=.80}
   if(op==='serie'&&sp.pattern==='micro')q.workMin=m;
+  if(sp.secondary)q.secondary=true;
+  x.type=String(x.type).replace(/\d+ × \d+ min/,q.sets+' × '+q.workMin+' min');
   x.intervalSpec=q;x.zone=zona;x.objective='Reducida por ti: '+q.sets+(q.pattern==='surges'?' cambios de ritmo de '+q.workMin+' min':q.pattern==='micro'?' series':' × '+q.workMin+' min')+' en '+zona+'.'}
- x.steps=buildSessionSteps(x,phase);fixTssFromSteps(x);if(!x.nlAntes)x.nlAntes=antes;x.hyAdj=1;return true}
+ x.steps=buildSessionSteps(x,phase);fixTssFromSteps(x);if(!x.nlAntes)x.nlAntes=antes;delete x.nlRep;return true}
 function turnoDe(date,respaldo){let r=null;try{r=window.AFFTURN&&window.AFFTURN.get?window.AFFTURN.get(date):null}catch(e){}return['M','T','N','D'].includes(r)?r:respaldo||''}
 /* Víspera de un ciclo: registro de turnos y, si falta, el ciclo anterior. */
 function visperaDe(start,cycles){const f=plus(start,-1),d=(cycles||[]).filter(c=>c&&c.weeks).flatMap(c=>c.weeks.flatMap(w=>w.days||[])).filter(x=>x.date===f).pop();return turnoDe(f,d&&d.code)}
@@ -901,13 +909,13 @@ function q2Apply(cycle,o){
    if(x.blk||x.longRideSpec||/encadenado|víspera/i.test(x.type))return;
    if(d.entre||d.eventInfo||bp.map.has(d.date)||bp.noQ(d.date)||d.date===bp.eve)return;
    if([-2,-1].some(k=>ev(plus(d.date,k)))||[1,2].some(k=>{const e=ev(plus(d.date,k));return e&&(e.competitionPriority==='A'||(k===1&&(e.competitionPriority==='B'||e.competitionPriority==='C')))}))return;
-   const sucio=d.postNight||dist(d,y=>duras.includes(y.priority))<2||dist(d,y=>y.priority==='fondo')<2; // v241: solo si no hay día limpio
+   const sucio=d.postNight||dist(d,y=>duras.includes(y.priority))<2||dist(d,y=>y.priority==='fondo')<2;if(sucio)return; // v242: solo en día limpio
    const otra=ses(d).filter(y=>y!==x).reduce((t,y)=>t+(Number(y.hours)||0),0),libre=d.cap-otra;
    if(libre<v.min)return;
-   cands.push({d,slot,x,libre,vacio,sucio:sucio?(d.postNight?(d.code==='D'?1:2):3):0,gap:dist(d,y=>duras.includes(y.priority))});
+   cands.push({d,slot,x,libre,vacio,gap:dist(d,y=>duras.includes(y.priority))});
   });
-  if(!cands.length)return'no hay ningún día posible (entre dos noches, pruebas o bloques) con '+String(v.min).replace('.',',')+' h';
-  cands.sort((p,q)=>p.sucio-q.sucio||q.gap-p.gap||q.libre-p.libre||p.d.index-q.d.index);
+  if(!cands.length)return'no hay ningún día limpio con '+String(v.min).replace('.',',')+' h';
+  cands.sort((p,q)=>q.gap-p.gap||q.libre-p.libre||p.d.index-q.d.index);
   const techo=Math.max((Number(wk.targetTss)||0)*1.05,total());
   for(const c of cands){
    const foto=days.map(d=>[d,d.session&&{...d.session},d.secondarySession&&{...d.secondarySession}]);
@@ -1461,7 +1469,7 @@ function makeCycle(form,opt){
   const qualityDay=qualityCandidates.length?qualityLimpio:(quiereQ?forzados()[0]||null:null);
   limpios=nueva?PROG.limpios:0;
   let intervalSpec=null;
-  const debeQ=quiereQ; // si al final no queda ninguna, se avisa con el motivo
+  let q2Sin='';const debeQ=quiereQ; // si al final no queda ninguna, se avisa con el motivo
   if(allowQuality&&phaseInfo.gk!=='recovery'&&phaseInfo.gk!=='taper'&&w!==3&&!(phaseInfo.key==='maintenance'&&w===1)&&qualityDay){
    let qName,qZone,qIf,objective,sets,work,rec,stepZone,label;
    if(phaseInfo.gk==='development'){
@@ -1508,7 +1516,7 @@ function makeCycle(form,opt){
   }
   
   if(intervalSpec&&qualityDay){const q=chosen.find(x=>x.day===qualityDay);if(q){q.intervalSpec=intervalSpec;const needMin=28+(Number(intervalSpec.sets)||1)*(Number(intervalSpec.workMin)||0)+((Number(intervalSpec.sets)||1)-1)*(Number(intervalSpec.recoveryMin)||0);if(intervalSpec.pattern!=='surges'&&needMin>0)q.minHours=Math.ceil(needMin/15)/4}}
-  if(allowSecondQuality&&!sinQ&&!(phaseInfo.gk==='development'&&dp.profile==='alta-montana')&&!(p1&&p1WeekEv)&&phaseInfo.gk!=='taper'&&phaseInfo.gk!=='recovery'&&chosen.some(x=>x.priority==='calidad')){const q2=candidates.find(d=>!d.postNight&&!d.entre&&!trasLarga(d)&&lejos(d)&&!noQ(d)&&!bp.noQ(d.date)&&!chosen.some(x=>(x.day===d)||(x.priority==='calidad'||x.priority==='calidad2')&&dayGap(x.day,d)<2)&&dayGap(d,long)>=2)||forzados()[0];if(q2){const vo2=phaseInfo.gk==='development',lowCad=vo2&&dp.profile==='llano';if(lowCad){const lcSets=w===1?3:w===2?4:3;add(q2,'Fuerza-resistencia a baja cadencia','Z3',.80,.12,'Perfil llano, tercera prioridad: resistencia muscular. '+lcSets+' × 8 min en Z3 (Paso) a 50–60 rpm, sentado y con la técnica controlada, con 4 min de recuperación a cadencia libre. Separada al menos 48 h del trabajo Threshold (Z5).','calidad2');const q2i=chosen.find(x=>x.day===q2);if(q2i)q2i.intervalSpec={pattern:'lowcad',sets:lcSets,workMin:8,recoveryMin:4,zone:'Z3',label:'Baja cadencia 50–60 rpm',lowCadence:true}}else if(vo2)add(q2,'Intervalos VO₂ máx. breves','Z6',.92,.12,'Estímulo breve de alta intensidad, solo si se llega recuperado y separado al menos 48 h del trabajo Threshold (Z5)','calidad2');
+  if(allowSecondQuality&&!sinQ&&!(phaseInfo.gk==='development'&&dp.profile==='alta-montana')&&!(p1&&p1WeekEv)&&phaseInfo.gk!=='taper'&&phaseInfo.gk!=='recovery'&&chosen.some(x=>x.priority==='calidad')){const q2=candidates.find(d=>!d.postNight&&!d.entre&&!trasLarga(d)&&lejos(d)&&!noQ(d)&&!bp.noQ(d.date)&&!chosen.some(x=>(x.day===d)||(x.priority==='calidad'||x.priority==='calidad2')&&dayGap(x.day,d)<2)&&dayGap(d,long)>=2);if(!q2)q2Sin='Segunda calidad (semana del '+dateLabel(days[0].date)+') no se programa: no hay ningún día limpio.';if(q2){const vo2=phaseInfo.gk==='development',lowCad=vo2&&dp.profile==='llano';if(lowCad){const lcSets=w===1?3:w===2?4:3;add(q2,'Fuerza-resistencia a baja cadencia','Z3',.80,.12,'Perfil llano, tercera prioridad: resistencia muscular. '+lcSets+' × 8 min en Z3 (Paso) a 50–60 rpm, sentado y con la técnica controlada, con 4 min de recuperación a cadencia libre. Separada al menos 48 h del trabajo Threshold (Z5).','calidad2');const q2i=chosen.find(x=>x.day===q2);if(q2i)q2i.intervalSpec={pattern:'lowcad',sets:lcSets,workMin:8,recoveryMin:4,zone:'Z3',label:'Baja cadencia 50–60 rpm',lowCadence:true}}else if(vo2)add(q2,'Intervalos VO₂ máx. breves','Z6',.92,.12,'Estímulo breve de alta intensidad, solo si se llega recuperado y separado al menos 48 h del trabajo Threshold (Z5)','calidad2');
    else{const m=intervalSpec;let sp;
     if(p1)sp={pattern:'climb',sets:1,workMin:15,recoveryMin:0,zone:'Z3',label:'Subida en Z3 (segundo estímulo)'};
     else if(m&&m.pattern==='surges')sp={...m,sets:Math.max(3,Math.round(m.sets/2))};
@@ -1913,15 +1921,17 @@ function makeCycle(form,opt){
    const dtgF=phaseInfo.focusBlock?daysBetween(days[0].date,phaseInfo.focusBlock.start):999;
    if(dtgF>28){
     const longIdx=days.filter(d=>d.session?.priority==='fondo').map(d=>d.index);
-    const cands=days.filter(d=>!noQ(d)&&!noTest(d)&&!bp.noPrime(d.date)&&!bp.map.has(d.date)&&d.session&&d.session.priority==='volumen'&&Number(d.session.hours)>=1.25&&!d.secondarySession&&!d.entre&&d.cap>=1.25).map(d=>{
+    const vacioT=d=>!d.eventInfo&&!d.secondarySession&&!(d.session&&Number(d.session.hours)>0); // v242: también un día vacío (si queda otro libre) o con un rodaje corto
+    const cands=days.filter(d=>!noQ(d)&&!noTest(d)&&!bp.noPrime(d.date)&&!bp.map.has(d.date)&&!d.secondarySession&&!d.entre&&!d.eventInfo&&d.cap>=1.25&&(vacioT(d)?days.some(y=>y!==d&&vacioT(y)):d.session.priority==='volumen')).map(d=>{
      const gapL=longIdx.length?Math.min(...longIdx.map(i=>Math.abs(i-d.index))):7,prev=days[d.index-1],next=days[d.index+1];
      const prevHard=!!(prev&&prev.session&&['fondo','calidad','calidad2','fuerza'].includes(prev.session.priority)&&Number(prev.session.hours)>0),nextLong=!!(next&&next.session&&next.session.priority==='fondo');
      const junta=nextLong||tiene(d.index?prev:vecino(plus(d.date,-1)),['fondo'])||tiene(next,DURAS);
      const sucio=d.postNight||tiene(d.index?prev:vecino(plus(d.date,-1)),DURAS);
-     return{d,sucio,junta,oldTss:Number(d.session.estimatedTss)||0,score:Math.min(gapL,3)*10-(prevHard?(prev.session.priority==='fuerza'?8:15):0)-(nextLong?25:0)-Math.abs(d.index-3)-(d.index>=6?20:d.index===0?20:d.index===1?10:0)};
-    }).sort((a,b)=>a.sucio-b.sucio||a.junta-b.junta||b.score-a.score);
+     const corto=!d.session||Number(d.session.hours||0)<1.25,trasAct=!!(prev&&prev.session&&(prev.session.sweetPrime||prev.session.profilePrime));
+     return{d,sucio,junta,corto,oldTss:Number(d.session&&d.session.estimatedTss)||0,score:(trasAct?-8:0)+Math.min(gapL,3)*10-(prevHard?(prev.session.priority==='fuerza'?8:15):0)-(nextLong?25:0)-Math.abs(d.index-3)-(d.index>=6?20:d.index===0?20:d.index===1?10:0)};
+    }).sort((a,b)=>a.sucio-b.sucio||a.junta-b.junta||a.corto-b.corto||b.score-a.score);
     if(cands.length){
-     const d=cands[0].d,h=Math.min(1.5,Math.floor(Math.min(d.cap,Number(d.session.hours))*4)/4);
+     const d=cands[0].d,h=Math.min(1.5,Math.floor(Math.min(d.cap,Math.max(1.25,Number(d.session&&d.session.hours)||0))*4)/4);
      d.session={type:'Test de FTP 20 min',hours:h,zone:'Z5',objective:'Test de 20 min para actualizar el FTP ('+ftpNeed.reason+'). Se hace en la semana de descarga, con piernas frescas: sin calidad en las 48 h previas y, si el día anterior hay fuerza, ligera. FTP = potencia media de los 20 min × 0,95.',priority:'test',estimatedTss:60};
      ftpCheckPlaced={date:d.date,reason:ftpNeed.reason};
      {const need=Math.max(0,(60-(cands[0].oldTss||0))/43.6);let q0=Math.floor(need*4)/4;
@@ -1960,7 +1970,7 @@ function makeCycle(form,opt){
   const plannedSessions=days.reduce((a,d)=>a+(d.session?.priority!=='event'&&d.session?.hours>0?1:0)+(d.secondarySession?.priority!=='event'&&d.secondarySession?.hours>0?1:0),0);
   targetHours=blkH0;
   if(vuelta&&w===0)posA={ref:refA};
-  cycle.push({...(debeQ?{debeQ:true}:{}),...(pA?{postA:pA}:{}),...(blkInfo?{bloque:blkInfo}:{}),...(w===0&&bp.avisos.length?{blkAvisos:bp.avisos}:{}),week:w+1,name:(w===3&&['recovery','transition','final','competition','taper'].includes(phaseInfo.key)?'Semana 4':weekNames[w]),phase:phaseInfo.key,phaseLabel:phaseInfo.label,phaseSub:phaseInfo.sub||null,phaseReason:phaseInfo.reason+(pA&&pA.escalon?' Escalón de vuelta: primera semana de carga tras '+pA.nombre+', con menos horas y sin calidad.':pA&&pA.sinQ&&phaseInfo.key==='maintenance'?' Sin calidad hasta pasar la primera descarga tras '+pA.nombre+'.':''),phaseDescription:phaseInfo.description,days,targetMode:phaseInfo.gk==='competition'?'external':phaseInfo.gk==='recovery'?'ceiling':'target',targetTss,estimatedTss,gapTss:targetTss-estimatedTss,targetHours,plannedHours,gapHours:targetHours-plannedHours,plannedSessions,strengthTarget,strengthPlanned,strengthShortfall:Math.max(0,strengthTarget-strengthPlanned),strengthAdjusted,doubleSessionApplied,longRideCap:weekLongRideCap,demandProfile:phaseInfo.demandProfile?.profile||'generic',tssCalibration,deload:deloadPrime?{provisional:true,depth:hourFactors[3],prime:deloadPrime}:null,tssCal:TSS_CAL,targetTssReal:targetTss/TSS_CAL});
+  cycle.push({...(debeQ?{debeQ:true}:{}),...(q2Sin?{q2Avisos:[q2Sin]}:{}),...(pA?{postA:pA}:{}),...(blkInfo?{bloque:blkInfo}:{}),...(w===0&&bp.avisos.length?{blkAvisos:bp.avisos}:{}),week:w+1,name:(w===3&&['recovery','transition','final','competition','taper'].includes(phaseInfo.key)?'Semana 4':weekNames[w]),phase:phaseInfo.key,phaseLabel:phaseInfo.label,phaseSub:phaseInfo.sub||null,phaseReason:phaseInfo.reason+(pA&&pA.escalon?' Escalón de vuelta: primera semana de carga tras '+pA.nombre+', con menos horas y sin calidad.':pA&&pA.sinQ&&phaseInfo.key==='maintenance'?' Sin calidad hasta pasar la primera descarga tras '+pA.nombre+'.':''),phaseDescription:phaseInfo.description,days,targetMode:phaseInfo.gk==='competition'?'external':phaseInfo.gk==='recovery'?'ceiling':'target',targetTss,estimatedTss,gapTss:targetTss-estimatedTss,targetHours,plannedHours,gapHours:targetHours-plannedHours,plannedSessions,strengthTarget,strengthPlanned,strengthShortfall:Math.max(0,strengthTarget-strengthPlanned),strengthAdjusted,doubleSessionApplied,longRideCap:weekLongRideCap,demandProfile:phaseInfo.demandProfile?.profile||'generic',tssCalibration,deload:deloadPrime?{provisional:true,depth:hourFactors[3],prime:deloadPrime}:null,tssCal:TSS_CAL,targetTssReal:targetTss/TSS_CAL});
   if(dur5Res){const W=cycle[cycle.length-1];W.dur5Avisos=[dur5Texto(dur5Res)];W.dur5Res={ok:dur5Res.ok,motivo:dur5Res.motivo||null};if(dur5Res.ok&&W.deload)W.deload.prime=null}
  }
  // v222: la referencia que se muestra es la de la semana 1 con la progresión
@@ -1968,7 +1978,7 @@ function makeCycle(form,opt){
  // v225: si el ciclo arranca en la vuelta tras una A, la referencia que se muestra es la previa a la puesta a punto
  if(posA){baseTss=posA.ref.tss;baseHours=posA.ref.h;baseSource='previaA';progression='Vuelta tras '+posA.ref.nombre}
  // v184 (P2): segunda calidad de alta montaña en desarrollo, en lugar de un rodaje Z2.
-  {const q2av=q2Apply(cycle,{form,goal,ready,eventByDate,bp,priorCycle,recent:r});if(q2av.length&&cycle[0])cycle[0].q2Avisos=q2av}
+  {const q2av=q2Apply(cycle,{form,goal,ready,eventByDate,bp,priorCycle,recent:r});if(q2av.length&&cycle[0])cycle[0].q2Avisos=q2av.concat(cycle[0].q2Avisos||[])}
   // FASE 43: los eventos son metadatos externos, nunca entrenamientos estructurados.
  const bAdjust=[];
  const allDays=cycle.flatMap(w=>w.days||[]).sort((a,b)=>a.date.localeCompare(b.date));
@@ -2249,7 +2259,7 @@ function cycleCoherence(c){
   {const n=noches.get(d.date)||{},S=[d.session,d.secondarySession].filter(x=>x&&x.priority!=='event'&&Number(x.hours)>0);
    const intensa=x=>x.priority!=='fuerza'&&/Z[3-7]|Sweet\s*Spot|Tempo|Paso|Threshold|Umbral|VO₂|VO2|calidad/i.test(String(x.intervalSpec?.zone||x.zone||'')+' '+String(x.type||''));
    if(n.entre)S.filter(x=>intensa(x)||['calidad','calidad2','test','fondo'].includes(x.priority)).forEach(x=>add('block','No permitido entre dos noches',`${d.date}: ${x.type}. Entre dos noches solo rodaje Z2 y fuerza.`));
-   else if(n.post)S.filter(intensa).forEach(x=>{if(['calidad','calidad2','test'].includes(x.priority)){if(x.nlOk!==d.date+'|'+x.type)add('warning','Calidad el día tras noche',`${d.date}: ${x.type}. ${TRAS_NOTA}`)}
+   else if(n.post)S.filter(intensa).forEach(x=>{if(['calidad','calidad2','test'].includes(x.priority)){if(!nlVale(x,d.date,'noche'))add('warning','Calidad el día tras noche',`${d.date}: ${x.type}. ${TRAS_NOTA}`)}
     else add('block','Intensidad no permitida tras turno nocturno',`${d.date}: ${x.type} (${x.intervalSpec?.zone||x.zone||''}). Tras una noche, el rodaje y la salida larga van en Z2.`)})}
  }));
  // La competición es un evento externo: nunca puede contener estructura de entrenamiento.
@@ -3246,18 +3256,22 @@ function replanRemainingCycle(source,startDate){
   dl.appliedDepth=deloadTarget||cur;dl.level=level;dl.provisional=false;dl.adjustedOn=startDate;
  });
  const noches=nochesDe(c);let trasNocheOff=0,entreOff=0;
+ const manana=plus(localISO(),1),mala=level==='high'||level==='moderate',decis=[];let nlMant=0,nlCamb=0; // v242
  c.weeks.forEach(w=>{
   const dlw=w.deload&&w.deload.adjustedOn===startDate?w.deload:null;
   (w.days||[]).forEach(d=>{
    if(d.date<startDate)return;
    [d.session,d.secondarySession].forEach(x=>{
     if(!x||x.priority==='event'||!(Number(x.hours)>0)||x.corta||x.paron)return; // v206: la versión corta la decide el usuario · v226: ni la vuelta tras un parón
-    if((x.nlAntes||x.nlOk===d.date+'|'+x.type)&&!(noches.get(d.date)||{}).entre)return; // v241: la decisión del usuario se respeta
+    const calX=['calidad','calidad2','test'].includes(x.priority);
+    if((x.nlAntes||x.nlOk===d.date+'|'+x.type)&&!(noches.get(d.date)||{}).entre){
+     if(!mala||d.date<=manana){if(mala&&calX)nlMant++;return} // v242: con mala recuperación solo se respeta hoy y mañana
+     if(calX)decis.push({x,antes:x.nlAntes||nlFoto(x),type:x.type})}
     /* v240: mismas reglas de noches que al generar */
     {const n=noches.get(d.date)||{},q=['calidad','calidad2','test'].includes(x.priority),z=x.priority!=='fuerza'&&/Z[3-7]|Tempo|Paso|Threshold|Sweet Spot|Umbral|VO₂|VO2/i.test(String(x.zone||''));
-     const vale=n.post&&q&&(x.nlOk===d.date+'|'+x.type||(level==='stable'&&ready.level!=='caution'));
+     const vale=n.post&&q&&((nlVale(x,d.date,'noche')&&!mala)||(level==='stable'&&ready.level!=='caution'));
      if((n.entre&&(q||z||x.priority==='fondo'))||(n.post&&(q||z)&&!vale)){
-      delete x.nlOk;delete x.nlAntes;x.type='Resistencia Z2';x.zone='Z2';x.priority='volumen';x.ifac=.68;x.intervalSpec=null;x.longRideSpec=null;delete x.dur5;delete x.durBase;delete x.durFtp;delete x.dur20;delete x.durBlock;x.sweetPrime=false;x.profilePrime=null;x.vo2Prime=false;
+      delete x.nlOk;delete x.nlMot;delete x.nlAntes;delete x.nlRep;x.type='Resistencia Z2';x.zone='Z2';x.priority='volumen';x.ifac=.68;x.intervalSpec=null;x.longRideSpec=null;delete x.dur5;delete x.durBase;delete x.durFtp;delete x.dur20;delete x.durBlock;x.sweetPrime=false;x.profilePrime=null;x.vo2Prime=false;
       x.objective=n.entre?'Entre dos noches: solo rodaje Z2 cómodo, sin intensidad ni salida larga.':'Tras un turno nocturno se elimina la intensidad. Mantener solo resistencia cómoda o descansar según sensaciones.';
       x.steps=buildSessionSteps(x,w.phase||'general');fixTssFromSteps(x);if(n.entre)entreOff++;else trasNocheOff++}}
     if(x.dur5){
@@ -3297,6 +3311,7 @@ function replanRemainingCycle(source,startDate){
     if(newHours!==oldHours||intensityChanged)changed++;
    });
   });
+  decis.splice(0).forEach(o=>{if(o.x.type===o.type)return;o.x.nlAntes=o.antes;o.x.nlRep=1;delete o.x.nlOk;delete o.x.nlMot;nlCamb++});
   w.estimatedTss=(w.days||[]).reduce((sum,d)=>sum+(Number(d.session?.estimatedTss)||0)+(Number(d.secondarySession?.estimatedTss)||0),0);
   w.plannedHours=(w.days||[]).reduce((sum,d)=>sum+(d.session?.priority==='event'?0:(Number(d.session?.hours)||0))+(d.secondarySession?.priority==='event'?0:(Number(d.secondarySession?.hours)||0)),0);
   w.plannedSessions=(w.days||[]).reduce((sum,d)=>sum+(d.session?.priority!=='event'&&Number(d.session?.hours)>0?1:0)+(d.secondarySession?.priority!=='event'&&Number(d.secondarySession?.hours)>0?1:0),0);
@@ -3305,6 +3320,8 @@ function replanRemainingCycle(source,startDate){
  });
  changed+=trasNocheOff+entreOff;changedQuality+=trasNocheOff+entreOff;
  if(trasNocheOff+entreOff)reason+=' '+(trasNocheOff+entreOff)+(trasNocheOff+entreOff===1?' sesión pasa':' sesiones pasan')+' a Z2 por las reglas de noches.';
+ if(nlMant)reason+=' '+nlMant+(nlMant===1?' calidad decidida por ti para hoy o mañana se mantiene.':' calidades decididas por ti para hoy o mañana se mantienen.');
+ if(nlCamb)reason+=' '+nlCamb+(nlCamb===1?' calidad que habías decidido se suaviza':' calidades que habías decidido se suavizan')+': puedes volver a la original en su tarjeta.';
  if(dur5Off.length){const t='Durabilidad aplazada ('+dur5Off.map(x=>dateLabel(x.date)).join(' y ')+'): el test pasa a Z2 por el estado de recuperación.';reason+=' '+t;c.weeks.forEach(w=>{if(w.dur5Avisos)w.dur5Avisos=[t]})}
  {const dw=c.weeks.find(w=>w.deload&&w.deload.adjustedOn===startDate);if(dw)reason+=' '+deloadNote(c,dw);}
  c.replannedFrom=startDate;c.replanRevision=(Number(c.replanRevision)||0)+1;
@@ -3538,24 +3555,27 @@ const HY=(function(){
  const nid=()=>'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
  const nameOf=s=>'['+RANKT[s.rank]+'] '+String(s.type||'Sesión');
 
- /* v241 · por qué una calidad no está en un día limpio (se calcula sobre el plan actual, también tras mover) */
+ /* v241 · por qué una calidad no está en un día limpio (se calcula sobre el plan actual, también tras mover). v242: con clave, para saber qué motivos ya se aceptaron */
  const nlMal=date=>{const g=diff(localISO(),date);return g>=0&&g<=1&&latestReadiness().level!=='normal'};
  function nlMotivos(cy,d,s){if(s.kind!=='calidad'||d.entre||d.event)return[];const r=[];
-  if(d.postNight)r.push(d.code==='D'?'es el día libre tras la última noche':'es el día tras la última noche, con trabajo');
+  if(d.postNight)r.push({k:'noche',t:d.code==='D'?'es el día libre tras la última noche':'es el día tras la última noche, con trabajo'});
   const cerca=(cy.antes||[]).concat(cy.weeks.flatMap(w=>w.days)).filter(x=>x.date!==d.date&&!x.event&&Math.abs(diff(x.date,d.date))<2);
-  if(cerca.some(x=>x.sessions.some(y=>y.kind==='calidad')))r.push('quedan menos de 48 h con otra calidad');
-  if(cerca.some(x=>x.sessions.some(y=>y.kind==='fondo')))r.push('está junto a la salida larga');return r}
+  cerca.filter(x=>x.sessions.some(y=>y.kind==='calidad')).forEach(x=>r.push({k:'cal:'+x.date,t:'quedan menos de 48 h con la calidad del '+dl(x.date)}));
+  cerca.filter(x=>x.sessions.some(y=>y.kind==='fondo')).forEach(x=>r.push({k:'larga:'+x.date,t:'está junto a la salida larga del '+dl(x.date)}));return r}
+ const nlClaves=(c,s)=>{const cy=build(c).cy,L=locate(cy,s.hyId);return L?nlMotivos(cy,L.d,L.s).map(x=>x.k):[]};
+ const nlDos=o=>{const p=o.intervalSpec;return p&&p.sets&&p.workMin&&!/\d ×/.test(String(o.type))?' ('+p.sets+' × '+p.workMin+' min)':''};
  function nlHtml(mdl,d,s,locked){const md=mdl.weeks.flatMap(w=>w.days).find(x=>x.date===d.date),ms=md&&md.sessions.find(x=>x.id===s.hyId);if(!ms)return'';
   const bt=(a,t,cls,op)=>'<button type="button" class="hp-btn sm'+(cls?' '+cls:'')+'" data-hy="'+a+'" data-id="'+s.hyId+'"'+(op?' data-op="'+op+'"':'')+(locked?' disabled':'')+'>'+escP(t)+'</button>';
-  if(s.nlAntes)return'<div class="hp-nl"><p class="hp-note">Cambiada por ti. Antes: '+escP(s.nlAntes.type)+'.</p><div class="hp-row">'+bt('nlVolver','Volver a la original')+'</div></div>';
-  const r=nlMotivos(mdl,md,ms);if(!r.length)return'';
-  if(ms.nlOk)return'<div class="hp-nl"><p class="hp-note">✓ Aceptada en este día ('+escP(r.join(' y '))+').</p><div class="hp-row">'+bt('nlRevisar','Volver a avisarme')+'</div></div>';
-  return'<div class="hp-nl" style="border:2px solid #eab308;border-radius:12px;padding:10px;margin:8px 0"><p class="hp-note" style="color:var(--ink);margin-top:0"><b>⚠ No es un día limpio:</b> '+escP(r.join(' y '))+'.'+(nlMal(d.date)?' <b style="color:#D8453A">La recuperación no es normal.</b>':'')+'</p><div class="hp-row" style="flex-wrap:wrap">'+bt('nlOk','Aceptar','pri')+(s.corta?'':nlOpciones(s).map(o=>bt('nlRed',o[1],'',o[0])).join(''))+'</div></div>'}
- function nlAct(c,id,a,op){const L=findReal(c,id);if(!L)return false;const s=L.s,token=()=>L.d.date+'|'+s.type;
-  if(a==='nlOk')s.nlOk=token();
-  else if(a==='nlRevisar')delete s.nlOk;
-  else if(a==='nlRed'){if(!nlCambia(s,op,L.w.phase||'general'))return false;s.nlOk=token()}
-  else if(a==='nlVolver'){if(!s.nlAntes)return false;const o=s.nlAntes;NL_CAMPOS.forEach(k=>{if(o[k]===undefined)delete s[k];else s[k]=o[k]});delete s.nlAntes;delete s.nlOk;delete s.hyAdj}
+  const r=nlMotivos(mdl,md,ms),nuevos=r.filter(x=>!nlVale(ms,d.date,x.k)),txt=L=>escP(L.map(x=>x.t).join(' y ')),ya=r.length>nuevos.length;
+  let h=s.nlAntes?'<div class="hp-nl"><p class="hp-note">'+(s.nlRep?'Suavizada al replanificar por la recuperación.':'Cambiada por ti.')+' Antes: '+escP(s.nlAntes.type+nlDos(s.nlAntes))+'.</p><div class="hp-row">'+bt('nlVolver','Volver a la original')+'</div></div>':'';
+  if(!r.length)return h;
+  if(!nuevos.length)return h||'<div class="hp-nl"><p class="hp-note">✓ Aceptada en este día ('+txt(r)+').</p><div class="hp-row">'+bt('nlRevisar','Volver a avisarme')+'</div></div>';
+  return h+'<div class="hp-nl" style="border:2px solid #eab308;border-radius:12px;padding:10px;margin:8px 0"><p class="hp-note" style="color:var(--ink);margin-top:0"><b>⚠ '+(ya?'Motivo nuevo:':'No es un día limpio:')+'</b> '+txt(nuevos)+'.'+(nlMal(d.date)?' <b style="color:#D8453A">La recuperación no es normal.</b>':'')+'</p><div class="hp-row" style="flex-wrap:wrap">'+bt('nlOk','Aceptar','pri')+(s.corta?'':nlOpciones(s).map(o=>bt('nlRed',o[1],'',o[0])).join(''))+'</div></div>'}
+ function nlAct(c,id,a,op){const L=findReal(c,id);if(!L)return false;const s=L.s,acepta=()=>{s.nlOk=L.d.date+'|'+s.type;s.nlMot=nlClaves(c,s)};
+  if(a==='nlOk')acepta();
+  else if(a==='nlRevisar'){delete s.nlOk;delete s.nlMot}
+  else if(a==='nlRed'){if(!nlCambia(s,op,L.w.phase||'general'))return false;acepta()}
+  else if(a==='nlVolver'){if(!s.nlAntes)return false;const o=s.nlAntes;NL_CAMPOS.forEach(k=>{if(o[k]===undefined)delete s[k];else s[k]=o[k]});delete s.nlAntes;delete s.nlOk;delete s.nlMot;delete s.nlRep}
   else return false;
   recalcWeek(L.w);return true}
 
@@ -3567,7 +3587,7 @@ const HY=(function(){
   const weeks=c.weeks.map(w=>({name:w.name,phase:w.phase||'',conf:!!w.hyConf,deload:!!w.deload,hasEvent:w.days.some(d=>d.eventInfo),
    days:w.days.map(d=>{
     const L=[d.session,d.secondarySession].filter(real).map(s=>{if(!s.hyId)s.hyId=nid();const kind=kindOf(s),h=Number(s.hours);
-     const m={id:s.hyId,kind,type:s.type,hours:h,test:s.priority==='test'||/durabilidad|test/i.test(String(s.type||'')),paso:kind==='fondo'&&(s.steps||[]).some(y=>y.zone==='Z3'||/\bpaso\b/i.test(String(y.name||''))),red:!!s.piernaRed,ok:s.visperaOk||'',prime:!!(s.sweetPrime||s.profilePrime),ok48:s.ok48||'',tpl:kind==='fuerza'?(s.template===2?'B':'A'):'',rank:rankS(s),nlOk:s.nlOk===d.date+'|'+s.type,blk:!!s.blk||/encadenado/i.test(String(s.type||'')),origDate:s.hyFrom||d.date,moved:!!s.hyFrom&&s.hyFrom!==d.date};map.set(m.id,s);n++;return m});
+     const m={id:s.hyId,kind,type:s.type,hours:h,test:s.priority==='test'||/durabilidad|test/i.test(String(s.type||'')),paso:kind==='fondo'&&(s.steps||[]).some(y=>y.zone==='Z3'||/\bpaso\b/i.test(String(y.name||''))),red:!!s.piernaRed,ok:s.visperaOk||'',prime:!!(s.sweetPrime||s.profilePrime),ok48:s.ok48||'',tpl:kind==='fuerza'?(s.template===2?'B':'A'):'',rank:rankS(s),nlOk:s.nlOk||'',nlMot:s.nlMot||[],blk:!!s.blk||/encadenado/i.test(String(s.type||'')),origDate:s.hyFrom||d.date,moved:!!s.hyFrom&&s.hyFrom!==d.date};map.set(m.id,s);n++;return m});
     const rs=!!(d.session&&d.session.priority==='descanso'&&/programado/i.test(d.session.type||''));
     return{date:d.date,conf:!!w.hyConf,code:d.code,postNight:!!(noches.get(d.date)||{}).post,entre:!!(noches.get(d.date)||{}).entre,avail:Number(d.availability)||0,hol:!!d.holiday,restProg:!!d.hyRestProg||rs,
      event:d.eventInfo?{name:d.eventInfo.competitionName||d.eventInfo.name||'Prueba',prio:d.eventInfo.competitionPriority||'C',id:d.eventInfo.competitionId||d.eventInfo.competitionName||'',nr:noCorrida(d.eventInfo.competitionId)}:null,sessions:L}})}));
@@ -3642,12 +3662,12 @@ const HY=(function(){
    /* v240: noches */
    if(d.entre&&b.some(s=>s.kind==='calidad'||s.kind==='fondo'||s.prime))add('negro','noche','No permitido entre dos noches',dl(d.date)+': entre dos noches solo rodaje Z2 y fuerza.',[d.date]);
    else if(d.postNight){const q=b.filter(s=>s.kind==='calidad'),otra=b.filter(s=>s.kind!=='calidad'&&(s.prime||s.paso));
-    if(q.some(s=>!s.nlOk)){const mal=nlMal(d.date);add(mal?'rojo':'amarillo','noche2','Calidad el día tras noche',dl(d.date)+': '+(mal?'la recuperación no es normal. ':'')+TRAS_NOTA,[d.date])}
+    if(q.some(s=>!nlVale(s,d.date,'noche'))){const mal=nlMal(d.date);add(mal?'rojo':'amarillo','noche2','Calidad el día tras noche',dl(d.date)+': '+(mal?'la recuperación no es normal. ':'')+TRAS_NOTA,[d.date])}
     if(otra.length)add('negro','noche','Intensidad tras turno de noche',dl(d.date)+': tras una noche, el rodaje y la salida larga van en Z2.',[d.date])}
   });
   const q=all.filter(x=>x.s.kind==='calidad'),fo=all.filter(x=>x.s.kind==='fondo'),fu=all.filter(x=>x.s.kind==='fuerza');
   /* v240: también contra los dos últimos días del ciclo anterior, y sin dos salidas de 3,5 h o más seguidas */
-  const vista=(x,y)=>x.s.nlOk||y.s.nlOk; // v241: lo aceptado no se vuelve a avisar
+  const nlK=x=>(x.s.kind==='fondo'?'larga:':'cal:')+x.date,vista=(x,y)=>nlVale(x.s,x.date,nlK(y))||nlVale(y.s,y.date,nlK(x)); // v242: solo calla el motivo aceptado
   const ant=(cy.antes||[]).flatMap(d=>d.sessions.map(s=>({s,date:d.date}))),borde=(x,y,id,t,txt)=>{const g=Math.abs(diff(x.date,y.date));if(g<2&&!vista(x,y))add('rojo',id,t,dl(x.date)+' (ciclo anterior) y '+dl(y.date)+': '+txt,[y.date],[weekIdx(cy,y.date)])};
   ant.filter(x=>x.s.kind==='calidad').forEach(x=>{q.forEach(y=>borde(x,y,'qq','Calidad demasiado próxima','mínimo 2 días.'));fo.forEach(y=>borde(x,y,'qf','Calidad y día largo próximos','mínimo 2 días.'))});
   ant.filter(x=>x.s.kind==='fondo').forEach(x=>q.forEach(y=>borde(x,y,'qf','Calidad y día largo próximos','mínimo 2 días.')));
@@ -3976,7 +3996,7 @@ const HY=(function(){
   const rows=c.weeks.map((x,i)=>{const R=reviewWeek(c,i);return R?R.rows:[]});
   const doneRow=(date,s)=>(rows[wi]||[]).find(r=>r.date===date&&r.type===s.type&&r.done)||null;
   /* «Deshacer» va en la ficha solo si el último cambio tocó únicamente ese día; si tocó otros, va en «Acciones del ciclo» */
-  let undoDays=null;if(ui.undo.length){try{const p=JSON.parse(ui.undo[ui.undo.length-1]),sig=x=>JSON.stringify([x.code,x.availability,x.holiday,[x.session,x.secondarySession].map(s=>s?[s.nlOk||'',s.type,s.hours,s.hora||'',!!s.horaMan,s.corta?s.corta.min:0,s.priority,s.ok48||'']:0)]);undoDays=[];
+  let undoDays=null;if(ui.undo.length){try{const p=JSON.parse(ui.undo[ui.undo.length-1]),sig=x=>JSON.stringify([x.code,x.availability,x.holiday,[x.session,x.secondarySession].map(s=>s?[s.nlOk||'',(s.nlMot||[]).join(),s.type,s.hours,s.hora||'',!!s.horaMan,s.corta?s.corta.min:0,s.priority,s.ok48||'']:0)]);undoDays=[];
     c.weeks.forEach((x,i)=>x.days.forEach((y,k)=>{const o=p.weeks[i]&&p.weeks[i].days[k];if(!o||sig(o)!==sig(y))undoDays.push(y.date)}));
     c.weeks.forEach((x,i)=>{const o=p.weeks[i]||{};if(JSON.stringify([o.hyRv||{},o.hyPp||{}])!==JSON.stringify([x.hyRv||{},x.hyPp||{}]))undoDays.push('semana')})}catch(e){undoDays=['?']}}
   const undoHere=!!undoDays&&undoDays.length>0&&undoDays.every(x=>x===sel);
