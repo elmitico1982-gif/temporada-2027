@@ -1,4 +1,5 @@
 /* AFF · FASE 3 — Generador de borradores de ciclos */
+/* v240 (M5): noches, víspera del ciclo y cambio de semana. Entre dos noches solo Z2 y fuerza; el primer día del ciclo mira el turno anterior; las reglas de 48 h, salida larga y dos salidas de 3,5 h seguidas valen también entre semanas y ciclos. Si no hay día limpio, Paso o Sweet Spot un escalón menos en el día libre tras la última noche. Mismas reglas al generar, mover, replanificar y auditar. ENGINE sigue en 53: el ciclo guardado no se descarta. Marcha atrás: restaurar aff-planificador.js, index.html y sw.js de la v239. */
 /* v229 (E7, parte 2): bloque pesado a propuesta del usuario y, con una sesión semanal, A más un ejercicio de la B a 2 series. Solo prescripción: generación sin cambios, ENGINE 53. */
 /* v226 (E6): vuelta tras un parón, como capa en aff-paron.js. Aquí solo ganchos (paronApi, tarjeta, replanificación, revisión, propuestas y fuerza): la generación de ciclos no cambia. ENGINE sigue en 53. */
 /* v225 (nº 17): carga después de una prueba A. La referencia es la bici de las 3 semanas más altas de las 4 anteriores a la puesta a punto (B y C cuentan; la A no), con el techo del volumen tolerado × 1,05, y se usa en recuperación, transición, mantenimiento, final y en la preparación de otra A hasta completar un ciclo normal de carga. Recuperación 1 semana y transición 1: solo las alarga la recuperación comprometida o «Necesito más», y a las 4 semanas pregunta. Primera semana de carga tras la A, escalón al 71 % sin calidad; la calidad vuelve tras la primera descarga. En precaución la carga se queda en el escalón alcanzado. La puesta a punto completa su objetivo con Z2 sin tocar los dos días previos. Solo al generar un ciclo nuevo: ENGINE sigue en 53. Marcha atrás: restaurar aff-planificador.js, aff-asistente.js, index.html y sw.js de la v224. */
@@ -166,6 +167,21 @@ function latestReadiness(asOf){
   return Object.assign({},base,{adverse,availableSignals,signals,level,label,detail,source:'AFFPREP',adverseTotal,tsbAdverse:tsbAdv,prep:{estado:R.estado,fecha:dia,motivos:(R.motivos||[]).slice()},legacyLevel:base.level});
  }catch(e){console.error('latestReadiness (AFFPREP)',e);return base}
 }
+/* v240 (M5) · noches. Turno de un día: registro de turnos y, si falta, el respaldo. */
+const TRAS_NOTA='Día tras noche: un escalón menos, por la tarde y solo con recuperación normal. Si no lo es, cámbiala por Z2.';
+function turnoDe(date,respaldo){let r=null;try{r=window.AFFTURN&&window.AFFTURN.get?window.AFFTURN.get(date):null}catch(e){}return['M','T','N','D'].includes(r)?r:respaldo||''}
+/* Víspera de un ciclo: registro de turnos y, si falta, el ciclo anterior. */
+function visperaDe(start,cycles){const f=plus(start,-1),d=(cycles||[]).filter(c=>c&&c.weeks).flatMap(c=>c.weeks.flatMap(w=>w.days||[])).filter(x=>x.date===f).pop();return turnoDe(f,d&&d.code)}
+/* Por fecha: entre = noche que sigue a otra noche; post = primer día que no es noche tras una. */
+function nochesDe(c){const m=new Map(),L=(c&&c.weeks||[]).flatMap(w=>w.days||[]);let prev=L.length?turnoDe(plus(L[0].date,-1),c.vispera):'';
+ L.forEach((d,i)=>{m.set(d.date,{entre:d.code==='N'&&prev==='N',post:i===0&&!prev?!!d.postNight:prev==='N'&&d.code!=='N'});prev=d.code});return m}
+/* Calidad que admite el día tras noche: Paso o Sweet Spot. Nunca Threshold, VO2máx, series ni tests. */
+function pasoSS(x){if(!x||!['calidad','calidad2'].includes(x.priority))return false;const sp=x.intervalSpec||{};
+ if(['surges','micro','lowcad','activation'].includes(sp.pattern))return false;
+ if(!/^Z[34]$/.test(String(sp.zone||x.zone||'').replace(/^Z2–/,'')))return false;
+ return !/threshold|umbral|vo₂|vo2|test/i.test(String(x.type||''))&&!(x.steps||[]).some(y=>/Z[5-7]/.test(String(y.zone||'')))}
+/* Un escalón menos en la escalera de dosis; fuera de ella, una serie menos. */
+function escalonMenos(sets,work){const i=DOSE_LADDER.findIndex(d=>d[0]===sets&&d[1]===work);if(i>0)return DOSE_LADDER[i-1];return sets>1?[sets-1,work]:[1,Math.max(5,work-5)]}
 function durationCap(code,hours){return Math.max(0,Math.min(24,Number(hours)||0))}
 function isWeekend(iso){const n=new Date(iso+'T12:00:00').getDay();return n===0||n===6}
 /* v184 (P2) · ¿esta salida realizada fue de calidad? IF ≥ 0,80 cuenta siempre. Los criterios de zona y nombre no miran salidas de 3 h o más, ni Z2/larga/fondo… sin series en el nombre, ni torque/cadencia. */
@@ -849,7 +865,7 @@ function q2Apply(cycle,o){
    const slot=s&&s.priority==='volumen'?'session':s&&s.priority==='fuerza'&&s2&&s2.priority==='volumen'?'secondarySession':null;
    if(!slot)return;const x=d[slot];
    if(x.blk||x.longRideSpec||/encadenado|víspera/i.test(x.type))return;
-   if(d.postNight||d.eventInfo||bp.map.has(d.date)||bp.noQ(d.date)||d.date===bp.eve)return;
+   if(d.postNight||d.entre||d.eventInfo||bp.map.has(d.date)||bp.noQ(d.date)||d.date===bp.eve)return;
    if([-2,-1].some(k=>ev(plus(d.date,k)))||[1,2].some(k=>{const e=ev(plus(d.date,k));return e&&(e.competitionPriority==='A'||(k===1&&(e.competitionPriority==='B'||e.competitionPriority==='C')))}))return;
    if(dist(d,y=>duras.includes(y.priority))<2||dist(d,y=>y.priority==='fondo')<2)return;
    const otra=ses(d).filter(y=>y!==x).reduce((t,y)=>t+(Number(y.hours)||0),0),libre=d.cap-otra;
@@ -932,7 +948,7 @@ function dur5Place(o){
  if(T.h>maxLarga+1e-9)return fail('larga');
  const gap=(a,b)=>Math.abs(daysBetween(a,b));
  const evCerca=d=>[1,2].some(k=>{const e=eventByDate[plus(d.date,k)];return e&&['A','B'].includes(e.competitionPriority)});
- const libre=d=>!d.eventInfo&&!d.postNight&&!noQ(d)&&!(noTest&&noTest(d))&&!bp.noQ(d.date)&&!bp.noPrime(d.date)&&!bp.map.has(d.date)&&!evCerca(d);
+ const libre=d=>!d.eventInfo&&!d.postNight&&!d.entre&&!noQ(d)&&!(noTest&&noTest(d))&&!bp.noQ(d.date)&&!bp.noPrime(d.date)&&!bp.map.has(d.date)&&!evCerca(d);
  if(last&&days.every(d=>daysBetween(last,d.date)<DUR5.gapDias))return fail('8sem');
  const As=days.filter(d=>libre(d)&&d.cap>=1.25),Bs=days.filter(d=>libre(d)&&d.code!=='N'&&d.cap>=T.h&&(!last||daysBetween(last,d.date)>=DUR5.gapDias));
  if((!Bs.length||!As.length)&&noTest&&days.some(d=>!d.eventInfo&&noTest(d)))return fail('tras');
@@ -1003,6 +1019,7 @@ function dur5Texto(r){
  if(r.ok)return 'Test de durabilidad: A el '+dateLabel(r.a)+' y B el '+dateLabel(r.b)+' ('+dur5Hm(r.T.h*60)+', FTP '+r.ftp+' W). TSS de la descarga '+r.base+' → '+r.tss+'.'+(r.movida.length?' Fuerza movida: '+r.movida.map(x=>dateLabel(x.de)+' → '+dateLabel(x.a)).join(', ')+'.':'')+' Regístralos en Intervals con su nombre.';
  return 'Durabilidad: sin test en este ciclo; '+(m[r.motivo]||r.motivo)+'. Se intentará en la siguiente descarga.';
 }
+function nocheCardHtml(c){const av=(c.weeks||[]).flatMap(w=>w.nocheAvisos||[]);return av.length?'<div class="card" style="margin-top:12px"><h2>Semanas sin calidad</h2>'+av.map(t=>'<p class="note">⚠ '+escP(t)+'</p>').join('')+'</div>':''}
 function dur5CardHtml(c){const av=(c.weeks||[]).flatMap(w=>w.dur5Avisos||[]);return av.length?'<div class="card" style="margin-top:12px"><h2>Test de durabilidad</h2>'+av.map(t=>'<p class="note">'+escP(t)+'</p>').join('')+'</div>':''}
 /* v222: al menos un día libre cada semana, también con prueba B/C. Las horas que salen pasan al resto del Z2. */
 function diaLibre(days,phase){
@@ -1047,10 +1064,10 @@ function vispCAplicar(cycle,o){
    if(x.blk&&x.blk.paso){x.blk.paso=0;x.zone='Z2';rehacer(x,gk);return}
    if(!Q(x)||!(Number(x.hours)>0))return;
    const nombre=ev.competitionName||'prueba C',era=x.type;
-   const buscar=limpios=>{
+   const buscar=(limpios,tn)=>{
     const c=[];
     w.days.forEach(t=>{
-     if(t.date>=d.date||t.eventInfo||t.postNight||bp.noQ(t.date)||eventByDate[plus(t.date,1)]||tras(t.date)<=limpios)return;
+     if(t.date>=d.date||t.eventInfo||(tn?!(t.postNight&&t.code==='D'):t.postNight)||t.entre||bp.noQ(t.date)||eventByDate[plus(t.date,1)]||tras(t.date)<=limpios)return;
      const a2=eventByDate[plus(t.date,2)];if(a2&&a2.competitionPriority==='A')return;
      if(todos.some(y=>y!==d&&ses(y).some(Q)&&Math.abs(daysBetween(y.date,t.date))<2))return;
      if(todos.some(y=>ses(y).some(s=>s.priority==='fondo')&&Math.abs(daysBetween(y.date,t.date))<2))return;
@@ -1064,6 +1081,7 @@ function vispCAplicar(cycle,o){
     return c.sort((a,b)=>a.libre-b.libre||(Number(a.t[a.k]?.hours)||0)-(Number(b.t[b.k]?.hours)||0)||b.t.date.localeCompare(a.t.date))[0]||null;
    };
    let m=buscar(PROG.limpios);if(!m&&PROG.fases.includes(w.phase)&&w.phase!=='specific')m=buscar(1);
+   if(!m&&o.normal&&pasoSS(x)){m=buscar(PROG.limpios,true);if(m){const sp=x.intervalSpec,[ns,nw]=escalonMenos(Number(sp.sets),Number(sp.workMin));x.intervalSpec={...sp,sets:ns,workMin:nw,trasNoche:true};x.objective=ns+' × '+nw+' min. '+TRAS_NOTA;rehacer(x,gk)}}
    if(m){const z=m.libre?null:m.t[m.k];m.t[m.k]=x;d[slot]=z;out.push('Prueba C «'+nombre+'»: «'+era+'» se adelanta del '+dateLabel(d.date)+' al '+dateLabel(m.t.date)+'; la víspera queda '+(z?'en Z2':'libre')+'.')}
    else{const h=Number(x.hours),n={type:'Resistencia aeróbica',hours:h,zone:'Z2',priority:'volumen',objective:'Víspera de una prueba C: la calidad no cabe antes, así que este día es Z2 cómodo, sin intensidad.',estimatedTss:h*.66*.66*100};rehacer(n,gk);d[slot]=n;out.push('Prueba C «'+nombre+'»: «'+era+'» del '+dateLabel(d.date)+' cambia a Z2 (no cabe antes).')}
   });
@@ -1248,7 +1266,8 @@ function makeCycle(form,opt){
  const weeklyLongRideTarget=w=>{if(longestObserved==null)return null;if(w===3)return Math.max(1.5,Math.round(longestObserved*.75*4)/4);return Math.min(Math.round((longestObserved+longStep*(w+1))*4)/4,longRideCap)};
  const weekNames=['Semana 1','Semana 2','Semana 3','Semana 4 · descarga'];
  const cycle=[];
- const bp=blkPlan({form,weeks,goal,ready,eventByDate,longest:longestObserved,acts:(typeof UP!=='undefined'&&Array.isArray(UP.cal?.act))?UP.cal.act:[]});
+ const vispera=visperaDe(form.start,[state.previousCycle,state.generated].filter(x=>x&&x.start&&x.start<form.start).sort((a,b)=>String(a.start).localeCompare(String(b.start))));
+ const bp=blkPlan({vispera,form,weeks,goal,ready,eventByDate,longest:longestObserved,acts:(typeof UP!=='undefined'&&Array.isArray(UP.cal?.act))?UP.cal.act:[]});
  // v185: 48 h sin calidad ni fuerza de pierna tras un test de durabilidad del ciclo anterior
  {const t=[state.previousCycle,state.generated].filter(x=>x&&x.end&&x.end<form.start).flatMap(x=>dur5Sesiones(x).map(z=>z.date));
   if(t.length){const tras=date=>t.some(d=>daysBetween(d,date)===1),q0=bp.noQ,s0=bp.noSt;bp.noQ=date=>tras(date)||q0(date);bp.noSt=date=>tras(date)||s0(date)}}
@@ -1261,10 +1280,9 @@ function makeCycle(form,opt){
  let posA=null;
  for(let w=0;w<4;w++){
   const codes=weeks[w],days=codes.map((code,i)=>{const cfg=form.daySettings?.[w]?.[i]||{hours:3,holiday:false};const date=plus(form.start,w*7+i);return{date,code,shift:code,availability:Math.max(0,Math.min(24,Number(cfg.hours)||0)),holiday:!!cfg.holiday,weekend:isWeekend(date),cap:durationCap(code,cfg.hours),index:i,week:w}});
-  const postNight=new Set();
-  for(let i=0;i<7;i++)if(codes[i]==='N'&&(i===6||codes[i+1]!=='N')){if(i+1<7)postNight.add(i+1)}
-  if(w>0&&weeks[w-1][6]==='N'&&codes[0]!=='N')postNight.add(-1);
-  days.forEach(d=>{if(postNight.has(d.index)||postNight.has(-1)&&d.index===0){d.postNight=true; if(d.code==='D') d.cap=d.availability;}});
+  days.forEach(d=>{const prev=d.index>0?codes[d.index-1]:(w>0?weeks[w-1][6]:vispera);
+   if(prev==='N'&&d.code!=='N'){d.postNight=true; if(d.code==='D') d.cap=d.availability;}
+   if(prev==='N'&&d.code==='N')d.entre=true});
   // El día posterior a noche puede ser entrenable aunque su código de turno sea D.
   // Se respeta exactamente la disponibilidad horaria introducida; si es 0, sigue siendo descanso.
   days.forEach(d=>{if(eventByDate[d.date])d.eventInfo=eventByDate[d.date]});
@@ -1371,25 +1389,40 @@ function makeCycle(form,opt){
   const vispC=date=>{const e=eventByDate[plus(date,1)];return !!e&&e.competitionPriority==='C'};
   const noTest=d=>tras(d)<=PROG.limpios||vispC(d.date);
   const chosen=[];const add=(d,type,zone,ifac,weight,objective,priority)=>{if(!d||chosen.some(x=>x.day===d))return;chosen.push({day:d,type,zone,ifac,weight,objective,priority})};
-  const dayGap=(a,b)=>Math.abs(a.index-b.index);
-  const oneDay=resv.length?null:bp.singleDay(w),long=resv.length?resv[0]:(oneDay&&available.find(d=>d.date===oneDay))||available.find(d=>!d.postNight)||available[0];
+  const dayGap=(a,b)=>a&&b?Math.abs(a.index-b.index):7;
+  /* v240: el cambio de semana (y de ciclo) mira las sesiones vecinas, como dentro de la semana */
+  const hechos=semPrev.concat(cycle).flatMap(x=>x.days||[]),vecino=date=>hechos.filter(x=>x.date===date).pop();
+  const tiene=(d,pr)=>!!d&&[d.session,d.secondarySession].some(x=>x&&pr.includes(x.priority)&&Number(x.hours)>0);
+  const DURAS=['calidad','calidad2','test'],trasCalidad=d=>tiene(vecino(plus(d.date,-1)),DURAS),trasLarga=d=>tiene(vecino(plus(d.date,-1)),['fondo']);
+  const okLarga=d=>!d.entre&&!trasCalidad(d);
+  const oneDay=resv.length?null:bp.singleDay(w),long=resv.length?resv[0]:(oneDay&&available.find(d=>d.date===oneDay&&okLarga(d)))||available.find(d=>!d.postNight&&okLarga(d))||available.find(okLarga)||null;
   const dp=phaseInfo.demandProfile||competitionDemandProfile(null);
   const longObjective=phaseInfo.gk==='recovery'?'Recuperación activa opcional, muy cómoda y sin fatiga':phaseInfo.gk==='taper'?'Mantener sensaciones con volumen reducido y sin fatiga residual':w===3?'Mantener resistencia con menos volumen y sin fatiga residual':phaseInfo.gk!=='specific'&&(dp.profile==='alta-montana'||dp.profile==='montana'||dp.profile==='rompepiernas')?'Resistencia aeróbica base: tiempo en Z2 a ritmo estable y conversacional. Los bloques específicos del perfil (subidas o cambios de ritmo) se trabajan en la fase específica.':dp.profile==='alta-montana'||dp.profile==='montana'?'Resistencia específica para subidas: acumular tiempo aeróbico y solo añadir bloques de subida controlados en la parte final si la recuperación lo permite.':dp.profile==='rompepiernas'?'Resistencia con cambios de ritmo breves y espaciados, sin convertir toda la salida larga en trabajo intenso.':dp.profile==='llano'?'Resistencia continua y uniforme en Z2; no se añaden bloques de subida ni trabajo en Paso genérico.':dp.profile==='resistencia-prolongada'?'Desarrollar resistencia prolongada y tolerancia a más tiempo continuo, progresando desde la salida más larga realmente observada y sin saltos bruscos.':'Sesión principal de resistencia aeróbica, a ritmo estable y conversacional';
   if(!resv.length)add(long,phaseInfo.gk==='recovery'?'Rodaje regenerativo':phaseInfo.gk==='taper'?'Fondo corto de puesta a punto':w===3?'Fondo suave de descarga':'Salida larga Z2','Z1–Z2',phaseInfo.gk==='recovery'?.58:.66,w===3?.34:(dp.profile==='resistencia-prolongada'?.46:.40),longObjective,'fondo');
-  const longItem=chosen.find(x=>x.day===long&&x.priority==='fondo');if(longItem){longItem.longRideSpec={profile:dp.profile,week:w,phase:phaseInfo.gk};if(p1)longItem.longRideSpec.p1={sets:(p1.long&&ready.level!=='caution'&&!noQ(long)&&!vispC(long.date))?2:0,work:p1.long};else if(p1Goal&&noQ(long))longItem.longRideSpec.p1={sets:0,work:0}}
+  const longItem=long?chosen.find(x=>x.day===long&&x.priority==='fondo'):null;if(longItem&&!long.postNight){longItem.longRideSpec={profile:dp.profile,week:w,phase:phaseInfo.gk};if(p1)longItem.longRideSpec.p1={sets:(p1.long&&ready.level!=='caution'&&!noQ(long)&&!vispC(long.date))?2:0,work:p1.long};else if(p1Goal&&noQ(long))longItem.longRideSpec.p1={sets:0,work:0}}
   const candidates=available.filter(d=>d!==long&&dayGap(d,long)>=2).sort((a,b)=>b.cap-a.cap||a.index-b.index);
-  const priorQualityDays=cycle.flatMap(week=>(week.days||[]).filter(d=>[d.session,d.secondarySession].some(x=>x&&['calidad','calidad2'].includes(x.priority))).map(d=>d.date));
-  const qCand=()=>candidates.filter(d=>d.cap>=1&&!d.postNight&&!noQ(d)&&!bp.noQ(d.date)&&(!resv.length||resv[0].index===0||d.date<resv[0].date)&&(!p1WeekEv||phaseInfo.gk!=='specific'||daysBetween(d.date,p1WeekEv.start)>=2)&&priorQualityDays.every(date=>Math.abs(daysBetween(date,d.date))>=2));
+  const priorQualityDays=hechos.filter(d=>tiene(d,DURAS)).map(d=>d.date);
+  const qCand=tn=>candidates.filter(d=>d.cap>=1&&(tn?d.postNight&&d.code==='D':!d.postNight)&&!d.entre&&!trasLarga(d)&&!noQ(d)&&!bp.noQ(d.date)&&(!resv.length||resv[0].index===0||d.date<resv[0].date)&&(!p1WeekEv||phaseInfo.gk!=='specific'||daysBetween(d.date,p1WeekEv.start)>=2)&&priorQualityDays.every(date=>Math.abs(daysBetween(date,d.date))>=2));
   let qualityCandidates=qCand();
   if(!qualityCandidates.length&&nueva&&phaseInfo.key!=='specific'){limpios=1;qualityCandidates=qCand()}
   // FASE 18: elegir calidad dejando el mayor número posible de huecos útiles para fuerza y recuperación.
-  const qualityDay=qualityCandidates.slice().sort((a,b)=>{
+  const qualityLimpio=qualityCandidates.slice().sort((a,b)=>{
    const slots=d=>available.filter(x=>x!==d&&!x.weekend&&!x.holiday&&x.cap>=1&&dayGap(x,long)>=2&&dayGap(x,d)>=2).length;
    const fits=d=>p1?Number(d.cap*60>=28+2*p1.work+p1.rec):0;
    return fits(b)-fits(a)||slots(b)-slots(a)||(Number(a.postNight)-Number(b.postNight))*1000||b.cap-a.cap||a.index-b.index;
   })[0]||null;
+  /* v240: sin día limpio en la semana, el día libre tras la última noche (solo con recuperación normal) */
+  let trasNoche=false;
+  if(!qualityCandidates.length&&ready.level==='normal'){
+   limpios=nueva?PROG.limpios:0;qualityCandidates=qCand(true);
+   if(!qualityCandidates.length&&nueva&&phaseInfo.key!=='specific'){limpios=1;qualityCandidates=qCand(true)}
+   trasNoche=qualityCandidates.length>0;
+  }
+  const qualityDay=trasNoche?qualityCandidates.slice().sort((a,b)=>b.cap-a.cap||a.index-b.index)[0]:qualityLimpio;
   limpios=nueva?PROG.limpios:0;
   let intervalSpec=null;
+  /* v240: semana que debe llevar calidad; si al final no queda ninguna, se avisa */
+  const debeQ=allowQuality&&phaseInfo.gk!=='recovery'&&phaseInfo.gk!=='taper'&&phaseInfo.gk!=='competition'&&w!==3&&!(phaseInfo.key==='maintenance'&&w===1)&&days.some(d=>d.code==='N'||d.postNight);
   if(allowQuality&&phaseInfo.gk!=='recovery'&&phaseInfo.gk!=='taper'&&w!==3&&!(phaseInfo.key==='maintenance'&&w===1)&&qualityDay){
    let qName,qZone,qIf,objective,sets,work,rec,stepZone,label;
    if(phaseInfo.gk==='development'){
@@ -1428,7 +1461,15 @@ function makeCycle(form,opt){
    if(p1){sets=p1.sets;work=p1.work;rec=p1.rec;stepZone='Z3';qZone='Z3';label='Subidas largas en Z3';qName='Ritmo de subida controlado';intervalSpec={pattern:'climb',sets,workMin:work,recoveryMin:rec,zone:'Z3',label,p1:true};
     objective='Alta montaña, fase específica: '+sets+' × '+work+' min en Paso (Z3), preferiblemente en subida, con '+rec+' min suaves entre bloques.'+(p1WeekEv?' Semana con '+p1WeekEv.name+': dosis reducida.':'')+' Si el día no da para completarla, se baja un escalón.'}
    if(!intervalSpec)intervalSpec={sets,workMin:work,recoveryMin:rec,zone:stepZone,label};
-   add(qualityDay,qName,qZone,qIf,.22,(phaseInfo.gk==='general'?(phaseInfo.key==='maintenance'?'Mantenimiento (dosis fija) de ':'Progresión de ')+sets+' × '+work+' min en '+(stepZone==='Z4'?'Sweet Spot':'Paso')+', manteniendo el control y sin convertirlo en trabajo Threshold (Z5).'+(_doseAnchor?' Parte de tu última sesión equivalente ('+_doseAnchor.name+', '+_doseAnchor.date+').':_srcNote(_doseSrc)):objective),'calidad');
+   let cabeTras=true;
+   if(trasNoche){
+    cabeTras=pasoSS({priority:'calidad',type:qName,zone:qZone,intervalSpec});
+    if(cabeTras){[sets,work]=escalonMenos(intervalSpec.sets,intervalSpec.workMin);intervalSpec={...intervalSpec,sets,workMin:work,trasNoche:true};
+     cabeTras=qualityDay.cap*60>=28+sets*work+(sets-1)*(Number(intervalSpec.recoveryMin)||0);
+     objective=String(objective||'').split('. ')[0]+': '+sets+' × '+work+' min. '+TRAS_NOTA}
+    if(!cabeTras)intervalSpec=null;
+   }
+   if(cabeTras)add(qualityDay,qName,qZone,qIf,.22,(phaseInfo.gk==='general'?(phaseInfo.key==='maintenance'?'Mantenimiento (dosis fija) de ':'Progresión de ')+sets+' × '+work+' min en '+(stepZone==='Z4'?'Sweet Spot':'Paso')+', manteniendo el control y sin convertirlo en trabajo Threshold (Z5).'+(trasNoche?' '+TRAS_NOTA:_doseAnchor?' Parte de tu última sesión equivalente ('+_doseAnchor.name+', '+_doseAnchor.date+').':_srcNote(_doseSrc)):objective),'calidad');
   }
   else if(phaseInfo.gk==='taper'&&qualityDay&&ready.level!=='caution'&&ready.level!=='unknown'){
    intervalSpec={pattern:'activation',sets:2,workMin:3,recoveryMin:4,zone:'Z3',label:'Activación aeróbica breve'};
@@ -1436,7 +1477,7 @@ function makeCycle(form,opt){
   }
   
   if(intervalSpec&&qualityDay){const q=chosen.find(x=>x.day===qualityDay);if(q){q.intervalSpec=intervalSpec;const needMin=28+(Number(intervalSpec.sets)||1)*(Number(intervalSpec.workMin)||0)+((Number(intervalSpec.sets)||1)-1)*(Number(intervalSpec.recoveryMin)||0);if(intervalSpec.pattern!=='surges'&&needMin>0)q.minHours=Math.ceil(needMin/15)/4}}
-  if(allowSecondQuality&&!sinQ&&!(phaseInfo.gk==='development'&&dp.profile==='alta-montana')&&!(p1&&p1WeekEv)&&phaseInfo.gk!=='taper'&&phaseInfo.gk!=='recovery'&&candidates.length>1){const q2=candidates.find(d=>!d.postNight&&!noQ(d)&&!bp.noQ(d.date)&&!chosen.some(x=>(x.priority==='calidad'||x.priority==='calidad2')&&dayGap(x.day,d)<2)&&dayGap(d,long)>=2);if(q2){const vo2=phaseInfo.gk==='development',lowCad=vo2&&dp.profile==='llano';if(lowCad){const lcSets=w===1?3:w===2?4:3;add(q2,'Fuerza-resistencia a baja cadencia','Z3',.80,.12,'Perfil llano, tercera prioridad: resistencia muscular. '+lcSets+' × 8 min en Z3 (Paso) a 50–60 rpm, sentado y con la técnica controlada, con 4 min de recuperación a cadencia libre. Separada al menos 48 h del trabajo Threshold (Z5).','calidad2');const q2i=chosen.find(x=>x.day===q2);if(q2i)q2i.intervalSpec={pattern:'lowcad',sets:lcSets,workMin:8,recoveryMin:4,zone:'Z3',label:'Baja cadencia 50–60 rpm',lowCadence:true}}else if(vo2)add(q2,'Intervalos VO₂ máx. breves','Z6',.92,.12,'Estímulo breve de alta intensidad, solo si se llega recuperado y separado al menos 48 h del trabajo Threshold (Z5)','calidad2');
+  if(allowSecondQuality&&!sinQ&&!(phaseInfo.gk==='development'&&dp.profile==='alta-montana')&&!(p1&&p1WeekEv)&&phaseInfo.gk!=='taper'&&phaseInfo.gk!=='recovery'&&candidates.length>1){const q2=candidates.find(d=>!d.postNight&&!d.entre&&!trasLarga(d)&&priorQualityDays.every(date=>Math.abs(daysBetween(date,d.date))>=2)&&!noQ(d)&&!bp.noQ(d.date)&&!chosen.some(x=>(x.priority==='calidad'||x.priority==='calidad2')&&dayGap(x.day,d)<2)&&dayGap(d,long)>=2);if(q2){const vo2=phaseInfo.gk==='development',lowCad=vo2&&dp.profile==='llano';if(lowCad){const lcSets=w===1?3:w===2?4:3;add(q2,'Fuerza-resistencia a baja cadencia','Z3',.80,.12,'Perfil llano, tercera prioridad: resistencia muscular. '+lcSets+' × 8 min en Z3 (Paso) a 50–60 rpm, sentado y con la técnica controlada, con 4 min de recuperación a cadencia libre. Separada al menos 48 h del trabajo Threshold (Z5).','calidad2');const q2i=chosen.find(x=>x.day===q2);if(q2i)q2i.intervalSpec={pattern:'lowcad',sets:lcSets,workMin:8,recoveryMin:4,zone:'Z3',label:'Baja cadencia 50–60 rpm',lowCadence:true}}else if(vo2)add(q2,'Intervalos VO₂ máx. breves','Z6',.92,.12,'Estímulo breve de alta intensidad, solo si se llega recuperado y separado al menos 48 h del trabajo Threshold (Z5)','calidad2');
    else{const m=intervalSpec;let sp;
     if(p1)sp={pattern:'climb',sets:1,workMin:15,recoveryMin:0,zone:'Z3',label:'Subida en Z3 (segundo estímulo)'};
     else if(m&&m.pattern==='surges')sp={...m,sets:Math.max(3,Math.round(m.sets/2))};
@@ -1646,9 +1687,9 @@ function makeCycle(form,opt){
   const _hPre=days.reduce((a,d)=>a+(Number(d.session?.hours)||0)+(Number(d.secondarySession?.hours)||0),0);
   const devChain=phaseInfo.gk==='development'&&phaseInfo.focusBlock&&(w===2||(w===1&&daysBetween(days[0].date,phaseInfo.focusBlock.start)<=77));
   if((phaseInfo.gk==='specific'||devChain)&&phaseInfo.multiStageDemand&&(w===1||w===2)&&ready.level==='normal'){
-   const lg=chosen.find(x=>x.priority==='fondo'),nd=lg?(()=>{const i0=lg.day.index,pv=days[i0-1],okd=x=>x&&(!x.session||['volumen','recuperacion'].includes(x.session.priority))&&x.cap>0&&!x.eventInfo&&!x.secondarySession&&!x.postNight;if(phaseInfo.gk==='development')return okd(pv)?pv:((i0+1<6||w===2)?days[i0+1]:null);return days[i0+1]})():null,s=nd?nd.session:null,lh=Number(lg?.day.session?.hours)||0;
+   const lg=chosen.find(x=>x.priority==='fondo'),nd=lg?(()=>{const i0=lg.day.index,pv=days[i0-1],okd=x=>x&&(!x.session||['volumen','recuperacion'].includes(x.session.priority))&&x.cap>0&&!x.eventInfo&&!x.secondarySession&&!x.postNight&&!x.entre;if(phaseInfo.gk==='development')return okd(pv)?pv:((i0+1<6||w===2)?days[i0+1]:null);return days[i0+1]})():null,s=nd?nd.session:null,lh=Number(lg?.day.session?.hours)||0;
    const near=nd&&days.some(x=>Math.abs(x.index-nd.index)<=1&&x!==lg.day&&x.session&&['calidad','calidad2'].includes(x.session.priority));
-   if(nd&&(!s||['volumen','recuperacion'].includes(s.priority))&&nd.cap>0&&!nd.eventInfo&&!nd.secondarySession&&!nd.postNight&&!near&&nd.cap>=2&&lh>=2.5&&!(bp.blocks.length&&eventByDate[plus(nd.date,1)])){
+   if(nd&&(!s||['volumen','recuperacion'].includes(s.priority))&&nd.cap>0&&!nd.eventInfo&&!nd.secondarySession&&!nd.postNight&&!nd.entre&&!near&&!trasCalidad(nd)&&nd.cap>=2&&lh>=2.5&&!(bp.blocks.length&&eventByDate[plus(nd.date,1)])){
     const h=Math.min(nd.cap,Math.max(Number(s&&s.hours)||0,Math.floor(lh*(phaseInfo.gk==='development'?.6:.75)*4)/4));
     const ql2=qLvl('specific',days[0].date,phaseInfo.focusBlock),pasoMin=(phaseInfo.gk==='specific'&&!vispC(nd.date)&&!(p1&&(p1WeekEv||noQ(nd)))&&(dp.profile==='alta-montana'||dp.profile==='montana'))?(ql2===1?45:30):0,usePaso=pasoMin>0&&h*60>=55+pasoMin+20;
     nd.session={type:'Segundo día largo encadenado',hours:h,zone:usePaso?'Z2–Z3':'Z2',objective:'Simulación de varios días: practicar resistencia en jornadas consecutivas porque el objetivo registrado incluye varias etapas/recuperación entre etapas. '+(usePaso?'Z2 estable con un bloque de '+pasoMin+' min en Paso (Z3), el ritmo previsto de etapa, preferiblemente en subida.':'Z2 estable.')+' No se presupone una ruta concreta.',priority:'fondo',estimatedTss:h*.66*.66*100,...(usePaso?{chainedPaso:pasoMin}:{})};
@@ -1656,7 +1697,7 @@ function makeCycle(form,opt){
   }
   if(phaseInfo.gk==='specific'&&phaseInfo.multiStageDemand&&w===2&&ready.level==='normal'&&qLvl('specific',days[0].date,phaseInfo.focusBlock)===1&&(phaseInfo.demandProfile?.maxRun||0)>=4){
    const lg2=chosen.find(x=>x.priority==='fondo'),d2=lg2?days[lg2.day.index+1]:null,t=lg2?days[lg2.day.index+2]:null,lh2=Number(lg2?.day.session?.hours)||0;
-   if(d2?.session?.type==='Segundo día largo encadenado'&&t&&t.session&&['volumen','recuperacion'].includes(t.session.priority)&&!t.secondarySession&&!t.postNight&&t.cap>=1.5&&lh2>=2.5&&!days.some(x=>Math.abs(x.index-t.index)<=1&&x.session&&['calidad','calidad2'].includes(x.session.priority))){
+   if(d2?.session?.type==='Segundo día largo encadenado'&&t&&t.session&&['volumen','recuperacion'].includes(t.session.priority)&&!t.secondarySession&&!t.postNight&&!t.entre&&!trasCalidad(t)&&t.cap>=1.5&&lh2>=2.5&&!days.some(x=>Math.abs(x.index-t.index)<=1&&x.session&&['calidad','calidad2'].includes(x.session.priority))){
     const h=Math.min(t.cap,Math.max(Number(t.session.hours)||0,Math.floor(lh2*.6*4)/4));
     const pasoMin3=!vispC(t.date)&&!(p1&&(p1WeekEv||noQ(t)))&&(dp.profile==='alta-montana'||dp.profile==='montana')?30:0,usePaso3=pasoMin3>0&&h*60>=55+pasoMin3+20;
     t.session={type:'Tercer día largo encadenado',hours:h,zone:usePaso3?'Z2–Z3':'Z2',objective:'Tercer día seguido de rodaje largo: el objetivo registrado tiene '+phaseInfo.demandProfile.maxRun+' etapas en días consecutivos. '+(usePaso3?'Z2 estable con un bloque de '+pasoMin3+' min en Paso (Z3), el ritmo previsto de etapa, y alimentación como en carrera.':'Z2 estable y alimentación como en carrera.')+' No se presupone una ruta concreta.',priority:'fondo',estimatedTss:h*.66*.66*100,...(usePaso3?{chainedPaso:pasoMin3}:{})};
@@ -1664,12 +1705,12 @@ function makeCycle(form,opt){
   }
   // v172 (P1): si hay día encadenado con bloque en Paso, sustituye a los bloques de la salida larga
   if(p1&&days.some(d=>d.session&&d.session.chainedPaso))days.forEach(d=>{const s=d.session;if(s&&s.longRideSpec&&s.longRideSpec.p1)s.longRideSpec.p1={sets:0,work:0,chained:true}});
-  if(phaseInfo.gk==='development'&&(w===2||(w===1&&dp.profile==='alta-montana'))&&qLvl('development',days[0].date,phaseInfo.focusBlock)===1&&ready.level==='normal'){const lgd=chosen.find(x=>x.priority==='fondo');if(lgd&&lgd.day.session&&tras(lgd.day)>1&&!vispC(lgd.day.date)&&Number(lgd.day.session.hours)>=3){const bk=dp.profile==='alta-montana'?(w===2?30:25):20;lgd.day.session.dur20=true;if(dp.profile==='alta-montana')lgd.day.session.durBlock=bk;lgd.day.session.objective='Salida larga Z2 con un esfuerzo final en Paso (Z3) de '+bk+' min tras horas de rodaje, para entrenar la durabilidad; el resto, resistencia aeróbica estable.'}}
-  if(phaseInfo.key==='general'&&phaseInfo.sub==='base2'&&((w===1&&!_eqSemana(1))||w===2)&&ready.level==='normal'){const lgd=chosen.find(x=>x.priority==='fondo');if(lgd&&lgd.day.session&&tras(lgd.day)>1&&!vispC(lgd.day.date)&&Number(lgd.day.session.hours)>=3){const bk=w===1?20:25;lgd.day.session.dur20=true;lgd.day.session.durBlock=bk;lgd.day.session.objective='Base tempo: salida larga Z2 con un bloque final en Paso (Z3) de '+bk+' min tras horas de rodaje, para entrenar la durabilidad; el resto, resistencia aeróbica estable.'}}
-  if(phaseInfo.key==='general'&&phaseInfo.sub==='base1'&&w===2&&ready.level==='normal'&&_nivVivo(4)){const lgd=chosen.find(x=>x.priority==='fondo');if(lgd&&lgd.day.session&&tras(lgd.day)>1&&!vispC(lgd.day.date)&&Number(lgd.day.session.hours)>=3){const n3=_niv(3),bk=(n3&&n3.L>=4&&!(n3.fl>0))?25:20;lgd.day.session.dur20=true;lgd.day.session.durBlock=bk;lgd.day.session.objective='Base aeróbica: salida larga Z2 con un bloque final en Paso (Z3) de '+bk+' min tras horas de rodaje, para entrenar la durabilidad; el resto, resistencia aeróbica estable.'}}
+  if(phaseInfo.gk==='development'&&(w===2||(w===1&&dp.profile==='alta-montana'))&&qLvl('development',days[0].date,phaseInfo.focusBlock)===1&&ready.level==='normal'){const lgd=chosen.find(x=>x.priority==='fondo');if(lgd&&lgd.day.session&&!lgd.day.postNight&&tras(lgd.day)>1&&!vispC(lgd.day.date)&&Number(lgd.day.session.hours)>=3){const bk=dp.profile==='alta-montana'?(w===2?30:25):20;lgd.day.session.dur20=true;if(dp.profile==='alta-montana')lgd.day.session.durBlock=bk;lgd.day.session.objective='Salida larga Z2 con un esfuerzo final en Paso (Z3) de '+bk+' min tras horas de rodaje, para entrenar la durabilidad; el resto, resistencia aeróbica estable.'}}
+  if(phaseInfo.key==='general'&&phaseInfo.sub==='base2'&&((w===1&&!_eqSemana(1))||w===2)&&ready.level==='normal'){const lgd=chosen.find(x=>x.priority==='fondo');if(lgd&&lgd.day.session&&!lgd.day.postNight&&tras(lgd.day)>1&&!vispC(lgd.day.date)&&Number(lgd.day.session.hours)>=3){const bk=w===1?20:25;lgd.day.session.dur20=true;lgd.day.session.durBlock=bk;lgd.day.session.objective='Base tempo: salida larga Z2 con un bloque final en Paso (Z3) de '+bk+' min tras horas de rodaje, para entrenar la durabilidad; el resto, resistencia aeróbica estable.'}}
+  if(phaseInfo.key==='general'&&phaseInfo.sub==='base1'&&w===2&&ready.level==='normal'&&_nivVivo(4)){const lgd=chosen.find(x=>x.priority==='fondo');if(lgd&&lgd.day.session&&!lgd.day.postNight&&tras(lgd.day)>1&&!vispC(lgd.day.date)&&Number(lgd.day.session.hours)>=3){const n3=_niv(3),bk=(n3&&n3.L>=4&&!(n3.fl>0))?25:20;lgd.day.session.dur20=true;lgd.day.session.durBlock=bk;lgd.day.session.objective='Base aeróbica: salida larga Z2 con un bloque final en Paso (Z3) de '+bk+' min tras horas de rodaje, para entrenar la durabilidad; el resto, resistencia aeróbica estable.'}}
   const deloadPrime=(w===3&&!sinQ)?deloadPrimeFor(phaseInfo.gk,dp.profile):null;
-  if(deloadPrime&&ready.level==='normal')placeDeloadPrime(days.filter(d=>!noQ(d)&&!vispC(d.date)&&!bp.noPrime(d.date)),deloadPrime);
-  if(phaseInfo.gk==='taper'&&ready.level==='normal'&&phaseInfo.focusBlock){const ev0=phaseInfo.focusBlock.start,kk=x=>daysBetween(x.date,ev0);const c=days.filter(x=>x.session&&['volumen','fondo'].includes(x.session.priority)&&Number(x.session.hours)>=.75&&!x.secondarySession&&!noQ(x)&&!vispC(x.date)&&kk(x)>=1&&kk(x)<=3).sort((a,b)=>Math.abs(kk(a)-2)-Math.abs(kk(b)-2))[0];if(c){c.session.vo2Prime=true;c.session.type='Rodaje Z2 con aperturas Z6';c.session.objective='Aperturas cortas para llegar afilado: 3 × 1 min en Z6 con recuperación completa, sin generar fatiga residual.'}}
+  if(deloadPrime&&ready.level==='normal')placeDeloadPrime(days.filter(d=>!d.entre&&!noQ(d)&&!vispC(d.date)&&!bp.noPrime(d.date)),deloadPrime);
+  if(phaseInfo.gk==='taper'&&ready.level==='normal'&&phaseInfo.focusBlock){const ev0=phaseInfo.focusBlock.start,kk=x=>daysBetween(x.date,ev0);const c=days.filter(x=>x.session&&['volumen','fondo'].includes(x.session.priority)&&Number(x.session.hours)>=.75&&!x.secondarySession&&!x.postNight&&!x.entre&&!noQ(x)&&!vispC(x.date)&&kk(x)>=1&&kk(x)<=3).sort((a,b)=>Math.abs(kk(a)-2)-Math.abs(kk(b)-2))[0];if(c){c.session.vo2Prime=true;c.session.type='Rodaje Z2 con aperturas Z6';c.session.objective='Aperturas cortas para llegar afilado: 3 × 1 min en Z6 con recuperación completa, sin generar fatiga residual.'}}
   {const ch=days.filter(d=>d.session&&/encadenado/.test(String(d.session.type||'')));
   if(ch.length&&['development','specific'].includes(phaseInfo.gk)){
    // v71: la jornada encadenada no suma horas netas: se descuenta del Z2 suelto de la semana (mínimo 1 h por sesión).
@@ -1841,11 +1882,12 @@ function makeCycle(form,opt){
    const dtgF=phaseInfo.focusBlock?daysBetween(days[0].date,phaseInfo.focusBlock.start):999;
    if(dtgF>28){
     const longIdx=days.filter(d=>d.session?.priority==='fondo').map(d=>d.index);
-    const cands=days.filter(d=>!noQ(d)&&!noTest(d)&&!bp.noPrime(d.date)&&!bp.map.has(d.date)&&d.session&&d.session.priority==='volumen'&&Number(d.session.hours)>=1.25&&!d.secondarySession&&!d.postNight&&d.cap>=1.25).map(d=>{
+    const cands=days.filter(d=>!noQ(d)&&!noTest(d)&&!bp.noPrime(d.date)&&!bp.map.has(d.date)&&d.session&&d.session.priority==='volumen'&&Number(d.session.hours)>=1.25&&!d.secondarySession&&!d.postNight&&!d.entre&&d.cap>=1.25&&!tiene(d.index?days[d.index-1]:vecino(plus(d.date,-1)),DURAS)).map(d=>{
      const gapL=longIdx.length?Math.min(...longIdx.map(i=>Math.abs(i-d.index))):7,prev=days[d.index-1],next=days[d.index+1];
      const prevHard=!!(prev&&prev.session&&['fondo','calidad','calidad2','fuerza'].includes(prev.session.priority)&&Number(prev.session.hours)>0),nextLong=!!(next&&next.session&&next.session.priority==='fondo');
-     return{d,oldTss:Number(d.session.estimatedTss)||0,score:Math.min(gapL,3)*10-(prevHard?(prev.session.priority==='fuerza'?8:15):0)-(nextLong?25:0)-Math.abs(d.index-3)-(d.index>=6?20:d.index===0?20:d.index===1?10:0)};
-    }).sort((a,b)=>b.score-a.score);
+     const junta=nextLong||tiene(d.index?prev:vecino(plus(d.date,-1)),['fondo'])||tiene(next,DURAS);
+     return{d,junta,oldTss:Number(d.session.estimatedTss)||0,score:Math.min(gapL,3)*10-(prevHard?(prev.session.priority==='fuerza'?8:15):0)-(nextLong?25:0)-Math.abs(d.index-3)-(d.index>=6?20:d.index===0?20:d.index===1?10:0)};
+    }).sort((a,b)=>a.junta-b.junta||b.score-a.score);
     if(cands.length){
      const d=cands[0].d,h=Math.min(1.5,Math.floor(Math.min(d.cap,Number(d.session.hours))*4)/4);
      d.session={type:'Test de FTP 20 min',hours:h,zone:'Z5',objective:'Test de 20 min para actualizar el FTP ('+ftpNeed.reason+'). Se hace en la semana de descarga, con piernas frescas: sin calidad en las 48 h previas y, si el día anterior hay fuerza, ligera. FTP = potencia media de los 20 min × 0,95.',priority:'test',estimatedTss:60};
@@ -1886,7 +1928,7 @@ function makeCycle(form,opt){
   const plannedSessions=days.reduce((a,d)=>a+(d.session?.priority!=='event'&&d.session?.hours>0?1:0)+(d.secondarySession?.priority!=='event'&&d.secondarySession?.hours>0?1:0),0);
   targetHours=blkH0;
   if(vuelta&&w===0)posA={ref:refA};
-  cycle.push({...(pA?{postA:pA}:{}),...(blkInfo?{bloque:blkInfo}:{}),...(w===0&&bp.avisos.length?{blkAvisos:bp.avisos}:{}),week:w+1,name:(w===3&&['recovery','transition','final','competition','taper'].includes(phaseInfo.key)?'Semana 4':weekNames[w]),phase:phaseInfo.key,phaseLabel:phaseInfo.label,phaseSub:phaseInfo.sub||null,phaseReason:phaseInfo.reason+(pA&&pA.escalon?' Escalón de vuelta: primera semana de carga tras '+pA.nombre+', con menos horas y sin calidad.':pA&&pA.sinQ&&phaseInfo.key==='maintenance'?' Sin calidad hasta pasar la primera descarga tras '+pA.nombre+'.':''),phaseDescription:phaseInfo.description,days,targetMode:phaseInfo.gk==='competition'?'external':phaseInfo.gk==='recovery'?'ceiling':'target',targetTss,estimatedTss,gapTss:targetTss-estimatedTss,targetHours,plannedHours,gapHours:targetHours-plannedHours,plannedSessions,strengthTarget,strengthPlanned,strengthShortfall:Math.max(0,strengthTarget-strengthPlanned),strengthAdjusted,doubleSessionApplied,longRideCap:weekLongRideCap,demandProfile:phaseInfo.demandProfile?.profile||'generic',tssCalibration,deload:deloadPrime?{provisional:true,depth:hourFactors[3],prime:deloadPrime}:null,tssCal:TSS_CAL,targetTssReal:targetTss/TSS_CAL});
+  cycle.push({...(debeQ?{debeQ:true}:{}),...(pA?{postA:pA}:{}),...(blkInfo?{bloque:blkInfo}:{}),...(w===0&&bp.avisos.length?{blkAvisos:bp.avisos}:{}),week:w+1,name:(w===3&&['recovery','transition','final','competition','taper'].includes(phaseInfo.key)?'Semana 4':weekNames[w]),phase:phaseInfo.key,phaseLabel:phaseInfo.label,phaseSub:phaseInfo.sub||null,phaseReason:phaseInfo.reason+(pA&&pA.escalon?' Escalón de vuelta: primera semana de carga tras '+pA.nombre+', con menos horas y sin calidad.':pA&&pA.sinQ&&phaseInfo.key==='maintenance'?' Sin calidad hasta pasar la primera descarga tras '+pA.nombre+'.':''),phaseDescription:phaseInfo.description,days,targetMode:phaseInfo.gk==='competition'?'external':phaseInfo.gk==='recovery'?'ceiling':'target',targetTss,estimatedTss,gapTss:targetTss-estimatedTss,targetHours,plannedHours,gapHours:targetHours-plannedHours,plannedSessions,strengthTarget,strengthPlanned,strengthShortfall:Math.max(0,strengthTarget-strengthPlanned),strengthAdjusted,doubleSessionApplied,longRideCap:weekLongRideCap,demandProfile:phaseInfo.demandProfile?.profile||'generic',tssCalibration,deload:deloadPrime?{provisional:true,depth:hourFactors[3],prime:deloadPrime}:null,tssCal:TSS_CAL,targetTssReal:targetTss/TSS_CAL});
   if(dur5Res){const W=cycle[cycle.length-1];W.dur5Avisos=[dur5Texto(dur5Res)];W.dur5Res={ok:dur5Res.ok,motivo:dur5Res.motivo||null};if(dur5Res.ok&&W.deload)W.deload.prime=null}
  }
  // v222: la referencia que se muestra es la de la semana 1 con la progresión
@@ -1920,7 +1962,7 @@ function makeCycle(form,opt){
   }
   if(previous&&!previous.eventInfo){
    previous.secondarySession=null;
-   if(ready.level==='normal'&&!previous.postNight&&Number(previous.cap)>=.5){const mu=!!event.format?.includes('multi');previous.session={type:'Activación precompetición',hours:Math.min(.5,Number(previous.cap)),zone:'Z1–Z2',objective:mu?'Víspera de la primera etapa: rodaje de 30 min muy suave con 3 aperturas de 20–30 s a ritmo de etapa (Z3), con recuperación completa entre ellas. Terminar fresco; si hay fatiga o poco tiempo, déjalo en descanso.':'Activación opcional muy breve antes de competir; terminar fresco. Sin intervalos ni objetivo de carga.',priority:'recuperacion',estimatedTss:mu?20:12,steps:[]}}
+   if(ready.level==='normal'&&!previous.postNight&&!previous.entre&&Number(previous.cap)>=.5){const mu=!!event.format?.includes('multi');previous.session={type:'Activación precompetición',hours:Math.min(.5,Number(previous.cap)),zone:'Z1–Z2',objective:mu?'Víspera de la primera etapa: rodaje de 30 min muy suave con 3 aperturas de 20–30 s a ritmo de etapa (Z3), con recuperación completa entre ellas. Terminar fresco; si hay fatiga o poco tiempo, déjalo en descanso.':'Activación opcional muy breve antes de competir; terminar fresco. Sin intervalos ni objetivo de carga.',priority:'recuperacion',estimatedTss:mu?20:12,steps:[]}}
    else previous.session={type:'Descanso precompetición',hours:0,zone:'Descanso',objective:'Descanso para llegar recuperado a la competición.',priority:'descanso',estimatedTss:0,steps:[]};
   }
   if(twoBefore&&!twoBefore.eventInfo){
@@ -1958,7 +2000,7 @@ function makeCycle(form,opt){
   if(recoveryDay&&!recoveryDay.eventInfo){recoveryDay.secondarySession=null;const h=Math.min(.75,Math.max(0,Number(recoveryDay.cap)||0));const easy=ready.level==='normal'&&!recoveryDay.postNight&&h>=.75;recoveryDay.session=easy?{type:'Rodaje regenerativo postcompetición',hours:h,zone:'Z1',objective:'Recuperación muy suave 48 h después de la última jornada de '+b.name+'. Si persiste fatiga, sustituir por descanso.',priority:'recuperacion',estimatedTss:18,steps:[]}:{type:'Descanso postcompetición',hours:0,zone:'Descanso',objective:'Prolongar la recuperación tras '+b.name+' por fatiga, turno nocturno o falta de disponibilidad.',priority:'descanso',estimatedTss:0,steps:[]};transitionRecovery.push({date:recoveryDate,type:easy?'easy':'rest',competition:b.name});}
  });
  // v222: víspera de una prueba C sin calidad. Si cabe antes en la misma semana (48 h entre calidades), se adelanta intercambiándola; si no, Z2. Sin puesta a punto ni descarga.
- const cAdj=vispCAplicar(cycle,{form,eventByDate,bp,planningBlocks,prev:[state.previousCycle,state.generated].filter(x=>x&&x.end&&x.end<form.start).flatMap(c=>(c.weeks||[]).flatMap(w=>w.days||[]))});
+ const cAdj=vispCAplicar(cycle,{normal:ready.level==='normal',form,eventByDate,bp,planningBlocks,prev:[state.previousCycle,state.generated].filter(x=>x&&x.end&&x.end<form.start).flatMap(c=>(c.weeks||[]).flatMap(w=>w.days||[]))});
  // Etiquetas semanales derivadas de las fases realmente presentes en cada fecha.
  cycle.forEach(w=>{
   const ev=(w.days||[]).filter(d=>d.eventInfo&&d.eventInfo.competitionPriority==='A'),post=(w.days||[]).some(d=>String(d.session?.type||'').includes('postcompetición')||String(d.session?.type||'').includes('postcompeticion'));
@@ -1972,6 +2014,18 @@ function makeCycle(form,opt){
  cycle.forEach(w=>{if(w.phase==='transition'||w.phase==='final')(w.days||[]).forEach(d=>[d.session,d.secondarySession].forEach(x=>{if(x&&(x.type==='Rodaje regenerativo'||(w.phase==='final'&&['volumen','fondo'].includes(x.priority)&&/Resistencia aeróbica|Rodaje|Salida larga/.test(x.type)))){x.type=w.phase==='final'?'Actividad libre y suave':'Rodaje suave de transición';x.objective=w.phase==='final'?'Transición final: actividad cómoda y libre, sin objetivo de carga; asimilar la temporada.':'Transición posterior al objetivo: reanudar la regularidad con esfuerzo cómodo; sin intensidad hasta recuperar la carga habitual.'}}))});
  // v225: en la recuperación tras una A ningún rodaje pasa de 2 h.
  cycle.forEach(w=>{if(w.phase==='recovery'&&w.postA)(w.days||[]).forEach(d=>[d.session,d.secondarySession].forEach(x=>{if(x&&x.priority!=='fuerza'&&x.priority!=='event'&&Number(x.hours)>2){const k=2/x.hours;x.hours=2;if(x.estimatedTss)x.estimatedTss=Math.round(x.estimatedTss*k)}}))});
+ /* v240: nunca dos salidas de 3,5 h o más seguidas, también entre semanas y ciclos, salvo los bloques previstos. Cede el rodaje antes que la salida larga. */
+ {const bici=d=>[d.session,d.secondarySession].filter(x=>x&&x.priority!=='fuerza'&&x.priority!=='event'&&Number(x.hours)>0);
+  const horas=d=>bici(d).reduce((a,x)=>a+Number(x.hours),0),bloque=d=>!!d.eventInfo||bici(d).some(x=>x.blk||/encadenado/i.test(String(x.type||'')));
+  const nuevos=cycle.flatMap(w=>w.days.map(d=>({d,w}))),ant=semPrev.flatMap(w=>w.days).filter(d=>d.date===plus(form.start,-1)).pop();
+  for(let i=ant?0:1;i<nuevos.length;i++){const a=i?nuevos[i-1]:{d:ant},b=nuevos[i];
+   if(horas(a.d)<3.5||horas(b.d)<3.5||bloque(a.d)||bloque(b.d))continue;
+   const largo=n=>bici(n.d).some(x=>x.priority==='fondo'),t=a.w&&largo(b)&&!largo(a)?a:b;
+   const x=bici(t.d).sort((p,q)=>q.hours-p.hours)[0],h=Math.max(.75,Math.floor((x.hours-(horas(t.d)-3.25))*4)/4);
+   x.hours=h;const gk=gkOf(t.w.phase);x.steps=buildSessionSteps(x,gk);fixTssFromSteps(x)}}
+ cycle.forEach(w=>{if(!w.debeQ)return;const q=w.days.some(d=>[d.session,d.secondarySession].some(x=>x&&['calidad','calidad2','test'].includes(x.priority)));
+  if(!q)w.nocheAvisos=['Sin calidad la semana del '+dateLabel(w.days[0].date)+': no hay ningún día válido (noches, 48 h, salida larga, pruebas u horas) y no se compensa.']});
+ cycle.forEach(w=>{delete w.debeQ});
  // Recalcular métricas semanales después de los ajustes de competición y taper.
  cycle.forEach(w=>{
   w.estimatedTss=(w.days||[]).reduce((a,d)=>a+(d.session?.priority==='event'?0:Number(d.session?.estimatedTss)||0)+(d.secondarySession?.priority==='event'?0:Number(d.secondarySession?.estimatedTss)||0),0);
@@ -2053,7 +2107,7 @@ function makeCycle(form,opt){
   prog:baseSource==='progresion'&&prog?{previa:prog.previa,horas:prog.horas,caso:prog.caso,g:prog.g,max:prog.max,tol:prog.tol,rec:PROG.rec,techo:PROG.techo}:null,
   noSube:noSube&&enFase&&!posA?{h:noSube.h}:null,
   motivo:baseCiclo&&!baseCiclo.applied?baseCiclo.motivo:''};
- return {partida,...(paronAp?{paronAp}:{}),engineVersion:ENGINE,learning:{n:learn.n,enough:learn.enough,cap:learn.cap,transitionFactor:learn.transitionFactor,findings:learn.findings.map(f=>f.type)},mainGoalId:effectiveMainId(),postGoal:postMetas.filter((m,i,a)=>a.findIndex(x=>x.blockId===m.blockId&&x.stage===m.stage)===i),start:form.start,end:plus(form.start,27),postCompetitionRecovery:transitionRecovery,startTransition:transitionRecovery.length?{type:'post-competition-recovery',items:transitionRecovery}:null,focus:form.focus,phase:form.phase||'auto',goal:goal?{name:goal[0],date:goal[1],detail:goal[2],priority:goal[3],blockId:goal.blockId}:null,readiness:ready,profile,trendLabel,baseTss,baseHours,baseSource,...(baseCiclo?{baseCiclo}:{}),tssCalInfo:TSS_CAL_INFO,sessionTarget,evaluationContext:evaluationApplicable?{factor:evaluationFactor,label:previousEvaluation.nextLabel,reason:previousEvaluation.nextReason,cycleStart:previousEvaluation.start,cycleEnd:previousEvaluation.end}:null,transitionContext,seasonContext:form.seasonContext||null,competitionContext:planningBlocks.filter(b=>b.end>=form.start&&b.start<=plus(form.start,27)),limits:{tssMaxPct:Math.max(...factors.slice(0,3))*100-100,hoursMaxPct:Math.max(...hourFactors.slice(0,3))*100-100,longRideCap,longRideSource,acuteRatio,progression,flags},weeks:cycle,created:new Date().toISOString()};
+ return {partida,...(paronAp?{paronAp}:{}),vispera,engineVersion:ENGINE,learning:{n:learn.n,enough:learn.enough,cap:learn.cap,transitionFactor:learn.transitionFactor,findings:learn.findings.map(f=>f.type)},mainGoalId:effectiveMainId(),postGoal:postMetas.filter((m,i,a)=>a.findIndex(x=>x.blockId===m.blockId&&x.stage===m.stage)===i),start:form.start,end:plus(form.start,27),postCompetitionRecovery:transitionRecovery,startTransition:transitionRecovery.length?{type:'post-competition-recovery',items:transitionRecovery}:null,focus:form.focus,phase:form.phase||'auto',goal:goal?{name:goal[0],date:goal[1],detail:goal[2],priority:goal[3],blockId:goal.blockId}:null,readiness:ready,profile,trendLabel,baseTss,baseHours,baseSource,...(baseCiclo?{baseCiclo}:{}),tssCalInfo:TSS_CAL_INFO,sessionTarget,evaluationContext:evaluationApplicable?{factor:evaluationFactor,label:previousEvaluation.nextLabel,reason:previousEvaluation.nextReason,cycleStart:previousEvaluation.start,cycleEnd:previousEvaluation.end}:null,transitionContext,seasonContext:form.seasonContext||null,competitionContext:planningBlocks.filter(b=>b.end>=form.start&&b.start<=plus(form.start,27)),limits:{tssMaxPct:Math.max(...factors.slice(0,3))*100-100,hoursMaxPct:Math.max(...hourFactors.slice(0,3))*100-100,longRideCap,longRideSource,acuteRatio,progression,flags},weeks:cycle,created:new Date().toISOString()};
 }
 function cycleEvaluation(c){
  const today=localISO();
@@ -2153,12 +2207,18 @@ function cycleCoherence(c){
  const checks=[];
  const add=(level,title,detail)=>checks.push({level,title,detail});
  const all=(c.weeks||[]).flatMap(w=>(w.days||[]).flatMap(d=>[d.session,d.secondarySession].filter(x=>x&&x.priority!=='event'&&Number(x.hours)>0).map((session,i)=>({...d,session,sessionSlot:i,phase:w.phase,week:w.week||w.name}))));
+ const noches=nochesDe(c);
+ (c.weeks||[]).forEach(w=>(w.nocheAvisos||[]).forEach(t=>add('warning','Semana sin calidad',t)));
  // La disponibilidad se comprueba sumando ambas sesiones de una jornada.
  (c.weeks||[]).forEach(w=>(w.days||[]).forEach(d=>{
   const h=(d.session?.priority==='event'?0:(Number(d.session?.hours)||0))+(d.secondarySession?.priority==='event'?0:(Number(d.secondarySession?.hours)||0)),cap=Number(d.cap)||0,avail=Number(d.availability)||0;
   if(h>cap+.01||h>avail+.01)
    add('block','Disponibilidad incompatible',`${d.date}: ${fmtP(h,2)} h totales propuestas frente a ${fmtP(Math.min(cap,avail),2)} h disponibles.`);
-  if(d.postNight){[d.session,d.secondarySession].filter(x=>x&&Number(x.hours)>0).forEach(x=>{const z=String(x.intervalSpec?.zone||x.zone||'');if(/Z[3-7]|Sweet\s*Spot|Tempo|Paso|Threshold|Umbral|VO₂|VO2|calidad/i.test(z+' '+String(x.type||'')))add('block','Intensidad no permitida tras turno nocturno',`${d.date}: ${x.type} (${z}). Tras una noche se permite entrenar hasta la disponibilidad indicada, pero no Sweet Spot ni intensidades superiores.`)});}
+  {const n=noches.get(d.date)||{},S=[d.session,d.secondarySession].filter(x=>x&&x.priority!=='event'&&Number(x.hours)>0);
+   const intensa=x=>x.priority!=='fuerza'&&/Z[3-7]|Sweet\s*Spot|Tempo|Paso|Threshold|Umbral|VO₂|VO2|calidad/i.test(String(x.intervalSpec?.zone||x.zone||'')+' '+String(x.type||''));
+   if(n.entre)S.filter(x=>intensa(x)||['calidad','calidad2','test','fondo'].includes(x.priority)).forEach(x=>add('block','No permitido entre dos noches',`${d.date}: ${x.type}. Entre dos noches solo rodaje Z2 y fuerza.`));
+   else if(n.post)S.filter(intensa).forEach(x=>{if(d.code==='D'&&pasoSS(x))add('warning','Calidad el día tras noche',`${d.date}: ${x.type}. ${TRAS_NOTA}`);
+    else add('block','Intensidad no permitida tras turno nocturno',`${d.date}: ${x.type} (${x.intervalSpec?.zone||x.zone||''}). Tras una noche solo se admite Paso o Sweet Spot en el día libre; nunca Threshold, VO2máx ni tests.`)})}
  }));
  // La competición es un evento externo: nunca puede contener estructura de entrenamiento.
  (c.weeks||[]).forEach(w=>(w.days||[]).forEach(d=>{
@@ -2561,7 +2621,7 @@ function blkPlan(o){
  for(let w=0;w<4;w++){
   const info=phaseForWeek(form,o.goal,w),codes=o.weeks[w];
   codes.forEach((code,i)=>{const cfg=form.daySettings?.[w]?.[i]||{hours:3,holiday:false},date=plus(form.start,w*7+i);
-   const prev=i>0?codes[i-1]:(w>0?o.weeks[w-1][6]:'');
+   const prev=i>0?codes[i-1]:(w>0?o.weeks[w-1][6]:o.vispera||'');
    days.push({date,w,i,code,hours:Math.max(0,Math.min(24,Number(cfg.hours)||0)),holiday:!!cfg.holiday,postNight:prev==='N'&&code!=='N',info})});
  }
  const goalOf=info=>info.focusBlock&&info.demandProfile?.profile==='alta-montana'?info.focusBlock:null;
@@ -2619,7 +2679,7 @@ function blkPlan(o){
     if(!found.length)continue;
     // en una pareja se prefiere la que deja un día para la calidad ≥ 48 h antes, en la misma semana
     const last=blocks.length?blocks[blocks.length-1].dates.slice(-1)[0]:null;
-    const fitsQ=run=>days.some(x=>x.w===run[0].w&&x.hours>=1.9&&!x.postNight&&!ev(x.date)&&daysBetween(x.date,run[0].date)>=2&&(!last||daysBetween(last,x.date)>=5));
+    const fitsQ=run=>days.some(x=>x.w===run[0].w&&x.hours>=1.9&&!x.postNight&&x.code!=='N'&&!ev(x.date)&&daysBetween(x.date,run[0].date)>=2&&(!last||daysBetween(last,x.date)>=5));
     const dist=run=>{const s=run[0].date;return moved?Math.min(Math.abs(daysBetween(s,plus(g.start,-slot.hi))),Math.abs(daysBetween(s,plus(g.start,-slot.lo)))):0};
     if(moved)found.sort((a,b)=>dist(a)-dist(b)||a[0].date.localeCompare(b[0].date));
     const run=(slot.pair&&found.find(fitsQ))||found[0];
@@ -3050,7 +3110,7 @@ function weeklyReview(c,todayArg,forceIdx){
   const extras=bikeActs.concat(strActs).filter(a=>!used.has(a));
   const sid=s=>(s&&s.hyId)||null;
   const z2Of=d=>d&&d.session&&d.session.priority==='volumen'&&Number(d.session.hours)>0?sid(d.session):null;
-  const freeFuture=future.filter(d=>d.cap>0&&!d.eventInfo&&!d.postNight);
+  const noches=nochesDe(c),freeFuture=future.filter(d=>d.cap>0&&!d.eventInfo&&!(noches.get(d.date)||{}).post&&!(noches.get(d.date)||{}).entre);
   const longDates=wk.days.filter(d=>d.session?.priority==='fondo'&&Number(d.session.hours)>0).map(d=>d.date);
   const suggest=(hours,avoidDates,isLong,ses)=>freeFuture.find(d=>HY.nivel48(c,ses,d.date)!=='aviso'&&(!d.session||['volumen','recuperacion'].includes(d.session.priority)||!(Number(d.session.hours)>0))&&d.cap>=hours&&!avoidDates.includes(d.date)&&(isLong||longDates.every(L=>Math.abs(daysBetween(d.date,L))>=2)));
   const taken=[];
@@ -3153,12 +3213,20 @@ function replanRemainingCycle(source,startDate){
   dl.rel=deloadTarget?Math.max(.6,Math.min(1.15,deloadTarget/cur)):1;
   dl.appliedDepth=deloadTarget||cur;dl.level=level;dl.provisional=false;dl.adjustedOn=startDate;
  });
+ const noches=nochesDe(c);let trasNocheOff=0,entreOff=0;
  c.weeks.forEach(w=>{
   const dlw=w.deload&&w.deload.adjustedOn===startDate?w.deload:null;
   (w.days||[]).forEach(d=>{
    if(d.date<startDate)return;
    [d.session,d.secondarySession].forEach(x=>{
     if(!x||x.priority==='event'||!(Number(x.hours)>0)||x.corta||x.paron)return; // v206: la versión corta la decide el usuario · v226: ni la vuelta tras un parón
+    /* v240: mismas reglas de noches que al generar */
+    {const n=noches.get(d.date)||{},q=['calidad','calidad2','test'].includes(x.priority),z=x.priority!=='fuerza'&&/Z[3-7]|Tempo|Paso|Threshold|Sweet Spot|Umbral|VO₂|VO2/i.test(String(x.zone||''));
+     const vale=n.post&&level==='stable'&&ready.level==='normal'&&d.code==='D'&&pasoSS(x);
+     if((n.entre&&(q||z||x.priority==='fondo'))||(n.post&&(q||z)&&!vale)){
+      x.type='Resistencia Z2';x.zone='Z2';x.priority='volumen';x.ifac=.68;x.intervalSpec=null;x.longRideSpec=null;delete x.dur5;delete x.durBase;delete x.durFtp;delete x.dur20;delete x.durBlock;x.sweetPrime=false;x.profilePrime=null;x.vo2Prime=false;
+      x.objective=n.entre?'Entre dos noches: solo rodaje Z2 cómodo, sin intensidad ni salida larga.':'Tras un turno nocturno se elimina la intensidad. Mantener solo resistencia cómoda o descansar según sensaciones.';
+      x.steps=buildSessionSteps(x,w.phase||'general');fixTssFromSteps(x);if(n.entre)entreOff++;else trasNocheOff++}}
     if(x.dur5){
      if(level==='stable')return; // con recuperación normal el test no se toca
      const h=Math.max(.75,Math.round(Math.min(x.hours,x.durBase||x.hours)*((dlw&&dlw.rel)||factor)*4)/4);
@@ -3191,7 +3259,6 @@ function replanRemainingCycle(source,startDate){
     const intensityChanged=(priority==='calidad'||priority==='calidad2')&&changedQuality>0&&level!=='stable';
     const ifFactor=intensityChanged?(level==='high'?.72:level==='moderate'?.88:.78):1;
     x.estimatedTss=oldRate>0?Math.round(oldRate*newHours*ifFactor*10)/10:oldTss*localFactor;
-    if(d.postNight&&(['calidad','calidad2'].includes(x.priority)||/Z[3-7]|Tempo|Paso|Threshold|Sweet Spot|Umbral|VO₂|VO2/i.test(String(x.zone||'')))){x.type='Resistencia Z2 post-nocturna';x.zone='Z2';x.priority='volumen';x.intervalSpec=null;x.ifac=.68;x.objective='Tras un turno nocturno se elimina la intensidad. Mantener solo resistencia cómoda o descansar según sensaciones.';x.estimatedTss=newHours*.68*.68*100;changedQuality++;}
     if(x.blk&&level==='high'&&x.blk.paso){x.blk.paso=0;x.zone='Z2';x.objective='Recuperación comprometida: bloque sin Paso, solo Z2 cómodo. Si no mejora, descansa.';x.estimatedTss=blkTss(x,w.phase||'general')}
     x.steps=buildSessionSteps(x,w.phase||'general');fixTssFromSteps(x);
     if(newHours!==oldHours||intensityChanged)changed++;
@@ -3203,6 +3270,8 @@ function replanRemainingCycle(source,startDate){
   if((w.phase==='transition'||w.phase==='final'||(w.phase==='recovery'&&w.postA))&&w.targetTss>0&&w.estimatedTss>0&&w.estimatedTss<w.targetTss){w.targetTssHabitual=w.targetTss;w.targetTss=w.estimatedTss;w.targetTssReal=w.targetTss/TSS_CAL} // v74
   w.gapTss=(Number(w.targetTss)||0)-w.estimatedTss;w.gapHours=(Number(w.targetHours)||0)-w.plannedHours;
  });
+ changed+=trasNocheOff+entreOff;changedQuality+=trasNocheOff+entreOff;
+ if(trasNocheOff+entreOff)reason+=' '+(trasNocheOff+entreOff)+(trasNocheOff+entreOff===1?' sesión pasa':' sesiones pasan')+' a Z2 por las reglas de noches.';
  if(dur5Off.length){const t='Durabilidad aplazada ('+dur5Off.map(x=>dateLabel(x.date)).join(' y ')+'): el test pasa a Z2 por el estado de recuperación.';reason+=' '+t;c.weeks.forEach(w=>{if(w.dur5Avisos)w.dur5Avisos=[t]})}
  {const dw=c.weeks.find(w=>w.deload&&w.deload.adjustedOn===startDate);if(dw)reason+=' '+deloadNote(c,dw);}
  c.replannedFrom=startDate;c.replanRevision=(Number(c.replanRevision)||0)+1;
@@ -3438,15 +3507,17 @@ const HY=(function(){
 
  /* ---------- modelo ligero (para reglas y vistas previas) ---------- */
  function build(c){
-  const map=new Map();let n=0;
+  const map=new Map();let n=0;const noches=nochesDe(c);
+  const previo=[state.previousCycle,state.generated].filter(x=>x&&x.weeks&&x.start<c.start).flatMap(x=>x.weeks.flatMap(w=>w.days||[])),antes=[2,1].map(k=>previo.filter(d=>d.date===plus(c.start,-k)).pop()).filter(Boolean)
+   .map(d=>({date:d.date,sessions:[d.session,d.secondarySession].filter(real).map(s=>({id:'antes-'+d.date+s.type,kind:kindOf(s),type:s.type,hours:Number(s.hours),blk:!!s.blk||/encadenado/i.test(String(s.type||''))}))}));
   const weeks=c.weeks.map(w=>({name:w.name,phase:w.phase||'',conf:!!w.hyConf,deload:!!w.deload,hasEvent:w.days.some(d=>d.eventInfo),
    days:w.days.map(d=>{
     const L=[d.session,d.secondarySession].filter(real).map(s=>{if(!s.hyId)s.hyId=nid();const kind=kindOf(s),h=Number(s.hours);
-     const m={id:s.hyId,kind,type:s.type,hours:h,test:s.priority==='test'||/durabilidad|test/i.test(String(s.type||'')),paso:kind==='fondo'&&(s.steps||[]).some(y=>y.zone==='Z3'||/\bpaso\b/i.test(String(y.name||''))),red:!!s.piernaRed,ok:s.visperaOk||'',prime:!!(s.sweetPrime||s.profilePrime),ok48:s.ok48||'',tpl:kind==='fuerza'?(s.template===2?'B':'A'):'',rank:rankS(s),origDate:s.hyFrom||d.date,moved:!!s.hyFrom&&s.hyFrom!==d.date};map.set(m.id,s);n++;return m});
+     const m={id:s.hyId,kind,type:s.type,hours:h,test:s.priority==='test'||/durabilidad|test/i.test(String(s.type||'')),paso:kind==='fondo'&&(s.steps||[]).some(y=>y.zone==='Z3'||/\bpaso\b/i.test(String(y.name||''))),red:!!s.piernaRed,ok:s.visperaOk||'',prime:!!(s.sweetPrime||s.profilePrime),ok48:s.ok48||'',tpl:kind==='fuerza'?(s.template===2?'B':'A'):'',rank:rankS(s),pss:pasoSS(s),blk:!!s.blk||/encadenado/i.test(String(s.type||'')),origDate:s.hyFrom||d.date,moved:!!s.hyFrom&&s.hyFrom!==d.date};map.set(m.id,s);n++;return m});
     const rs=!!(d.session&&d.session.priority==='descanso'&&/programado/i.test(d.session.type||''));
-    return{date:d.date,conf:!!w.hyConf,code:d.code,postNight:!!d.postNight,avail:Number(d.availability)||0,hol:!!d.holiday,restProg:!!d.hyRestProg||rs,
+    return{date:d.date,conf:!!w.hyConf,code:d.code,postNight:!!(noches.get(d.date)||{}).post,entre:!!(noches.get(d.date)||{}).entre,avail:Number(d.availability)||0,hol:!!d.holiday,restProg:!!d.hyRestProg||rs,
      event:d.eventInfo?{name:d.eventInfo.competitionName||d.eventInfo.name||'Prueba',prio:d.eventInfo.competitionPriority||'C',id:d.eventInfo.competitionId||d.eventInfo.competitionName||'',nr:noCorrida(d.eventInfo.competitionId)}:null,sessions:L}})}));
-  return{cy:{start:c.start,weeks},map}}
+  return{cy:{start:c.start,weeks,antes},map}}
  const dayOf=(cy,date)=>{for(const w of cy.weeks)for(const d of w.days)if(d.date===date)return d;return null};
  const weekIdx=(cy,date)=>cy.weeks.findIndex(w=>w.days.some(d=>d.date===date));
  function locate(cy,id){for(const w of cy.weeks)for(const d of w.days){const i=d.sessions.findIndex(s=>s.id===id);if(i>=0)return{w,d,i,s:d.sessions[i]}}return null}
@@ -3514,9 +3585,21 @@ const HY=(function(){
    const b=bikes(d),f=d.sessions.filter(s=>s.kind==='fuerza');
    if(d.sessions.length>2||b.length>1||f.length>1)add('negro','doble','Doble sesión no permitida',dl(d.date)+': solo se admite una sesión de bici y una de fuerza como máximo.',[d.date]);
    else if(b.length&&f.length&&['calidad','fondo'].includes(b[0].kind))add('negro','doble','Doble sesión no permitida',dl(d.date)+': la fuerza no puede ir con '+(b[0].kind==='calidad'?'una bici de calidad':'el día largo')+'.',[d.date]);
-   if(d.postNight&&b.some(s=>s.kind==='calidad'))add('negro','noche','Intensidad tras turno de noche',dl(d.date)+': tras una noche no se programa Sweet Spot ni Z3 o superior. Solo Z2.',[d.date]);
+   /* v240: noches */
+   if(d.entre&&b.some(s=>s.kind==='calidad'||s.kind==='fondo'||s.prime))add('negro','noche','No permitido entre dos noches',dl(d.date)+': entre dos noches solo rodaje Z2 y fuerza.',[d.date]);
+   else if(d.postNight){const q=b.filter(s=>s.kind==='calidad'||s.prime||s.paso);
+    if(q.length&&d.code==='D'&&q.every(s=>s.pss&&!s.test)){const cerca=diff(localISO(),d.date)>=0&&diff(localISO(),d.date)<=1&&latestReadiness().level!=='normal';
+     add(cerca?'rojo':'amarillo','noche2','Calidad el día tras noche',dl(d.date)+': '+(cerca?'la recuperación no es normal: cámbiala por Z2.':'solo si no cabe en un día limpio. '+TRAS_NOTA),[d.date])}
+    else if(q.length)add('negro','noche','Intensidad tras turno de noche',dl(d.date)+': tras una noche solo se admite Paso o Sweet Spot en el día libre; nunca Threshold, VO2máx ni tests.',[d.date])}
   });
   const q=all.filter(x=>x.s.kind==='calidad'),fo=all.filter(x=>x.s.kind==='fondo'),fu=all.filter(x=>x.s.kind==='fuerza');
+  /* v240: también contra los dos últimos días del ciclo anterior, y sin dos salidas de 3,5 h o más seguidas */
+  const ant=(cy.antes||[]).flatMap(d=>d.sessions.map(s=>({s,date:d.date}))),borde=(x,y,id,t,txt)=>{const g=Math.abs(diff(x.date,y.date));if(g<2)add('rojo',id,t,dl(x.date)+' (ciclo anterior) y '+dl(y.date)+': '+txt,[y.date],[weekIdx(cy,y.date)])};
+  ant.filter(x=>x.s.kind==='calidad').forEach(x=>{q.forEach(y=>borde(x,y,'qq','Calidad demasiado próxima','mínimo 2 días.'));fo.forEach(y=>borde(x,y,'qf','Calidad y día largo próximos','mínimo 2 días.'))});
+  ant.filter(x=>x.s.kind==='fondo').forEach(x=>q.forEach(y=>borde(x,y,'qf','Calidad y día largo próximos','mínimo 2 días.')));
+  {const L=(cy.antes||[]).concat(days),h=d=>bikes(d).reduce((a,s)=>a+s.hours,0);
+   for(let i=1;i<L.length;i++){const x=L[i-1],y=L[i];if(weekIdx(cy,y.date)<0||diff(x.date,y.date)!==1||y.event||x.event)continue;
+    if(h(x)>=3.5&&h(y)>=3.5&&!bikes(x).concat(bikes(y)).some(s=>s.blk))add('amarillo','ll','Dos salidas de 3,5 h o más seguidas',dl(x.date)+' y '+dl(y.date)+': '+fn(h(x))+' h y '+fn(h(y))+' h.',[x.date,y.date],[weekIdx(cy,y.date)])}}
   const pairs=(a,b,same)=>{const o=[];a.forEach((x,i)=>b.forEach((y,j)=>{if(same&&j<=i)return;const g=Math.abs(diff(x.date,y.date));if(g<2)o.push([x,y,g])}));return o};
   pairs(q,q,true).forEach(([x,y,g])=>add('rojo','qq','Calidad demasiado próxima',dl(x.date)+' y '+dl(y.date)+': '+g+' día(s) de separación (mínimo 2).',[x.date,y.date]));
   pairs(q,fo,false).forEach(([x,y,g])=>add('rojo','qf','Calidad y día largo próximos',dl(x.date)+' ('+x.s.type+') y '+dl(y.date)+': '+g+' día(s) de separación (mínimo 2).',[x.date,y.date]));
@@ -3947,7 +4030,7 @@ const HY=(function(){
 
  /* ---------- disponibilidad y turnos de un ciclo ya generado ---------- */
  const dayOfRealC=(c,date)=>{for(const w of c.weeks)for(const d of w.days)if(d.date===date)return d;return null};
- function fixNight(c){let prev=null;c.weeks.forEach(w=>w.days.forEach(d=>{if(prev)d.postNight=prev.code==='N'&&d.code!=='N';else if(d.code==='N')d.postNight=false;d.cap=durationCap(d.code,d.availability);d.shift=d.code;prev=d}))}
+ function fixNight(c){const noches=nochesDe(c);c.weeks.forEach(w=>w.days.forEach(d=>{const n=noches.get(d.date);d.postNight=n.post;d.entre=n.entre;d.cap=durationCap(d.code,d.availability);d.shift=d.code}))}
  function syncSettings(c){try{if(!c||c.start!==state.start)return;c.weeks.forEach(w=>w.days.forEach(d=>{const i=daysBetween(c.start,d.date),a=Math.floor(i/7),b=i%7;if(state.daySettings&&state.daySettings[a]&&state.daySettings[a][b])state.daySettings[a][b]={shift:d.code,hours:Number(d.availability)||0,holiday:!!d.holiday}}));state.weeks=[0,1,2,3].map(a=>(state.daySettings[a]||[]).map(x=>x.shift||'-').join(' '))}catch(e){}}
  function setAvail(c,date,patch,msg){const d=dayOfRealC(c,date);if(!d||d.date<localISO())return false;{const wk=c.weeks.find(x=>x.days.includes(d));if(wk&&wk.hyConf)return false}
   ui.undo.push(JSON.stringify(c));if(ui.undo.length>10)ui.undo.shift();
@@ -4172,7 +4255,7 @@ const HY=(function(){
   if(!adv.length||!adv.every(k=>k==='sleep'||k==='tsb'))return null;
   if(adv.includes('sleep')&&!loc.d.postNight)return null;
   if(s.hyFrom||loc.w.hyConf)return null;
-  const nd=loc.w.days[loc.w.days.indexOf(loc.d)+1];if(!nd||nd.eventInfo||nd.postNight||listOf(nd).length)return null;
+  const nd=loc.w.days[loc.w.days.indexOf(loc.d)+1];if(!nd||nd.eventInfo||nd.postNight||(nochesDe(c).get(nd.date)||{}).entre||listOf(nd).length)return null;
   if(!(Number(nd.availability)>=Number(s.hours)))return null;
   let nota='';
   try{const cur=prep(c),m0=clone(cur.mdl);if(!doMove(m0,s.hyId,nd.date))return null;const p=preview(cur.mdl,x=>doMove(x,s.hyId,nd.date));if(p.sev==='rojo'||p.sev==='negro')return null;
@@ -4337,7 +4420,7 @@ function renderCycle(c){
  const _rv0=weeklyReview(c),reviewCard=reviewCardHtml(_rv0,_rv0?HY.rvSug(c,_rv0)+adelantoHtml():'');
  const lim=c.limits||{flags:[],longRideCap:null,longRideSource:'',progression:'Sin datos'};
  const flags=(lim.flags||[]).map(x=>`<li>${escP(x)}</li>`).join('');
- const blkCard=dur5CardHtml(c)+q2CardHtml(c)+blkCardHtml(c);
+ const blkCard=nocheCardHtml(c)+dur5CardHtml(c)+q2CardHtml(c)+blkCardHtml(c);
  const limitsCard=cpDetails('cpDetLim','Controles adaptativos de carga',`<p><b>${escP(lim.progression)}</b></p>`,`<p class="note">Ajuste máximo frente a la referencia reciente: TSS ${lim.tssMaxPct>=0?'+':''}${fmtP(lim.tssMaxPct,0)}% · tiempo ${lim.hoursMaxPct>=0?'+':''}${fmtP(lim.hoursMaxPct,0)}%. La semana de descarga queda fuera de estos máximos.</p><p class="note">Límite de salida larga: ${fmtP(lim.longRideCap,1)} h · ${escP(lim.longRideSource)}.</p>${flags?`<ul class="note" style="padding-left:20px">${flags}</ul>`:'<p class="note">No se han activado alertas adicionales de calidad de datos o recuperación.</p>'}<p class="note">Estos límites son barreras de prudencia para la propuesta, no objetivos que haya que alcanzar. Los TSS de las sesiones siguen siendo estimaciones; no sustituyen los valores calculados por Intervals.icu.</p>`);
  const tc=c.transitionContext||{};
  const transitionCard=`<div class="card cpLine"><span class="cpLineK">Transición</span><div><b>${escP(tc.decision||'Continuidad no disponible')}</b><span class="cpLineN">${escP(tc.reason||'La carga y recuperación actuales siguen siendo la referencia.')}${tc.linked?' Ciclo anterior: '+dateLabel(tc.previousStart)+'–'+dateLabel(tc.previousEnd)+'.':''}</span></div></div>`;

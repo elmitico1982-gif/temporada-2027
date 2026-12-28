@@ -50,7 +50,8 @@
 /* v237: VERSION aff-v237; RPE esperado frente a real (M3): aff-esfuerzo.js y .css nuevos; aff-inicio.js ?v=237. */
 /* v238: VERSION aff-v238; datos cifrados (aff-cifra.js y configurar.html nuevos; aff-core.js ?v=238 sin datos personales). La caché guarda los datos cifrados. */
 /* v239: VERSION aff-v239; kJ de los tests (aff-libre.js nuevo) e intra del Paso y de 2-2 h 30 (aff-nutricion, datos, dia e inicio ?v=239). */
-const VERSION='aff-v239',SHELL=[
+/* v240: VERSION aff-v240; noches, víspera del ciclo y cambio de semana en el planificador (M5: aff-planificador.js ?v=240). */
+const VERSION='aff-v240',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -107,7 +108,7 @@ const VERSION='aff-v239',SHELL=[
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
  'aff-avit.js?v=235',
- 'aff-planificador.js?v=230',
+ 'aff-planificador.js?v=240',
  'aff-paron.js?v=227',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
