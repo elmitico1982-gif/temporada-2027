@@ -1,1 +1,104 @@
+name: Actualizar datos de Intervals.icu
 
+on:
+  schedule:
+    - cron: "17 * * * *"      # cada hora, minuto 17 (hora UTC)
+  push:
+    paths: ["*.zip"]          # v238: al subir vNNN.zip a la raiz, se instala solo
+  workflow_dispatch:           # boton "Run workflow" para lanzarlo a mano
+    inputs:
+      completo:
+        description: "Reconstruir todo desde el inicio de temporada (si no, solo la ventana reciente)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # v238: instala el ZIP de la raiz (si hay) en docs/ y scripts/. El primer instalador va dentro del propio ZIP.
+      - name: Instalar version (v238)
+        run: |
+          ls *.zip >/dev/null 2>&1 || { echo "Sin ZIP: nada que instalar"; exit 0; }
+          [ -f scripts/instalar.py ] || unzip -o -q "$(ls *.zip | head -1)" scripts/instalar.py
+          python scripts/instalar.py
+          git config user.name "actualizador"
+          git config user.email "actualizador@users.noreply.github.com"
+          git add -A docs scripts
+          git add -u .
+          git commit -m "Version instalada" && git push
+      # v238: descifra lo publicado para trabajar con ello. Sin AFF_FRASE la ejecucion se detiene y no se publica nada.
+      - name: Abrir datos (v238)
+        env:
+          AFF_FRASE: ${{ secrets.AFF_FRASE }}
+        run: node scripts/cifra.mjs abrir
+      - name: Descargar datos de Intervals.icu
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+          INTERVALS_COMPLETO: ${{ inputs.completo && '1' || '' }}
+        run: python scripts/sync_intervals.py
+      # v155: progresion.json (curva 45+45 dias, serie de eFTP y rodajes previos a la temporada) para el panel «Progresion».
+      # continue-on-error: si falla, el resto de datos se guarda igual y la web conserva el ultimo progresion.json.
+      - name: Progresion (v155)
+        continue-on-error: true
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+          INTERVALS_COMPLETO: ${{ inputs.completo && '1' || '' }}
+        run: python scripts/sync_progresion.py
+      # v163: durabilidad.json (mejor 5 y 20 min fresca y tras kJ, por salida). Si falla, no afecta al resto.
+      - name: Durabilidad (v163)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: python scripts/sync_durabilidad.py
+      # v174: z2.json (plan emparejado y limites de zona) para «Control Z2». Opcional: si falla, no afecta al resto.
+      - name: Control Z2 (v174)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: python scripts/sync_z2.py
+      # v215: series/<id>.json (tiempo, julios y altitud cada 100 m, sin coordenadas) para la ficha de prueba. Si falla, no afecta al resto.
+      - name: Series para la ficha de prueba (v215)
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: python scripts/sync_pruebas.py
+      # v216: datos/temporadas/ (resumen de cada temporada anterior de datos/anteriores.json, para «Comparar temporadas»).
+      # Solo pide a Intervals si falta un resumen. Si falla, el resto de datos se guarda igual.
+      - name: Temporadas anteriores (v216)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: python scripts/sync_temporadas.py
+      # v238: cifra y comprueba. Si algo queda legible, falla aqui y no se guarda nada.
+      - name: Cifrar datos (v238)
+        env:
+          AFF_FRASE: ${{ secrets.AFF_FRASE }}
+        run: node scripts/cifra.mjs cerrar
+      - name: Guardar cambios
+        run: |
+          git config user.name "actualizador"
+          git config user.email "actualizador@users.noreply.github.com"
+          git add docs/datos
+          git diff --staged --quiet || (git commit -m "Datos actualizados" && git push)
