@@ -56,7 +56,8 @@
 /* v243: VERSION aff-v243; gasto real estimado, fase 1 (aff-gasto.js nuevo; aff-ingesta.js y aff-sync.js ?v=243). */
 /* v244: VERSION aff-v244; excluir días sueltos en el gasto real (aff-gasto.js ?v=244). */
 /* v245: VERSION aff-v245; gasto real, fase 2: «Aplicar» y «Dejar» (aff-gasto.js ?v=245). */
-const VERSION='aff-v245',SHELL=[
+/* v246: VERSION aff-v246; «Press lap» antes de cada serie en el texto para Intervals (aff-planificador.js ?v=246). */
+const VERSION='aff-v246',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -113,7 +114,7 @@ const VERSION='aff-v245',SHELL=[
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
  'aff-avit.js?v=235',
- 'aff-planificador.js?v=242',
+ 'aff-planificador.js?v=246',
  'aff-paron.js?v=227',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',

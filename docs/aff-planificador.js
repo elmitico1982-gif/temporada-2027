@@ -3489,6 +3489,17 @@ function actionsCardHtml(c,P,wi){
 function wzRange(zone){const M={Z1:[45,56],Z2:[57,75],Z3:[76,88],Z4:[89,95],Z5:[96,106],Z6:[107,121],Z7:[122,150]};const k=String(zone||'').match(/Z[1-7]/g);if(!k)return null;
  const lo=Math.min(...k.map(z=>M[z][0])),hi=Math.max(...k.map(z=>M[z][1]));return lo+'-'+hi+'%'}
 function wzCue(name){return String(name||'').replace(/\([^)]*\)/g,'').replace(/\b\d+\s*(?:×\s*\d+\s*)?(?:min|m|s)?\b/gi,'').replace(/[\d\/×^<>!:]/g,'').replace(/\s{2,}/g,' ').replace(/[\s.\-·]+$/,'').trim()}
+/* v246 · «Press lap» en el paso suave justo anterior a cada serie: en el Edge queda abierto hasta pulsar Lap y la serie empieza donde toca. La duración se mantiene
+   (Intervals la exige y con ella calcula tiempo y TSS). Serie = pasos seguidos en Z3 o más que suman 3 min o más. Una pulsación por serie.
+   No se aplica a la activación previa a un test ni a las recuperaciones incompletas a propósito («parcial», «aeróbica»). Solo cambia el texto: ni pasos, ni horas, ni TSS. */
+function lapSteps(steps){
+ const top=x=>{const k=String(x&&x.zone||'').match(/Z[1-7]/g);return k?Math.max(...k.map(z=>+z[1])):0},out=new Set();
+ for(let i=1;i<steps.length;i++){
+  const p=steps[i-1];if(top(steps[i])<3||top(p)>=3||top(p)<1)continue;
+  if(/^activaci/i.test(steps[i].name)||/^recuperaci[oó]n (parcial|aer[oó]bica)/i.test(p.name))continue;
+  let m=0;for(let k=i;k<steps.length&&top(steps[k])>=3;k++)m+=Number(steps[k].min)||0;
+  if(m>=3)out.add(i-1)}
+ return out}
 function intervalsText(session){
  const steps=Array.isArray(session&&session.steps)?session.steps:[];
  if(!steps.length)return{kind:'none',text:''};
@@ -3499,14 +3510,15 @@ function intervalsText(session){
   return{kind:'text',text:L.join('\n')};
  }
  const rpm=x=>{const m=String(x.detail||'').match(/(\d{2,3})\s*[–-]\s*(\d{2,3})\s*rpm/i);return m?' '+m[1]+'-'+m[2]+'rpm':''};
+ const lap=lapSteps(steps),pl=i=>lap.has(i)?'Press lap ':'';
  const mk=(x,i)=>{
   const rng=wzRange(x.zone),cue=wzCue(x.name),mm=String(x.detail||'').match(/(\d+)\s*×\s*(\d+)\s*s\s+en\s+Z[1-7]\s+con\s+(\d+)\s*s/);
   if(mm&&/micro/i.test(x.name))return{key:'micro'+i,micro:{reps:+mm[1],on:+mm[2],off:+mm[3],cue,rng}};
   const free=/^test$/i.test(cue);
-  return{key:cue+'|'+x.min+'|'+rng,line:'- '+(cue?cue+' ':'')+x.min+'m '+(free?'freeride':rng)+rpm(x),min:x.min,rng,cue};
+  return{key:pl(i)+cue+'|'+x.min+'|'+rng,line:'- '+pl(i)+(cue?cue+' ':'')+x.min+'m '+(free?'freeride':rng)+rpm(x),min:x.min,rng,cue};
  };
  const it=steps.map(mk);let head=null,tail=null;
- if(/^calentamiento/i.test(steps[0].name)){const hi=(wzRange(steps[0].zone)||'75%').split('-')[1];head='- '+steps[0].min+'m ramp 50-'+hi;it.shift()}
+ if(/^calentamiento/i.test(steps[0].name)){const hi=(wzRange(steps[0].zone)||'75%').split('-')[1];head=lap.has(0)?'- Press lap Calentamiento '+steps[0].min+'m 50-'+hi:'- '+steps[0].min+'m ramp 50-'+hi;it.shift()}
  if(it.length&&/vuelta a la calma/i.test(steps[steps.length-1].name)){const x=steps[steps.length-1];tail='- '+x.min+'m ramp 56-45%';it.pop()}
  const L=[];if(head){L.push('Calentamiento',head,'')}
  L.push('Bloque principal');
@@ -3534,7 +3546,7 @@ function cpCopyText(t,btn,pre){const ok=()=>{const o=btn.dataset.l||btn.textCont
  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()}catch(e){fb()}}
 function woBlockHtml(session,id){
  const r=intervalsText(session);if(!r.text)return'';
- return `<div style="margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:var(--soft)"><b style="font-size:.8rem">${r.kind==='workout'?'Para Intervals.icu · Workout Builder':'Texto de la sesión'}</b><button type="button" class="chip cpWoCopy" data-wo="${id}" style="cursor:pointer;border:0">Copiar</button></div><pre id="${id}" style="margin:0;padding:10px;white-space:pre-wrap;word-break:break-word;font:12px/1.5 'Space Mono',ui-monospace,monospace;color:var(--ink);user-select:all;-webkit-user-select:all">${escP(r.text)}</pre>${r.kind==='workout'?`<div class="note" style="padding:6px 10px 8px">Potencias en % del FTP (${plannerFtp()} W): comprueba que coincide con el FTP de Intervals.icu. En Intervals.icu: Workouts › nuevo workout › pega el texto en el editor.</div>`:''}</div>`;
+ return `<div style="margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:var(--soft)"><b style="font-size:.8rem">${r.kind==='workout'?'Para Intervals.icu · Workout Builder':'Texto de la sesión'}</b><button type="button" class="chip cpWoCopy" data-wo="${id}" style="cursor:pointer;border:0">Copiar</button></div><pre id="${id}" style="margin:0;padding:10px;white-space:pre-wrap;word-break:break-word;font:12px/1.5 'Space Mono',ui-monospace,monospace;color:var(--ink);user-select:all;-webkit-user-select:all">${escP(r.text)}</pre>${r.kind==='workout'?`<div class="note" style="padding:6px 10px 8px">Potencias en % del FTP (${plannerFtp()} W): comprueba que coincide con el FTP de Intervals.icu. En Intervals.icu: Workouts › nuevo workout › pega el texto en el editor.${/^- Press lap /m.test(r.text)?' En los pasos con «Press lap», el Garmin espera: pulsa Lap para empezar la serie y no lo pulses durante ella.':''}</div>`:''}</div>`;
 }
 function cpDetails(id,head,visible,hidden,open){return `<div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">${head}</h2><button type="button" class="chip cpDetBtn" data-det="${id}" style="cursor:pointer;border:0;flex:0 0 auto">${open?'Ocultar detalles':'Ver detalles'}</button></div>${visible}<div id="${id}" style="display:${open?'block':'none'}">${hidden}</div></div>`}
 
