@@ -17,11 +17,11 @@ const host=document.getElementById('sync');
 if(!host||!window.localStorage)return;
 const LS=window.localStorage,CK='aff-sync-v1',FILE='aff-sync.json',PFX='AFF sync v1',API='https://api.github.com',IT=150000,NOW=()=>Date.now();
 /* claves que se sincronizan. No: theme, avmode y chk (preferencias de cada dispositivo), aa-avit-plan-v1 y aff-dia-v1 (estados que la web regenera sola) ni las marcas de tiempo lts/foodsts/comidasts */
-const SYNC=['upl','fz2','ftpreg','avit','aa-avit-v1','cmpf','foods','comidas','recalc-nutri-v1','aff-cycle-planner-v1','aff-chequeo-v1','aff-deficit-rec-v1','aff-ingesta-v1','aff-ficha-v1','aff-turnorend-v1','aff-sudor-v1','aff-dura-ch-v1'],SET=new Set(SYNC);
+const SYNC=['upl','fz2','ftpreg','avit','aa-avit-v1','cmpf','foods','comidas','recalc-nutri-v1','aff-cycle-planner-v1','aff-chequeo-v1','aff-deficit-rec-v1','aff-ingesta-v1','aff-ficha-v1','aff-turnorend-v1','aff-sudor-v1','aff-dura-ch-v1','aff-gasto-v1'],SET=new Set(SYNC);
 /* copia de seguridad de seguridad antes de sustituir datos locales: mismo formato que «Descargar copia completa» (v140: mismas claves, las de aff-claves.js) */
-const COPY0=['upl','fz2','lts','ftpreg','chk','avit','cmpf','theme','foods','foodsts','comidas','comidasts','recalc-nutri-v1','aa-avit-v1','aa-avit-plan-v1','aff-dia-v1','aff-cycle-planner-v1','aff-deficit-rec-v1','aff-ingesta-v1','aff-ficha-v1','aff-turnorend-v1','aff-sudor-v1','aff-dura-ch-v1','avmode'];
+const COPY0=['upl','fz2','lts','ftpreg','chk','avit','cmpf','theme','foods','foodsts','comidas','comidasts','recalc-nutri-v1','aa-avit-v1','aa-avit-plan-v1','aff-dia-v1','aff-cycle-planner-v1','aff-deficit-rec-v1','aff-ingesta-v1','aff-ficha-v1','aff-turnorend-v1','aff-sudor-v1','aff-dura-ch-v1','aff-gasto-v1','avmode'];
 const copyKeys=()=>{try{if(window.AFFKEYS&&typeof AFFKEYS.list==='function')return AFFKEYS.list()}catch(e){}return COPY0};
-const NAMES={upl:'Temporada, calendario, bienestar y pruebas',fz2:'Registro de fuerza',ftpreg:'Registro de FTP',avit:'Avituallamiento por duración','aa-avit-v1':'Avituallamiento según el entrenamiento',cmpf:'Comidas recientes y favoritas',foods:'Base de alimentos',comidas:'Comidas registradas','recalc-nutri-v1':'Nutrición','aff-cycle-planner-v1':'Planificador','aff-chequeo-v1':'Chequeo al levantarse','aff-deficit-rec-v1':'Déficit según recuperación','aff-ingesta-v1':'Aviso de ingesta baja','aff-ficha-v1':'Fichas de prueba','aff-turnorend-v1':'Rendimiento según el turno','aff-sudor-v1':'Sudoración','aff-dura-ch-v1':'CH por salida (durabilidad)'};
+const NAMES={upl:'Temporada, calendario, bienestar y pruebas',fz2:'Registro de fuerza',ftpreg:'Registro de FTP',avit:'Avituallamiento por duración','aa-avit-v1':'Avituallamiento según el entrenamiento',cmpf:'Comidas recientes y favoritas',foods:'Base de alimentos',comidas:'Comidas registradas','recalc-nutri-v1':'Nutrición','aff-cycle-planner-v1':'Planificador','aff-chequeo-v1':'Chequeo al levantarse','aff-deficit-rec-v1':'Déficit según recuperación','aff-ingesta-v1':'Aviso de ingesta baja','aff-ficha-v1':'Fichas de prueba','aff-turnorend-v1':'Rendimiento según el turno','aff-sudor-v1':'Sudoración','aff-dura-ch-v1':'CH por salida (durabilidad)','aff-gasto-v1':'Gasto real estimado'};
 /* marca de tiempo que las demás partes de la web comparan con su copia remota de Claude: se refresca al bajar datos */
 const TSK={upl:'lts',fz2:'lts',ftpreg:'lts',foods:'foodsts',comidas:'comidasts',cmpf:'comidasts'};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -177,6 +177,10 @@ async function run(mode,resolve){
   if(rch){const k='aff-dura-ch-v1',l=L[k],r=rv[k];
    if(l!=null&&r==null)act[k]='push';
    else if(l!=null&&r!=null&&act[k]!=='same'){const m=mergeDura(l,r);if(m){act[k]=hv(m)===hv(r)?'pull':hv(m)===Lh[k]?'push':'merge';if(act[k]!=='push')FM[k]=m}}}
+  /* v243: gasto real estimado, gana el guardado más reciente */
+  if(rch){const k='aff-gasto-v1',l=L[k],r=rv[k];
+   if(l!=null&&r==null)act[k]='push';
+   else if(l!=null&&r!=null&&act[k]!=='same'){try{if((+JSON.parse(l).t||0)>(+JSON.parse(r).t||0))act[k]='push';else act[k]='pull'}catch(e){}}}
   /* v215: fichas de prueba */
   if(rch){const k='aff-ficha-v1',l=L[k],r=rv[k];
    if(l!=null&&r==null)act[k]='push';

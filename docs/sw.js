@@ -53,7 +53,9 @@
 /* v240: VERSION aff-v240; noches, víspera del ciclo y cambio de semana en el planificador (M5: aff-planificador.js ?v=240). */
 /* v241: VERSION aff-v241; la calidad sale aunque no haya día limpio, con aviso, aceptar, reducir o Z2 (aff-planificador.js y aff-plan.js ?v=241). */
 /* v242: VERSION aff-v242; aceptar vale solo para los motivos vistos, replanificar con mala recuperación, test de FTP en día limpio y segunda calidad solo en día limpio (aff-planificador.js y aff-veredicto.js ?v=242). */
-const VERSION='aff-v242',SHELL=[
+/* v243: VERSION aff-v243; gasto real estimado, fase 1 (aff-gasto.js nuevo; aff-ingesta.js y aff-sync.js ?v=243). */
+/* v244: VERSION aff-v244; excluir días sueltos en el gasto real (aff-gasto.js ?v=244). */
+const VERSION='aff-v244',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -118,7 +120,7 @@ const VERSION='aff-v242',SHELL=[
  'aff-comidas.js?v=218',
  'aff-claves.js?v=140',
  'aff-extras.js?v=207',
- 'aff-sync.js?v=236',
+ 'aff-sync.js?v=243',
  'aff-cierre.js?v=236',
  'aff-turnos.js?v=231',
  'aff-bienestar.js?v=130',
@@ -165,11 +167,12 @@ const VERSION='aff-v242',SHELL=[
  'aff-sueno.js?v=209','aff-sueno.css?v=209',
  'aff-huecos.js?v=212','aff-huecos.css?v=212',
  'aff-defrec.js?v=213','aff-defrec.css?v=213',
- 'aff-ingesta.js?v=219','aff-ingesta.css?v=214',
+ 'aff-ingesta.js?v=243','aff-ingesta.css?v=214',
  'aff-ficha.js?v=215',
  'aff-comparar.js?v=216','aff-ficha.css?v=215',
  'aff-comparar.css?v=216',
  'aff-turnorend.js?v=217',
+ 'aff-gasto.js?v=244',
  'aff-campana.js?v=220','aff-turnorend.css?v=217','aff-sudor.js?v=233','aff-sudor.css?v=233',
  'aff-ruta90.js?v=234','aff-ruta90.css?v=234',
  'aff-fuera.js?v=218','aff-fuera.css?v=218',

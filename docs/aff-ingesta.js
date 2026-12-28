@@ -191,6 +191,7 @@ if(ws)new MutationObserver(sched).observe(ws,{childList:true,subtree:true,charac
 sr.addEventListener('change',sched);sr.addEventListener('click',sched);
 ['aff-view','aff-datos','visibilitychange','fz-log'].forEach(n=>document.addEventListener(n,sched));
 setInterval(()=>{if(!document.hidden)sched()},60000);
-window.AFFING={version:'v219',key:KEY,estado,render};
+/* v243: la definición de «día completo» y el peso, también para aff-gasto.js */
+window.AFFING={version:'v243',key:KEY,estado,render,dia:k=>mira(k,S(),lj('comidas',{}),cal()),peso};
 render();setTimeout(sched,900);setTimeout(sched,4500);
 }catch(e){console.error('AFFING (aff-ingesta.js)',e)}})();
