@@ -77,9 +77,9 @@ function objTxt(m){
  if(m>=OBJ[0])return{b:'En rango',s:'objetivo '+OBJ[0]+'–'+OBJ[1]+' kg'};
  return{b:f1(OBJ[0]-m)+' kg',s:'por debajo de '+OBJ[0]+' kg'}}
 function bellText(E){
- return'Peso de cálculo: la media de 7 días es '+f1(E.m)+' kg y Nutrición calcula los g/kg con '+fc(E.c)+' kg ('+sg(E.diff,1)+' kg). Actualízalo en Nutrición › Parámetros.'}
+ return'Peso de cálculo: la media de 7 días es '+f1(E.m)+' kg y Nutrición calcula los g/kg con '+fc(E.c)+' kg ('+sg(E.diff,1)+' kg). Actualízalo en Nutrición › Ajustes.'}
 function avisoTxt(E){
- return'La media de 7 días es <b style="display:inline;margin:0">'+f1(E.m)+' kg</b> (n = '+E.n+') y Nutrición calcula los g/kg con '+fc(E.c)+' kg: diferencia de '+sg(E.diff,1)+' kg (aviso desde '+f1(UMB)+' kg). Ponlo en '+f1(E.m)+' kg en Nutrición › Parámetros › Peso de cálculo.'}
+ return'La media de 7 días es <b style="display:inline;margin:0">'+f1(E.m)+' kg</b> (n = '+E.n+') y Nutrición calcula los g/kg con '+fc(E.c)+' kg: diferencia de '+sg(E.diff,1)+' kg (aviso desde '+f1(UMB)+' kg). Ponlo en '+f1(E.m)+' kg en Nutrición › Ajustes › Peso de cálculo.'}
 function kpi(b,s,sm){return'<div class="bw-k"><b>'+b+'</b><span>'+s+'</span>'+(sm?'<small>'+sm+'</small>':'')+'</div>'}
 function cardHtml(M){
  const E=M.E,R=M.R,o=objTxt(E.m);
@@ -115,7 +115,7 @@ function nutHtml(M){
  return'<div class="alert"><b>Revisar el peso de cálculo.</b> Media de 7 días (Bienestar): '+f1(E.m)+' kg (n = '+E.n+'). Peso de cálculo: '+fc(E.c)+' kg. Diferencia: '+sg(E.diff,1)+' kg (aviso desde '+f1(UMB)+' kg). Escribe '+f1(E.m)+' en el campo «kg» de arriba para que los g/kg sigan al peso real; los días automáticos se rehacen con el nuevo valor.'+pr+'</div>'}
 function hoyHtml(M){
  const E=M.E;if(!E.av)return'';
- return'<b>Revisar el peso de cálculo</b><span>La media de 7 días es '+f1(E.m)+' kg y los g/kg de hoy usan '+fc(E.c)+' kg ('+sg(E.diff,1)+' kg).</span><button type="button" class="pe-go" data-pe-go>Ir a Parámetros</button>'}
+ return'<b>Revisar el peso de cálculo</b><span>La media de 7 días es '+f1(E.m)+' kg y los g/kg de hoy usan '+fc(E.c)+' kg ('+sg(E.diff,1)+' kg).</span><button type="button" class="pe-go" data-pe-go>Ir a Ajustes</button>'}
 
 /* ---------- estilos ---------- */
 const CSS=[

@@ -76,6 +76,7 @@ function unDia(k,H){
  if(e&&e.g>0){D.g=+e.g;D.dP=+e.dP||0;if(e.k!=null)D.k=+e.k}
  else if(h){if(h.gs!=null)D.g=h.gs;D.k=h.k}
  D.conf=!!(e&&e.x);
+ const pl=(S().plan||{})[k];D.mt=!!(pl&&pl.auto&&pl.eng&&pl.eng.fin); /* v253: día sin déficit previsto (mantenimiento) */
  if(D.conf)D.ok=D.k!=null;
  else if(!h){D.falta='sin comidas';if(D.k==null)D.k=null}
  else if(h.f)D.falta=h.f;
@@ -92,7 +93,8 @@ function periodo(){
  const[a,b]=rango(),H=lee().d,L=[];if(a>b)return{a,b,L,n:0,ok:[]};
  for(let k=b;k>=a;k=add(k,-1))L.push(unDia(k,H));
  const ok=L.filter(d=>d.ok),n=ok.length,sm=f=>ok.reduce((t,d)=>t+d[f],0),P={a,b,L,ok,n};
- if(n){P.g=sm('g')/n;P.k=sm('k')/n;P.dP=sm('dP')/n;P.pct=(sm('g')-sm('k'))/sm('g')*100}
+ if(n){P.g=sm('g')/n;P.k=sm('k')/n;P.dP=sm('dP')/n;P.pct=(sm('g')-sm('k'))/sm('g')*100;
+  const D=ok.filter(d=>!d.mt),g=D.reduce((t,d)=>t+d.g,0);P.nm=n-D.length;P.pcd=g>0?D.reduce((t,d)=>t+d.g-d.k,0)/g*100:null}
  return P}
 function semanas(P){const W=[],M={};P.L.forEach(d=>{const w=lun(d.f);if(!M[w]){M[w]={ini:w,L:[]};W.push(M[w])}M[w].L.push(d)});
  W.forEach(w=>{const ok=w.L.filter(d=>d.ok);w.n=ok.length;w.a=w.L[w.L.length-1].f;w.b=w.L[0].f;if(w.n){w.g=ok.reduce((t,d)=>t+d.g,0)/w.n;w.k=ok.reduce((t,d)=>t+d.k,0)/w.n}});return W}
@@ -135,7 +137,7 @@ function general(){
  let h='<div class="hs-seg" role="group" aria-label="Periodo">'+[[7,'7 días'],[28,'28 días'],['t','Temporada']].map(x=>'<button type="button" data-hs="per" data-v="'+x[0]+'" aria-pressed="'+(PER===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
  if(!P.L.length)return h+'<div class="hs-c"><p class="hs-s">Aún no hay días terminados en esta temporada.</p></div>';
  h+='<div class="hs-c"><p class="hs-s">'+(P.a===P.b?fecha(P.a):fecha(P.a)+' – '+fecha(P.b))+' · '+P.n+' de '+P.L.length+(P.L.length===1?' día completo':' días completos')+'</p>';
- if(P.n){h+='<div class="hs-3">'+bx('Comido',nf(P.k))+bx('Gasto',nf(P.g))+defB(Math.round(P.g)-Math.round(P.k))+'</div><p class="hs-s">Media diaria, solo días completos. '+(P.pct<0?'Superávit real '+pc(-P.pct):'Déficit real '+pc(P.pct))+' % del gasto'+(wk>0?' · objetivo '+pc(wk)+' %':'')+'. '+(P.dP<0?'Superávit':'Déficit')+' previsto: '+nf(P.dP)+' kcal al día.</p>';
+ if(P.n){h+='<div class="hs-3">'+bx('Comido',nf(P.k))+bx('Gasto',nf(P.g))+defB(Math.round(P.g)-Math.round(P.k))+'</div><p class="hs-s">Media diaria, solo días completos. '+(P.pct<0?'Superávit real '+pc(-P.pct):'Déficit real '+pc(P.pct))+' % del gasto'+(wk>0&&!P.nm?' · objetivo '+pc(wk)+' %':'')+'. '+(P.dP<0?'Superávit':'Déficit')+' previsto: '+nf(P.dP)+' kcal al día.</p>'+(P.nm?'<p class="hs-s">'+(P.nm===P.n?'Todos los días en mantenimiento: el objetivo es no tener déficit.':P.nm+(P.nm===1?' día':' días')+' en mantenimiento. En los demás, '+(P.pcd<0?'superávit':'déficit')+' '+pc(Math.abs(P.pcd))+' %'+(wk>0?' · objetivo '+pc(wk)+' %':'')+'.')+'</p>':'');
   const e=P.ok.reduce((t,d)=>t+(d.h&&d.h.e||0),0);if(e)h+='<p class="hs-s">Incluye '+e+(e===1?' comida estimada.':' comidas estimadas.')+'</p>'}
  else h+='<p class="hs-s">Sin días completos no hay medias. Un día cuenta cuando tiene desayuno, comida, merienda y cena, y el intra si tocaba.</p>';
  h+='</div><div class="hs-c"><h3>Comido y gasto</h3><p class="hs-l"><span><i class="v"></i>Comido</span><span><i class="g"></i>Gasto</span><span><i class="n"></i>Incompleto</span></p>'+barras(P)+(PER==='t'?'<p class="hs-s">Media diaria de cada semana.</p>':'')+'</div>'+peso(P)+
@@ -145,7 +147,7 @@ function ficha(k){
  const d=unDia(k,lee().d),h=d.h,dg=NUT.dig(k),m7=media7(k),com=lj('comidas',{})[k],row=(t,s,v,m)=>'<div class="hs-f"><span>'+t+(s?'<small>'+s+'</small>':'')+'</span><b>'+v+(m?' <small>'+m+'</small>':'')+'</b></div>';
  let o='<button type="button" class="hs-back" data-hs="volver">‹ Historial</button><div class="hs-tt"><h2>'+DL[wd(k)]+', '+fecha(k)+'</h2><p>'+esc(sesion(k)||'Sin datos')+'</p></div>';
  if(d.g||d.k!=null)o+='<div class="hs-c"><div class="hs-3">'+bx('Comido',d.k!=null?nf(d.k):'—')+bx('Gasto',d.g?nf(d.g):'—')+(d.ok?defB(d.g-d.k):bx('Déficit','—'))+'</div>'+
-  (h&&h.ok!=null?'<p class="hs-s">Previsto: comer '+nf(h.ok)+(d.dP!=null?' · '+(d.dP<0?'superávit ':'déficit ')+nf(d.dP):'')+'</p>':'')+'</div>';
+  (h&&h.ok!=null?'<p class="hs-s">Previsto: comer '+nf(h.ok)+(d.dP!=null?' · '+(d.dP<0?'superávit ':'déficit ')+nf(d.dP):'')+(d.mt?' · mantenimiento':'')+'</p>':'')+'</div>';
  const hay=com&&Object.keys(com).some(x=>Array.isArray(com[x])&&com[x].length);
  if(!d.ok||d.conf)o+='<div class="hs-c av"><b>'+(d.conf?'Día confirmado por ti':esc(falta(d.falta)))+'</b><p class="hs-s">'+(d.conf?'Cuenta en las medias con lo registrado.':d.falta==='día borrado'?'Lo quitaste del seguimiento.':'No cuenta en las medias.')+'</p>'+
   (d.conf?'<button type="button" class="hs-bt" data-hs="no" data-k="'+k+'">No contar este día</button>':hay&&window.AFFUSO&&AFFUSO.contar&&!/kJ|sin actividad|calendario/.test(d.falta)?'<button type="button" class="hs-bt" data-hs="si" data-k="'+k+'">'+(/^falta|intra/.test(d.falta)?'No comí más: contar el día':'Contar este día')+'</button>':'')+'</div>';
@@ -191,5 +193,5 @@ let tm=0;const cola=ms=>{clearTimeout(tm);tm=setTimeout(todo,ms)};
 ['aff-datos','fz-log'].forEach(n=>document.addEventListener(n,()=>cola(1200)));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{capturar()}catch(e){}}else cola(800)});
 cola(6000);
-window.AFFNHIST={version:'v252',key:KEY,capturar,render,datos:()=>{const P=periodo();return P},abrir:p=>{PER=p==='t'?'t':+p===28?28:7;DIA='';AFFNAV.go(10,'hist');sube(0)}};
+window.AFFNHIST={version:'v253',key:KEY,capturar,render,datos:()=>{const P=periodo();return P},abrir:p=>{PER=p==='t'?'t':+p===28?28:7;DIA='';AFFNAV.go(10,'hist');sube(0)}};
 }catch(e){console.error('AFFNHIST (aff-nut-hist.js)',e)}})();

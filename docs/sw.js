@@ -63,7 +63,8 @@
 /* v250: VERSION aff-v250; la lectura directa incluye las sesiones previstas del ciclo y se lanza al aplicar en Intervals (aff-directo.js, aff-enviar.js y aff-nutricion.js ?v=250). */
 /* v251: VERSION aff-v251; Nutrición › Hoy simplificada (aff-nut-hoy.js y .css, aff-comidas.js, aff-uso.js y aff-dia.js ?v=251). */
 /* v252: VERSION aff-v252; Nutrición › Historial (aff-nut-hist.js y .css nuevos); aff-nav, aff-nutri, aff-nut-hoy, aff-ingesta, aff-uso, aff-sync y aff-cierre ?v=252. */
-const VERSION='aff-v252',SHELL=[
+/* v253: VERSION aff-v253; Nutrición › Ajustes y mantenimiento (aff-ajustes.js y .css nuevos); aff-nutricion, aff-nav, aff-nutri, aff-peso, aff-nut-hoy y aff-nut-hist ?v=253. */
+const VERSION='aff-v253',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -115,7 +116,7 @@ const VERSION='aff-v252',SHELL=[
  'aff-libre.js?v=239',
  'aff-calfix.js?v=83',
  'aff-proyeccion.js?v=197',
- 'aff-nutricion.js?v=250',
+ 'aff-nutricion.js?v=253',
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
@@ -133,17 +134,17 @@ const VERSION='aff-v252',SHELL=[
  'aff-turnos.js?v=231',
  'aff-bienestar.js?v=130',
  'aff-calendario.js?v=204',
- 'aff-nutri.js?v=252',
+ 'aff-nutri.js?v=253',
  'aff-nufix.js?v=128',
  'aff-rotulos.js?v=141',
- 'aff-peso.js?v=142',
+ 'aff-peso.js?v=253',
  'aff-salud.js?v=143',
  'aff-fuerza.js?v=247',
  'aff-temporada.js?v=198',
  'aff-progresion.js?v=155',
  'aff-z2.js?v=197',
  'aff-settings.js?v=125',
- 'aff-nav.js?v=252',
+ 'aff-nav.js?v=253',
  'aff-niveles.js?v=194',
  'aff-nivplan.js?v=137',
  'aff-niveles-motivo.js?v=144',
@@ -168,7 +169,7 @@ const VERSION='aff-v252',SHELL=[
  'aff-analisis.js?v=198',
  'aff-avit-ruta.js?v=235',
  'aff-bien-hoy.js?v=209','aff-bien-hoy.css?v=231',
- 'aff-nut-hoy.js?v=252','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=252','aff-nut-hist.css?v=252',
+ 'aff-nut-hoy.js?v=253','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=253','aff-nut-hist.css?v=252','aff-ajustes.js?v=253','aff-ajustes.css?v=253',
  'aff-mensual.js?v=248','aff-mensual.css?v=203',
  'aff-diaria.css?v=204',
  'aff-chequeo.js?v=207','aff-chequeo.css?v=207',

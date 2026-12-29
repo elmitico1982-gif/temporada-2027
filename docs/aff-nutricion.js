@@ -158,18 +158,18 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:8px 0 0}
 <label>Intra (g de CH del día)<input type="text" id="intraG" inputmode="decimal" placeholder="0"></label>
 <div class="btns" style="margin:0;align-self:end"><button type="button" id="regen">Regenerar día</button></div>
 </div>
-<p class="hint" style="margin-top:6px">Intra vacío = automático (tabla 6.1 con el escalón del apartado 7). Un número lo fija a mano para ese día; 0 = sin intra.</p>
+<p class="hint" style="margin-top:6px">Intra vacío = automático (tabla 6.1 con el escalón de Ajustes › Intra). Un número lo fija a mano para ese día; 0 = sin intra.</p>
 <div id="digBox" hidden>
 <div class="mcap" style="margin-top:16px;margin-bottom:6px">Digestión de la sesión</div>
 <div id="digRows"></div>
-<p class="hint">0 sin molestias · 1 leves · 2 moderadas · 3 fuertes. Sin esta nota el escalón de CH/h no puede subir. Una digestión de 2 o más en una sesión del tramo largo o en una salida real de más de 2 h 30 baja el escalón (apartado 7).</p>
+<p class="hint">0 sin molestias · 1 leves · 2 moderadas · 3 fuertes. Sin esta nota el escalón de CH/h no puede subir. Una digestión de 2 o más en una sesión del tramo largo o en una salida real de más de 2 h 30 baja el escalón.</p>
 </div>
 <div id="hrBox" hidden>
 <div class="mcap" style="margin-top:16px;margin-bottom:6px">Horario del día</div>
 <div class="g2"><label>Hora del entreno<input type="text" id="hS" inputmode="numeric" placeholder="HH:MM"></label><p class="hint" id="hSrc" style="align-self:end;margin:0"></p></div>
 <div class="g4 sp" id="hM"></div>
 <div id="rolInfo"></div>
-<p class="hint">Las horas de las comidas salen de los parámetros (apartado 6) y se mueven solas para dejar una comida previa y otra posterior al entreno. Si editas una hora, esa comida queda fija (casilla en verde). Vacía el campo para volver a la hora automática.</p>
+<p class="hint">Las horas de las comidas salen de Ajustes y se mueven solas para dejar una comida previa y otra posterior al entreno. Si editas una hora, esa comida queda fija (casilla en verde). Vacía el campo para volver a la hora automática.</p>
 </div>
 <div id="autoWarn"></div>
 </section>
@@ -212,7 +212,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:8px 0 0}
 <div class="sp"><label>Si hay que bajar kcal: <b id="pctDL"></b></label>
 <input type="range" aria-label="Porcentaje al bajar kcal" id="pctDn" min="0" max="100" step="5"></div>
 <div class="sp"><label class="chk" style="padding-top:0"><input type="checkbox" id="rnd">Redondear a 5 g</label></div>
-<p class="hint">1 kJ ≈ 1 kcal. Al reajustar, si hay kcal de más van sobre todo a la comida posterior al entreno; si faltan, se recortan primero las comidas alejadas del entreno y se protege la posterior. La proteína solo se mueve para compensar una comida tomada. El umbral de reajuste y cuánto se repone están en el apartado 6.</p>
+<p class="hint">1 kJ ≈ 1 kcal. Al reajustar, si hay kcal de más van sobre todo a la comida posterior al entreno; si faltan, se recortan primero las comidas alejadas del entreno y se protege la posterior. La proteína solo se mueve para compensar una comida tomada. El umbral de reajuste y cuánto se repone están en Ajustes › Motor avanzado.</p>
 </section>
 
 <section class="card hero" id="s4"><h2>4. Plan recalculado</h2>
@@ -233,11 +233,11 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:8px 0 0}
 <div class="rw"><div id="ring"></div><div id="wsum"></div></div>
 <div class="wh"><span>Día</span><span>Plan</span><span>Real</span><span>Gasto</span><span>Ingesta</span><span></span></div>
 <div id="week"></div></div>
-<p class="hint">Plan y Real: déficit en kcal (Real = gasto − ingesta). Gasto estimado: base + kJ reales. Ingesta: kcal consumidas registradas en Comidas para ese día. El día en edición cuenta con los valores actuales (●); pulsa Guardar para conservarlo. Los días sin datos no cuentan. «Resumen Semana» descarga un archivo con instrucciones para Claude y los días guardados de la semana mostrada; para varias semanas usa el informe de periodo (apartado 8).</p>
+<p class="hint">Plan y Real: déficit en kcal (Real = gasto − ingesta). Gasto estimado: base + kJ reales. Ingesta: kcal consumidas registradas en Comidas para ese día. El día en edición cuenta con los valores actuales (●); pulsa Guardar para conservarlo. Los días sin datos no cuentan. «Resumen Semana» descarga un archivo con instrucciones para Claude y los días guardados de la semana mostrada; para varias semanas usa el informe de periodo.</p>
 </section>
 
 <section class="card" id="s6"><h2>6. Parámetros del motor automático</h2>
-<p class="hint" style="margin-top:0">La web genera sola la pauta de cada día a partir del calendario de Intervals con estos parámetros. Los valores iniciales son provisionales (salen de las reglas del proyecto de Nutrición y de lo observado). Todo se puede editar; cada cambio queda registrado con su fecha y va en el Resumen Semana y en el informe de periodo. Los cambios que te devuelva Claude se importan en el apartado 9. Los suelos de seguridad (proteína ≥ 2,0 g/kg, grasa ≥ 0,8 g/kg) no se pueden bajar.</p>
+<p class="hint" style="margin-top:0">La web genera sola la pauta de cada día a partir del calendario de Intervals con estos parámetros. Los valores iniciales son provisionales (salen de las reglas del proyecto de Nutrición y de lo observado). Todo se puede editar; cada cambio queda registrado con su fecha y va en el Resumen Semana y en el informe de periodo. Los cambios que te devuelva Claude se importan en Ajustes › Informes y cambios de Claude. Los suelos de seguridad (proteína ≥ 2,0 g/kg, grasa ≥ 0,8 g/kg) no se pueden bajar.</p>
 <div id="parBox"></div>
 <div id="parMsg"></div>
 <div class="mcap" style="margin-top:16px">Últimos cambios</div>
@@ -255,11 +255,11 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:8px 0 0}
 <div class="btns w"><button type="button" id="rpW">Semana mostrada</button><button type="button" id="rp14">Últimos 14 días</button><button type="button" id="rp28">Últimos 28 días</button><button type="button" id="rpL">Desde el último informe</button></div>
 <div class="btns"><button type="button" class="p" id="rpGo">Generar informe de periodo</button></div>
 <div id="rpMsg"></div>
-<p class="hint">Máximo 70 días. Entran los días con algo registrado (comidas, notas, digestión o día guardado); el déficit real solo se calcula en los días guardados con «Guardar este día». Claude evalúa el informe y, si hace falta, te devuelve un archivo de parámetros para el apartado 9.</p>
+<p class="hint">Máximo 70 días. Entran los días con algo registrado (comidas, notas, digestión o día guardado); el déficit real solo se calcula en los días guardados en el seguimiento. Claude evalúa el informe y, si hace falta, te devuelve un archivo de parámetros para importarlo aquí.</p>
 </section>
 
 <section class="card" id="s9"><h2>9. Importar parámetros de Claude</h2>
-<p class="hint" style="margin-top:0">Pega el JSON que te devuelva Claude o abre el archivo. Antes de aplicar nada ves cada cambio (valor actual → nuevo). Lo que no encaja (clave desconocida, valor fuera de rango o por debajo de un suelo de seguridad) se rechaza y no se toca. Cada cambio queda en el registro del apartado 6 con su fecha y la marca de Claude.</p>
+<p class="hint" style="margin-top:0">Pega el JSON que te devuelva Claude o abre el archivo. Antes de aplicar nada ves cada cambio (valor actual → nuevo). Lo que no encaja (clave desconocida, valor fuera de rango o por debajo de un suelo de seguridad) se rechaza y no se toca. Cada cambio queda en «Últimos cambios» con su fecha y la marca de Claude.</p>
 <textarea id="imTx" rows="6" placeholder='{"tipo":"nutricion","contenido":"parametros","fecha":"2026-12-20","motivo":"…","parametros":{"esc":65}}' aria-label="JSON de parámetros"></textarea>
 <div class="btns w"><label class="fb">Abrir archivo<input type="file" id="imFile" accept=".json,.txt,application/json"></label><button type="button" id="imRev">Revisar</button></div>
 <div id="imBox"></div>
@@ -286,7 +286,7 @@ var PD=[
   {k:"chMarg",l:"Margen de CH aceptado (±)",h:"Solo informativo: se muestra el rango",u:"g/kg",d:1,min:0,max:3},
   {k:"fzK",l:"Fuerza: energía que añade",h:"Se suma a kcal y cuenta como kJ para el CH",u:"kcal",d:150,min:0,max:600},
   {k:"gCapKcal",l:"Día de alta energía desde",h:"Por encima se limita la grasa y el resto va a CH",u:"kcal",d:4500,min:3000,max:9000},
-  {k:"gCap",l:"Grasa máxima en esos días",h:"Suelo fijo 0,8 g/kg",u:"g/kg",d:1.6,min:0.8,max:3}
+  {k:"gCap",l:"Grasa máxima en esos días",h:"Suelo fijo 0,8 g/kg",u:"g/kg",d:2,min:0.8,max:3}
  ]},
  {t:"Déficit por tipo de día (kcal)",it:[
   {k:"dfDesc",l:"Descanso",u:"kcal",d:300,min:0,max:800},
@@ -355,7 +355,7 @@ var PD=[
   {k:"preGMin",l:"Comida previa: grasa mínima",u:"g",d:14,min:0,max:60},
   {k:"preGMax",l:"Comida previa: grasa máxima",u:"g",d:30,min:5,max:80},
   {k:"postCHMin",l:"Comida posterior: CH mínimo",h:"Solo con sesión de bici",u:"g",d:45,min:0,max:150},
-  {k:"postCHMax",l:"Comida posterior: CH máximo",u:"g",d:90,min:20,max:250},
+  {k:"postCHMax",l:"Comida posterior: CH máximo",u:"g",d:210,min:20,max:250},
   {k:"postPMin",l:"Comida posterior: proteína mínima",u:"g",d:25,min:0,max:60},
   {k:"postPMax",l:"Comida posterior: proteína máxima",u:"g",d:45,min:10,max:80},
   {k:"mPostCH",l:"Peso extra del CH en la comida posterior",h:"Multiplica su % base de CH (1 = igual que en el reparto base)",u:"×",d:1.4,min:0.5,max:3},
@@ -369,8 +369,8 @@ var PD=[
  ]},
  {t:"Intra automático (tabla 6.1)",it:[
   {k:"intraOn",l:"Calcular el intra automáticamente",h:"No: el intra solo se indica a mano en «Intra»",sel:[["1","Sí"],["0","No"]],d:"1"},
-  {k:"esc",l:"Escalón de CH/h tolerado",h:"Tope de CH/h de toda sesión. Lo mueve la progresión (apartado 7); aquí también se puede editar",u:"g/h",d:60,min:30,max:90},
-  {k:"escStep",l:"Paso del escalón al subir o bajar",u:"g/h",d:5,min:1,max:15},
+  {k:"esc",l:"Escalón de CH/h tolerado",h:"Tope de CH/h de toda sesión. Lo mueve la progresión; aquí también se puede editar",u:"g/h",d:60,min:30,max:90},
+  {k:"escStep",l:"Paso del escalón al subir o bajar",u:"g/h",d:10,min:1,max:15},
   {k:"iD0",l:"Sin aporte hasta",h:"Duración de la salida",u:"min",d:60,min:15,max:180},
   {k:"iD1",l:"Salida corta hasta",u:"min",d:90,min:30,max:240},
   {k:"iD2",l:"Salida media hasta",u:"min",d:150,min:60,max:360},
@@ -389,7 +389,7 @@ var PD=[
   {k:"iMlLo",l:"Tramo muy largo o muy exigente · mínimo",h:"Solo con tolerancia entrenada: nunca por encima del escalón",u:"g/h",d:70,min:0,max:120},
   {k:"iMlHi",l:"Tramo muy largo o muy exigente · máximo",u:"g/h",d:90,min:0,max:120},
   {k:"exigIF",l:"Salida larga «muy exigente» si IF ≥",h:"Pasa al tramo muy largo",u:"IF",d:0.85,min:0.6,max:1.2},
-  {k:"z4min",l:"Sesión intensa si pasa en Z4–Z7 al menos",h:"O si su nombre o IF la marcan como intensa (apartado 6, clasificación)",u:"min",d:20,min:5,max:120},
+  {k:"z4min",l:"Sesión intensa si pasa en Z4–Z7 al menos",h:"O si su nombre o IF la marcan como intensa (clasificación del día)",u:"min",d:20,min:5,max:120},
   {k:"iMod",l:"Ajuste por modificadores (±)",h:"Dentro del rango del tramo y sin pasar del escalón",u:"g/h",d:10,min:0,max:20},
   {k:"iGap",l:"Subir si pasan más de esto desde la última comida",u:"min",d:180,min:60,max:480},
   {k:"iChPre",l:"Subir si el CH de la comida previa es menor de",h:"Estimado con el reparto base. Umbral provisional (la regla no da cifra)",u:"g/kg",d:1,min:0,max:4},
@@ -410,14 +410,14 @@ var PD=[
  {t:"Mirada a los días siguientes (cena)",it:[
   {k:"cenaKj",l:"Cena con CH extra si la sesión de mañana supera",u:"kJ",d:1800,min:0,max:6000},
   {k:"cenaKjAlto",l:"Extra máximo si supera (o es fondo)",u:"kJ",d:2500,min:0,max:8000},
-  {k:"cenaMin",l:"CH extra de la cena · sesión que supera el primer umbral",h:"0 y 0 desactivan el extra. Regla: +1 a +1,5 g/kg",u:"g/kg",d:1,min:0,max:3},
-  {k:"cenaMax",l:"CH extra de la cena · fondo o sesión muy larga",u:"g/kg",d:1.5,min:0,max:3},
+  {k:"cenaMin",l:"CH extra de la cena · sesión que supera el primer umbral",h:"0 y 0 desactivan el extra",u:"g/kg",d:0.5,min:0,max:3},
+  {k:"cenaMax",l:"CH extra de la cena · fondo o sesión muy larga",u:"g/kg",d:1,min:0,max:3},
   {k:"cenaInt",l:"CH extra de la cena · mañana hay sesión intensa",h:"Intensa por nombre, IF o minutos en Z4–Z7. No se suma al extra por kJ: vale el mayor. 0 = no usar",u:"g/kg",d:0.5,min:0,max:2},
-  {k:"cenaD2",l:"Peso de la sesión de pasado mañana",h:"% del extra. Sin regla escrita: provisional",u:"%",d:50,min:0,max:100}
+  {k:"cenaD2",l:"Peso de la sesión de pasado mañana",h:"% del extra. 0 = no se mira",u:"%",d:0,min:0,max:100}
  ]},
  {t:"Reparto base por comida (%)",it:[
   {k:"sh.ch.des",l:"CH · desayuno",u:"%",d:22,min:0,max:100},{k:"sh.ch.com",l:"CH · comida",u:"%",d:31,min:0,max:100},{k:"sh.ch.mer",l:"CH · merienda",u:"%",d:19,min:0,max:100},{k:"sh.ch.cen",l:"CH · cena",u:"%",d:28,min:0,max:100},
-  {k:"sh.p.des",l:"Proteína · desayuno",u:"%",d:19,min:0,max:100},{k:"sh.p.com",l:"Proteína · comida",u:"%",d:28,min:0,max:100},{k:"sh.p.mer",l:"Proteína · merienda",u:"%",d:21,min:0,max:100},{k:"sh.p.cen",l:"Proteína · cena",u:"%",d:32,min:0,max:100},
+  {k:"sh.p.des",l:"Proteína · desayuno",u:"%",d:24,min:0,max:100},{k:"sh.p.com",l:"Proteína · comida",u:"%",d:26,min:0,max:100},{k:"sh.p.mer",l:"Proteína · merienda",u:"%",d:22,min:0,max:100},{k:"sh.p.cen",l:"Proteína · cena",u:"%",d:28,min:0,max:100},
   {k:"sh.g.des",l:"Grasa · desayuno",u:"%",d:20,min:0,max:100},{k:"sh.g.com",l:"Grasa · comida",u:"%",d:31,min:0,max:100},{k:"sh.g.mer",l:"Grasa · merienda",u:"%",d:15,min:0,max:100},{k:"sh.g.cen",l:"Grasa · cena",u:"%",d:34,min:0,max:100}
  ]}
 ];
@@ -465,6 +465,12 @@ if(!S.v110){
 }
 if(!S.peso)S.peso=68.5;
 MAINK.forEach(function(k){PREV[k]=S[k];});
+/* v253: revisión de valores aprobada el 29-12-2026. Solo cambia lo que siga en su valor inicial anterior; queda en «Últimos cambios» */
+if(!S.v253){
+  var REV={gCap:[1.6,2],cenaMin:[1,0.5],cenaMax:[1.5,1],cenaD2:[50,0],escStep:[5,10],postCHMax:[90,210]},SHP={"sh.p.des":[19,24],"sh.p.com":[28,26],"sh.p.mer":[21,22],"sh.p.cen":[32,28]},rv=function(o){Object.keys(o).forEach(function(k){if(+S.par[k]===o[k][0]){logPar(k,S.par[k],o[k][1],"revisión del 29-12-2026");S.par[k]=o[k][1];}});};
+  rv(REV);if(Object.keys(SHP).every(function(k){return +S.par[k]===SHP[k][0];}))rv(SHP);
+  S.v253=1;
+}
 
 /* ---- Horas ---- */
 function normHM(s){var m=String(s==null?"":s).trim().match(/^(\d{1,2})[:.hH]?(\d{2})$/);if(!m)return "";var h=+m[1],n=+m[2];if(h>23||n>59)return "";return (h<10?"0":"")+h+":"+(n<10?"0":"")+n;}
@@ -836,8 +842,11 @@ function pesoCheck(){
   return false;
 }
 function defGuarda(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* v253: mantenimiento puesto a mano: S.mant={d:desde,h:hasta|""}. Va antes que los finales automáticos, que siguen igual */
+function enMant(k){var m=S.mant;return !!(m&&esFecha(m.d)&&k>=m.d&&(!esFecha(m.h)||k<=m.h));}
 /* motivo por el que el día k va sin déficit, o null */
 function defOff(k){
+  if(enMant(k))return "mantenimiento"+(esFecha(S.mant.h)?" hasta el "+dlab(S.mant.h):"");
   var p=pesoFijado();
   if(p&&k>=p.d)return "media de 7 días de "+gk(p.m)+" kg el "+dlab(p.d);
   var f=defFecha();
@@ -1004,7 +1013,7 @@ function genDay(k,L){
     var gLo=Math.max(FLOOR.g,+P("etGmin"))*kg,gHi=Math.max(gLo,(+P("etGmax"))*kg);
     G=Math.max(gLo,Math.min(gHi,(gasto-CH*4-PR*4)/9));kcal=CH*4+PR*4+G*9;def=gasto-kcal;
     etMiss=def>=20?Math.round(def):0;
-    if(et.stage&&et.h==null&&!sp)W.push("Etapa sin duración: escribe las horas en Parámetros › Modo etapas. De momento, CH del primer tramo.");
+    if(et.stage&&et.h==null&&!sp)W.push("Etapa sin duración: escribe las horas en Ajustes › Motor avanzado › Modo etapas. De momento, CH del primer tramo.");
   }
   else if(kcal>+P("gCapKcal")&&G>gcap){CH+=(G-gcap)*9/4;G=gcap;}
   if(!etM&&G<FLOOR.g*kg){
@@ -1289,7 +1298,7 @@ function weekCheck(){
     sd+=sn.dP;sg+=S.base+sn.kjP+fzOf(k);n++;if(pl.auto)au++;}
   if(n<2||!au||sg<=0)return "";
   var pc=sd/sg*100;
-  return '<div class="'+(pc>S.wk*1.1?"alert":"note")+'">Déficit planificado de la semana ('+n+' días con pauta): '+fmt(sd)+' kcal = '+pc.toFixed(1).replace(".",",")+' % del gasto previsto · objetivo '+S.wk+' %.'+(pc>S.wk*1.1?" Supera el objetivo: revisa los déficits por tipo de día (apartado 6).":"")+"</div>";
+  return '<div class="'+(pc>S.wk*1.1?"alert":"note")+'">Déficit planificado de la semana ('+n+' días con pauta): '+fmt(sd)+' kcal = '+pc.toFixed(1).replace(".",",")+' % del gasto previsto · objetivo '+S.wk+' %.'+(pc>S.wk*1.1?" Supera el objetivo: revisa los déficits por tipo de día en Ajustes.":"")+"</div>";
 }
 function renderHr(p,man){
   var hb=$("hrBox");
@@ -1312,20 +1321,20 @@ function renderAuto(){
   R.hidden=false;
   renderHr(p,man);
   if(!p||!p.auto){
-    A.innerHTML='<p class="hint" style="margin-top:0">'+(p?"Pauta cargada desde un archivo: no se regenera sola.":"Día sin pauta automática (editado a mano).")+" Con «Generar automática» la crea la web con los parámetros del apartado 6.</p>";
+    A.innerHTML='<p class="hint" style="margin-top:0">'+(p?"Pauta cargada desde un archivo: no se regenera sola.":"Día sin pauta automática (editado a mano).")+" Con «Generar automática» la crea la web con los parámetros de Ajustes.</p>";
     $("intraG").disabled=true;setV("intraG","");$("intraG").placeholder="0";$("intraBox").innerHTML="";$("regen").textContent="Generar automática";
     W.innerHTML=weekCheck();return;
   }
   var e=p.eng||{},ov=S.ov[k]||{};
-  if(e.fin)w.push("Déficit terminado: "+e.fin+".");
+  if(e.fin)w.push(e.fin.indexOf("mantenimiento")===0?"Sin déficit: "+e.fin+".":"Déficit terminado: "+e.fin+".");
   var eq=etDif(k,p),eMiss=etMiss_(k,p);
   if(eMiss&&!man)w.push("Modo etapas: faltan "+fmt(eMiss)+" kcal este día"+(eq.real?" (kJ reales)":"")+" y "+fmt(etFalta(e.et.id))+" kcal en el bloque.");
   if(e.et&&e.et.mode&&ov.def!=null&&!man)w.push("Has escrito un déficit a mano: el modo etapas no lo aplica en este día.");
   if(e.et&&e.et.est&&!man)w.push("kJ de la etapa estimados ("+fmt(+P("etKjH"))+" kJ/h).");
-  etBloques().forEach(function(b){var c=etCfg(b),n=difD(iso(new Date()),c.ini);if(!c.on&&Object.keys(b.hs).length>1&&n>=0&&n<=+P("etAviso")&&k>=iso(new Date()))w.push(b.nombre+" empieza el "+dlab(c.ini)+": activa el modo etapas en Parámetros si lo quieres.");});
+  etBloques().forEach(function(b){var c=etCfg(b),n=difD(iso(new Date()),c.ini);if(!c.on&&Object.keys(b.hs).length>1&&n>=0&&n<=+P("etAviso")&&k>=iso(new Date()))w.push(b.nombre+" empieza el "+dlab(c.ini)+": activa el modo etapas en Ajustes › Motor avanzado si lo quieres.");});
   var finN=w.splice(0);
   h='<div class="chips l"><span class="chip lime">'+(TL[e.tipo]||"Día")+"</span>"+(e.vis?'<span class="chip">Víspera de fondo / doble sesión</span>':"")+'<span class="chip">'+(eq?(eMiss?"Faltan "+fmt(eMiss)+" kcal":eq.d<=-20?"Superávit "+fmt(-eq.d)+" kcal":"Cubre el gasto"):e.et&&p.deficit<=-20?"Superávit "+fmt(-p.deficit)+" kcal":"Déficit "+fmt(p.deficit)+" kcal")+"</span>"+(e.et?'<span class="chip">Modo etapas</span>':"")+(e.in&&!e.in.man&&e.in.g>0?'<span class="chip">Intra '+e.in.g+" g · "+e.in.chh+" g/h</span>":"")+(e.ce&&e.ce.gk>0?'<span class="chip">Cena +'+gk(e.ce.gk)+" g/kg CH</span>":"")+'<span class="chip">CH '+gk(e.chk||0)+" g/kg ±"+gk(+P("chMarg"))+"</span>"+(e.fz?'<span class="chip">Fuerza</span>':"")+((ov.kj!=null||ov.def!=null)?'<span class="chip">kJ o déficit editados</span>':"")+(man?'<span class="chip">Editada a mano</span>':"")+"</div>";
-  h+='<p class="hint" style="margin-top:0">'+(man?"Editada a mano: el motor no la toca. «Volver a automático» la regenera con los parámetros actuales.":"La genera la web con los parámetros del apartado 6 y la rehace sola si cambian el calendario o los parámetros. Si tocas totales o comidas pasa a manual; kJ previstos, déficit planificado, intra y horas se pueden editar sin perder el modo automático.")+"</p>";
+  h+='<p class="hint" style="margin-top:0">'+(man?"Editada a mano: el motor no la toca. «Volver a automático» la regenera con los parámetros actuales.":"La genera la web con los parámetros de Ajustes y la rehace sola si cambian el calendario o los parámetros. Si tocas totales o comidas pasa a manual; kJ previstos, déficit planificado, intra y horas se pueden editar sin perder el modo automático.")+"</p>";
   A.innerHTML=h;
   $("intraBox").innerHTML=intraNotes(p,man);
   $("intraG").disabled=man;setV("intraG",ov.intra!=null?ov.intra:"");
@@ -1344,7 +1353,7 @@ function intraNotes(p,man){
   var e=p.eng||{},I=e.in,o="";
   if(man)return "";
   if(I&&I.man)o+='<div class="note">Intra indicado a mano: '+I.g+' g. Vacía el campo «Intra» para volver al automático.</div>';
-  else if(P("intraOn")==="0")o+='<div class="note">Intra automático desactivado (apartado 6): se indica a mano en «Intra».</div>';
+  else if(P("intraOn")==="0")o+='<div class="note">Intra automático desactivado (Ajustes › Motor avanzado): se indica a mano en «Intra».</div>';
   else if(I&&Array.isArray(I.ss))I.ss.forEach(function(q){
     if(q.tr==="0"){o+='<div class="note">'+esc(q.n)+" · "+durTx(q.min)+": sin aporte de CH en el intra (tabla 6.1).</div>";return;}
     o+='<div class="note"><b>Intra '+q.g+" g</b> · "+q.chh+" g/h × "+durTx(q.min)+" ("+TRN[q.tr]+(q.i&&q.tr!=="c"?", intensa":"")+"). Base "+q.base+" g/h, escalón "+I.esc+" g/h."+
@@ -1764,7 +1773,8 @@ function showHr(){
 function onEdit(e){
   var t=e.target,id=t.id||"",ch=e.type==="change";
   if(!id||id==="date")return;
-  if(t.closest&&t.closest("#parBox,#s8,#s9"))return; /* v113: informe de periodo e importación tienen sus propios controles */
+  if(t.closest&&t.closest("#s8,#s9,.ajx-own"))return;
+  if(id==="finF"||(t.dataset&&PDX[t.dataset.k])||(t.getAttribute&&t.getAttribute("data-eta")))return; /* v253: los parámetros ya no están todos dentro de #parBox */ /* v113: informe de periodo e importación tienen sus propios controles */
   if(/^d[gpu]\d+$/.test(id)){if(ch){applyDig(id);if(progCheck()){syncPar();renderParLog();afterGlobal();}else calc();}return;}
   if(id==="progWell"){WELL=t.checked;renderProg();return;}
   var k=S.date,au=isAuto(k);
@@ -1885,11 +1895,11 @@ function shareMsg(){
 }
 /* v187: fecha de fin del déficit */
 function finAplica(){renderFin();afterGlobal();}
-$("parBox").addEventListener("change",function(e){
+root.addEventListener("change",function(e){
   if(e.target.id!=="finF")return;
   var v=String(e.target.value||"");S.defEnd=esFecha(v)?v:"";e.target.blur();defGuarda();finAplica();
 });
-$("parBox").addEventListener("change",function(e){
+root.addEventListener("change",function(e){
   var t=e.target,a=t.getAttribute&&t.getAttribute("data-eta");if(!a)return;
   var id=t.getAttribute("data-id"),d=t.getAttribute("data-d"),v=a==="on"?t.checked:String(t.value).trim();t.blur();
   etSet(id,function(c){
@@ -1898,16 +1908,16 @@ $("parBox").addEventListener("change",function(e){
     else if(esFecha(v))c[a]=v;else delete c[a];
   });
 });
-$("parBox").addEventListener("click",function(e){
+root.addEventListener("click",function(e){
   var r=e.target&&e.target.getAttribute&&e.target.getAttribute("data-etr");
   if(r)etSet(r,function(c){delete c.ini;delete c.fin;delete c.h;});
 });
-$("parBox").addEventListener("click",function(e){
+root.addEventListener("click",function(e){
   var id=e.target&&e.target.id;
   if(id==="finAuto"){S.defEnd="";defGuarda();finAplica();}
   else if(id==="finRe"){S.defPeso=null;S.defDesde=addDays(iso(new Date()),1);defGuarda();finAplica();}
 });
-$("parBox").addEventListener("change",function(e){
+root.addEventListener("change",function(e){
   var t=e.target,k=t.dataset&&t.dataset.k;if(!k||!PDX[k])return;
   var x=PDX[k],old=P(k),nv,msg="";
   if(x.tx){nv=String(t.value).trim();if(!nv)nv=x.d;}
@@ -2001,7 +2011,7 @@ EVALUACIÓN
 
 REGLAS
 - Cambia parámetros solo si los datos lo respaldan. No cambies nada por fluctuaciones aisladas.
-- Los parámetros del motor no los modificas tú: propón en la evaluación qué parámetro cambiar, a qué valor y por qué. La persona lo aplica en la web (Nutrición, apartado 6) o importando el archivo de parámetros (apartado 9): para eso, entrega un JSON con el formato descrito en ese apartado ("tipo":"nutricion","contenido":"parametros","version":1, "fecha", "motivo" y "parametros" con las claves de parametros_motor; solo las que cambian). La web valida cada valor y no aplica nada hasta que la persona lo revisa.
+- Los parámetros del motor no los modificas tú: propón en la evaluación qué parámetro cambiar, a qué valor y por qué. La persona lo aplica en la web (Nutrición, Ajustes › Motor avanzado) o importando el archivo de parámetros (Ajustes › Informes y cambios de Claude): para eso, entrega un JSON con el formato descrito ahí ("tipo":"nutricion","contenido":"parametros","version":1, "fecha", "motivo" y "parametros" con las claves de parametros_motor; solo las que cambian). La web valida cada valor y no aplica nada hasta que la persona lo revisa.
 - Distingue observaciones, hipótesis y conclusiones respaldadas.
 - Consulta 00, 01 y 02 del proyecto antes de evaluar.
 - Actualiza 02_Seguimiento_nutricional.md (evolución, conclusiones, ajustes, aprendizajes, hipótesis, formato del reporte). Si puedes modificarlo directamente, hazlo; si no, entrega la versión actualizada. No afirmes haber modificado nada si no lo has hecho.
@@ -2036,7 +2046,7 @@ EVALUACIÓN
 5. Qué comprobar en el siguiente periodo.
 
 ENTREGA DE PARÁMETROS (opcional)
-Si propones cambios, entrégalos además como un JSON que la persona pueda importar en Nutrición, apartado 9:
+Si propones cambios, entrégalos además como un JSON que la persona pueda importar en Nutrición, Ajustes › Informes y cambios de Claude:
 {"tipo":"nutricion","contenido":"parametros","version":1,"fecha":"AAAA-MM-DD","motivo":"texto breve","parametros":{"clave":valor}}
 - Usa las claves exactas de "parametros" (clave) y solo incluye las que cambian.
 - Respeta min y max de cada parámetro; la web rechaza los valores fuera de rango, los desconocidos y los suelos de seguridad (proteína ≥ 2,0 g/kg, grasa ≥ 0,8 g/kg). La web no aplica nada hasta que la persona revisa los cambios.
@@ -2147,7 +2157,7 @@ function rowDia(k,CL){
   }
   var gasto=r?Math.round(r.g):(kjR!=null?Math.round(S.base+kjR+fzOf(k)):null),ing=(r&&r.k!=null)?Math.round(r.k):(c?c.kcal:null),
   w7=wMeanR(addDays(k,-6),k),M=A&&A.main;
-  var row={fecha:k,guardado:!!r,tipo_dia:(pl&&pl.auto&&pl.eng)?pl.eng.tipo:null,pauta_origen:origenDia(k),
+  var row={fecha:k,guardado:!!r,tipo_dia:(pl&&pl.auto&&pl.eng)?pl.eng.tipo:null,sin_deficit:(pl&&pl.auto&&pl.eng&&pl.eng.fin)||null,pauta_origen:origenDia(k),
     turno:T.t,turno_categoria:T.c,
     duracion_entrenamiento:du.v,duracion_bici_min:A?A.min:null,
     kcal_objetivo:ob?ob.kcal:null,kcal_objetivo_recalculado:kr,ch_objetivo_g:ob?ob.ch:null,p_objetivo_g:ob?ob.p:null,g_objetivo_g:ob?ob.g:null,
@@ -2193,7 +2203,7 @@ $("weekSum").onclick=function(){
   Object.keys(S.par).forEach(function(q){pm[q]=S.par[q];});
   var out={tipo:"AFF_resumen_semana",generado:new Date().toISOString(),semana:{desde:R.mon,hasta:R.sun},
     deficit_semanal_real_pct:R.pct,base_sin_entreno_kcal:S.base,parametros_motor:pm,cambios_parametros:cp,
-    modo_etapas:etActivos().map(function(x){return {prueba:x.b.nombre,desde:x.c.ini,hasta:x.c.fin,kcal_que_faltan:etFalta(x.b.id)};}),fin_deficit:{ultimo_dia:(defFecha()||{}).f||null,automatico:!!(defFecha()||{}).auto,por_peso:pesoFijado()},intra_escalon:{valor_g_h:+P("esc"),ultimo_cambio:S.prog.escF||null,sin_subir_hasta:S.prog.hold||null,mensaje:S.prog.msg||null},dias:R.rows};
+    modo_etapas:etActivos().map(function(x){return {prueba:x.b.nombre,desde:x.c.ini,hasta:x.c.fin,kcal_que_faltan:etFalta(x.b.id)};}),mantenimiento:S.mant||null,fin_deficit:{ultimo_dia:(defFecha()||{}).f||null,automatico:!!(defFecha()||{}).auto,por_peso:pesoFijado()},intra_escalon:{valor_g_h:+P("esc"),ultimo_cambio:S.prog.escF||null,sin_subir_hasta:S.prog.hold||null,mensaje:S.prog.msg||null},dias:R.rows};
   dl("AFF_resumen_semana_"+R.mon+".json",INSTR+"\n"+JSON.stringify(out,null,2));
   var sv=S.log[S.date],pend=!!LIVE&&(sv?(sv.dP!==LIVE.dP||sv.dH!==LIVE.dH||sv.g!==LIVE.g||sv.k!==LIVE.k):LIVE.k!=null);
   m.innerHTML='<div class="note">Resumen de '+lb(R.mon)+' – '+lb(R.sun)+': '+R.rows.length+(R.rows.length===1?" día guardado":" días guardados")+(R.pct==null?". Sin ingesta registrada: no hay % semanal.":" · déficit semanal real "+String(R.pct).replace(".",",")+" %.")+"</div>"+
@@ -2267,7 +2277,7 @@ function informe(a,b){
   var out={tipo:"AFF_informe_periodo",version:1,generado:new Date().toISOString(),periodo:{desde:a,hasta:b,dias:nd},
     resumen:res,semanas:semanasRep(rows,a,b),dias:rows,parametros:parametrosRep(a,b),
     importaciones_claude:S.imp.filter(function(x){return x.f>=a&&x.f<=b;}),
-    modo_etapas:etActivos().map(function(x){return {prueba:x.b.nombre,desde:x.c.ini,hasta:x.c.fin,kcal_que_faltan:etFalta(x.b.id)};}),fin_deficit:{ultimo_dia:(defFecha()||{}).f||null,automatico:!!(defFecha()||{}).auto,por_peso:pesoFijado()},intra_escalon:{valor_g_h:+P("esc"),ultimo_cambio:S.prog.escF||null,sin_subir_hasta:S.prog.hold||null,mensaje:S.prog.msg||null},
+    modo_etapas:etActivos().map(function(x){return {prueba:x.b.nombre,desde:x.c.ini,hasta:x.c.fin,kcal_que_faltan:etFalta(x.b.id)};}),mantenimiento:S.mant||null,fin_deficit:{ultimo_dia:(defFecha()||{}).f||null,automatico:!!(defFecha()||{}).auto,por_peso:pesoFijado()},intra_escalon:{valor_g_h:+P("esc"),ultimo_cambio:S.prog.escF||null,sin_subir_hasta:S.prog.hold||null,mensaje:S.prog.msg||null},
     datos_no_disponibles:(rows.some(function(x){return x.pasos!=null;})?[]:[{campo:"pasos",motivo:"no hay pasos en los datos cargados de Intervals"}]),errores:errs};
   return {ok:1,n:rows.length,nd:nd,out:out,text:INSTR_P+"\n"+jsonL(out),name:"AFF_informe_periodo_"+a+"_"+b+".json",errs:errs};
 }
@@ -2397,7 +2407,7 @@ function impApply(){
   S.imp.push({f:td,m:IMP.mot||null,n:R.ch.length,k:keys});if(S.imp.length>30)S.imp.splice(0,S.imp.length-30);
   var n=R.ch.length;
   IMP=null;$("imTx").value="";
-  IMPMSG='<div class="note">Aplicados '+n+(n===1?" cambio":" cambios")+". Los días automáticos se han rehecho con los nuevos valores; quedan en «Últimos cambios» del apartado 6.</div>"+shareMsg();
+  IMPMSG='<div class="note">Aplicados '+n+(n===1?" cambio":" cambios")+". Los días automáticos se han rehecho con los nuevos valores; quedan en «Últimos cambios».</div>"+shareMsg();
   syncPar();renderParLog();afterGlobal();renderImp();
   return n;
 }
@@ -2425,7 +2435,7 @@ $("imGo").onclick=function(){if(!$("imGo").disabled)impApply();};
 function fillFmt(){
   var EX='{\n "tipo": "nutricion",\n "contenido": "parametros",\n "version": 1,\n "fecha": "2026-12-20",\n "motivo": "Texto breve con la razón del cambio",\n "parametros": {\n  "esc": 65,\n  "dfDesc": 250,\n  "base_sin_entreno_kcal": 2450\n }\n}';
   $("imFmt").innerHTML='<div style="white-space:pre-wrap;font-family:var(--mono);font-size:11px;background:var(--inp);border-radius:12px;padding:10px;margin-top:8px">'+esc(EX)+'</div>'+
-   '<p class="hint">Las claves son las de «parametros» del informe de periodo (las del apartado 6; los ajustes principales también con su nombre largo: peso_kg, base_sin_entreno_kcal, objetivo_semanal_pct, pct_ch_al_subir, pct_ch_al_bajar, redondeo_5g). Solo las que cambian. Cada valor se comprueba contra el rango del parámetro: uno fuera de rango, desconocido o por debajo de un suelo de seguridad (proteína 2,0 g/kg, grasa 0,8 g/kg) bloquea toda la importación. Se acepta también el objeto «parametros_motor» de un Resumen Semana. Nada se aplica hasta pulsar «Aplicar».</p>';
+   '<p class="hint">Las claves son las de «parametros» del informe de periodo (las de Ajustes › Motor avanzado; los ajustes principales también con su nombre largo: peso_kg, base_sin_entreno_kcal, objetivo_semanal_pct, pct_ch_al_subir, pct_ch_al_bajar, redondeo_5g). Solo las que cambian. Cada valor se comprueba contra el rango del parámetro: uno fuera de rango, desconocido o por debajo de un suelo de seguridad (proteína 2,0 g/kg, grasa 0,8 g/kg) bloquea toda la importación. Se acepta también el objeto «parametros_motor» de un Resumen Semana. Nada se aplica hasta pulsar «Aplicar».</p>';
 }
 
 /* v186: si toca bajar el escalón, conserva lo editado en el día abierto y rehace las pautas automáticas */
@@ -2461,9 +2471,21 @@ function finRepaso(){
   }catch(e){}
 }
 if(document.readyState==="complete")setTimeout(finRepaso,0);else window.addEventListener("load",function(){setTimeout(finRepaso,0);});
-window.NUT={refresh:function(){try{progRun();finRepaso();calc()}catch(e){}},
+function mantGuarda(){defGuarda();finAplica();}
+window.NUT={
+  /* v253: déficit o mantenimiento. estado(): {on, por:"mano"|"peso"|"fecha"|null, hasta, txt, fin} */
+  mant:{
+    estado:function(){var td=iso(new Date()),p=pesoFijado(),f=defFecha(),on=enMant(td),x=defOff(td);
+      return {on:!!x,por:on?"mano":x?(p&&td>=p.d?"peso":"fecha"):null,hasta:on&&esFecha(S.mant.h)?S.mant.h:"",txt:x,fin:f?JSON.parse(JSON.stringify(f)):null,peso:p?JSON.parse(JSON.stringify(p)):null};},
+    poner:function(h){var td=iso(new Date());if(h&&(!esFecha(h)||h<td))return false;S.mant={d:enMant(td)?S.mant.d:td,h:h||""};mantGuarda();return true;},
+    quitar:function(){S.mant=null;mantGuarda();},
+    /* tras un final automático: por peso, se reactiva; por fecha, hace falta un último día nuevo */
+    reanudar:function(h){var td=iso(new Date()),p=pesoFijado();if(p&&td>=p.d){S.defPeso=null;S.defDesde=addDays(td,1);}
+      if(h){if(!esFecha(h)||h<td)return false;S.defEnd=h;}S.mant=null;mantGuarda();return true;}},
+  defs:function(){var o=JSON.parse(JSON.stringify(PDEF));MAINK.forEach(function(k){o[k]=DEF[k];});return o;},
+  refresh:function(){try{progRun();finRepaso();calc()}catch(e){}},
   load:function(o,name){try{
-    if(isParFile(o)){stageImp(o);return{ok:0,m:"parámetros recibidos: revísalos y pulsa «Aplicar» en Nutrición, apartado 9"};}
+    if(isParFile(o)){stageImp(o);return{ok:0,m:"parámetros recibidos: revísalos y pulsa «Aplicar» en Nutrición, Ajustes › Informes y cambios de Claude"};}
     loadPlan(o);var k=Object.keys(S.plan).sort();return{ok:1,m:"pauta cargada ("+k.length+" días, "+k[0]+" – "+k[k.length-1]+")"}}catch(e){return{ok:0,m:"no se pudo leer la pauta: "+e.message}}},
   info:function(){var k=Object.keys(S.plan).sort();return{n:k.length,desde:k[0]||null,hasta:k[k.length-1]||null,auto:k.filter(function(x){return S.plan[x].auto;}).length}},
   hora:function(d,k){var p=S.plan&&S.plan[d],c=p&&p.comidas&&p.comidas[k],h=c&&typeof c.hora==="string"?c.hora.trim():"";return /^([01]?\d|2[0-3]):[0-5]\d$/.test(h)?h:""},

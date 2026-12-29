@@ -129,6 +129,9 @@ function modelo(){
  M.allClosed=nd.meals.every(m=>cerrada(m.id));
  return M}
 
+/* v253 · día sin déficit (mantenimiento o final automático) */
+const sinDef=k=>{const p=S().plan[k],f=p&&p.auto&&p.eng&&p.eng.fin;return f||''};
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function heroHtml(M){
  const nd=M.nd,T=M.T,X=M.X;
  let label,big,rt,rs,yellow=false,mm,note='',bar=true;
@@ -140,6 +143,7 @@ function heroHtml(M){
  else if(Math.round(X.k)>Math.round(T.k)){label='Te has pasado';big=X.k-T.k;yellow=true;rt=nf(X.k);rs='de '+nf(T.k)+' registradas';mm=['ch','p','g'].map(c=>{const d=Math.round(X[c]-T[c]);return(d>0?'+':d<0?'−':'')+nf(d)+' g'});note='Sobre el objetivo'}
  else{label='Te quedan';big=T.k-X.k;rt=nf(X.k);rs='de '+nf(T.k)+' registradas';mm=rem()}
  if(!note&&!sesiones(M.k).length)note='Sin entreno';
+ const sd=sinDef(M.k);if(sd)note=(note?note+' · ':'')+(/^mantenimiento/.test(sd)?cap(sd):'Mantenimiento');
  const pc=T.k>0?Math.max(0,Math.min(100,X.k/T.k*100)):0,n=avisos(M).length;
  return'<div class="nh-hero"><div class="h1"><div><span>'+esc(label)+'</span><b class="big'+(yellow?' y':'')+'">'+nf(big)+' kcal</b></div><div class="r"><b>'+rt+'</b><span>'+rs+'</span></div></div>'+
   (bar?'<div class="nh-bar" role="img" aria-label="Registrado el '+Math.round(pc)+' % del objetivo"><i style="width:'+pc.toFixed(1)+'%"'+(yellow?' class="y"':'')+'></i></div>':'')+
@@ -156,10 +160,10 @@ const kjAuto=k=>{try{const D=JSON.parse(localStorage.getItem('aff-dia-v1')||'{}'
 const conPot=k=>{const A=salidas(k);return A.length>0&&A.every(a=>+a.pm>0&&+a.s>0)};
 const sinPot=k=>salidas(k).length>0&&!conPot(k);
 const TIPO={descanso:'Día de descanso',suave:'Día suave',moderado:'Día moderado',intenso:'Día intenso',fondo:'Día de fondo'};
-const limpia=t=>t.replace(/\s*\(apartado 6\)/g,' (Parámetros)').replace(/del apartado 6/g,'de Parámetros').replace(/«Regenerar día»/g,'«Volver al automático»');
+const limpia=t=>t.replace(/\s*\(apartado 6\)/g,' (Ajustes)').replace(/del apartado 6/g,'de Ajustes').replace(/«Regenerar día»/g,'«Volver al automático»');
 function avisos(M){
  const out=[],arriba=(!M.allClosed&&!M.past&&!M.fut)?calcWarns().map(w=>w.t):[];
- ['autoWarn','warns','mismatch','fcheck'].forEach(id=>[].forEach.call(q(id).querySelectorAll('.alert'),e=>{const t=txt(e);if(t&&arriba.indexOf(t)<0&&out.indexOf(t)<0&&id!=='mismatch')out.push(t)}));
+ ['autoWarn','warns','mismatch','fcheck'].forEach(id=>[].forEach.call(q(id).querySelectorAll('.alert'),e=>{const t=txt(e);if(t&&!/^(Sin déficit|Déficit terminado): /.test(t)&&arriba.indexOf(t)<0&&out.indexOf(t)<0&&id!=='mismatch')out.push(t)}));
  return out.map(limpia)}
 /* algo del día cambiado a mano (se deshace con «Volver al automático») */
 function tocado(M){
@@ -180,7 +184,7 @@ function whyHtml(M){
  h+=row('Entreno',susp?'No lo haces':!hay?'Sin bici':real?'previsto '+nf(kP)+' → real '+nf(kR)+' kJ'+(kjAuto(k)?'':' (escritos por ti)'):nf(kP)+' kJ previstos','+ '+nf(kR),editKj?pill('kjR',real?'Cambiar':'Escribir kJ'):'');
  h+=ed('kjR','kJ reales de la salida',String(Math.round(kP)),vac(s.kjR)?'':String(s.kjR));
  if(fz)h+=row('Fuerza','Estimación','+ '+nf(fz));
- h+=row(dH<0?'Superávit':'Déficit',vac(s.dH)?(TIPO[e.tipo]||''):'Cambiado por ti; el previsto era '+(dP<0?'+':'')+nf(dP),(dH<0?'+ ':'− ')+nf(dH),M.past?'':pill('dH','Cambiar'));
+ h+=row(dH<0?'Superávit':'Déficit',vac(s.dH)?(sinDef(k)?esc(/^mantenimiento/.test(sinDef(k))?cap(sinDef(k)):'Terminado: '+sinDef(k)):TIPO[e.tipo]||''):'Cambiado por ti; el previsto era '+(dP<0?'+':'')+nf(dP),(dH<0?'+ ':'− ')+nf(dH),M.past?'':pill('dH','Cambiar'));
  h+=ed('dH','Déficit de hoy (kcal)',String(Math.round(dP)),vac(s.dH)?'':String(s.dH));
  /* lo que separa la cuenta simple del objetivo: el motivo, sin repetir el cálculo del motor */
  const aj=T-Math.round(base+kR+fz-dH);
@@ -340,6 +344,6 @@ if(cn)cn.addEventListener('input',sched);
 document.addEventListener('aff-view',sched);document.addEventListener('visibilitychange',sched);
 setInterval(()=>{if(!document.hidden)sched()},60000);
 if(!document.querySelector('link[href^="aff-nut-hoy.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='aff-nut-hoy.css?v=251';document.head.appendChild(l)}
-window.AFFNH={version:'v252',render};
+window.AFFNH={version:'v253',render};
 AFFCOM.render();render();
 }catch(e){console.error('AFFNH (aff-nut-hoy.js)',e)}})();

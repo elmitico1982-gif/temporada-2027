@@ -205,7 +205,7 @@ function paint(){
 let mine='';
 function header(n){
  const dd=$('dd');if(!dd)return;
- const t=n===10?(V==='alimentos'?'Base de alimentos':V==='param'?'Motor automático':V==='hist'?'Historial':null):n===1?'Pauta durante el ejercicio':null;
+ const t=n===10?(V==='alimentos'?'Base de alimentos':V==='param'?'Ajustes':V==='hist'?'Historial':null):n===1?'Pauta durante el ejercicio':null;
  if(t){dd.textContent=t;mine=t}
  else if(mine&&dd.textContent===mine){dd.textContent=dateNow();mine=''}}
 
@@ -316,6 +316,6 @@ function syncMan(){
 if(ai&&man){if(window.MutationObserver)new MutationObserver(syncMan).observe(ai,{childList:true,subtree:true,characterData:true});syncMan()}
 
 paint();renderHoy();
-window.AFFNUT={version:'v252',vista:()=>V,show:v=>{if(window.AFFNAV&&AFFNAV.view)AFFNAV.view(10,v);else setView(v)},render:()=>{renderHoy();decoPar();runAli()},movidos:moved};
+window.AFFNUT={version:'v253',vista:()=>V,show:v=>{if(window.AFFNAV&&AFFNAV.view)AFFNAV.view(10,v);else setView(v)},render:()=>{renderHoy();decoPar();runAli()},movidos:moved};
 }catch(e){console.error('AFFNUT (aff-nutri.js): se revierte',e);rollback()}
 }catch(e){console.error('AFFNUT (aff-nutri.js)',e)}})();

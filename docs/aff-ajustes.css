@@ -1,0 +1,4 @@
+/* AFF · aff-ajustes.css (v253) — botón de Ajustes junto a la campana. La pantalla lleva sus estilos dentro del shadow de Nutrición. */
+#nvAdj[hidden]{display:none}
+#nvAdj[aria-pressed="true"]{background:#14141A;color:#fff;border-color:#14141A}
+#nvAdj:focus-visible{outline:2px solid #14141A;outline-offset:2px}

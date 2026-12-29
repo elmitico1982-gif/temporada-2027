@@ -42,7 +42,7 @@ x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const GROUPS=[
  {id:'inicio',t:'Inicio',ic:'home',tabs:[{n:9,l:'Inicio'}]},
  {id:'calendario',t:'Calendario',ic:'cal',tabs:[{n:7,v:'mes',l:'Mensual'},{n:7,v:'dia',l:'Diaria'},{n:7,v:'turnos',l:'Turnos'}]},
- {id:'nutricion',t:'Nutrición',ic:'food',tabs:[{n:10,v:'hoy',l:'Hoy'},{n:10,v:'hist',l:'Historial'},{n:1,l:'Avituallamiento'},{n:10,v:'alimentos',l:'Alimentos'},{n:10,v:'param',l:'Parámetros'}]},
+ {id:'nutricion',t:'Nutrición',ic:'food',tabs:[{n:10,v:'hoy',l:'Hoy'},{n:10,v:'hist',l:'Historial'},{n:1,l:'Avituallamiento'},{n:10,v:'alimentos',l:'Alimentos'}]},
  {id:'fuerza',t:'Fuerza',ic:'gym',tabs:[{n:4,v:'sesion',l:'Hoy'},{n:4,v:'musculos',l:'Músculos'},{n:4,v:'progreso',l:'Progreso'}]},
  {id:'temporada',t:'Temporada',ic:'trend',tabs:[{n:3,v:'res',l:'Resumen'},{n:3,v:'forma',l:'Análisis',sub:[{n:6,v:'rend'},{n:6,v:'niveles'}]},{n:13,l:'Plan'},{n:2,v:'pruebas',l:'Objetivos',sub:[{n:2,v:'pacing'},{n:2,v:'calor'}]}]},
  {id:'bienestar',t:'Bienestar',ic:'heart',tabs:[{n:5,v:'tend',l:'Hoy'},{n:5,v:'turno',l:'Por turno'},{n:5,v:'pasos',l:'Pasos'}]},
@@ -142,7 +142,7 @@ function renderTabs(g,n){
  el.hidden=false;
  const cv=viewOf(n);
  [].forEach.call(el.querySelectorAll('.nv-tab'),b=>{const on=b.affTab?isAt(b.affTab,n,cv):+b.dataset.n===n&&(!b.dataset.v||b.dataset.v===cv);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
- const s=el.querySelector('[aria-selected="true"]');
+ const s=el.querySelector('[aria-selected="true"]');if(!s&&el.firstElementChild)el.firstElementChild.tabIndex=0;
  if(s){const l=s.offsetLeft,r=l+s.offsetWidth;if(l<el.scrollLeft)el.scrollLeft=Math.max(0,l-8);else if(r>el.scrollLeft+el.clientWidth)el.scrollLeft=r-el.clientWidth+8}}
 
 /* ---------- sincronizar cabecera, pestañas y menú con la página mostrada ---------- */
@@ -150,6 +150,7 @@ function sync(n){
  if(n===12)n=1;                       /* «Avituallamiento automático»: es la pestaña Avituallamiento (aff-avit.js ya fijó el modo) */
  if(n===11)n=10;                      /* Comidas ya no es página propia: vive en Nutrición › Hoy (v118) */
  if(!(n>=1&&n<=13))n=current();
+ if(n!==10&&ST.v[10]==='param')ST.v[10]='hoy';   /* v253: Ajustes no es una pestaña: al volver a Nutrición se abre Hoy */
  const g=groupOf(n);ST.n=n;ST.g=g;
  const t=$('av');if(t)t.textContent=g.t;   /* título = nombre del grupo (el core escribe el de la página) */
  root.setAttribute('data-nv-page',String(n));
@@ -179,5 +180,5 @@ if(typeof window.tab==='function'){
   if(!INGO&&LINK[n])ST.v[n]=LINK[n];
   try{r=t0.apply(this,[n].concat([].slice.call(arguments,1)))}finally{try{sync(n)}catch(e){console.error('AFFNAV.sync',e)}}return r}}
 setDate();sync(current());
-window.AFFNAV={version:'v252',groups:GROUPS,open,close,go,view,viewOf,sync:()=>sync(current()),state:()=>({n:ST.n,grupo:ST.g&&ST.g.id,vista:viewOf(ST.n),abierto:ST.open})};
+window.AFFNAV={version:'v253',groups:GROUPS,open,close,go,view,viewOf,sync:()=>sync(current()),state:()=>({n:ST.n,grupo:ST.g&&ST.g.id,vista:viewOf(ST.n),abierto:ST.open})};
 }catch(e){console.error('AFFNAV (aff-nav.js)',e)}})();
