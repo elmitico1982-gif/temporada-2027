@@ -304,25 +304,22 @@ var PD=[
   {k:"repoProt",l:"Reposición en día protegido",h:"% de la diferencia de kJ que se repone",u:"%",d:100,min:0,max:100},
   {k:"repoDef",l:"Reposición en día con déficit",h:"% de la diferencia de kJ que se repone",u:"%",d:50,min:0,max:100}
  ]},
- {t:"Modo etapas",it:[
-  {k:"etPre",l:"Sin déficit desde estos días antes",u:"días",d:3,min:0,max:14},
-  {k:"etPost",l:"Sin déficit hasta estos días después",u:"días",d:2,min:0,max:14},
-  {k:"etCargaD",l:"Días previos con CH de carga",u:"días",d:2,min:0,max:7},
+ {t:"Pruebas y etapas",it:[
+  {k:"etPre",l:"Prueba A: sin déficit desde estos días antes",h:"B y C: solo la víspera",u:"días",d:3,min:0,max:14},
+  {k:"etPost",l:"Prueba A: sin déficit hasta estos días después",h:"B: 1 día. C: ninguno",u:"días",d:2,min:0,max:14},
+  {k:"etCargaD",l:"Prueba A: días previos con CH de carga",h:"B: 1 día. C: ninguno, solo el extra de cena",u:"días",d:2,min:0,max:7},
   {k:"etCarga",l:"CH de los días previos",h:"Se aplica aunque supere el gasto del día",u:"g/kg",d:8,min:3,max:14},
   {k:"etH1",l:"Tramo 1: etapa de hasta",u:"h",d:3,min:1,max:12},
-  {k:"etC1",l:"Tramo 1: CH total del día",h:"Intra incluido. También el día del bloque sin etapa",u:"g/kg",d:8,min:3,max:16},
+  {k:"etC1",l:"Tramo 1: CH mínimo del día",h:"Intra incluido. También el día del bloque sin etapa",u:"g/kg",d:8,min:3,max:16},
   {k:"etH2",l:"Tramo 2: etapa de hasta",u:"h",d:5,min:1,max:14},
-  {k:"etC2",l:"Tramo 2: CH total del día",u:"g/kg",d:10,min:3,max:16},
+  {k:"etC2",l:"Tramo 2: CH mínimo del día",u:"g/kg",d:10,min:3,max:16},
   {k:"etH3",l:"Tramo 3: etapa de hasta",u:"h",d:7,min:1,max:16},
-  {k:"etC3",l:"Tramo 3: CH total del día",u:"g/kg",d:12,min:3,max:16},
-  {k:"etC4",l:"Por encima del tramo 3: CH total del día",u:"g/kg",d:14,min:3,max:16},
+  {k:"etC3",l:"Tramo 3: CH mínimo del día",u:"g/kg",d:12,min:3,max:16},
+  {k:"etC4",l:"Por encima del tramo 3: CH mínimo del día",u:"g/kg",d:14,min:3,max:16},
   {k:"etAdj",l:"Víspera y día siguiente de una etapa por encima del tramo 3: CH mínimo",u:"g/kg",d:10,min:3,max:16},
-  {k:"etPost1",l:"Primer día después del bloque: CH mínimo",u:"g/kg",d:6,min:0,max:16},
-  {k:"etP",l:"Proteína en el bloque",h:"Suelo fijo 2,0 g/kg",u:"g/kg",d:2,min:2,max:3},
-  {k:"etGmax",l:"Grasa: completa las kcal hasta",u:"g/kg",d:2,min:0.8,max:3},
-  {k:"etGmin",l:"Grasa mínima en el bloque",h:"Suelo fijo 0,8 g/kg",u:"g/kg",d:0.8,min:0.8,max:2},
-  {k:"etKjH",l:"kJ por hora de etapa sin sesión en el calendario",h:"Estimación: ajústala a tus salidas",u:"kJ/h",d:650,min:300,max:1100},
-  {k:"etAviso",l:"Avisar de una prueba por etapas sin activar desde",u:"días antes",d:14,min:0,max:60}
+  {k:"etPost1",l:"Prueba A: CH mínimo del primer día después",u:"g/kg",d:6,min:0,max:16},
+  {k:"etKjH",l:"kJ por hora de prueba (reserva)",h:"Solo si no se puede calcular con el FTP y el IF estimado",u:"kJ/h",d:650,min:300,max:1100},
+  {k:"etAviso",l:"Avisar de una prueba sin duración escrita desde",u:"días antes",d:14,min:0,max:60}
  ]},
  {t:"Clasificación del día",it:[
   {k:"fondoMin",l:"Fondo si la duración llega a",u:"min",d:210,min:60,max:600},
@@ -624,7 +621,9 @@ function decLook(k,tid){
 function sinBici(L){return {ss:[],kj:0,sec:0,min:0,names:[],unk:0,fz:L.fz,fh:L.fh,fmin:L.fmin};}
 /* día siguiente (n=1) o pasado mañana (n=2) respecto de k: kJ de bici, tipo y si hay algo planificado */
 function nxInfo(k,n){
-  var d=addDays(k,n),L=dayLoad(d),o=S.ov[d],sp=!!(o&&o.susp),kj;if(sp)L=sinBici(L);kj=(!sp&&o&&o.kj!=null)?+o.kj:L.kj;
+  var d=addDays(k,n),L=dayLoad(d),o=S.ov[d],sp=!!(o&&o.susp),kj,et;if(sp)L=sinBici(L);
+  else if((et=etInfo(d))&&et.stage)L=etLoad(L,et); /* v255: la prueba de mañana también cuenta (extra de cena, víspera) */
+  kj=(!sp&&o&&o.kj!=null)?+o.kj:L.kj;
   return {d:d,kj:Math.round(kj),tipo:tipoOf(L),plan:(L.ss.length>0||kj>0)?1:0,int:L.ss.some(esIntensa)?1:0};
 }
 /* CH extra de la cena (g/kg) por la sesión de mañana o, con menos peso, la de pasado mañana */
@@ -863,24 +862,29 @@ function renderFin(){
   if(p)h+='<div class="btns"><button type="button" id="finRe">Reactivar el déficit</button></div>';
   b.innerHTML=h;
 }
-/* ---- v188: modo etapas ----
-   S.et[id] = {on, ini, fin, h:{fecha:horas}}. Las fechas y horas salen de las pruebas registradas; lo escrito a mano manda sobre ellas
-   y la duración realizada (actividad del día) manda sobre todo. Sin activar ningún bloque, el motor no cambia nada. */
+/* ---- v188: modo etapas · v255: pruebas ----
+   Toda prueba registrada cuenta sola (antes había que activarla). S.et[id] = {on, pr, ini, fin, h:{fecha:horas}}: on 0 = apagada a mano;
+   pr = preparación elegida a mano (A, B o C; sin ella, la prioridad global de la prueba). Las fechas, horas y kJ salen de aff-pruebas.js;
+   lo escrito a mano manda sobre ellos y la salida realizada (actividad del día) manda sobre todo. */
 var ETC=null;
 function etBloques(){
   try{
     var U=window.UP;if(!U)return [];
-    var key=JSON.stringify([U.ev,U.competitions,U.eventCompetition,U.eventDetails,U.hiddenEventKeys,!!window.AFFP]);
+    var key=JSON.stringify([U.ev,U.competitions,U.eventCompetition,U.eventDetails,U.hiddenEventKeys,!!window.AFFP,window.AFFPRU?AFFPRU.firma():""]);
     if(ETC&&ETC.key===key)return ETC.v;
     var v=bloques().filter(function(b){return b&&b.id&&esFecha(b.start)&&esFecha(b.end);}).map(function(b){
-      var hs={};(b.stages||[]).forEach(function(e){
-        var d,h;
+      var hs={},inf={},ne=(b.stages||[]).length;(b.stages||[]).forEach(function(e){
+        var d,h,q=null;
         if(Array.isArray(e)){d=e[1];try{h=((U.eventDetails||{})[competitionEventKey(e)]||{}).durationHours;}catch(x){h=null;}}
         else if(e){d=e.date;h=e.durationHours;}
         if(!esFecha(d))return;h=parseFloat(String(h==null?"":h).replace(",","."));
+        try{q=window.AFFPRU?AFFPRU.etapa(e,ne,ne===1?(b.durationHours||(b.meta||{}).durationHours):0):null;}catch(x){q=null;}
+        if(q)h=q.h;
         hs[d]=(hs[d]||0)+(h>0?h:0);
+        var I=inf[d]||(inf[d]={n:ne,kj:0,tss:0,src:"",gpx:null,m:0});I.m++;
+        if(q){I.kj+=q.kj;I.tss+=q.tss;I["if"]=q["if"];I.gpx=q.gpx;if(I.src!=="estimada")I.src=q.src;}else I.src="falta";
       });
-      return {id:b.id,nombre:b.name||"Prueba",start:b.start,end:b.end,hs:hs};
+      return {id:b.id,nombre:b.name||"Prueba",start:b.start,end:b.end,hs:hs,inf:inf,n:ne,pr:/^[ABC]$/.test(String(b.priority||"").toUpperCase())?String(b.priority).toUpperCase():"C"};
     }).sort(function(a,b){return a.start.localeCompare(b.start);});
     ETC={key:key,v:v};return v;
   }catch(e){return [];}
@@ -888,39 +892,46 @@ function etBloques(){
 function etCfg(b){
   var c=(S.et&&S.et[b.id])||{},ini=esFecha(c.ini)?c.ini:b.start,fin=esFecha(c.fin)?c.fin:b.end;
   if(fin<ini)fin=ini;
-  return {on:!!c.on,ini:ini,fin:fin,h:c.h||{},edit:!!(c.ini||c.fin)};
+  var pr=/^[ABC]$/.test(c.pr||"")?c.pr:b.pr||"C",A=pr==="A";
+  return {on:c.on==null||!!c.on,pr:pr,prMan:/^[ABC]$/.test(c.pr||""),ini:ini,fin:fin,h:c.h||{},edit:!!(c.ini||c.fin||c.pr),
+    pre:A?Math.round(+P("etPre")||0):1,post:A?Math.round(+P("etPost")||0):pr==="B"?1:0,cd:A?Math.round(+P("etCargaD")||0):pr==="B"?1:0};
 }
-function etActivos(){return etBloques().map(function(b){return {b:b,c:etCfg(b)};}).filter(function(x){return x.c.on;});}
+/* días que frenan la progresión del intra: los de una prueba A o por etapas (los de una B o C de un día cuentan como cualquier salida) */
+function etFrena(k){return etActivos().some(function(x){return (x.c.pr==="A"||x.b.n>1)&&k>=addDays(x.c.ini,-Math.max(x.c.pre,x.c.cd))&&k<=addDays(x.c.fin,x.c.post);});}
+function etActivos(){return etBloques().map(function(b){return {b:b,c:etCfg(b)};}).filter(function(x){return x.c.on&&!(x.b.n===1&&x.c.ini===x.c.fin&&etSusp(x.c.ini));});} /* v255: una prueba de un día suspendida no cuenta, ni su víspera */
 /* horas de la etapa del día k: realizada, escrita, registrada o planificada en el calendario. h null = no se sabe */
 function etHoras(x,k){
   var A=k<=iso(new Date())?actBici(k):[];
   if(A.length)return {h:A.reduce(function(a,q){return a+(+q.s);},0)/3600,src:"real"};
   var m=parseFloat(String(x.c.h[k]==null?"":x.c.h[k]).replace(",","."));
   if(isFinite(m)&&m>=0)return {h:m,src:"mano"};
-  if(x.b.hs[k]>0)return {h:x.b.hs[k],src:"prueba"};
+  if(x.b.hs[k]>0)return {h:x.b.hs[k],src:(x.b.inf&&x.b.inf[k]&&x.b.inf[k].src)||"prueba"};
   var L=dayLoad(k);if(L.min>0)return {h:L.min/60,src:"calendario"};
   return {h:null,src:""};
 }
 function etChTabla(h){
   return h<=+P("etH1")+1e-9?+P("etC1"):h<=+P("etH2")+1e-9?+P("etC2"):h<=+P("etH3")+1e-9?+P("etC3"):+P("etC4");
 }
+var SRT={prevista:"duración de su ficha",pacing:"tiempo de Pacing",estimada:"duración estimada por km y desnivel",mano:"horas escritas en Ajustes",calendario:"duración del calendario",real:"realizada"};
+function hTx(h){return durTx(Math.round(h*60));}
+function gi(f){return (Math.round(f*1000)/1000).toFixed(3).replace(/0$/,"").replace(".",",");}
 function etSusp(k){return !!((S.ov[k]&&S.ov[k].susp)||(S.days[k]&&S.days[k].susp));}
 /* qué pide el modo etapas el día k: null = día fuera de todo bloque activo */
 function etInfo(k){
   var on=etActivos();if(!on.length)return null;
-  var pre=Math.round(+P("etPre")||0),post=Math.round(+P("etPost")||0),cd=Math.round(+P("etCargaD")||0),r=null,stage=null,load=false,adj=false,post1=false;
+  var r=null,stage=null,load=false,adj=false,post1=false;
   on.forEach(function(x){
-    var c=x.c,ini=c.ini,fin=c.fin;
+    var c=x.c,ini=c.ini,fin=c.fin,pre=c.pre,post=c.post,cd=c.cd;
     [-1,1].forEach(function(n){var j=addDays(k,n);if(j>=ini&&j<=fin&&!etSusp(j)){var q=etHoras(x,j);if(q.h!=null&&q.h>+P("etH3")+1e-9)adj=true;}});
     if(k>=addDays(ini,-Math.max(pre,cd))&&k<=addDays(fin,post)){r=r||x;}
     if(k>=ini&&k<=fin){stage=x;}
     if(k>=addDays(ini,-cd)&&k<ini)load=true;
-    if(k===addDays(fin,1))post1=true;
+    if(c.pr==="A"&&k===addDays(fin,1))post1=true;
   });
   if(!r&&!adj)return null;
-  var x=stage||r||on[0],o={id:x.b.id,name:x.b.nombre,stage:stage?1:0,h:null,src:"",chgk:null,min:null};
+  var x=stage||r||on[0],o={id:x.b.id,name:x.b.nombre,pr:x.c.pr,stage:stage?1:0,h:null,src:"",chgk:null,min:null};
   if(stage&&etSusp(k)){o.stage=0;o.susp=1;o.chgk=+P("etC1");} /* v189: etapa suspendida = día del bloque sin etapa */
-  else if(stage){var q=etHoras(stage,k);o.h=q.h;o.src=q.src;o.chgk=etChTabla(q.h||0);}
+  else if(stage){var q=etHoras(stage,k);o.h=q.h;o.src=q.src;o.car=etCarga(stage,k,q);o.chgk=etChTabla(q.h||0);}
   if(load)o.chgk=Math.max(o.chgk||0,+P("etCarga"));
   if(adj){if(o.chgk!=null)o.chgk=Math.max(o.chgk,+P("etAdj"));else o.min=+P("etAdj");}
   if(post1&&o.chgk!=null)o.chgk=Math.max(o.chgk,+P("etPost1"));
@@ -928,60 +939,50 @@ function etInfo(k){
   else if(post1)o.post1=+P("etPost1"); /* sin etapa > 7 h: solo sube el CH de la pauta normal */
   return o;
 }
+/* v255: IF, kJ y TSS estimados de la prueba del día k con las horas q. Con las horas de la ficha, lo ya calculado */
+function etCarga(x,k,q){
+  var I=(x.b.inf&&x.b.inf[k])||null;if(!(q.h>0)||!window.AFFPRU)return null;
+  if(I&&I.kj>0&&Math.abs(q.h-x.b.hs[k])<0.01)return {f:I["if"],kj:I.kj,tss:I.tss};
+  var c=AFFPRU.carga(q.h,I?I.n:x.b.n,I&&I.gpx);return c?{f:c["if"],kj:c.kj,tss:c.tss}:null;
+}
 /* carga del día de etapa: la del calendario si cuadra con las horas (±25 %); si no, una sesión estimada */
 function etLoad(L,et){
   var h=et.h;if(!(h>0))return L;
   if(L.kj>0&&Math.abs(L.min/60-h)<=0.25*h+1e-9)return L;
-  var kj=Math.round(h*(+P("etKjH")||650)),n="Etapa";
-  return {ss:[{n:n,s:Math.round(h*3600),kj:kj,f:0,iff:0,h:L.ss[0]&&L.ss[0].h?L.ss[0].h:null}],kj:kj,sec:Math.round(h*3600),min:Math.round(h*60),names:[et.name],unk:0,fz:L.fz,fh:L.fh,fmin:L.fmin,est:1};
+  var ca=et.car,kj=ca?ca.kj:Math.round(h*(+P("etKjH")||650)),n="Etapa",f=ca?ca.f:0;
+  return {ss:[{n:n,s:Math.round(h*3600),kj:kj,f:f,iff:f,h:L.ss[0]&&L.ss[0].h?L.ss[0].h:null}],kj:kj,sec:Math.round(h*3600),min:Math.round(h*60),names:[et.name],unk:0,fz:L.fz,fh:L.fh,fmin:L.fmin,est:1};
 }
-/* v189: gasto frente a la pauta de un día de tabla, con los kJ reales: escritos en «kJ reales» > actividad > previstos. >0 faltan */
-/* v190: kJ de la actividad realizada = potencia media × tiempo. null si no hay actividad o a alguna le falta la potencia */
-function etKjAct(k){
-  var A=actAll(k);if(!A.length||!A.every(function(a){return durOk(a)&&+a.pm>0;}))return null;
-  return Math.round(A.reduce(function(t,a){return t+(+a.pm)*(+a.s)/1000;},0));
-}
-function etDif(k,p){
-  if(!p||!p.eng||!p.eng.et||!p.eng.et.mode||!p.totales)return null;
-  var v=k===S.date?S.kjR:(S.days[k]||{}).kjR,kj=+p.kjPrev||0,real=0,td=iso(new Date());
-  if(etSusp(k)){kj=0;}
-  else if(v!=null&&String(v).trim()!==""){kj=num(v);real=1;}
-  else if(k<=td&&etKjAct(k)!=null){kj=etKjAct(k);real=1;}
-  var t=p.totales;
-  return {d:Math.round(S.base+kj+(+p.fzKcal||0)-(t.ch*4+t.p*4+t.g*9)),real:real};
-}
-function etMiss_(k,p){var q=etDif(k,p);return q&&q.d>=20?q.d:0;}
 /* pauta que cuenta el día k: la guardada si es pasado, hoy o editado a mano; si no, la que saldría ahora */
 function etPauta(k){var p=S.plan[k];return p&&(k<=iso(new Date())||S.man[k]||!p.auto)?p:genDay(k);}
-/* kcal que faltan en todo el bloque id (suma de los días en modo etapas, sin contar los editados a mano) */
-function etFalta(id){
-  var x=etActivos().filter(function(q){return q.b.id===id;})[0];if(!x)return 0;
-  var k=addDays(x.c.ini,-Math.max(+P("etPre")||0,+P("etCargaD")||0)),f=addDays(x.c.fin,+P("etPost")||0),t=0;
-  for(;k<=f;k=addDays(k,1)){var g=etPauta(k);if(g.eng&&g.eng.et&&g.eng.et.id===id)t+=etMiss_(k,g);}
-  return t;
-}
+var ETO={}; /* tablas abiertas del panel */
 function renderEt(){
   var b=$("etBox");if(!b)return;
   var ae=root.activeElement;if(ae&&ae.getAttribute&&ae.getAttribute("data-eta"))return;
-  var td=iso(new Date()),post=+P("etPost")||0,h="";
-  var L=etBloques().filter(function(x){var c=etCfg(x);return addDays(c.fin,post)>=td;});
-  if(!L.length)h='<p class="hint">No hay pruebas registradas por delante.</p>';
+  var td=iso(new Date()),h="";
+  var L=etBloques().filter(function(x){var c=etCfg(x);return addDays(c.fin,c.post)>=td;});
+  h='<p class="hint">Cada prueba cuenta sola según su prioridad. A: '+Math.round(+P("etPre")||0)+' días sin déficit antes y '+Math.round(+P("etPost")||0)+' después, con carga de CH. B: víspera con carga y un día después. C: solo la víspera, sin carga.</p>';
+  if(!L.length)h+='<p class="hint">No hay pruebas registradas por delante.</p>';
   L.forEach(function(x){
-    var c=etCfg(x),id=esc(x.id),n=Object.keys(x.hs).length;
-    h+='<div style="border-top:1px solid var(--line);padding:8px 0"><label class="pw"><input type="checkbox" data-eta="on" data-id="'+id+'"'+(c.on?" checked":"")+"> <b>"+esc(x.nombre)+"</b> · "+dlab(c.ini)+(c.fin>c.ini?" – "+dlab(c.fin):"")+(n>1?" · por etapas":" · un día")+"</label>";
+    var c=etCfg(x),id=esc(x.id),ds=Object.keys(x.hs).sort(),sh=0,st=0,sk=0,ok=true,srcs={};
+    ds.forEach(function(d){var q=etHoras({b:x,c:c},d),ca=etCarga({b:x,c:c},d,q);if(q.h>0&&ca){sh+=q.h;st+=ca.tss;sk+=ca.kj;srcs[q.src]=1;}else ok=false;});
+    h+='<div style="border-top:1px solid var(--line);padding:8px 0"><label class="pw"><input type="checkbox" data-eta="on" data-id="'+id+'"'+(c.on?" checked":"")+"> <b>"+esc(x.nombre)+"</b> · "+x.pr+" · "+dlab(c.ini)+(c.fin>c.ini?" – "+dlab(c.fin):"")+"</label>"+
+      '<p class="hint" style="margin:4px 0">'+(sh>0?hTx(sh)+" · ≈"+fmt(st)+" TSS · ≈"+fmt(sk)+" kJ ("+Object.keys(srcs).map(function(q){return SRT[q]||q;}).join(", ")+")":"")+(ok?"":(sh>0?" · ":"")+"Falta la duración o la distancia"+(x.n>1?" de alguna etapa":"")+".")+"</p>";
     if(c.on){
+      h+='<div class="pr"><label><span>Preparación</span><small>Por defecto, la prioridad de la prueba</small></label><select data-eta="pr" aria-label="Preparación" style="width:100%;min-width:118px" data-id="'+id+'"><option value="">'+x.pr+'</option>'+["A","B","C"].filter(function(q){return q!==x.pr;}).map(function(q){return '<option value="'+q+'"'+(c.prMan&&c.pr===q?" selected":"")+">"+q+"</option>";}).join("")+"</select></div>";
+      h+='<div class="btns"><button type="button" data-eto="'+id+'" aria-expanded="'+(!!ETO[x.id])+'">'+(ETO[x.id]?"Ocultar los días":"Ver y ajustar los días")+"</button></div>";
+    }
+    if(c.on&&ETO[x.id]){
       h+='<div class="pr"><label><span>Primer día</span></label><input type="date" data-eta="ini" data-id="'+id+'" value="'+c.ini+'"></div><div class="pr"><label><span>Último día</span></label><input type="date" data-eta="fin" data-id="'+id+'" value="'+c.fin+'"></div>';
-      var k=addDays(c.ini,-Math.max(+P("etPre")||0,+P("etCargaD")||0)),f=addDays(c.fin,post),rows="",tot=0,guard=0;
+      var k=addDays(c.ini,-Math.max(c.pre,c.cd)),f=addDays(c.fin,c.post),rows="",guard=0;
       for(;k<=f&&guard<60;k=addDays(k,1),guard++){
-        var g=etPauta(k),e=g.eng||{},E=e.et||{},P_=0,G_=0,mk=etMiss_(k,g);
+        var g=etPauta(k),e=g.eng||{},E=e.et||{},P_=0,G_=0;
         M4.concat(["sna"]).forEach(function(m){var q=g.comidas[m];if(q){P_+=+q.p||0;G_+=+q.g||0;}});
-        if(E.id===x.id)tot+=mk;
-        var st=k>=c.ini&&k<=c.fin,man=S.man[k]||(S.plan[k]&&!S.plan[k].auto);
-        rows+="<tr><td>"+dlab(k)+(man?" *":"")+"</td><td>"+(st&&etSusp(k)?"susp.":st?'<input type="text" inputmode="decimal" style="width:52px;padding:4px;text-align:right" data-eta="h" data-id="'+id+'" data-d="'+k+'" value="'+(E.h!=null?pshow(Math.round(E.h*100)/100):"")+'"'+(E.src==="real"?" disabled":"")+">":"–")+"</td><td>"+fmt(g.totales.ch*4+g.totales.p*4+g.totales.g*9)+"</td><td>"+Math.round(g.totales.ch)+"</td><td>"+Math.round(P_)+"</td><td>"+Math.round(G_)+"</td><td>"+Math.round(g.comidas.int.ch||0)+"</td><td>"+fmt(mk)+"</td></tr>";
+        var sg=k>=c.ini&&k<=c.fin,man=S.man[k]||(S.plan[k]&&!S.plan[k].auto);
+        rows+="<tr><td>"+dlab(k)+(man?" *":"")+"</td><td>"+(sg&&etSusp(k)?"susp.":sg?'<input type="text" inputmode="decimal" aria-label="Horas del '+dlab(k)+'" style="width:52px;padding:4px;text-align:right" data-eta="h" data-id="'+id+'" data-d="'+k+'" value="'+(E.h!=null?pshow(Math.round(E.h*100)/100):"")+'"'+(E.src==="real"?" disabled":"")+">":"–")+"</td><td>"+fmt(g.totales.ch*4+g.totales.p*4+g.totales.g*9)+"</td><td>"+Math.round(g.totales.ch)+"</td><td>"+Math.round(P_)+"</td><td>"+Math.round(G_)+"</td><td>"+Math.round(g.comidas.int.ch||0)+"</td></tr>";
       }
-      h+='<div style="overflow-x:auto"><table style="width:100%;font-size:12px;border-collapse:collapse;text-align:right"><thead><tr><th>Día</th><th>Horas</th><th>kcal</th><th>CH</th><th>P</th><th>G</th><th>Intra</th><th>Faltan</th></tr></thead><tbody>'+rows+"</tbody></table></div>"+
-        '<p class="hint">Faltan en el bloque: <b>'+fmt(tot)+" kcal</b>. CH, P, G e intra en gramos; el intra va dentro del CH. * día editado a mano: manda lo guardado.</p>"+
-        (c.edit||Object.keys(c.h).length?'<div class="btns"><button type="button" data-etr="'+id+'">Volver a las fechas y horas propuestas</button></div>':"");
+      h+='<div style="overflow-x:auto"><table style="width:100%;font-size:12px;border-collapse:collapse;text-align:right"><thead><tr><th>Día</th><th>Horas</th><th>kcal</th><th>CH</th><th>P</th><th>G</th><th>Intra</th></tr></thead><tbody>'+rows+"</tbody></table></div>"+
+        '<p class="hint">Cada día cubre todo el gasto, con los kJ previstos y luego con los reales. CH, P, G e intra en gramos; el intra va dentro del CH. * día editado a mano: manda lo guardado.</p>'+
+        (c.edit||Object.keys(c.h).length?'<div class="btns"><button type="button" data-etr="'+id+'">Volver a lo propuesto</button></div>':"");
     }
     h+="</div>";
   });
@@ -994,7 +995,7 @@ function genDay(k,L){
   L=L||dayLoad(k);
   var ov=S.ov[k]||{},kg=S.peso||68.5,base=S.base,W=[],sp=!!ov.susp;
   if(sp)L=sinBici(L);
-  var et=etInfo(k),etM=!!(et&&(et.chgk!=null||et.min!=null)),etEst=0;
+  var et=etInfo(k),chMin=et?Math.max(et.chgk||0,et.min||0,et.post1||0):0,etEst=0;
   if(et&&et.stage&&!sp){L=etLoad(L,et);etEst=L.est?1:0;}
   var kj=!sp&&ov.kj!=null?ov.kj:L.kj;
   var d1=nxInfo(k,1),d2=nxInfo(k,2);
@@ -1003,23 +1004,14 @@ function genDay(k,L){
   if(fin||et)def0=0;
   var def=ov.def!=null?ov.def:def0;
   var fzK=L.fz?+P("fzK"):0,kjE=kj+fzK,gasto=base+kjE,kcal=gasto-def;
-  var chK0=Math.max(FLOOR.ch,+P("chBase")+(+P("chKj"))*kjE/1000),ce=etM?{gk:0,src:""}:cenaX(d1,d2),chK=chK0+ce.gk;
-  if(et&&et.post1&&!etM)chK=Math.max(chK,et.post1);
+  var chK0=Math.max(FLOOR.ch,+P("chBase")+(+P("chKj"))*kjE/1000),ce=cenaX(d1,d2),chK=Math.max(chK0+ce.gk,chMin); /* v256: pruebas = cualquier salida; la tabla de CH solo es un mínimo */
   var CH=chK*kg,PR=Math.max(FLOOR.p,+P("pGkg"))*kg,G=(kcal-CH*4-PR*4)/9,gcap=Math.max(FLOOR.g,+P("gCap"))*kg;
-  var etMiss=0;
-  if(etM){
-    /* modo etapas: CH y proteína fijos; la grasa completa hasta su tope. Lo que no quepa queda como kcal que faltan */
-    chK=et.chgk!=null?et.chgk:Math.max(chK0,et.min);CH=chK*kg;PR=Math.max(FLOOR.p,+P("etP"))*kg;
-    var gLo=Math.max(FLOOR.g,+P("etGmin"))*kg,gHi=Math.max(gLo,(+P("etGmax"))*kg);
-    G=Math.max(gLo,Math.min(gHi,(gasto-CH*4-PR*4)/9));kcal=CH*4+PR*4+G*9;def=gasto-kcal;
-    etMiss=def>=20?Math.round(def):0;
-    if(et.stage&&et.h==null&&!sp)W.push("Etapa sin duración: escribe las horas en Ajustes › Motor avanzado › Modo etapas. De momento, CH del primer tramo.");
-  }
-  else if(kcal>+P("gCapKcal")&&G>gcap){CH+=(G-gcap)*9/4;G=gcap;}
-  if(!etM&&G<FLOOR.g*kg){
+  if(et&&et.stage&&et.h==null&&!sp)W.push("Prueba sin duración ni distancia: escribe la «Duración prevista» en su ficha (Temporada › Objetivos). De momento, CH del primer tramo y 0 kJ.");
+  if(kcal>+P("gCapKcal")&&G>gcap){CH+=(G-gcap)*9/4;G=gcap;}
+  if(G<FLOOR.g*kg){
     var need=CH*4+PR*4+FLOOR.g*kg*9,old=def;
     G=FLOOR.g*kg;kcal=need;def=gasto-kcal;
-    if(et&&et.post1&&!etM)W.push("Primer día después del bloque: el CH mínimo ("+gk(et.post1)+" g/kg) y el suelo de grasa dejan "+fmt(-def)+" kcal de superávit.");
+    if(chMin>chK0+ce.gk)W.push((et.post1&&chMin===et.post1?"Primer día después de la prueba":et.stage?"Día de prueba":"Cerca de una prueba")+": el CH mínimo ("+gk(chMin)+" g/kg) y el suelo de grasa dejan "+fmt(-def)+" kcal de superávit.");
     else W.push("El déficit baja de "+Math.round(old)+" a "+Math.round(def)+" kcal para respetar el suelo de grasa ("+String(FLOOR.g).replace(".",",")+" g/kg)."+(ce.gk>0?" Influye el CH extra de la cena por la sesión de "+(ce.src==="d1"?"mañana":"pasado mañana")+" (+"+gk(ce.gk)+" g/kg).":""));
   }
   var chT=Math.round(CH),intra=0,IN=null;
@@ -1077,9 +1069,9 @@ function genDay(k,L){
   var ent=L.ss.length?(L.names.filter(Boolean).join(" + ")||"Bici")+" · "+durTx(L.min)+" · "+Math.round(kj)+" kJ"+(libKj?" (≈"+libKj+" del test, estimados)":""):(L.fz?"Fuerza":sp?"Entreno suspendido":"Descanso");
   var mom=sc.win.length?(sc.hsm<(hm2m(P("hCorte"))||780)?"m":"t"):(P("momDef")==="t"?"t":"m");
   var d={auto:1,fecha:k,comidas:com,totales:tot,kjPrev:Math.round(kj),deficit:Math.round(def),momento:mom,entreno:ent,fzKcal:fzK,
-    eng:{tipo:tipo,vis:vis,kj:L.kj,fz:L.fz?1:0,min:L.min,chk:r1(etM||(et&&et.post1)?chK:chK0),hs:sc.hs,he:sc.he,src:sc.src,bk:bk,w:W,fin:fin,et:et?{id:et.id,name:et.name,stage:et.stage,h:et.h,src:et.src,susp:et.susp?1:0,post1:et.post1||0,mode:etM?1:0,miss:etMiss,est:etEst,chgk:etM?r1(chK):null}:null,
+    eng:{tipo:tipo,vis:vis,kj:L.kj,fz:L.fz?1:0,min:L.min,chk:r1(chMin>chK0?chK:chK0),hs:sc.hs,he:sc.he,src:sc.src,bk:bk,w:W,fin:fin,et:et?{id:et.id,name:et.name,pr:et.pr,car:et.car||null,stage:et.stage,h:et.h,src:et.src,susp:et.susp?1:0,post1:et.post1||0,est:etEst,chMin:chMin}:null,
       in:IN,ce:{gk:ce.gk,g:exG,src:ce.src,it:ce.it||0},d1:{kj:d1.kj,tipo:d1.tipo,plan:d1.plan},d2:{kj:d2.kj,tipo:d2.tipo,plan:d2.plan}}};
-  d.eng.sig=hash(JSON.stringify([k,L.ss.map(function(x){return [x.n,x.s,Math.round(x.kj),x.h||""];}),L.fz,L.fh||"",nxF,ov,S.par,kg,base,calOk(),d1.kj,d1.tipo,d1.plan,d2.kj,d2.tipo,d2.plan,ce.gk,IN?[IN.g,IN.chh,IN.esc,(IN.ss||[]).map(function(q){return q.chh;})]:0].concat(fin?["fin"]:[]).concat(et?["et",et.h,etM?chK:0,kj,et.susp?1:0,et.post1||0]:[])));
+  d.eng.sig=hash(JSON.stringify([k,L.ss.map(function(x){return [x.n,x.s,Math.round(x.kj),x.h||""];}),L.fz,L.fh||"",nxF,ov,S.par,kg,base,calOk(),d1.kj,d1.tipo,d1.plan,d2.kj,d2.tipo,d2.plan,ce.gk,IN?[IN.g,IN.chh,IN.esc,(IN.ss||[]).map(function(q){return q.chh;})]:0].concat(fin?["fin"]:[]).concat(et?["et",et.h,et.pr,et.src,chMin,kj,et.susp?1:0,et.post1||0]:[])));
   return d;
 }
 function ensureDay(k,force){
@@ -1327,13 +1319,12 @@ function renderAuto(){
   }
   var e=p.eng||{},ov=S.ov[k]||{};
   if(e.fin)w.push(e.fin.indexOf("mantenimiento")===0?"Sin déficit: "+e.fin+".":"Déficit terminado: "+e.fin+".");
-  var eq=etDif(k,p),eMiss=etMiss_(k,p);
-  if(eMiss&&!man)w.push("Modo etapas: faltan "+fmt(eMiss)+" kcal este día"+(eq.real?" (kJ reales)":"")+" y "+fmt(etFalta(e.et.id))+" kcal en el bloque.");
-  if(e.et&&e.et.mode&&ov.def!=null&&!man)w.push("Has escrito un déficit a mano: el modo etapas no lo aplica en este día.");
-  if(e.et&&e.et.est&&!man)w.push("kJ de la etapa estimados ("+fmt(+P("etKjH"))+" kJ/h).");
-  etBloques().forEach(function(b){var c=etCfg(b),n=difD(iso(new Date()),c.ini);if(!c.on&&Object.keys(b.hs).length>1&&n>=0&&n<=+P("etAviso")&&k>=iso(new Date()))w.push(b.nombre+" empieza el "+dlab(c.ini)+": activa el modo etapas en Ajustes › Motor avanzado si lo quieres.");});
+  if(e.et&&e.et.est&&!man&&e.et.src!=="real")w.push("Prueba de "+hTx(e.et.h)+" ("+(SRT[e.et.src]||"duración estimada")+"): "+fmt(p.kjPrev)+" kJ estimados"+(e.et.car?" con IF "+gi(e.et.car.f):"")+". Al terminar mandan los reales.");
+  etActivos().forEach(function(x){var n=difD(iso(new Date()),x.c.ini);if(n<0||n>+P("etAviso")||k<iso(new Date()))return;
+    var m=Object.keys(x.b.inf||{}).filter(function(d){var q=x.b.inf[d].src;return (q==="estimada"||q==="falta")&&x.c.h[d]==null;}).length;
+    if(m)w.push(x.b.nombre+" ("+dlab(x.c.ini)+"): "+(x.b.n>1?m+(m===1?" etapa":" etapas")+" sin duración escrita. ":"sin duración escrita. ")+"Ponla en su ficha para afinar los kJ.");});
   var finN=w.splice(0);
-  h='<div class="chips l"><span class="chip lime">'+(TL[e.tipo]||"Día")+"</span>"+(e.vis?'<span class="chip">Víspera de fondo / doble sesión</span>':"")+'<span class="chip">'+(eq?(eMiss?"Faltan "+fmt(eMiss)+" kcal":eq.d<=-20?"Superávit "+fmt(-eq.d)+" kcal":"Cubre el gasto"):e.et&&p.deficit<=-20?"Superávit "+fmt(-p.deficit)+" kcal":"Déficit "+fmt(p.deficit)+" kcal")+"</span>"+(e.et?'<span class="chip">Modo etapas</span>':"")+(e.in&&!e.in.man&&e.in.g>0?'<span class="chip">Intra '+e.in.g+" g · "+e.in.chh+" g/h</span>":"")+(e.ce&&e.ce.gk>0?'<span class="chip">Cena +'+gk(e.ce.gk)+" g/kg CH</span>":"")+'<span class="chip">CH '+gk(e.chk||0)+" g/kg ±"+gk(+P("chMarg"))+"</span>"+(e.fz?'<span class="chip">Fuerza</span>':"")+((ov.kj!=null||ov.def!=null)?'<span class="chip">kJ o déficit editados</span>':"")+(man?'<span class="chip">Editada a mano</span>':"")+"</div>";
+  h='<div class="chips l"><span class="chip lime">'+(TL[e.tipo]||"Día")+"</span>"+(e.vis?'<span class="chip">Víspera de fondo / doble sesión</span>':"")+'<span class="chip">'+(e.et&&Math.abs(p.deficit)<20?"Cubre el gasto":e.et&&p.deficit<=-20?"Superávit "+fmt(-p.deficit)+" kcal":"Déficit "+fmt(p.deficit)+" kcal")+"</span>"+(e.et?'<span class="chip">'+(e.et.stage?"Prueba":"Cerca de una prueba")+" "+(e.et.pr||"")+"</span>":"")+(e.in&&!e.in.man&&e.in.g>0?'<span class="chip">Intra '+e.in.g+" g · "+e.in.chh+" g/h</span>":"")+(e.ce&&e.ce.gk>0?'<span class="chip">Cena +'+gk(e.ce.gk)+" g/kg CH</span>":"")+'<span class="chip">CH '+gk(e.chk||0)+" g/kg ±"+gk(+P("chMarg"))+"</span>"+(e.fz?'<span class="chip">Fuerza</span>':"")+((ov.kj!=null||ov.def!=null)?'<span class="chip">kJ o déficit editados</span>':"")+(man?'<span class="chip">Editada a mano</span>':"")+"</div>";
   h+='<p class="hint" style="margin-top:0">'+(man?"Editada a mano: el motor no la toca. «Volver a automático» la regenera con los parámetros actuales.":"La genera la web con los parámetros de Ajustes y la rehace sola si cambian el calendario o los parámetros. Si tocas totales o comidas pasa a manual; kJ previstos, déficit planificado, intra y horas se pueden editar sin perder el modo automático.")+"</p>";
   A.innerHTML=h;
   $("intraBox").innerHTML=intraNotes(p,man);
@@ -1464,7 +1455,7 @@ function dayEval(k,CLg){
   var val=all.filter(durOk),d2=+P("iD2"),ec=+P("esc"),min=ec*(+P("progCons")||90)/100,p=S.plan[k],I=p&&p.eng&&p.eng.in,
   planL=hasEscSes(I),tot=val.reduce(function(s,a){return s+(+a.s);},0),
   R={k:k,n:all.length,s:tot,chh:null,min:min,g:I&&I.g!=null?I.g:null,st:"",why:[],ok:false};
-  var end=function(st,why){if(st==="ok"&&etInfo(k)){st="neu";why="dentro de un bloque de etapas: no suma para subir";}R.st=st;R.ok=st==="ok";if(why)R.why=[].concat(why);return R;};
+  var end=function(st,why){if(st==="ok"&&etFrena(k)){st="neu";why="cerca de una prueba A o por etapas: no suma para subir";}R.st=st;R.ok=st==="ok";if(why)R.why=[].concat(why);return R;};
   if(all.length>1)return (tot/60>d2||planL||val.length<all.length)?end("ne","dos o más salidas de bici ese día: el intra se guarda por día y no se puede asignar a una"):null;
   if(!val.length)return end("no","actividad sin duración válida");
   if(!(tot/60>d2))return planL?end("no","planificada larga, pero hecha en "+durTx(Math.floor(tot/60))+" (hace falta más de "+durTx(d2)+")"):null;
@@ -1525,7 +1516,7 @@ function progEval(CLg){
     if(!roto&&R.racha<N){if(q.st==="ok")R.racha++;else if(q.st==="fail")roto=true;}
     if(q.st==="ant"){if(old++<3&&R.ses.length<8)R.ses.push(q);}else if(R.ses.length<8)R.ses.push(q);
   });
-  if(etInfo(td)){R.state="etapas";R.ok=false;}else if(R.hold)R.state="hold";else if(R.racha>=N){R.state="ok";R.ok=R.nx>R.ec;}else R.state=roto?"no":"falta";
+  if(etFrena(td)){R.state="etapas";R.ok=false;}else if(R.hold)R.state="hold";else if(R.racha>=N){R.state="ok";R.ok=R.nx>R.ec;}else R.state=roto?"no":"falta";
   return R;
 }
 function renderProg(CLg){
@@ -1540,7 +1531,7 @@ function renderProg(CLg){
   }).join("");
   if(!R.ses.length)h+='<div class="note">Todavía no hay salidas realizadas de más de '+durTx(d2)+" en el calendario cargado.</div>";
   if(R.state==="falta")h+='<div class="note">Llevas '+R.racha+" de "+R.N+" salidas que cumplen a "+R.ec+" g/h.</div>";
-  else if(R.state==="etapas")h+='<div class="note">Modo etapas en curso: el escalón no se sube durante el bloque. La bajada por digestión sigue activa.</div>';
+  else if(R.state==="etapas")h+='<div class="note">Cerca de una prueba A o por etapas: el escalón no se sube estos días. La bajada por digestión sigue activa.</div>';
   else if(R.state==="hold")h+='<div class="note">Reintento a partir del '+dlab(R.hold)+".</div>";
   else if(R.state==="no")h+='<div class="note">La última salida evaluable que cuenta no cumplió y rompe la racha ('+R.racha+" de "+R.N+"): el escalón se mantiene.</div>";
   else if(R.state==="ok"){
@@ -1601,7 +1592,7 @@ function calc(){
   var dv={ch:0,p:0,g:0},dvE={ch:0,p:0,g:0},nE=0,difE=0; /* v218: de una comida estimada solo se compensa la mitad, y aparte */
   adj.forEach(function(m){if(m.est){nE++;dvE.ch+=(m.o.ch-m.real.ch)/2;dvE.p+=(m.o.p-m.real.p)/2;dvE.g+=(m.o.g-m.real.g)/2;difE+=kc(m.real)-kc(m.o);}
     else if(m.done&&m.real){dv.ch+=m.o.ch-m.real.ch;dv.p+=m.o.p-m.real.p;dv.g+=m.o.g-m.real.g;}});
-  var resid=eff,etD=pl&&isAuto(S.date)&&pl.eng&&pl.eng.et&&pl.eng.et.mode;
+  var resid=eff;
   adj.forEach(function(m){if(m.id==="int"&&S.susp){resid+=kc(m.o);m.ch=0;m.p=0;m.g=0;m.removed=true;}});
   var open=adj.filter(function(m){return !m.lock;});
   var pct=(resid>=0?S.pctUp:S.pctDn)/100;
@@ -1619,7 +1610,6 @@ function calc(){
     var lo2=(dG-moveD(iG,dG,0))*9;
     return Math.abs(lo2)>1?(lo2/4-moveD(iC,lo2/4,pst))*4:0;};
   /* 1) kJ y déficit de hoy, con los límites de siempre */
-  if(etD){chk=0;gk2=Math.max(0,Math.min(resid,((+P("etGmax"))*(S.peso||68.5)-S.tot.g)*9));} /* v188: la tabla fija el CH */
   var unc=rep(chk/4,gk2/9),asum=0;
   /* 2) v178: lo comido de más o de menos en las comidas tomadas. Al recortar, ninguna baja del compMin % de lo que le tocaba; el resto se asume */
   [iC,iG,iP].forEach(function(A){A.forEach(function(it){it.lo=Math.max(it.lo,it.v*cMin);});});
@@ -1664,7 +1654,6 @@ function calc(){
   }
   return {adj:adj,dv:dv,open:open,resid:resid,unc:unc,uncP:uncP,asum:asum,cMin:cMin,est:est};
   };
-  if(pl&&pl.eng&&pl.eng.et&&pl.eng.et.mode&&isAuto(S.date))renderAuto();
   var R=reparte(null),adj=R.adj,dv=R.dv,open=R.open,resid=R.resid,unc=R.unc,uncP=R.uncP,asum=R.asum,cMin=R.cMin;
   ST={};adj.forEach(function(m){ST[m.id]=m.st;});
   /* v218: lo que supone cada comida estimada, esté cerrada o no (con ella y sin ella) */
@@ -1828,6 +1817,7 @@ $("susp").onclick=function(){
     if(!Object.keys(o).length)delete S.ov[k];
     if(!etPas){S.plan[k]=genDay(k);reloadAuto();}
   }
+  etB=etB||etInfo(k)||etInfo(addDays(k,-1));
   if(etB){ensureDay(addDays(k,-1));ensureDay(addDays(k,1));renderEt();}
   calc();
 };
@@ -1905,12 +1895,14 @@ root.addEventListener("change",function(e){
   etSet(id,function(c){
     if(a==="on")c.on=v?1:0;
     else if(a==="h"){if(!c.h)c.h={};var n=parseFloat(v.replace(",","."));if(isFinite(n)&&n>=0&&n<=24)c.h[d]=n;else delete c.h[d];}
+    else if(a==="pr"){if(/^[ABC]$/.test(v))c.pr=v;else delete c.pr;}
     else if(esFecha(v))c[a]=v;else delete c[a];
   });
 });
 root.addEventListener("click",function(e){
-  var r=e.target&&e.target.getAttribute&&e.target.getAttribute("data-etr");
-  if(r)etSet(r,function(c){delete c.ini;delete c.fin;delete c.h;});
+  var r=e.target&&e.target.getAttribute&&e.target.getAttribute("data-etr"),o=e.target&&e.target.getAttribute&&e.target.getAttribute("data-eto");
+  if(r)etSet(r,function(c){delete c.ini;delete c.fin;delete c.h;delete c.pr;});
+  if(o){if(ETO[o])delete ETO[o];else ETO[o]=1;renderEt();}
 });
 root.addEventListener("click",function(e){
   var id=e.target&&e.target.id;
@@ -2203,7 +2195,7 @@ $("weekSum").onclick=function(){
   Object.keys(S.par).forEach(function(q){pm[q]=S.par[q];});
   var out={tipo:"AFF_resumen_semana",generado:new Date().toISOString(),semana:{desde:R.mon,hasta:R.sun},
     deficit_semanal_real_pct:R.pct,base_sin_entreno_kcal:S.base,parametros_motor:pm,cambios_parametros:cp,
-    modo_etapas:etActivos().map(function(x){return {prueba:x.b.nombre,desde:x.c.ini,hasta:x.c.fin,kcal_que_faltan:etFalta(x.b.id)};}),mantenimiento:S.mant||null,fin_deficit:{ultimo_dia:(defFecha()||{}).f||null,automatico:!!(defFecha()||{}).auto,por_peso:pesoFijado()},intra_escalon:{valor_g_h:+P("esc"),ultimo_cambio:S.prog.escF||null,sin_subir_hasta:S.prog.hold||null,mensaje:S.prog.msg||null},dias:R.rows};
+    pruebas:etActivos().filter(function(x){return Math.abs(difD(iso(new Date()),x.c.ini))<=35;}).map(function(x){return {prueba:x.b.nombre,preparacion:x.c.pr,desde:x.c.ini,hasta:x.c.fin};}),mantenimiento:S.mant||null,fin_deficit:{ultimo_dia:(defFecha()||{}).f||null,automatico:!!(defFecha()||{}).auto,por_peso:pesoFijado()},intra_escalon:{valor_g_h:+P("esc"),ultimo_cambio:S.prog.escF||null,sin_subir_hasta:S.prog.hold||null,mensaje:S.prog.msg||null},dias:R.rows};
   dl("AFF_resumen_semana_"+R.mon+".json",INSTR+"\n"+JSON.stringify(out,null,2));
   var sv=S.log[S.date],pend=!!LIVE&&(sv?(sv.dP!==LIVE.dP||sv.dH!==LIVE.dH||sv.g!==LIVE.g||sv.k!==LIVE.k):LIVE.k!=null);
   m.innerHTML='<div class="note">Resumen de '+lb(R.mon)+' – '+lb(R.sun)+': '+R.rows.length+(R.rows.length===1?" día guardado":" días guardados")+(R.pct==null?". Sin ingesta registrada: no hay % semanal.":" · déficit semanal real "+String(R.pct).replace(".",",")+" %.")+"</div>"+
@@ -2277,7 +2269,7 @@ function informe(a,b){
   var out={tipo:"AFF_informe_periodo",version:1,generado:new Date().toISOString(),periodo:{desde:a,hasta:b,dias:nd},
     resumen:res,semanas:semanasRep(rows,a,b),dias:rows,parametros:parametrosRep(a,b),
     importaciones_claude:S.imp.filter(function(x){return x.f>=a&&x.f<=b;}),
-    modo_etapas:etActivos().map(function(x){return {prueba:x.b.nombre,desde:x.c.ini,hasta:x.c.fin,kcal_que_faltan:etFalta(x.b.id)};}),mantenimiento:S.mant||null,fin_deficit:{ultimo_dia:(defFecha()||{}).f||null,automatico:!!(defFecha()||{}).auto,por_peso:pesoFijado()},intra_escalon:{valor_g_h:+P("esc"),ultimo_cambio:S.prog.escF||null,sin_subir_hasta:S.prog.hold||null,mensaje:S.prog.msg||null},
+    pruebas:etActivos().filter(function(x){return Math.abs(difD(iso(new Date()),x.c.ini))<=35;}).map(function(x){return {prueba:x.b.nombre,preparacion:x.c.pr,desde:x.c.ini,hasta:x.c.fin};}),mantenimiento:S.mant||null,fin_deficit:{ultimo_dia:(defFecha()||{}).f||null,automatico:!!(defFecha()||{}).auto,por_peso:pesoFijado()},intra_escalon:{valor_g_h:+P("esc"),ultimo_cambio:S.prog.escF||null,sin_subir_hasta:S.prog.hold||null,mensaje:S.prog.msg||null},
     datos_no_disponibles:(rows.some(function(x){return x.pasos!=null;})?[]:[{campo:"pasos",motivo:"no hay pasos en los datos cargados de Intervals"}]),errores:errs};
   return {ok:1,n:rows.length,nd:nd,out:out,text:INSTR_P+"\n"+jsonL(out),name:"AFF_informe_periodo_"+a+"_"+b+".json",errs:errs};
 }
@@ -2505,7 +2497,7 @@ window.NUT={
     salidas:function(k){return actAll(k).map(function(a){return durOk(a)?+a.s:0;});},
     previstas:function(k){return sess(k,false).filter(function(x){return !/fuerza|gimnasio/i.test(x.n||"");}).map(function(x){return +x.s;});},
     /* día de una prueba por etapas (o dentro del modo etapas, que tampoco suma) */
-    etapas:function(k){return !!etInfo(k)||bloques().some(function(b){return b&&b.stages&&b.stages.length>1&&k>=b.start&&k<=b.end;});}
+    etapas:function(k){return etFrena(k)||bloques().some(function(b){return b&&b.stages&&b.stages.length>1&&k>=b.start&&k<=b.end;});}
   },
   _s:function(){return S}};
 })();

@@ -65,7 +65,11 @@
 /* v252: VERSION aff-v252; Nutrición › Historial (aff-nut-hist.js y .css nuevos); aff-nav, aff-nutri, aff-nut-hoy, aff-ingesta, aff-uso, aff-sync y aff-cierre ?v=252. */
 /* v253: VERSION aff-v253; Nutrición › Ajustes y mantenimiento (aff-ajustes.js y .css nuevos); aff-nutricion, aff-nav, aff-nutri, aff-peso, aff-nut-hoy y aff-nut-hist ?v=253. */
 /* v254: VERSION aff-v254; peso con referencias en Historial e informe solo en Ajustes (aff-nut-hist.js y .css, aff-ajustes.js y aff-nutricion.js ?v=254). */
-const VERSION='aff-v254',SHELL=[
+/* v255: VERSION aff-v255; las pruebas cuentan solas en Nutrición (aff-pruebas.js nuevo; aff-nutricion.js, aff-nut-hoy.js y aff-inicio.js ?v=255). */
+/* v256: VERSION aff-v256; las pruebas se ajustan como cualquier salida, sin techos (aff-nutricion.js y aff-nut-hoy.js ?v=256). */
+/* v257: VERSION aff-v257; TSS estimado de las pruebas en el Planificador y carrera prevista en la revisión semanal (aff-planificador, aff-plan y aff-veredicto ?v=257). */
+/* v258: VERSION aff-v258; la evaluación del ciclo deja fuera las pruebas B y C, como las A (aff-planificador.js ?v=258). */
+const VERSION='aff-v258',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -93,7 +97,7 @@ const VERSION='aff-v254',SHELL=[
  'aff-z2.css?v=174',
  'aff-veredicto.css?v=156',
  'aff-plan.css?v=224',
- 'aff-plan.js?v=241',
+ 'aff-plan.js?v=257',
  'aff-asistente.js?v=227',
  'aff-turnobase.css?v=157',
  'aff-durabilidad.css?v=236',
@@ -117,12 +121,13 @@ const VERSION='aff-v254',SHELL=[
  'aff-libre.js?v=239',
  'aff-calfix.js?v=83',
  'aff-proyeccion.js?v=197',
- 'aff-nutricion.js?v=254',
+ 'aff-pruebas.js?v=255',
+ 'aff-nutricion.js?v=256',
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
  'aff-avit.js?v=235',
- 'aff-planificador.js?v=247',
+ 'aff-planificador.js?v=258',
  'aff-paron.js?v=227',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
@@ -149,9 +154,9 @@ const VERSION='aff-v254',SHELL=[
  'aff-niveles.js?v=194',
  'aff-nivplan.js?v=137',
  'aff-niveles-motivo.js?v=144',
- 'aff-inicio.js?v=239',
+ 'aff-inicio.js?v=255',
  'aff-preparacion.js?v=205',
- 'aff-veredicto.js?v=242',
+ 'aff-veredicto.js?v=257',
  'aff-turnobase.js?v=157',
  'aff-horasesion.js?v=158',
  'aff-cambiodia.js?v=161',
@@ -170,7 +175,7 @@ const VERSION='aff-v254',SHELL=[
  'aff-analisis.js?v=198',
  'aff-avit-ruta.js?v=235',
  'aff-bien-hoy.js?v=209','aff-bien-hoy.css?v=231',
- 'aff-nut-hoy.js?v=253','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=254','aff-nut-hist.css?v=254','aff-ajustes.js?v=254','aff-ajustes.css?v=253',
+ 'aff-nut-hoy.js?v=256','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=254','aff-nut-hist.css?v=254','aff-ajustes.js?v=254','aff-ajustes.css?v=253',
  'aff-mensual.js?v=248','aff-mensual.css?v=203',
  'aff-diaria.css?v=204',
  'aff-chequeo.js?v=207','aff-chequeo.css?v=207',

@@ -228,7 +228,7 @@ function html(R){
  /* semanas */
  if(R.semanas&&R.semanas.length)h+='<details class="vc-det" data-vc="sem"'+(OPEN.sem?' open':'')+'><summary>Semana a semana</summary><div class="vc-tw"><table><thead><tr><th>Semana</th><th class="n">Previsto</th><th class="n">Real</th><th class="n">%</th><th class="n">Clave</th></tr></thead><tbody>'+
   R.semanas.map(s=>'<tr><td>S'+s.n+' · '+DL(s.first)+(s.deload?' <small>descarga</small>':'')+(s.estado==='curso'?' <small>en curso, hasta ayer</small>':'')+'</td><td class="n">'+F(s.pT,0)+'</td><td class="n">'+F(s.rT,0)+'</td><td class="n">'+(s.ratio==null?'—':PC(s.ratio))+'</td><td class="n">'+(s.kP?s.kD+'/'+s.kP:'—')+'</td></tr>').join('')+
-  '</tbody></table></div><p class="note">TSS en escala Intervals. Previsto = sesiones del ciclo ya transcurridas; real = bici y fuerza de esos días, extras incluidos. Las semanas de 7 días consecutivos desde el inicio del ciclo.</p></details>';
+  '</tbody></table></div><p class="note">TSS en escala Intervals. Previsto = sesiones del ciclo ya transcurridas y pruebas con carga estimada; real = bici y fuerza de esos días, extras incluidos. Las semanas de 7 días consecutivos desde el inicio del ciclo.</p></details>';
  /* notas */
  if(R.notas.length)h+='<ul class="note vc-n">'+R.notas.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
  if(R.motor)h+='<p class="note">Ajuste que el motor ya aplica por su cuenta al siguiente ciclo (evaluación existente, independiente de este veredicto): <b>'+esc(R.motor.label)+'</b>.</p>';

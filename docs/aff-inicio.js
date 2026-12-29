@@ -440,6 +440,9 @@ function manyCard(S,td,ftp){
  if(pf)h+=fzBtn(pf);
  return card(h,'','Sesiones de hoy')}
 function restCard(){
+ /* v255: prueba de hoy sin sesión en Intervals ni GPX: no es un día de descanso */
+ try{const p=nutS().plan[isoToday()],e=p&&p.eng&&p.eng.et;if(e&&e.stage&&e.h>0&&!e.susp){const m=Math.round(e.h*60);
+  return card('<div class="pi-h"><div><small>Hoy, prueba '+esc(e.pr||'')+'</small><h3>'+esc(e.name)+'</h3></div></div><p class="pi-note">'+Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')+' y '+nf(p.kjPrev)+' kJ previstos. En ruta, '+nf((p.comidas.int||{}).ch||0)+' g de hidratos.</p><button type="button" class="pi-b" data-ia="go" data-n="10">Ver Nutrición</button>','','Prueba de hoy')}}catch(x){}
  return card('<div class="pi-h"><span class="pi-ic rest">'+IC_MOON+'</span><div><small>Hoy</small><h3>Descanso</h3></div></div><p class="pi-note">'+(cal()?'No hay entrenamiento ni fuerza en el calendario de hoy.':'Todavía no hay calendario cargado.')+'</p>'+(cal()?'':'<button type="button" class="pi-b" data-ia="go" data-n="8">Ir a Settings</button>'),'','Descanso')}
 
 /* ---------- avituallamiento ---------- */

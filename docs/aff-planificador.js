@@ -751,7 +751,7 @@ const TAPER_LIGHT=.65,TAPER_FINAL=.50;
 function qLvl(k,date,b){if(!b)return 0;const d=daysBetween(date,b.start);if(k==='general')return Math.max(0,Math.min(3,4-Math.floor((d-105)/28)));if(k==='development')return d>77?0:1;if(k==='specific')return d>=28?0:1;return 0}
 function eventSession(event){
  const p=event.competitionPriority||'C',nm=(event.competitionName||'Competición')+(event.stageCount>1?' · '+(event.stageLabel||'Etapa '+(event.stageNumber||1)):''),hrs=Number(event.durationHours)||0;
- const dur=event.durationHours?'Duración prevista registrada;':'Duración no indicada.',tail=' Los TSS reales se incorporarán al cargar las actividades de Intervals; no se estima carga de carrera.';
+ const dur=event.durationHours?'Duración prevista registrada;':'Duración no indicada.',tail=' Los TSS reales se incorporarán al cargar las actividades de Intervals.';
  const base={type:nm,hours:hrs,priority:'event',estimatedTss:0,unknownLoad:true,steps:[]};
  if(p==='B')return{...base,zone:'Competición (B)',objective:'Competición adicional (B): reservada en el calendario, sin preparación específica, puesta a punto ni recuperación programada. '+(event.detail||'')+' '+dur+tail+' Si el esfuerzo real es elevado, los entrenamientos posteriores se adaptarán a la recuperación observada.'};
  if(p==='C')return{...base,zone:'Entrenamiento competitivo (C)',objective:'Entrenamiento competitivo (C): jornada de entrenamiento con esfuerzo competitivo, sin preparación, puesta a punto ni recuperación programada. '+(event.detail||'')+' '+dur+tail+' Su carga real se contabilizará como cualquier otra actividad.'};
@@ -865,6 +865,21 @@ function calibrateTss(){
  TSS_CAL=TSS_INTERVALS_SCALE?1:0.85;TSS_CAL_INFO={n:0,source:'valor por defecto'};
 }
 function sessionReal(x,w){if(!x||x.priority==='event')return 0;const t=Number(x.estimatedTss)||0;return (x.priority==='fuerza'||x.priority==='test')?t:t/(Number(w&&w.tssCal)||TSS_CAL)}
+/* v257 · carga estimada de una prueba (aff-pruebas.js). Solo para enseñarla y para la revisión semanal: el generador no la usa.
+   Se calcula al pintar, así que vale también para ciclos ya guardados. null = sin duración ni distancia, o marcada como no disputada. */
+function pruebaDia(d){
+ if(!d||!d.eventInfo)return null;
+ const e=d.eventInfo,out={date:d.date,name:(e.competitionName||'Prueba')+(e.stageCount>1?' · '+(e.stageLabel||'Etapa '+(e.stageNumber||1)):''),prio:e.competitionPriority||'C',h:0,tss:0,src:'',no:false,ok:false};
+ try{
+  const b=planningCompetitionBlocks().find(x=>x.stages.some(s=>s.date===d.date)),st=b?b.stages.filter(s=>s.date===d.date):[{name:e.name,date:d.date,detail:e.detail||'',priority:e.stagePriority||'C',durationHours:e.durationHours||''}];
+  if(b&&(getSeasonCfg().goalConfirm[b.id]||{}).raced===false)out.no=true;
+  const q=window.AFFPRU?st.map(s=>window.AFFPRU.etapa(s,b?b.stages.length:(e.stageCount||1),b&&b.stages.length===1?(b.totalHours||b.durationHours):0)):[];
+  if(q.length&&q.every(Boolean)){out.h=q.reduce((a,x)=>a+x.h,0);out.tss=q.reduce((a,x)=>a+x.tss,0);out.src=q.some(x=>x.src==='estimada')?'estimada':q[0].src;out.ok=true}
+ }catch(x){console.error('pruebaDia',x)}
+ return out}
+function weekPruebas(w){const l=((w&&w.days)||[]).map(pruebaDia).filter(x=>x&&!x.no);return{l,n:l.length,tss:l.reduce((a,x)=>a+x.tss,0),h:l.reduce((a,x)=>a+x.h,0),falta:l.filter(x=>!x.ok).length}}
+/* «+ 264 de la prueba (estimados)» o vacío */
+function pruebasTxt(w){const q=weekPruebas(w);if(!q.n)return'';const s=q.n>1?'las pruebas':'la prueba';return q.tss?' + ≈ '+fmtP(q.tss,0)+' de '+s+(q.falta?' (falta la duración de '+q.falta+')':''):' + '+s+', sin duración para estimar'}
 function weekRealTss(w){return(w.days||[]).reduce((a,d)=>a+sessionReal(d.session,w)+sessionReal(d.secondarySession,w),0)}
 /* v184 (P2) · segunda calidad en alta montaña (desarrollo). Ventanas = días entre el inicio de la semana y el objetivo A; el orden de cada lista es el de preferencia. */
 const Q2_NOTA='Solo si ese día tu recuperación es normal; si no, cámbiala por Z2';
@@ -2158,7 +2173,8 @@ function cycleEvaluation(c){
  const end=c.end<today?c.end:today;
  const U=(typeof UP!=='undefined'?UP:{}),cal=U.cal||{};
  const inRange=x=>x&&x.d&&x.d>=c.start&&x.d<=end;
- const eventDates=new Set((c.weeks||[]).flatMap(w=>(w.days||[]).filter(d=>d.date>=c.start&&d.date<=end&&d.eventInfo&&d.eventInfo.competitionPriority==='A'&&[d.session,d.secondarySession].some(x=>x&&x.priority==='event')).map(d=>d.date)));
+ /* v258: las pruebas B y C quedan fuera de la comparación previsto–real, igual que las A (antes sumaban solo su TSS real) */
+ const eventDates=new Set((c.weeks||[]).flatMap(w=>(w.days||[]).filter(d=>d.date>=c.start&&d.date<=end&&d.eventInfo&&[d.session,d.secondarySession].some(x=>x&&x.priority==='event')).map(d=>d.date)));
  const calendarPlans=(Array.isArray(cal.plan)?cal.plan:[]).filter(x=>inRange(x)&&!eventDates.has(x.d));
  let planned=calendarPlans,source='Calendario planificado de Intervals.icu';
  if(!planned.length){
@@ -3040,7 +3056,7 @@ function horaIvSes(date,s){try{const U=typeof UP!=='undefined'?UP:null,ev=U&&U.c
  return Math.abs((+b.s||0)-t)<=600?hhmmS(hhmmN(b.h)):null}catch(e){return null}}
 function sessionCopyText(c){
  const lines=[`AFF · TEMPORADA ${seasonYear(c)} — PLANIFICACIÓN ${c.start} a ${c.end}`,`FTP de referencia: ${plannerFtp()} W`,`Borrador orientativo. Revisar sensaciones y disponibilidad antes de ejecutar. Las potencias son rangos derivados del FTP vigente.`,`TSS: ${tssScaleNote()}`,''];
- (c.weeks||[]).forEach(w=>{lines.push(`${w.name} · ${w.phaseLabel||w.phase} · ${Math.round(weekRealTss(w))} TSS esperados${w.targetTss>0&&w.targetMode!=='external'?' (objetivo '+Math.round(w.targetTssReal||w.targetTss)+')':''} · ${Number(w.plannedHours||0).toFixed(1)} h`);if(w.deload)lines.push(deloadNote(c,w));(w.days||[]).forEach(d=>{const HD=horasDia(c,d.date);[d.session,d.secondarySession].filter(Boolean).forEach((s,si)=>{const ho=HD.find(o=>o.s===s);lines.push(`${d.date}${ho?' '+ho.h:''} · ${si?'SEGUNDA SESIÓN · ':''}${s.type||'Descanso'} · ${s.priority==='event'?(s.hours?Number(s.hours).toFixed(2)+' h previstas':'Duración pendiente'):s.hours?Number(s.hours).toFixed(2)+' h':'Descanso'} · ${s.zone||'—'}`);if(s.objective)lines.push(`Objetivo: ${s.objective}`);(s.steps||[]).forEach((x,i)=>lines.push(`  ${i+1}. ${x.name}: ${x.min} min · ${x.zone}${x.power?' · '+x.power:''}${x.detail?' · '+x.detail:''}`));});});lines.push('')});
+ (c.weeks||[]).forEach(w=>{lines.push(`${w.name} · ${w.phaseLabel||w.phase} · ${Math.round(weekRealTss(w))} TSS esperados${pruebasTxt(w)}${w.targetTss>0&&w.targetMode!=='external'?' (objetivo '+Math.round(w.targetTssReal||w.targetTss)+')':''} · ${Number(w.plannedHours||0).toFixed(1)} h`);if(w.deload)lines.push(deloadNote(c,w));(w.days||[]).forEach(d=>{const HD=horasDia(c,d.date);[d.session,d.secondarySession].filter(Boolean).forEach((s,si)=>{const ho=HD.find(o=>o.s===s);lines.push(`${d.date}${ho?' '+ho.h:''} · ${si?'SEGUNDA SESIÓN · ':''}${s.type||'Descanso'} · ${s.priority==='event'?(s.hours?Number(s.hours).toFixed(2)+' h previstas':'Duración pendiente'):s.hours?Number(s.hours).toFixed(2)+' h':'Descanso'} · ${s.zone||'—'}`);if(s.objective)lines.push(`Objetivo: ${s.objective}`);(s.steps||[]).forEach((x,i)=>lines.push(`  ${i+1}. ${x.name}: ${x.min} min · ${x.zone}${x.power?' · '+x.power:''}${x.detail?' · '+x.detail:''}`));});});lines.push('')});
  const audit=cycleCoherence(c);lines.push('AUDITORÍA · FASES DIARIAS, COMPETICIÓN Y RECUPERACIÓN');lines.push(`Incompatibilidades: ${audit.blocks} · Recomendaciones: ${audit.warnings} · Notas: ${audit.info}`);audit.checks.forEach(x=>lines.push(`${x.level==='block'?'REVISAR':x.level==='warning'?'AVISO':'NOTA'} · ${x.title}: ${x.detail}`));return lines.join('\n')
 }
 /* ---------- v151 · aviso «valora adelantar la descarga» (solo texto) ---------- */
@@ -3089,9 +3105,13 @@ function weeklyReview(c,todayArg,forceIdx){
   const elapsed=wk.days.filter(d=>d.date<limit),future=closed?[]:wk.days.filter(d=>d.date>=today);
   if(!elapsed.length)return null;
   const isBike=a=>/bici|bike|ride|cicl/i.test(String(a.ty||'')),isStr=a=>/fuerza|gym|strength/i.test(String(a.ty||''));
+  /* v257 · las pruebas ya pasadas cuentan como previstas: su salida es la marcada como carrera (si hay varias, todas) o, si no, la bici más larga de ese día */
+  const races=elapsed.map(pruebaDia).filter(x=>x&&!x.no);
+  races.forEach(r=>{const A=acts.filter(a=>a&&a.d===r.date&&isBike(a)&&(Number(a.s)||0)>0),C=A.filter(isRaceAct),L=A.slice().sort((p,q)=>q.s-p.s)[0];
+   r.acts=C.length?C:L&&(!r.h||L.s/3600>=.5*r.h)?[L]:[];r.real=r.acts.reduce((t,a)=>t+(Number(a.tss)||0),0);r.realH=r.acts.reduce((t,a)=>t+Number(a.s)/3600,0)});
   const re=/(\d+)\s*[x×*]\s*(\d+)|\b(ss|sweet|paso|tempo|umbral|vo2|test|ftp)\b/i;
   const inRange=acts.filter(a=>a&&a.d>=plus(first,-1)&&a.d<=plus(limit,0));
-  const used=new Set(),sessions=[];
+  const used=new Set(races.flatMap(r=>r.acts)),sessions=[];
   elapsed.forEach(d=>[d.session,d.secondarySession].forEach(s=>{if(s&&s.priority!=='event'&&Number(s.hours)>0)sessions.push({d,s})}));
   const near=(date,k)=>inRange.filter(a=>Math.abs(daysBetween(a.d,date))<=1&&a.d<limit&&!used.has(a)&&(k==='fuerza'?isStr(a):isBike(a)));
   const isQs=s=>['calidad','calidad2','test'].includes(s.priority);
@@ -3145,10 +3165,11 @@ function weeklyReview(c,todayArg,forceIdx){
   }
   result.forEach(x=>{if(x.s.corta&&!x.s.corta.cuenta){x.done=false;x.moved=false}}); /* v206: la versión que no cuenta sigue como no hecha aunque haya actividad */
   result.forEach(x=>{x.short=!!(x.done&&x.s.priority==='fondo'&&(Number(x.act.s)||0)/3600<.8*Number(x.s.hours))});
-  const plannedH=sessions.filter(x=>x.s.priority!=='fuerza').reduce((a,x)=>a+Number(x.s.hours),0),plannedT=sessions.reduce((a,x)=>a+sessionReal(x.s,wk),0);
+  const raceT=races.reduce((a,x)=>a+x.tss,0),plannedH=sessions.filter(x=>x.s.priority!=='fuerza').reduce((a,x)=>a+Number(x.s.hours),0)+races.reduce((a,x)=>a+x.h,0),plannedT=sessions.reduce((a,x)=>a+sessionReal(x.s,wk),0)+raceT;
   const bikeActs=inRange.filter(a=>isBike(a)&&a.d>=first&&a.d<limit),strActs=inRange.filter(a=>isStr(a)&&a.d>=first&&a.d<limit);
   const doneH=bikeActs.reduce((a,x)=>a+(Number(x.s)||0)/3600,0),doneT=bikeActs.reduce((a,x)=>a+(Number(x.tss)||0),0)+strActs.reduce((a,x)=>a+(Number(x.tss)||0),0);
-  const ratio=plannedT>0?doneT/plannedT:null,items=[];
+  /* una prueba sin estimación no entra en la comparación: no hay previsto con el que medirla */
+  const sinEst=races.filter(r=>!r.ok).reduce((a,r)=>a+r.real,0),ratio=plannedT>0?(doneT-sinEst)/plannedT:null,items=[];
   /* Actividades de bici o fuerza que no sirvieron para ninguna sesión: cargan la semana, pero no cuentan como sesión hecha. */
   const extras=bikeActs.concat(strActs).filter(a=>!used.has(a));
   const sid=s=>(s&&s.hyId)||null;
@@ -3157,6 +3178,12 @@ function weeklyReview(c,todayArg,forceIdx){
   const longDates=wk.days.filter(d=>d.session?.priority==='fondo'&&Number(d.session.hours)>0).map(d=>d.date);
   const suggest=(hours,avoidDates,isLong,ses)=>freeFuture.find(d=>HY.nivel48(c,ses,d.date)!=='aviso'&&(!d.session||['volumen','recuperacion'].includes(d.session.priority)||!(Number(d.session.hours)>0))&&d.cap>=hours&&!avoidDates.includes(d.date)&&(isLong||longDates.every(L=>Math.abs(daysBetween(d.date,L))>=2)));
   const taken=[];
+  races.forEach(r=>{const nm='Prueba «'+r.name+'» ('+r.prio+', '+dateLabel(r.date)+')';
+   if(!r.acts.length){if(r.date<tdy)items.push({level:'info',text:nm+': sin actividad en Intervals'+(r.ok?' (≈ '+fmtP(r.tss,0)+' TSS estimados)':'')+'. Si no la hiciste, no se compensa.'});return}
+   const df=r.ok&&r.tss>0?Math.round((r.real/r.tss-1)*100):null;
+   items.push({level:'info',text:nm+': '+fmtP(r.realH,1)+' h y '+fmtP(r.real,0)+' TSS reales'+(r.ok?', frente a ≈ '+fmtP(r.tss,0)+' estimados ('+(df>0?'+':df<0?'−':'')+Math.abs(df)+' %)':'; sin duración en su ficha no hay estimación y no entra en la comparación')+'.'});
+   const nx=(c.weeks||[]).flatMap(w=>(w.days||[]).flatMap(d=>[d.session,d.secondarySession].filter(s=>s&&s.priority!=='event'&&Number(s.hours)>0&&isQs(s)).map(s=>({d:d.date,s,w})))).filter(k=>k.d>r.date&&k.d<plus(r.date,2)&&k.d>=tdy&&!k.w.hyConf&&k.s.hyId)[0];
+   if(nx)items.push({level:'warn',text:'«'+nx.s.type+'» ('+dateLabel(nx.d)+') queda a menos de 48 h de la prueba. Propuesta: sustituirla por Z2 suave.',act:{k:'ease',id:nx.s.hyId,ty:nx.s.type,date:nx.d},key:'ease|'+nx.s.hyId})});
   const noEvL=result.filter(x=>x.noEv);
   if(exact&&noEvL.length)items.push({level:'warn',text:noEvL.length+' sesión(es) sin evento en Intervals ('+noEvL.map(x=>x.s.type+' · '+dateLabel(x.d.date)).join('; ')+'): cuentan como no hechas. Si las hiciste, crea o mueve el evento en Intervals a la fecha de la sesión.'});
   result.filter(x=>x.incomplete).forEach(x=>items.push({level:'info',text:'«'+x.s.type+'» ('+dateLabel(x.d.date)+'): la actividad emparejada es demasiado corta'+(isQs(x.s)?' o suave':'')+' ('+fmtP((Number(x.act.s)||0)/3600,1)+' h): no cuenta como hecha.'}));
@@ -3201,7 +3228,7 @@ function weeklyReview(c,todayArg,forceIdx){
    if(ratio<.8)items.push({level:'warn',text:'Carga ejecutada baja ('+fmtP(ratio*100,0)+' % de lo previsto hasta hoy). No compenses: el resto de la semana y la siguiente mantienen su objetivo; la carga perdida no se recupera con más volumen.'});
    else if(ratio>1.15){
     const tw=closed?nextW:wk,twi=c.weeks.indexOf(tw),tdays=tw&&!tw.hyConf?tw.days.filter(d=>d.date>=tdy&&!d.eventInfo):[];
-    const z2=tdays.reduce((a,d)=>a+[d.session,d.secondarySession].filter(s=>s&&s.priority==='volumen').reduce((b,s)=>b+Number(s.hours||0),0),0),cut=Math.min(z2*.5,Math.max(0,(doneT-plannedT)/51)),cutR=Math.floor(cut*4)/4;
+    const z2=tdays.reduce((a,d)=>a+[d.session,d.secondarySession].filter(s=>s&&s.priority==='volumen').reduce((b,s)=>b+Number(s.hours||0),0),0),cut=Math.min(z2*.5,Math.max(0,(doneT-sinEst-plannedT)/51)),cutR=Math.floor(cut*4)/4;
     const it={level:'warn',text:closed?'Has superado lo previsto ('+fmtP(ratio*100,0)+' %). Propuesta: recortar'+(cutR>=.25?' ≈ '+fmtP(cutR,2)+' h del':' el')+' Z2 de la semana siguiente y conservar la calidad y la salida larga solo si llegas bien.':'Has superado lo previsto ('+fmtP(ratio*100,0)+' %). Recorta el Z2 de los días que quedan'+(cut>=.25?' (≈ '+fmtP(cut,1)+' h)':'')+' y conserva la calidad y la salida larga solo si llegas bien.'};
     if(cutR>=.25&&twi>=0){it.act={k:'trim',wi:twi,cut:cutR};it.key='trim|'+wi+'|'+twi}
     items.push(it)}
@@ -3223,7 +3250,7 @@ function weeklyReview(c,todayArg,forceIdx){
    else if(rd&&rd.level==='watch')items.push({level:'info',text:'Recuperación en observación: mantén el plan, pero decide la calidad de la siguiente sesión por sensaciones.'});
   }catch(e){}
   const nextS=future.map(d=>({d,s:d.session})).find(x=>x.s&&Number(x.s.hours)>0&&x.s.priority!=='event');
-  return{week:wk.week,wi,exact,name:wk.name,first,last,closed,planned:{n:sessions.length,h:plannedH,tss:plannedT},done:{n:result.filter(x=>x.done).length,moved:result.filter(x=>x.moved).length,h:doneH,tss:doneT},extra:{n:extras.length,h:extras.reduce((a,x)=>a+(Number(x.s)||0)/3600,0),tss:extras.reduce((a,x)=>a+(Number(x.tss)||0),0)},ratio,items,next:nextS?{date:nextS.d.date,type:nextS.s.type,hours:nextS.s.hours}:null,sess:result.map(x=>({date:x.d.date,type:x.s.type,pr:x.s.priority,hours:x.s.hours,corta:x.s.corta?{min:x.s.corta.min,de:x.s.corta.de,cuenta:x.s.corta.cuenta,pr:x.s.corta.orig.priority,hours:x.s.corta.orig.hours}:null,done:x.done,moved:x.moved,noEv:x.noEv,actH:x.act?(Number(x.act.s)||0)/3600:0}))};
+  return{week:wk.week,wi,exact,name:wk.name,first,last,closed,races:races.map(r=>({date:r.date,name:r.name,prio:r.prio,ok:r.ok,h:r.h,tss:r.tss,done:r.acts.length>0,actH:r.realH,actT:r.real})),planned:{n:sessions.length+races.length,h:plannedH,tss:plannedT},done:{n:result.filter(x=>x.done).length+races.filter(r=>r.acts.length).length,moved:result.filter(x=>x.moved).length,h:doneH,tss:doneT},extra:{n:extras.length,h:extras.reduce((a,x)=>a+(Number(x.s)||0)/3600,0),tss:extras.reduce((a,x)=>a+(Number(x.tss)||0),0)},ratio,items,next:nextS?{date:nextS.d.date,type:nextS.s.type,hours:nextS.s.hours}:null,sess:result.map(x=>({date:x.d.date,type:x.s.type,pr:x.s.priority,hours:x.s.hours,corta:x.s.corta?{min:x.s.corta.min,de:x.s.corta.de,cuenta:x.s.corta.cuenta,pr:x.s.corta.orig.priority,hours:x.s.corta.orig.hours}:null,done:x.done,moved:x.moved,noEv:x.noEv,actH:x.act?(Number(x.act.s)||0)/3600:0}))};
  }catch(e){console.error('weeklyReview',e);return null}
 }
 function reviewCardHtml(rv,extra){
@@ -3422,7 +3449,7 @@ function cyclePdfBytes(c){
   const kw=CW/kp.length;kp.forEach((k,i)=>{D.text(k[0],L+i*kw+4,D.y-8,7,false,MUT);D.text(k[1],L+i*kw+4,D.y-21,11,true,INK)});D.y-=30;
   D.para((w.phaseReason||'')+(w.phaseDescription?' '+w.phaseDescription:''),L,CW,8,{color:MUT,gap:2});
   if(w.deload)D.para(deloadNote(c,w),L,CW,8,{bold:true,gap:2});
-  if(w.eventTssPending)D.para('Semana con competición: los TSS de la carrera se incorporarán desde Intervals.icu; no se estiman.',L,CW,8,{color:WARN,gap:2});
+  if(w.eventTssPending)D.para('Semana con competición: '+(weekPruebas(w).tss?'≈ '+fmtP(weekPruebas(w).tss,0)+' TSS estimados de la prueba, aparte de los del entrenamiento.':'sin duración para estimar la carga de la prueba.'),L,CW,8,{color:WARN,gap:2});
   D.y-=2;
   (w.days||[]).forEach(d=>{
    const ss=sessionsOf(d),totH=ss.reduce((a,x)=>a+(Number(x.hours)||0),0),totT=ss.reduce((a,x)=>a+sessionReal(x,w),0);
@@ -4039,7 +4066,7 @@ const HY=(function(){
     items:x.eventInfo?[]:listOf(x).map(s=>{const o=origS(s);return{type:o.type,priority:o.priority,kind:kindOf(o),rank:rankS(s),corta:s.corta?{min:s.corta.min,cuenta:s.corta.cuenta}:null,done:!!doneRow(x.date,s),moved:!!s.hyFrom&&s.hyFrom!==x.date}})}});
   const weeks=c.weeks.map((x,i)=>{let bike=0;x.days.forEach(y=>listOf(y).forEach(s=>{if(kindOf(s)!=='fuerza')bike+=sessionReal(s,x)||0}));
    const R=rows[i],last=x.days[x.days.length-1].date;
-   return{i,name:x.name,deload:!!x.deload,first:x.days[0].date,last,phase:x.phaseLabel||'',tss:Math.round(bike),n:R.length,done:R.filter(r=>r.done).length,conf:!!x.hyConf,ready:!x.hyConf&&last<=t}});
+   return{i,name:x.name,deload:!!x.deload,first:x.days[0].date,last,phase:x.phaseLabel||'',tss:Math.round(bike),race:Math.round(weekPruebas(x).tss),n:R.length,done:R.filter(r=>r.done).length,conf:!!x.hyConf,ready:!x.hyConf&&last<=t}});
   let hh=0,tt=0,nn=0;w.days.forEach(x=>listOf(x).forEach(s=>{hh+=Number(s.hours)||0;tt+=sessionReal(s,w)||0;nn++}));
   const alerts=wal.map(a=>'<div class="hp-alw"><button type="button" class="hp-al" data-hy="goal" data-date="'+(a.dates.find(x=>w.days.some(y=>y.date===x))||'')+'">'+mk(a.sev)+'<span><b>'+escP(a.title)+'</b><span class="hp-note">'+escP(a.detail)+'</span></span></button>'+(a.id==='h48'?botones48(cur.mdl,a,t):'')+(a.id!=='h48'&&!(a.id==='vispera'&&(/ya anotada/.test(a.detail)||(dayOf(cur.mdl,a.dates[0])||{}).date<t))&&a.dates.some(x=>{const y=dayOf(cur.mdl,x);return y&&!isLocked(y,t)})?'<button type="button" class="hp-btn sm" data-hy="fix" data-key="'+escP(a.key)+'">Proponer solución</button>':'')+'</div>').join('');
   const linea48=lineas48(c,cur.mdl,wi,t);
@@ -4049,11 +4076,11 @@ const HY=(function(){
   const avail=panelShared({mode:'hy',reg:TURN(),post:!!d.postNight,date:sel,sub:d.postNight?'Día tras noche':'',code:d.code,hours:d.availability,hol:d.holiday,lk:locked,foot:(TURN()?'El turno se edita en Calendario › Turnos. Las horas son el límite real para entrenar.':'Las horas son el límite real para entrenar.')}).replace('hp-card hyPanel','hp-card hp-avp');
   return{t,sel,day:d,locked,linea48,turno:tl+(d.postNight?' · tras noche':''),hours:d.availability||0,sessions,days,weeks,alerts,nAl:wal.length,sevMax:wal.reduce((m,a)=>SEVN[a.sev]>(m?SEVN[m]:0)?a.sev:m,null),
    dayAlerts:dal.map(a=>'<div class="hp-row">'+mk(a.sev)+'<span class="hp-note" style="color:var(--ink)">'+escP(a.title)+'</span></div>').join(''),
-   event:d.eventInfo?{name:d.eventInfo.competitionName||'Prueba',prio:d.eventInfo.competitionPriority||'C',obj:d.session&&d.session.objective||'Jornada de competición. No admite otro entrenamiento.'}:null,
+   event:d.eventInfo?{name:d.eventInfo.competitionName||'Prueba',prio:d.eventInfo.competitionPriority||'C',est:(q=>q&&q.ok?{h:hm(q.h*60),tss:Math.round(q.tss),src:q.src}:null)(pruebaDia(d)),obj:String(d.session&&d.session.objective||'Jornada de competición. No admite otro entrenamiento.').replace('; no se estima carga de carrera','').replace(/ Duración (no indicada\.|prevista registrada;)/,'')}:null,
    rest:d.session&&d.session.type||'Descanso',restObj:d.session&&d.session.objective||'Sin entrenamiento previsto.',
    lockMsg:locked&&!d.eventInfo?(w.hyConf&&d.date>=t?'Semana confirmada: bloqueada. Reábrela en «Revisión de la semana» para modificar este día.':'Día pasado: no se puede modificar.'):'',
    msg:ui.msg?'<div class="hp-msg">'+ui.msg+'</div>':'',disc,avail,confirm:confirmCard(c,w,wi,wal,t),undoDays,undoHere,
-   sum:{hours:fn(hh),tss:fn(Math.round(tt)),n:nn},conf:!!w.hyConf,armedReset:ui.armed==='reset'+wi,wk:wi}}
+   sum:{hours:fn(hh),tss:fn(Math.round(tt)),n:nn,race:pruebasTxt(w)},conf:!!w.hyConf,armedReset:ui.armed==='reset'+wi,wk:wi}}
 
  /* v230 · destino sin aviso ni alertas nuevas (misma semana). Primero hacia delante y sin nota. */
  function destino48(cy,id,t){
@@ -4168,7 +4195,8 @@ const HY=(function(){
   const last=w.days[w.days.length-1].date,pc=R.comp==null?null:Math.round(R.comp*100),nd=R.rows.filter(r=>r.done).length,hh=R.rows.reduce((a,r)=>a+(r.done?r.actH:0),0);
   let h='<div class="hp-tiles"><div class="hp-tile"><b>'+(pc==null?'—':pc+' %')+'</b><span>cumplimiento ponderado</span></div><div class="hp-tile"><b>'+nd+'/'+R.rows.length+'</b><span>sesiones hechas</span></div><div class="hp-tile"><b>'+fn(hh)+' h</b><span>horas hechas</span></div></div>';
   h+='<div>'+R.rows.map(r=>'<div class="hp-rvr"><span class="l"><span class="hp-pill rk-'+r.rank+'">'+RANKL[r.rank]+'</span><br><b>'+escP(r.type)+'</b><br><span class="hp-note">'+escP(dl(r.date))+' · prevista '+fn(r.hours)+' h'+(r.done?' · hecha '+fn(r.actH)+' h'+(r.moved?' (otro día)':''):(r.noEv?' · sin evento en Intervals':''))+(r.why?' · '+r.why:'')+'</span></span><span class="hp-pill sev-'+(r.done?'ok':(r.rank==='comodin'?'amarillo':'rojo'))+'">'+(r.done?'✓ Hecha':'✗ No hecha')+'</span></div>').join('')+'</div>';
-  h+='<p class="hp-note">Cumplido = actividad de Intervals con al menos el 50 % del tiempo previsto (calidad: intensidad acorde). Pesos: clave 3 · secundaria 1 · complemento 0 (no penaliza).'+(R.rv.exact?' Esta semana cada sesión se une a su evento de Intervals (misma fecha y deporte): sin evento emparejado no cuenta como hecha.':' Esta semana no hay eventos planificados en Intervals: se empareja por fecha y duración.')+'</p>';
+  h+=(R.rv.races||[]).map(r=>'<div class="hp-rvr"><span class="l"><span class="hp-pill">Prueba '+escP(r.prio)+'</span><br><b>'+escP(r.name)+'</b><br><span class="hp-note">'+escP(dl(r.date))+(r.ok?' · ≈ '+fn(r.h)+' h y '+Math.round(r.tss)+' TSS estimados':' · sin duración para estimar')+(r.done?' · real '+fn(r.actH)+' h y '+Math.round(r.actT)+' TSS':'')+'</span></span><span class="hp-pill'+(r.done?' sev-ok':'')+'">'+(r.done?'✓ Hecha':'Sin actividad')+'</span></div>').join('');
+  h+='<p class="hp-note">Cumplido = actividad de Intervals con al menos el 50 % del tiempo previsto (calidad: intensidad acorde). Pesos: clave 3 · secundaria 1 · complemento 0 (no penaliza)'+((R.rv.races||[]).length?'; las pruebas no puntúan':'')+'.'+(R.rv.exact?' Esta semana cada sesión se une a su evento de Intervals (misma fecha y deporte): sin evento emparejado no cuenta como hecha.':' Esta semana no hay eventos planificados en Intervals: se empareja por fecha y duración.')+'</p>';
   if(!R.dataTo)h+='<div class="hp-msg">No hay calendario de Intervals cargado: ninguna sesión puede darse por hecha. Carga el calendario antes de confirmar.</div>';
   else if(R.dataTo<last)h+='<div class="hp-msg">Tu calendario de Intervals llega hasta el '+escP(dl(R.dataTo))+'. Actualízalo antes de confirmar para que la revisión sea fiable.</div>';
   h+='<div class="hp-msg">'+escP((VERD[R.verdict]||VERD.none)(pc))+'</div>';
@@ -4528,7 +4556,7 @@ function renderCycle(c){
  HY.prep(c);
  const banners=`${(c.mainGoalId||'')!==effectiveMainId()?`<div class="card" style="margin-bottom:12px;border:1px solid var(--coral)"><b>Objetivo principal modificado</b><p class="note">Este borrador se generó con otro objetivo principal de temporada. Vuelve a generar el ciclo para aplicar el nuevo.</p></div>`:''}${c.replanContext?`<div class="card" style="margin-bottom:12px;border:1px solid var(--hl)"><h2 style="margin-top:0">Replanificación ${Number(c.replanRevision)||1} · desde ${dateLabel(c.replanContext.date)}</h2><p><b>${escP(c.replanContext.label)}</b></p><p class="note">${escP(c.replanContext.reason)}</p><p class="note">Sesiones modificadas: ${c.replanContext.changed} · Calidad adaptada: ${c.replanContext.changedQuality} · Fuerza reducida: ${c.replanContext.changedStrength}. Se conserva el plan original y no se alteran los días anteriores a la fecha de revisión.</p></div>`:''}`;
  const evalCard=c.evaluationContext?`<div class="card" style="margin-top:12px"><h2>Ajuste aplicado por la evaluación del ciclo anterior</h2><p><b>${escP(c.evaluationContext.label||'Ajuste prudente')}</b></p><p class="note">${escP(c.evaluationContext.reason||'')} · Factor ${fmtP(c.evaluationContext.factor*100,0)}% sobre las semanas de carga. Procede de la evaluación ${dateLabel(c.evaluationContext.cycleStart)}–${dateLabel(c.evaluationContext.cycleEnd)}.</p></div>`:'';
- const wkDet=c.weeks.map(w=>`${w.deload?`<p class="note"><b>${escP(deloadNote(c,w))}</b></p>`:''}<p class="note">${w.eventTssPending?`Semana con competición: <b>${fmtP(weekRealTss(w),0)} TSS de entrenamiento esperados</b> y ${fmtP(w.plannedHours,1)} h de entrenamiento. ${w.eventDates.length} jornada(s) de carrera reservada(s); sus TSS reales están pendientes de cargar desde las actividades de Intervals y se sumarán aparte. No se estima la carga de carrera.`:w.targetMode==='external'?'Semana de competición: la carga de carrera se incorporará desde Activities. No se estiman TSS ni duración y no se programan entrenamientos adicionales.':`${w.targetMode==='ceiling'?'Límite máximo orientativo':'Objetivo'}: <b>${fmtP(w.targetTssReal||w.targetTss,0)} TSS</b> y <b>${fmtP(w.targetHours,1)} h</b> · ${w.targetMode==='ceiling'?'Carga propuesta':'Estimación'}: <b>${fmtP(weekRealTss(w),0)} TSS</b> y <b>${fmtP(w.plannedHours,1)} h</b>${w.targetMode==='ceiling'?` · Margen bajo el límite: ${fmtP(Math.max(0,(w.targetTssReal||w.targetTss)-weekRealTss(w)),0)} TSS / ${fmtP(Math.max(0,w.gapHours),1)} h`:` · Diferencia: ${fmtP((w.targetTssReal||w.targetTss)-weekRealTss(w),0)} TSS / ${fmtP(w.gapHours,1)} h`}`}</p>${w.strengthShortfall?`<p class="note cpWarnTxt">Fuerza: ${w.strengthPlanned} de ${w.strengthTarget} sesiones; la semana no ofrece separación suficiente para otra.</p>`:''}${w.targetMode!=='ceiling'&&w.targetMode!=='external'&&Math.abs(w.gapTss)>Math.max(30,w.targetTss*.1)?'<p class="note">La estimación de TSS se separa más de un 10% del objetivo. No se fuerza la intensidad para cuadrar la cifra: revisa la distribución de sesiones y prioriza la respuesta de recuperación.</p>':''}`);
+ const wkDet=c.weeks.map(w=>`${w.deload?`<p class="note"><b>${escP(deloadNote(c,w))}</b></p>`:''}<p class="note">${w.eventTssPending?`Semana con competición: <b>${fmtP(weekRealTss(w),0)} TSS de entrenamiento esperados</b> y ${fmtP(w.plannedHours,1)} h de entrenamiento. ${w.eventDates.length} jornada(s) de carrera reservada(s); ${weekPruebas(w).tss?`carga estimada: <b>≈ ${fmtP(weekPruebas(w).tss,0)} TSS</b>${weekPruebas(w).falta?' (falta alguna duración)':''}. Total: ≈ ${fmtP(weekRealTss(w)+weekPruebas(w).tss,0)} TSS. Al terminar mandan los reales.`:'escribe su duración en la ficha para estimar la carga.'}`:w.targetMode==='external'?'Semana de competición: no se programan entrenamientos adicionales.':`${w.targetMode==='ceiling'?'Límite máximo orientativo':'Objetivo'}: <b>${fmtP(w.targetTssReal||w.targetTss,0)} TSS</b> y <b>${fmtP(w.targetHours,1)} h</b> · ${w.targetMode==='ceiling'?'Carga propuesta':'Estimación'}: <b>${fmtP(weekRealTss(w),0)} TSS</b> y <b>${fmtP(w.plannedHours,1)} h</b>${w.targetMode==='ceiling'?` · Margen bajo el límite: ${fmtP(Math.max(0,(w.targetTssReal||w.targetTss)-weekRealTss(w)),0)} TSS / ${fmtP(Math.max(0,w.gapHours),1)} h`:` · Diferencia: ${fmtP((w.targetTssReal||w.targetTss)-weekRealTss(w),0)} TSS / ${fmtP(w.gapHours,1)} h`}`}</p>${w.strengthShortfall?`<p class="note cpWarnTxt">Fuerza: ${w.strengthPlanned} de ${w.strengthTarget} sesiones; la semana no ofrece separación suficiente para otra.</p>`:''}${w.targetMode!=='ceiling'&&w.targetMode!=='external'&&Math.abs(w.gapTss)>Math.max(30,w.targetTss*.1)?'<p class="note">La estimación de TSS se separa más de un 10% del objetivo. No se fuerza la intensidad para cuadrar la cifra: revisa la distribución de sesiones y prioriza la respuesta de recuperación.</p>':''}`);
  AFFPLAN.ciclo(root,c,cpOutWk,{banners:parHtml+banners,prep:HY.ppCard(c),review:reviewCard,adelanto:!!adelantoAviso(),pend:_rv0?(_rv0.items||[]).filter(x=>x.act&&x.key&&!(c.weeks[_rv0.wi]?.hyRv||{})[x.key]).length:0,about:summaryCard+transitionCard+evalCard+blkCard,wkDet,borrador:cpDraft?cpDraft.start:'',acciones:P=>actionsCardHtml(c,P,cpOutWk),parts:HY.parts(c,c.weeks[cpOutWk],cpOutWk)});
  blkRpe(root);
  cpFitAll(root);
@@ -4710,7 +4738,7 @@ function cpGenerar(){
  }catch(e){state=keep;const m=$p('cpError');if(m)m.textContent=e.message;console.error(e)}
 }
 window.cyclePlanner=cyclePlanner;
-window.AFFP={paronCargaSem,tolCargar,tolerado,tolMedia,progRef,PROG,intervalsText,cyclePdfBytes,ENGINE,latestReadiness,readinessLegacy,wellnessState,sufficientAt,feelSignal,learningProfile,recordRecoveryOutcome,goalLifecycle,postStage,postStageForWeek,refPrevia,POSTA,setGoalConfirm,syncGoalHistory,makeCycle,phaseForWeek,phaseForRange,phaseCtx,seasonRoadmap,seasonContextFor,seasonPhase,anchorBlocks,planningCompetitionBlocks,cycleCoherence,cycleEvaluation,weeklyReview,adelantoAviso,adelantoHtml,cicloPrevioRef,bellNotes:()=>HY.bellNotes(),trainingLoadProfile,getSeasonCfg,setSeasonCfg,effectiveMainId,eventWarnings,eventSession,getState:()=>state,setState:s=>{state=Object.assign(state,s)}};
+window.AFFP={pruebaDia,weekPruebas,paronCargaSem,tolCargar,tolerado,tolMedia,progRef,PROG,intervalsText,cyclePdfBytes,ENGINE,latestReadiness,readinessLegacy,wellnessState,sufficientAt,feelSignal,learningProfile,recordRecoveryOutcome,goalLifecycle,postStage,postStageForWeek,refPrevia,POSTA,setGoalConfirm,syncGoalHistory,makeCycle,phaseForWeek,phaseForRange,phaseCtx,seasonRoadmap,seasonContextFor,seasonPhase,anchorBlocks,planningCompetitionBlocks,cycleCoherence,cycleEvaluation,weeklyReview,adelantoAviso,adelantoHtml,cicloPrevioRef,bellNotes:()=>HY.bellNotes(),trainingLoadProfile,getSeasonCfg,setSeasonCfg,effectiveMainId,eventWarnings,eventSession,getState:()=>state,setState:s=>{state=Object.assign(state,s)}};
 window.AFFP.huecos=()=>JSON.parse(JSON.stringify({slots:BLK_SLOTS,minDtg:BLK_MIN_DTG,desplaza:BLK_DESPLAZA,prio:BLK_PRIO})); // v212: solo lectura, para aff-huecos.js
 /* v226 · piezas para aff-paron.js (capa sobre el ciclo; no interviene en la generación) */
 window.AFFP.paronApi={limita:c=>{const q=c&&c.partida&&c.partida.paron;if(!q||q.sinDatos)return;const d=new Set();(q.rangos||[]).forEach(([a,b])=>{for(let x=a;x<=b;x=plus(x,1))d.add(x)});paronLimites(c.weeks,{diasParon:d,sin:null},c.start)},save:saveState,steps:buildSessionSteps,itemTss,recalc:w=>HY.recalc(w),render:()=>{const c=state.generated;if(c&&$p('cpOutput'))renderCycle(c)}};

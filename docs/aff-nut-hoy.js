@@ -38,6 +38,9 @@ function sesiones(k){
  (C.act||[]).filter(a=>a&&a.d===k&&tyOf(a)==='bici').forEach(a=>{
   const hay=out.some(o=>o.ty==='bici'&&o.pa&&o.pa.n===a.n&&Math.abs((+o.pa.s||0)-(+a.s||0))<60);
   if(!hay&&!out.some(o=>o.ty==='bici'&&o.n===corto(a.n)))out.push({ty:'bici',n:corto(a.n),h:'',s:+a.s||0,pa:a})});
+ /* v255: día de prueba sin sesión equivalente en Intervals: la salida de bici es la prueba, con su duración prevista */
+ try{const p=S().plan[k],e=p&&p.auto&&p.eng&&p.eng.et;if(e&&e.stage&&e.est&&e.h>0&&!out.some(o=>o.ty==='bici'&&o.pa)){
+  const r=out.filter(o=>o.ty!=='bici');out.length=0;out.push({ty:'bici',n:corto(e.name),h:'',s:Math.round(e.h*3600),pa:null,pl:1},...r)}}catch(x){}
  return out.sort((a,b)=>String(a.h||'99').localeCompare(String(b.h||'99')))}
 /* salidas realizadas, en el mismo orden que usa la digestión del motor */
 function salidas(k){const A=(cal().act||[]).filter(a=>a&&a.d===k&&tyOf(a)==='bici'),ok=a=>a.s!=null&&a.s!==''&&isFinite(+a.s)&&+a.s>0;
@@ -193,11 +196,10 @@ function whyHtml(M){
   if(!susp&&dKj&&Math.abs(dKj)<=(+s.thr||0))w.push('Diferencia de kJ pequeña: no se ajusta');
   else if(!susp&&dKj&&rep<100)w.push('De la diferencia de kJ se ajusta el '+rep+' %');
   if(M.nd.meals.some(m=>cerrada(m.id)&&m.real))w.push('Comidas ya cerradas');
-  if(e.et&&e.et.mode)w.push('Modo etapas');
-  const red=Math.abs(aj)<=60&&!w.some(t=>/^(Pauta|Dif|De la|Modo)/.test(t)); /* cada comida se redondea a gramos (o a 5 g) */
+  const red=Math.abs(aj)<=60&&!w.some(t=>/^(Pauta|Dif|De la)/.test(t)); /* cada comida se redondea a gramos (o a 5 g) */
   h+=row(red?'Redondeo':'Ajuste',red?'Gramos de cada comida':w.join('. ')||'Límites del reparto',(aj>0?'+ ':'− ')+nf(aj))}
  h+='<div class="nh-wr tt"><div class="t"><span>Objetivo</span>'+(aj&&Math.abs(aj)<=15?'<small>Redondeado a gramos</small>':'')+'</div><b>'+nf(T)+' kcal</b></div>';
- const mas=[].map.call(q('autoInfo').querySelectorAll('.chip'),txt).filter(t=>/^(Víspera|Intra|Cena|Modo etapas|Superávit|Faltan)/.test(t));
+ const mas=[].map.call(q('autoInfo').querySelectorAll('.chip'),txt).filter(t=>/^(Víspera|Intra|Cena|Prueba|Cerca de una prueba|Superávit)/.test(t));
  if(mas.length&&!susp)h+='<p class="nh-note">'+mas.map(esc).join(' · ')+'</p>';
  const A=avisos(M);if(A.length)h+='<div class="nh-av">'+A.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>';
  if(tocado(M))h+='<button type="button" class="nh-btn s" data-nh="auto">Volver al automático</button>';

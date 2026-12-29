@@ -75,11 +75,11 @@ function corto(x){if(x.kind==='fuerza')return'Fza';if(x.priority==='test')return
 const color=x=>x.kind==='fuerza'?'var(--r-fz)':'var(--r-'+x.rank+')';
 
 function hero(c,P){
- const cur=P.weeks.find(w=>w.first<=P.t&&P.t<=w.last)||P.weeks[P.wk],max=Math.max(1,...P.weeks.map(w=>w.tss));
+ const cur=P.weeks.find(w=>w.first<=P.t&&P.t<=w.last)||P.weeks[P.wk],max=Math.max(1,...P.weeks.map(w=>w.tss+(w.race||0)));
  const done=P.weeks.reduce((a,w)=>a+w.done,0),n=P.weeks.reduce((a,w)=>a+w.n,0),over=P.t>c.end,pre=P.t<c.start;
  return '<div class="hp-hero"><div class="hp-hk">'+esc(cur.phase||'Ciclo de 28 días')+(over?' · ciclo terminado':pre?' · empieza el '+dm(c.start):'')+'</div><h2>'+dm(c.start)+' – '+dmy(c.end)+'</h2><div class="hp-hs">'+done+' de '+n+' sesiones hechas</div>'+
-  '<div class="hp-wbars" style="grid-template-columns:repeat('+P.weeks.length+',minmax(0,1fr))">'+P.weeks.map(w=>'<button type="button" class="hp-wbar'+(w.i===P.wk?' on':'')+'" data-plwk="'+w.i+'" aria-pressed="'+(w.i===P.wk)+'" aria-label="Semana '+(w.i+1)+': '+w.tss+' TSS de bici previsto, '+w.done+' de '+w.n+' sesiones hechas"><span class="hp-wt">'+w.tss+'</span><span class="hp-wc"><span class="hp-wh" style="height:'+Math.max(8,Math.round(100*w.tss/max))+'%"><i style="height:'+(w.n?Math.round(100*w.done/w.n):0)+'%"></i></span></span><span class="hp-wl">S'+(w.i+1)+(w.deload?' · desc.':'')+'</span><span class="hp-wn">'+w.done+'/'+w.n+(w.conf?' ✓':'')+'</span></button>').join('')+'</div>'+
-  '<div class="hp-cap">Altura: TSS de bici previsto. Relleno: sesiones hechas.</div></div>'}
+  '<div class="hp-wbars" style="grid-template-columns:repeat('+P.weeks.length+',minmax(0,1fr))">'+P.weeks.map(w=>'<button type="button" class="hp-wbar'+(w.i===P.wk?' on':'')+'" data-plwk="'+w.i+'" aria-pressed="'+(w.i===P.wk)+'" aria-label="Semana '+(w.i+1)+': '+w.tss+' TSS de bici previsto'+(w.race?' y unos '+w.race+' de prueba estimados':'')+', '+w.done+' de '+w.n+' sesiones hechas"><span class="hp-wt">'+w.tss+(w.race?'<small style="display:block;font-size:11px;white-space:nowrap">+'+w.race+' ★</small>':'')+'</span><span class="hp-wc"><span class="hp-wh" style="height:'+Math.max(8,Math.round(100*(w.tss+(w.race||0))/max))+'%"><i style="height:'+(w.n?Math.round(100*w.done/w.n):0)+'%"></i></span></span><span class="hp-wl">S'+(w.i+1)+(w.deload?' · desc.':'')+'</span><span class="hp-wn">'+w.done+'/'+w.n+(w.conf?' ✓':'')+'</span></button>').join('')+'</div>'+
+  '<div class="hp-cap">Altura: TSS de bici previsto'+(P.weeks.some(w=>w.race)?', más el estimado de la prueba (★)':'')+'. Relleno: sesiones hechas.</div></div>'}
 
 function semana(P,o){
  const w=P.weeks[P.wk],sev=P.nAl?'<span class="hp-pill sev-'+P.sevMax+'">'+P.nAl+(P.nAl===1?' alerta':' alertas')+'</span>':'<span class="hp-pill sev-ok">✓ Sin alertas</span>';
@@ -90,17 +90,17 @@ function semana(P,o){
  return '<div class="hp-card hp-week"><div class="hp-row hp-sp"><h2>Semana '+(P.wk+1)+' <span class="hp-note">'+dm(w.first)+' – '+dm(w.last)+(w.deload?' · descarga':'')+'</span></h2>'+sev+'</div>'+
   '<div class="hp-days" style="grid-template-columns:repeat('+P.days.length+',minmax(0,1fr))">'+cells+'</div>'+
   '<div class="hp-legend"><span><i style="background:var(--r-clave)"></i>Clave</span><span><i style="background:var(--r-secundaria)"></i>Secundaria</span><span><i style="background:var(--r-comodin)"></i>Complemento</span><span><i style="background:var(--r-fz)"></i>Fuerza</span></div>'+
-  fold('det','Detalles de la semana','<p class="hp-note"><b>'+P.sum.hours+' h · '+P.sum.tss+' TSS estimado · '+P.sum.n+' sesiones</b></p>'+o.wkDet[P.wk]+'<p class="hp-note">M mañana · T tarde · N noche · D libre · * día tras noche · F festivo · ✂ versión corta (hueco: no cuenta) · ↔ movida · ★ prueba fija</p>'+
+  fold('det','Detalles de la semana','<p class="hp-note"><b>'+P.sum.hours+' h · '+P.sum.tss+' TSS de entrenamiento'+esc(P.sum.race||'')+' · '+P.sum.n+' sesiones</b></p>'+o.wkDet[P.wk]+'<p class="hp-note">M mañana · T tarde · N noche · D libre · * día tras noche · F festivo · ✂ versión corta (hueco: no cuenta) · ↔ movida · ★ prueba fija</p>'+
    '<div class="hp-row">'+btn('data-hy="resetwk" data-wi="'+P.wk+'"'+(P.conf?' disabled':''),P.armedReset?'Pulsa otra vez: se pierden tus cambios':'Volver a la propuesta de esta semana',(P.armedReset?'armed':''))+'</div>')+'</div>'}
 
 function ficha(P){
  const d=P.day,isT=P.sel===P.t,head=(isT?'Hoy, ':'')+(isT?dow(P.sel):cap(dow(P.sel)))+' '+dm(P.sel);
  let h='<div class="hp-card hyPanel hp-day-card" data-pd="'+P.sel+'"><div class="hp-row hp-sp"><h2>'+head+'</h2><span class="hp-note">'+P.turno+' · '+P.hours+' h disponibles</span></div>'+P.dayAlerts;
- if(P.event)h+='<div class="hp-ev"><div class="hp-row hp-sp"><b>★ '+esc(P.event.name)+'</b><span class="hp-pill">Prueba '+esc(P.event.prio)+' · fija</span></div><p class="hp-note">'+esc(P.event.obj)+'</p></div>';
+ const tile=(v,l)=>'<div><b>'+v+'</b><span>'+l+'</span></div>';
+ if(P.event)h+='<div class="hp-ev"><div class="hp-row hp-sp"><b>★ '+esc(P.event.name)+'</b><span class="hp-pill">Prueba '+esc(P.event.prio)+' · fija</span></div>'+(P.event.est?'<div class="hp-kv">'+tile(P.event.est.h,{prevista:'duración prevista',pacing:'según Pacing',estimada:'duración estimada'}[P.event.est.src]||'duración')+tile('≈ '+P.event.est.tss,'TSS estimado')+'</div>':'<p class="hp-note">Escribe la duración en su ficha para estimar la carga.</p>')+'<p class="hp-note">'+esc(P.event.obj)+'</p></div>';
  else if(!P.sessions.length)h+='<div class="hp-sess hp-rest"><h3>'+esc(P.rest)+'</h3><p class="hp-note">'+esc(P.restObj)+'</p></div>';
  else h+=P.sessions.map(s=>{
   const past=P.sel<P.t,state=s.done?'<span class="hp-pill sev-ok">✓ Hecha</span>':past?'<span class="hp-pill sev-amarillo">No hecha</span>':'';
-  const tile=(v,l)=>'<div><b>'+v+'</b><span>'+l+'</span></div>';
   const act=(a,txt,ico,dis)=>'<button type="button" class="hp-act" data-hy="'+a+'" data-id="'+s.id+'"'+(dis?' disabled':'')+'><i aria-hidden="true">'+ico+'</i>'+txt+'</button>';
   return '<div class="hp-sess" style="--k:'+color(s)+'"><div class="hp-row hp-sp"><h3>'+esc(s.type)+'</h3><span class="hp-row"><span class="hp-rk">'+(s.kind==='fuerza'?'Fuerza':RANK[s.rank])+'</span>'+state+'</span></div>'+
    '<div class="hp-kv">'+tile(s.dur,'duración')+tile(s.tss,s.est?'TSS estimado':'TSS previsto')+tile(s.h||'—',s.man?'hora fijada':'hora')+(s.done&&s.done.actH?tile(String(Math.round(s.done.actH*100)/100).replace('.',',')+' h','hechas'):'')+'</div>'+
