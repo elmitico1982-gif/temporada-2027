@@ -213,6 +213,7 @@ const luego=(f,ms)=>{clearTimeout(tmr);tmr=setTimeout(f,ms)};
 document.addEventListener('aff-turnos',()=>luego(()=>{try{recalcular()}catch(e){console.error('AFFTREND',e)}pintar()},500));
 document.addEventListener('aff-datos',()=>luego(cargar,500));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-ultima>6e5)cargar()});
+document.addEventListener('aff-directo',cargar); /* v249 */
 window.AFFTREND={version:'v217',cfg:CFG,construir,celda,unir,render:pintar,datos:()=>STORE||leer(),cargar};
 montar();
 /* el registro se pone al día al abrir la web, aunque la tarjeta no se abra */

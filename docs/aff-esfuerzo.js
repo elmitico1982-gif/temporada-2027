@@ -101,5 +101,6 @@ document.addEventListener('click',ev=>{
  if(window.AFFNAV){AFFNAV.go(6,'rend');setTimeout(()=>{const e=$('anEsf');if(e)e.scrollIntoView({block:'start'})},200)}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-ultima>12e4)cargar()});
 window.AFFESF={version:'v237',cfg:CFG,calcular,inicio,datos:()=>L,cargar,render};
+document.addEventListener('aff-directo',cargar); /* v249: lectura directa de Intervals */
 render();cargar();
 }catch(e){try{console.error('Esfuerzo (aff-esfuerzo.js)',e)}catch(x){}}})();

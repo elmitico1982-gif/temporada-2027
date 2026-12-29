@@ -259,6 +259,7 @@ if(host){new MutationObserver(m=>{if(m.some(x=>!card.contains(x.target)))luego()
  if(host.shadowRoot){['click','change'].forEach(n=>host.shadowRoot.addEventListener(n,luego));const d=host.shadowRoot.getElementById('days');if(d)new MutationObserver(luego).observe(d,{childList:true,subtree:true,attributes:true})}}
 document.addEventListener('aff-view',luego);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){leido=0;luego()}});
+document.addEventListener('aff-directo',()=>{leido=0;luego()}); /* v249 */
 window.AFFSUD={version:'v233',agua,cuenta,linea,sig,puedeSubir,key:KEY,activo,data,inicio,pauta,vista,resumen,todas,ir,render:pintar};
 leer();pintar();if(data().acc)repauta();else{inicioR();if(window.AVRUTA)AVRUTA.draw()}
 }catch(e){console.error('Sudoración (aff-sudor.js)',e)}})();

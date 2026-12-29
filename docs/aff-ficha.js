@@ -292,6 +292,7 @@ anota.flush=()=>{clearTimeout(tmN);const L=Object.keys(PEND);if(!L.length)return
 box.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.n;if(p&&VER&&VER.k)anota(VER.k,p,e.target.value)});
 window.addEventListener('pagehide',anota.flush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)anota.flush();else setTimeout(()=>ciclo(),500)});
+document.addEventListener('aff-directo',()=>{CALP=null;setTimeout(()=>ciclo(),500)}); /* v249 */
 
 async function elegir(k,aid){
  const S=leer(),E=S.d[k];if(!E)return;

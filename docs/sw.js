@@ -59,7 +59,8 @@
 /* v246: VERSION aff-v246; «Press lap» antes de cada serie en el texto para Intervals (aff-planificador.js ?v=246). */
 /* v247: VERSION aff-v247; la descarga de fuerza no cuenta en la progresión y pide parar en el RIR (aff-planificador.js y aff-fuerza.js ?v=247). */
 /* v248: VERSION aff-v248; sectores propios (aff-sectores.js y .css nuevos; aff-enviar.js, aff-mensual.js y aff-sync.js ?v=248). */
-const VERSION='aff-v248',SHELL=[
+/* v249: VERSION aff-v249; lectura directa de Intervals (aff-directo.js y .css nuevos; aff-sync, aff-esfuerzo, aff-sudor, aff-turnorend y aff-ficha ?v=249). */
+const VERSION='aff-v249',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -124,7 +125,7 @@ const VERSION='aff-v248',SHELL=[
  'aff-comidas.js?v=218',
  'aff-claves.js?v=140',
  'aff-extras.js?v=207',
- 'aff-sync.js?v=248',
+ 'aff-sync.js?v=249',
  'aff-cierre.js?v=236',
  'aff-turnos.js?v=231',
  'aff-bienestar.js?v=130',
@@ -172,16 +173,17 @@ const VERSION='aff-v248',SHELL=[
  'aff-huecos.js?v=212','aff-huecos.css?v=212',
  'aff-defrec.js?v=213','aff-defrec.css?v=213',
  'aff-ingesta.js?v=243','aff-ingesta.css?v=214',
- 'aff-ficha.js?v=215',
+ 'aff-ficha.js?v=249',
  'aff-comparar.js?v=216','aff-ficha.css?v=215',
  'aff-comparar.css?v=216',
- 'aff-turnorend.js?v=217',
+ 'aff-turnorend.js?v=249',
  'aff-gasto.js?v=245',
- 'aff-campana.js?v=220','aff-turnorend.css?v=217','aff-sudor.js?v=233','aff-sudor.css?v=233',
+ 'aff-campana.js?v=220','aff-turnorend.css?v=217','aff-sudor.js?v=249','aff-sudor.css?v=233',
  'aff-ruta90.js?v=234','aff-ruta90.css?v=234',
  'aff-fuera.js?v=218','aff-fuera.css?v=218',
- 'aff-esfuerzo.js?v=237','aff-esfuerzo.css?v=237',
- 'aff-sectores.js?v=248','aff-sectores.css?v=248'];
+ 'aff-esfuerzo.js?v=249','aff-esfuerzo.css?v=237',
+ 'aff-sectores.js?v=248','aff-sectores.css?v=248',
+ 'aff-directo.js?v=249','aff-directo.css?v=249'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

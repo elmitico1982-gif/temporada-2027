@@ -69,6 +69,7 @@
 <link rel="stylesheet" href="aff-esfuerzo.css?v=237">
 <!-- v248 (M10): sectores propios. Para desactivarlo, quitar esta línea y la de aff-sectores.js. -->
 <link rel="stylesheet" href="aff-sectores.css?v=248">
+<link rel="stylesheet" href="aff-directo.css?v=249">
 </head><body>
 <div class="dashboard">
 <!-- aff-core.js necesita los botones #t1…#t13 al arrancar; se conservan ocultos. La navegación visible la pinta aff-nav.js. -->
@@ -190,6 +191,8 @@
 <!-- El orden de carga importa. aff-log.js va el primero. Marchas atrás de cada versión: index.html de claude/v163/. -->
 <!-- v238: aff-cifra.js va ANTES de todo: descifra las lecturas de datos/. -->
 <script src="aff-cifra.js?v=238"></script>
+<!-- v249: lectura directa de Intervals. Justo después de aff-cifra.js. Para desactivarla, quitar esta línea y la de aff-directo.css. -->
+<script src="aff-directo.js?v=249"></script>
 <script src="aff-log.js?v=143"></script>
 <script src="aff-base.js?v=69"></script>
 <script src="aff-ui.js?v=96"></script>
@@ -223,7 +226,7 @@
 <!-- aff-claves.js va antes de aff-extras.js. -->
 <script src="aff-claves.js?v=140"></script>
 <script src="aff-extras.js?v=207"></script>
-<script src="aff-sync.js?v=248"></script>
+<script src="aff-sync.js?v=249"></script>
 <script src="aff-cierre.js?v=236"></script>
 <script src="aff-turnos.js?v=231"></script>
 <script src="aff-bienestar.js?v=130"></script>
@@ -283,17 +286,17 @@
 <!-- v214: aviso de ingesta baja (cola nº 7). Para desactivarlo, quitar esta línea y la de aff-ingesta.css. -->
 <script src="aff-ingesta.js?v=243"></script>
 <!-- v215: ficha después de cada prueba (cola nº 10). Para desactivarlo, quitar esta línea y la de aff-ficha.css. -->
-<script src="aff-ficha.js?v=215"></script>
+<script src="aff-ficha.js?v=249"></script>
 <!-- v216: comparar temporadas (cola nº 11). Para desactivarlo, quitar esta línea y la de aff-comparar.css. -->
 <script src="aff-comparar.js?v=216"></script>
 <!-- v217: rendimiento según el turno (cola nº 8). Para desactivarlo, quitar esta línea y la de aff-turnorend.css. -->
-<script src="aff-turnorend.js?v=217"></script>
+<script src="aff-turnorend.js?v=249"></script>
 <!-- v232: sudoración real, fase 1 (cola nº 3). Para desactivarlo, quitar esta línea y la de aff-sudor.css. -->
-<script src="aff-sudor.js?v=233"></script>
+<script src="aff-sudor.js?v=249"></script>
 <!-- v234: Ruta a 90 g/h (cola nº 6). Para desactivarlo, quitar esta línea y la de aff-ruta90.css. -->
 <script src="aff-ruta90.js?v=234"></script>
 <!-- v237 (M3): RPE esperado frente a real (línea en Inicio y tarjeta en Análisis). -->
-<script src="aff-esfuerzo.js?v=237"></script>
+<script src="aff-esfuerzo.js?v=249"></script>
 <!-- v220: enlaces de la campana. El último. Para desactivarlo, quitar esta línea. -->
 <!-- v243 (M8): gasto real estimado. Para desactivarlo, quitar esta línea. -->
 <script src="aff-gasto.js?v=245"></script>
