@@ -1082,7 +1082,7 @@ function ensureDay(k,force){
   if(p&&!force){
     if(!calOk())return false; /* calendario vacío o sin cargar: no se pisa una pauta ya generada */
     if(p.eng&&p.eng.sig===g.eng.sig)return false;
-    if(k===td&&L.kj===0&&p.eng&&p.eng.kj>0&&!p.eng.et&&!(S.ov[k]&&S.ov[k].kj!=null))return false; /* sesión ya hecha y emparejada: no se pierde */
+    if(k===td&&L.kj===0&&p.eng&&p.eng.kj>0&&!p.eng.et&&!(S.ov[k]&&S.ov[k].kj!=null)&&!(window.AFFDIRECTO&&AFFDIRECTO.sinBici&&AFFDIRECTO.sinBici(k)))return false; /* sesión ya hecha y emparejada: no se pierde. v250: salvo que Intervals, leído hoy, no tenga bici: se ha quitado o movido */
   }
   S.plan[k]=g;return true;
 }

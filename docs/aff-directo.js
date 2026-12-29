@@ -1,6 +1,7 @@
-/* AFF · aff-directo.js (v249) · Lectura directa de Intervals: la noche al despertar y la salida al acabar, sin esperar a la Action
+/* AFF · aff-directo.js (v250) · Lectura directa de Intervals: la noche al despertar y la salida al acabar, sin esperar a la Action
    Va justo DESPUÉS de aff-cifra.js (envuelve su window.fetch) y ANTES de los demás.
-   - Pide a Intervals (solo GET, con AFFENVIAR.leer y la clave de este dispositivo) bienestar, actividades y calendario de AYER y HOY, y los intervalos de las salidas de 20 min o más.
+   - Pide a Intervals (solo GET, con AFFENVIAR.leer y la clave de este dispositivo) bienestar y actividades de AYER y HOY, los intervalos de las salidas de 20 min o más
+     y (v250) las sesiones previstas y notas desde ayer hasta el final del ciclo (mínimo 16 días, máximo 60): Nutrición se ajusta sin esperar a la Action.
    - Lo leído se convierte al mismo formato que sync_intervals.py y se superpone a datos/calendario, temporada y bienestar.json cada vez que un módulo los pide:
      así todos los módulos ven lo mismo, sin cambiarlos. No se escribe nada en Intervals ni en el repositorio.
    - Si la Action se ha ejecutado después de la lectura (datos/estado.json), manda la Action.
@@ -8,7 +9,7 @@
    - Inicio: una línea bajo el saludo. NO cambia lo que enseña Inicio: siguen las medias de 7 días. Los valores del día van a Bienestar, como siempre.
    - Guarda «affdirecto-v1» (sin «aff-» a propósito: no entra en la copia ni en la sincronización). Nunca guarda la clave.
    Para desactivarlo: quitar sus dos líneas de index.html (.js y .css).
-   API: window.AFFDIRECTO { leer(manual), estado(), conv, version }. */
+   API: window.AFFDIRECTO { leer(manual, nueva), estado(), sinBici(fecha), conv, version }. nueva = 1: si ya hay una lectura en marcha, espera y lee otra vez. */
 (function(){try{
 if(window.AFFDIRECTO)return;
 const KEY='affdirecto-v1',CADA=6e5,PRONTO=6e4,INT_MIN=1200,http=/^https?:$/.test(location.protocol);
@@ -17,7 +18,7 @@ const iso=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice
 const hoy=()=>iso(Date.now()),mas=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
 const hm=t=>new Date(t).toLocaleTimeString('es-ES',{hour:'numeric',minute:'2-digit'});
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-/* G = {auto, ts, desde, hasta, act, ev, notas, plan, wel, rec:{noche,salida}} */
+/* G = {auto, ts, desde, hasta, fin, act, ev, notas, plan, wel, rec:{noche,salida}} */
 let G={};try{const q=JSON.parse(localStorage.getItem(KEY)||'{}');if(q&&typeof q==='object'&&!Array.isArray(q))G=q}catch(e){}
 const guarda=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
 const ST={leyendo:null,intento:0,err:null,sinClave:false,mala:false,flash:0,gen:null};
@@ -98,18 +99,21 @@ function convertir(A,E,W,td){
 const FICH={calendario:'cal',temporada:'t3',bienestar:'wel'},CMP=(a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0;
 function superponer(n,j){
  if(!j||j.tipo!==n||!G.ts||!G.desde)return j;
- const a=G.desde,b=G.hasta,td=hoy(),sale=x=>x&&(String(x.fecha)<a||String(x.fecha)>b),des=String(j.desde||''),ini=x=>x.fecha>=des;
- const junta=(L,N)=>(Array.isArray(L)?L:[]).filter(sale).concat(N.filter(ini)).sort(CMP),o=Object.assign({},j);
+ const a=G.desde,b=G.hasta,fin=G.fin||b,td=hoy(),sale=x=>x&&(String(x.fecha)<a||String(x.fecha)>b),des=String(j.desde||''),ini=x=>x.fecha>=des;
+ const junta=(L,N,f)=>(Array.isArray(L)?L:[]).filter(f||sale).concat(N.filter(ini)).sort(CMP),o=Object.assign({},j);
  if(String(o.actualizado||'')<b)o.actualizado=b;
  if(String(o.hasta||'')<b)o.hasta=b;
  if(n==='calendario'){
-  const pa={},pe={};(j.actividades||[]).forEach(x=>{if(x&&x.id)pa[x.id]=x});(j.eventos||[]).forEach(x=>{if(x&&x.id)pe[x.id]=x});
+  const pa={},pe={},saleP=x=>x&&(String(x.fecha)<a||String(x.fecha)>fin); /* v250: lo previsto se releyó hasta fin */
+  (j.actividades||[]).forEach(x=>{if(x&&x.id)pa[x.id]=x});(j.eventos||[]).forEach(x=>{if(x&&x.id)pe[x.id]=x});
   o.actividades=junta(j.actividades,G.act.map(x=>{const p=pa[x.id],y=Object.assign({},x);if(!p)return y;
    if(!Array.isArray(y.intervalos)&&Array.isArray(p.intervalos))y.intervalos=p.intervalos;
    if(y.tss_plan===undefined&&p.tss_plan!==undefined){y.tss_plan=p.tss_plan;y.segundos_plan=p.segundos_plan}return y}));
-  o.eventos=junta(j.eventos,G.ev.map(x=>x.emparejada&&!x.act&&pe[x.id]&&pe[x.id].act?Object.assign({},x,{act:pe[x.id].act}):x));
-  o.notas=junta(j.notas,G.notas);
-  o.planificadas=junta(j.planificadas,G.plan).filter(x=>x.fecha>=td)}
+  o.eventos=junta(j.eventos,G.ev.map(x=>x.emparejada&&!x.act&&pe[x.id]&&pe[x.id].act?Object.assign({},x,{act:pe[x.id].act}):x),saleP);
+  o.notas=junta(j.notas,G.notas,saleP);
+  o.planificadas=junta(j.planificadas,G.plan,saleP).filter(x=>x.fecha>=td);
+  /* los módulos descartan lo posterior a «hasta» */
+  o.planificadas.concat(o.eventos).forEach(x=>{if(x.fecha>o.hasta)o.hasta=x.fecha})}
  else if(n==='temporada'){
   const c=G.wel.map(x=>x.c).filter(Boolean),t={};c.forEach(x=>{t[x.fecha]=1});
   o.ctl_atl=(j.ctl_atl||[]).filter(x=>x&&!t[x.fecha]).concat(c.filter(ini)).sort(CMP);
@@ -141,16 +145,20 @@ const leidoHoy=()=>!!G.ts&&G.hasta===hoy();
 /* de madrugada, o volviendo del turno de noche, no se espera el dato de sueño (mismo corte que el chequeo) */
 function espera(){const h=new Date().getHours();let n=false;try{n=!!window.AFFTURN&&AFFTURN.get(mas(hoy(),-1))==='N'}catch(e){}return h<(n?11:4)}
 const falta=()=>leidoHoy()&&!noche()&&!hechas().length&&!espera();
+/* v250: hasta dónde se releen las sesiones previstas: final del ciclo del Planificador, entre 16 y 60 días */
+function finPlan(td){
+ let f='';try{const c=AFFP.getState().generated,w=c&&c.weeks;f=c&&(c.end||w&&w.length&&w[w.length-1].days.slice(-1)[0].date)||''}catch(e){}
+ const lo=mas(td,16),hi=mas(td,60);return !/^\d{4}-\d{2}-\d{2}$/.test(f)||f<lo?lo:f>hi?hi:f}
 async function pedir(){
- const L=AFFENVIAR.leer,td=hoy(),d0=mas(td,-1),q='?oldest='+d0+'&newest='+td;
- const [W,A,E]=await Promise.all([L('/wellness'+q),L('/activities'+q),L('/events'+q)]);
+ const L=AFFENVIAR.leer,td=hoy(),d0=mas(td,-1),fin=finPlan(td),q='?oldest='+d0+'&newest=';
+ const [W,A,E]=await Promise.all([L('/wellness'+q+td),L('/activities'+q+td),L('/events'+q+fin)]);
  if(![W,A,E].every(Array.isArray))throw new Error('Intervals ha dado una respuesta que no se entiende.');
  const c=convertir(A,E,W,td),prev={};(G.act||[]).forEach(a=>{prev[a.id]=a});
  for(const a of c.act){if(a.tipo!=='bici'||(a.segundos||0)<INT_MIN)continue;const p=prev[a.id];
   if(p&&Array.isArray(p.intervalos)&&p.intervalos.length&&p.segundos===a.segundos&&p.tss===a.tss&&p.ftp===a.ftp){a.intervalos=p.intervalos;continue}
   try{a.intervalos=intervalos(await L('/activity/'+encodeURIComponent(a.id)+'/intervals'))}catch(e){}}
  const ts=Date.now(),rec=G.hasta===td&&G.rec||{};
- G=Object.assign({auto:G.auto},c,{ts,desde:d0,hasta:td,rec});
+ G=Object.assign({auto:G.auto},c,{ts,desde:d0,hasta:td,fin,rec});
  if(noche()&&!rec.noche)rec.noche=ts;
  const h=hechas();if(h.length&&rec.n!==h.length){rec.n=h.length;rec.salida=ts}
  guarda()}
@@ -165,9 +173,9 @@ async function aplicar(){
  L.forEach(([n,t])=>{window.loadFile(FICH[n],t);ULT[n]=t});
  document.dispatchEvent(new CustomEvent('aff-directo'))}
 const arranque=()=>new Promise(ok=>{const t0=Date.now();(function mira(){if((window.AFFLOAD&&AFFLOAD.done)||Date.now()-t0>15e3)ok();else setTimeout(mira,150)})()});
-function leer(manual){
+function leer(manual,nueva){
  if(!http||!window.AFFENVIAR||!AFFENVIAR.leer)return Promise.resolve();
- if(ST.leyendo)return ST.leyendo;
+ if(ST.leyendo)return nueva?ST.leyendo.then(()=>leer(manual)):ST.leyendo;
  ST.intento=Date.now();
  ST.leyendo=(async()=>{
   try{await arranque();await pedir();ST.err=null;ST.sinClave=ST.mala=false;if(manual)ST.flash=Date.now();
@@ -213,7 +221,7 @@ function tarjeta(){
  const p=$('p8');if(!p)return;
  let c=$('ivCard');
  if(!c){const ref=p.querySelector('.st-c[data-st="datos"]');if(!ref)return;c=document.createElement('div');c.id='ivCard';c.className='card st-c';c.dataset.st='datos';ref.before(c);
-  c.innerHTML='<div class="st-h"><h2 class="st-t">Conexión directa con Intervals</h2><p class="st-sub">Lee ayer y hoy sin esperar a la Action</p></div><div class="iv-r"></div><div class="iv-k" hidden><label for="ivK">Clave de la API (Intervals › Settings › Developer Settings)</label><input type="password" id="ivK" autocomplete="off" spellcheck="false"><button type="button" class="iv-b" data-iv="clave">Comprobar y guardar</button></div><div class="iv-a"><button type="button" class="iv-b s" data-iv="leer">Leer ahora</button></div><p class="iv-m" role="status"></p>';
+  c.innerHTML='<div class="st-h"><h2 class="st-t">Conexión directa con Intervals</h2><p class="st-sub">Lee ayer, hoy y las sesiones previstas del ciclo sin esperar a la Action</p></div><div class="iv-r"></div><div class="iv-k" hidden><label for="ivK">Clave de la API (Intervals › Settings › Developer Settings)</label><input type="password" id="ivK" autocomplete="off" spellcheck="false"><button type="button" class="iv-b" data-iv="clave">Comprobar y guardar</button></div><div class="iv-a"><button type="button" class="iv-b s" data-iv="leer">Leer ahora</button></div><p class="iv-m" role="status"></p>';
   c.addEventListener('click',accion)}
  const sin=ST.sinClave||ST.mala,k=ST.mala?'Rechazada':ST.sinClave?'Falta':G.ts||ST.intento&&!ST.leyendo?'Guardada':'Sin comprobar',fila=(a,b,cl)=>'<div><span>'+a+'</span><b'+(cl?' class="'+cl+'"':'')+'>'+b+'</b></div>';
  const h=fila('Clave en este dispositivo',k,sin?'mal':k==='Guardada'?'ok':'')
@@ -239,6 +247,8 @@ function empieza(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(auto,300)});
  window.addEventListener('online',auto);
  document.addEventListener('aff-view',e=>{const n=e.detail&&e.detail.n;if(n===8)generado().then(tarjeta);if(n===9||n===8)auto()})}
-window.AFFDIRECTO={leer,estado:()=>Object.assign({},ST,{ts:G.ts,linea:linea()}),conv:{convertir,intervalos,superponer,r},version:'v249'};
+/* v250: true solo si se ha leído hoy y ese día (hoy) no hay bici prevista ni hecha: la sesión se ha quitado o movido */
+const sinBici=k=>leidoHoy()&&k===G.hasta&&!(G.ev||[]).concat(G.act||[]).some(x=>x.fecha===k&&x.tipo==='bici');
+window.AFFDIRECTO={leer,sinBici,estado:()=>Object.assign({},ST,{ts:G.ts,linea:linea()}),conv:{convertir,intervalos,superponer,r},version:'v250'};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',empieza);else empieza();
 }catch(e){try{console.error('Lectura directa (aff-directo.js)',e)}catch(x){}}})();

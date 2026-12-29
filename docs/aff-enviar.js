@@ -4,6 +4,7 @@
    Solo se borran eventos creados por la web (external_id propio), futuros, no emparejados y fuera de semanas confirmadas.
    Lo cambiado a mano en Intervals desde el último envío sale sin marcar: solo se sobrescribe o borra si el usuario lo marca.
    La clave se guarda cifrada (AES-GCM, clave no extraíble) en IndexedDB: fuera de localStorage, de las copias y de la sincronización.
+   v250: al terminar «Aplicar», relee Intervals en directo (aff-directo.js) para que Nutrición y el resto se ajusten sin esperar a la Action.
    Para desactivarlo: quitar en index.html la línea de aff-enviar.js. */
 (function(){try{
 'use strict';
@@ -277,6 +278,15 @@ function pintaRevision(b,r){
      i.desvio.length?cambiado(i)+'Si la marcas se sobrescribe: '+i.dif.join(' · '):i.borrada?'Se envió y ya no está en Intervals: márcala para recrearla':i.estado==='nueva'?'Se crea':i.estado==='dudosa'?'Sustituiría a «'+i.ev.nombre+'»: márcala solo si es la misma':'Se actualiza: '+i.dif.join(' · '),i.desvio.length)).join('')
   +r.bajas.map(x=>casilla(claveBaja(x),x.clase==='nota'&&!x.desvio.length,x.fecha+' · '+x.nombre,(x.desvio.length?cambiado(x):'')+'Se BORRA: ya no está en el plan',x.desvio.length)).join('')
   +(total?'<button type="button" class="hp-btn pri" data-ev="enviar">Aplicar en Intervals</button>':'<p class="hp-note">No hay nada que aplicar.</p>')}
+/* v250 */
+async function releer(b){
+ const D=window.AFFDIRECTO;if(!D)return;
+ const p=document.createElement('p');p.setAttribute('role','status');const pon=(t,mal)=>{p.className=mal?'env-av':'hp-note';p.textContent=t};
+ pon('Actualizando la web con Intervals…');const h=$(b,'.ev-out h4');if(h)h.after(p);else $(b,'.ev-out').prepend(p);
+ try{const t0=Date.now();await D.leer(true,1);const s=D.estado();
+  if(s.err||s.sinClave||s.mala||!(s.ts>=t0))throw new Error(s.err||'sin lectura');
+  pon('Web actualizada con Intervals. Nutrición rehace los días automáticos.')}
+ catch(e){console.error('AFFENVIAR · releer',e);pon('La web no se ha podido actualizar con Intervals. Pulsa actualizar en Inicio.',true)}}
 async function accion(b,a,boton){
  if(a==='copiar'){try{await navigator.clipboard.writeText(informe);boton.textContent='Copiado'}catch(e){const t=document.createElement('textarea');t.value=informe;t.className='env-txt';boton.after(t);t.select()}return}
  if(ocupado)return;ocupado=true;
@@ -294,7 +304,7 @@ async function accion(b,a,boton){
    else if(a==='enviar'){const L=Array.from(b.querySelectorAll('.ev-out input:checked')).map(x=>x.dataset.id),ids=new Set(L),del=L.filter(x=>x.startsWith('del:')).length;
     if(!ids.size)throw new Error('No hay ninguna marcada. Vuelve a revisar.');
     if(!confirm('Se van a escribir '+(ids.size-del)+' eventos y BORRAR '+del+' en Intervals. El borrado no se puede deshacer. ¿Continuar?'))return;
-    const vistos=rev||new Map();rev=null;pintaLog(b,'Envío',await enviar(k,ids,vistos,t=>aviso(b,t)))}}
+    const vistos=rev||new Map();rev=null;const log=await enviar(k,ids,vistos,t=>aviso(b,t));pintaLog(b,'Envío',log);await releer(b)}}
  }catch(e){console.error('AFFENVIAR',e);aviso(b,e.message,true)}
  finally{ocupado=false;pintaPendientes()}}
 async function estadoClave(b){
@@ -310,7 +320,7 @@ function montar(){
  b.innerHTML='<h2>Enviar a Intervals</h2><p class="hp-note">Escribe solo lo que confirmes, desde el '+DESDE+'. Solo borra eventos creados por la web.</p><p class="ev-pend hp-note"></p><div class="ev-cl"></div><div class="ev-out"></div>';
  b.addEventListener('click',e=>{const t=e.target.closest('[data-ev]');if(t)accion(b,t.dataset.ev,t)});
  ref.after(b);estadoClave(b)}
-window.AFFENVIAR={aCal,contrastar,calcularVivo,cambios,pendientes,enviar,probar,firmas,foto,desvio,registro:leerRegistro,leer,ponerClave,DESDE,version:'v248'};
+window.AFFENVIAR={aCal,contrastar,calcularVivo,cambios,pendientes,enviar,probar,firmas,foto,desvio,registro:leerRegistro,leer,ponerClave,DESDE,version:'v250'};
 const root=typeof document!=='undefined'&&document.getElementById('plannerRoot');
 if(root){new MutationObserver(montar).observe(root,{childList:true,subtree:true});['aff-horas','aff-turnos'].forEach(t=>document.addEventListener(t,montar));montar()}
 }catch(e){try{console.error('AFFENVIAR (aff-enviar.js)',e)}catch(x){}}})();

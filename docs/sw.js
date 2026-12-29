@@ -60,7 +60,8 @@
 /* v247: VERSION aff-v247; la descarga de fuerza no cuenta en la progresión y pide parar en el RIR (aff-planificador.js y aff-fuerza.js ?v=247). */
 /* v248: VERSION aff-v248; sectores propios (aff-sectores.js y .css nuevos; aff-enviar.js, aff-mensual.js y aff-sync.js ?v=248). */
 /* v249: VERSION aff-v249; lectura directa de Intervals (aff-directo.js y .css nuevos; aff-sync, aff-esfuerzo, aff-sudor, aff-turnorend y aff-ficha ?v=249). */
-const VERSION='aff-v249',SHELL=[
+/* v250: VERSION aff-v250; la lectura directa incluye las sesiones previstas del ciclo y se lanza al aplicar en Intervals (aff-directo.js, aff-enviar.js y aff-nutricion.js ?v=250). */
+const VERSION='aff-v250',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -112,7 +113,7 @@ const VERSION='aff-v249',SHELL=[
  'aff-libre.js?v=239',
  'aff-calfix.js?v=83',
  'aff-proyeccion.js?v=197',
- 'aff-nutricion.js?v=239',
+ 'aff-nutricion.js?v=250',
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
@@ -155,7 +156,7 @@ const VERSION='aff-v249',SHELL=[
  'aff-pacing.js?v=235',
  'aff-hoja.js?v=221',
  'aff-envio.js?v=224',
- 'aff-enviar.js?v=248',
+ 'aff-enviar.js?v=250',
  'aff-calor.js?v=194',
  'aff-cerrar.js?v=218',
  'aff-uso.js?v=177',
@@ -183,7 +184,7 @@ const VERSION='aff-v249',SHELL=[
  'aff-fuera.js?v=218','aff-fuera.css?v=218',
  'aff-esfuerzo.js?v=249','aff-esfuerzo.css?v=237',
  'aff-sectores.js?v=248','aff-sectores.css?v=248',
- 'aff-directo.js?v=249','aff-directo.css?v=249'];
+ 'aff-directo.js?v=250','aff-directo.css?v=249'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
