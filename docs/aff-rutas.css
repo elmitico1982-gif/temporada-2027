@@ -1,0 +1,57 @@
+/* v259 (M15) · Temporada › Rutas y bloque «Recorrido». Clases «rt-». Zonas táctiles ≥ 44 px. */
+.rt-off,#p2.rt-on>:not(#rutas){display:none!important}
+#rutas:not(.rt-off){display:flex;flex-direction:column;gap:12px;min-width:0}
+#rutas .card.rt-c{margin:0;min-width:0;padding:16px;border-radius:26px;display:flex;flex-direction:column;gap:10px}
+#rutas div.rt-c{display:flex;flex-direction:column;gap:10px}
+#rutas h2{margin:0;font-size:16px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);overflow-wrap:anywhere}
+#rutas p{margin:0}
+.rt-n{font-size:12px;color:var(--mute);line-height:1.45;margin:0}
+.rt-msg{font-size:13px;color:var(--ink);background:var(--soft);border-radius:14px;padding:10px 12px;margin:0}
+.rt-msg:empty{display:none}
+.rt-msg.rt-w{background:var(--warns);color:var(--warnt);font-weight:600}
+#rutas button.rt-b,#rutas label.rt-b,.rt-rec button.rt-b,.rt-rec label.rt-b,.rt-rec button.rt-b:hover{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:48px;box-sizing:border-box;margin:0;border:0;border-radius:999px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:8px 12px;cursor:pointer;text-align:center;line-height:1.25}
+.rt-rec button.rt-b,.rt-rec label.rt-b,.rt-rec button.rt-b:hover{background:var(--card,#fff)}
+#rutas button.rt-p,.rt-rec button.rt-p,.rt-rec button.rt-p:hover{background:var(--btn);color:var(--onbtn)}
+#rutas button.rt-on{background:#1F7A5C;color:#fff}
+#rutas button.rt-del,.rt-rec button.rt-del{background:transparent;color:var(--warnt)}
+#rutas button.rt-b:disabled{opacity:.4;cursor:default}
+#rutas button.rt-back{align-self:flex-start;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--card,#fff);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.rt-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rt-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rt-3>div{background:var(--soft);border-radius:16px;padding:10px;min-width:0}
+.rt-3 span{display:block;font-size:12px;color:var(--mute)}
+.rt-3 b{display:block;font-size:17px;font-weight:600;white-space:nowrap}
+#rutas button.rt-it{display:flex;align-items:center;gap:12px;width:100%;min-height:70px;margin:0;border:0;border-top:1px solid var(--line,#E3E0EE);border-radius:0;background:transparent;color:var(--ink);font:inherit;text-align:left;padding:8px 0;cursor:pointer}
+.rt-it span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.rt-it b{font-size:15px;font-weight:600}
+.rt-it small,.rt-rc small{font-size:12px;color:var(--mute)}
+.rt-it i{font-style:normal;color:var(--mute);font-size:13px}
+.rt-mini,.rt-plano{flex:none;width:64px;height:48px;background:#DDF3E8;border-radius:12px}
+.rt-mini polyline,.rt-plano polyline{fill:none;stroke:#1F7A5C;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rt-plano{width:100%;height:150px}
+.rt-prf{display:block;width:100%;height:auto}
+.rt-band{fill:var(--lime)}
+.rt-area{fill:rgba(20,20,26,.08)}
+.rt-line{fill:none;stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.rt-ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.rt-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);margin:0;min-width:0}
+#rutas .rt-f input{border:0;border-radius:14px;background:var(--soft);font:inherit;font-size:16px;color:var(--ink);width:100%;min-width:0;box-sizing:border-box;min-height:48px;padding:10px 12px}
+.rt-ask{display:flex;flex-direction:column;gap:8px;background:var(--warns);border-radius:18px;padding:12px;font-size:13px}
+.rt-ask p{margin:0;color:var(--warnt)}
+.rt-mapbox{position:relative}
+#rtMap{height:min(56vh,420px);min-height:280px;border-radius:18px;overflow:hidden;background:#EEF0E6;touch-action:none;position:relative;z-index:0}
+#rtMap>p{padding:20px;font-size:13px;color:var(--mute);text-align:center}
+#rutas .rt-mapbox button.rt-loc{position:absolute;right:8px;top:8px;width:auto;min-height:44px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:1}
+.rt-mk{background:none;border:0}
+.rt-mk span{display:block;width:26px;height:26px;border:2px solid #fff;border-radius:50%;color:#fff;font:600 12px/26px system-ui;text-align:center}
+/* bloque «Recorrido» dentro de los formularios de pruebas */
+.rt-rec{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;background:var(--soft);border-radius:20px;padding:14px;min-width:0}
+.rt-h{font-size:15px}
+.rt-rc{display:flex;gap:12px;align-items:center}
+.rt-rc div{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+/* Temporada tiene cinco pestañas: que quepan en el móvil */
+@media (max-width:420px){.nv-tabs:has(>:nth-child(5)){gap:4px}.nv-tabs:has(>:nth-child(5))>.nv-tab{padding:0 10.5px}}
+@media (max-width:370px){.nv-tabs:has(>:nth-child(5)){gap:3px}.nv-tabs:has(>:nth-child(5))>.nv-tab{padding:0 7px;font-size:11.5px}}
+#rutas#rutas h2{text-transform:none!important;letter-spacing:0!important;font-size:16px!important;color:var(--ink)!important}
+.rt-rec .rt-rc .rt-mini{margin:0}
+.rt-rec .rt-rc>div{flex:1;text-align:left;align-items:flex-start}

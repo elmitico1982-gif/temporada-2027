@@ -136,7 +136,6 @@ function box(){
 function render(){
  const top=box();if(!top)return;
  const s=window.AFFNAV&&AFFNAV.state(),v=s&&s.n===2?s.vista:null,t=today(),p=$('p2');
- if(v==='pacing'&&!futuras(t).length){AFFNAV.view(2,'pruebas');return}
  const on=v==='pruebas';
  p.classList.toggle('ob-on',on);top.hidden=$('obPast').hidden=!on;p.querySelector(':scope>.ob-back').hidden=!(v==='pacing'||v==='calor');
  if(!on)return;

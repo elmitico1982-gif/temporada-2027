@@ -350,6 +350,7 @@ function render(){
  if(!R)ED=null;
  let h='<label class="pac-sel"><span class="pac-sr">Etapa o ruta</span><select id="pacSel">'+S.map(s=>'<option value="'+esc(s.k)+'"'+(s.k===DB.sel?' selected':'')+'>'+(DB.rt[s.k]?'● ':'')+esc(s.e[0])+' · '+dl(s.e[1])+'</option>').join('')
   +'<option value="'+LIBRE+'"'+(DB.sel===LIBRE?' selected':'')+'>'+(DB.rt[LIBRE]?'● ':'')+'Ruta libre (fuera de las pruebas)</option></select></label>'
+  +(window.AFFRUTAS&&!ED?'<button type="button" class="pac-b2" data-pac="ruta">Elegir una de mis rutas</button>':'')
   +(R&&DB.sel===LIBRE?'<label class="pac-f pac-fecha"><span>Fecha de la salida (opcional)</span><input type="date" data-fecha value="'+esc((DB.libre||{}).d||'')+'"></label><p class="pac-m">Ese día, Inicio y Avituallamiento usarán esta ruta con tus fuentes.</p>':'')+note('top');
  if(!R){const saved=(DB.fu[DB.sel]||[]).length;
   h+='<section class="card pac"><h3>Aún no hay recorrido</h3><p class="pac-m">Carga el GPX para ver el perfil, los puertos y los tiempos, y para marcar las fuentes.'+(saved?' Hay '+saved+(saved===1?' fuente guardada: volverá':' fuentes guardadas: volverán')+' al cargarlo.':'')+'</p>'
@@ -481,6 +482,7 @@ function wire(el){
   else if(a==='del'){if(b.dataset.ok){const n=(db().fu[db().sel]||[]).length;const key=db().sel,suya=pautaDe(key);delete db().rt[key];SELC='';save();let q='';if(suya)try{q=AVRUTA.quitar(true)}catch(x){console.error('Quitar pauta',x)}
    say('GPX quitado.'+(q?' También su pauta de Avituallamiento'+(q==='auto'?'; vuelve la automática de hoy.':'.'):'')+(n?' Tus fuentes se conservan.':''));render();window.scrollTo(0,0)}else{b.dataset.ok=1;b.textContent='Toca otra vez para quitar (tus fuentes se conservan)'}}
   else if(a==='reset'){db().par={};say('');save();render()}
+  else if(a==='ruta'){if(window.AFFRUTAS)AFFRUTAS.elegir({tipo:'pacing',key:db().sel})}
   else if(a==='ev')toEvent();
   else if(a==='hoja'){if(window.AFFHOJA)AFFHOJA.open(CUR.key)}
   else if(a==='avit'&&CUR.R){

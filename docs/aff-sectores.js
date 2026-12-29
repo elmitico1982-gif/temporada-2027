@@ -144,7 +144,7 @@ function boton(){document.querySelectorAll('#p3>.tm-seg,#p6>.tm-seg').forEach(d=
 boton();
 let V={t:'lista'},R=null,ACT=null,sel=[],MSG='',mal=false,vuelta=0,CERO=false;
 const visible=()=>{const s=AFFNAV.state();return s.n===6&&s.vista==='sectores'};
-document.addEventListener('aff-view',e=>{const d=e.detail||{};if(d.n!==6)return;const on=d.v==='sectores',era=p6.classList.contains('sc-on');p6.classList.toggle('sc-on',on);if(!on&&era){MSG='';mal=false}if(on&&(!era||!box.firstChild))pinta()});
+document.addEventListener('aff-view',e=>{const d=e.detail||{};if(d.n!==6)return;const on=d.v==='sectores',era=p6.classList.contains('sc-on');p6.classList.toggle('sc-on',on);if(!on&&era){MSG='';mal=false}if(on&&(!era||!box.firstChild||V.t==='lista'))pinta()});
 /* tocar «Sectores» en el selector vuelve a la lista */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tm-seg [data-v="sectores"]');if(b&&V.t!=='lista'){ir({t:'lista'})}},true);
 const di=(t,m)=>{MSG=t||'';mal=!!m;const e=$('scMsg');if(e){e.textContent=MSG;e.className='sc-m'+(mal?' sc-mal':'')}};
@@ -159,7 +159,7 @@ function lista(){const o=lee(),S=sectores(o);let n=0;
  const h=S.map(s=>{const P=pasosDe(o,s.id),u=P.slice().sort((a,b)=>b.a-a.a)[0];n+=P.length;
   return'<button type="button" class="sc-s" data-sc="sec" data-id="'+s.id+'"><span class="sc-r"><b>'+esc(s.n)+'</b><strong>'+(P[0]?tm(P[0].T):'—')+'</strong></span><span class="sc-r sc-n"><span>'+ficha(s)+'</span>'+(P[0]?'<span class="sc-tag">Mejor: '+dia(iso(P[0].a))+'</span>':'')+'</span><span class="sc-n">'+(u?'Último: '+dia(iso(u.a))+', '+tm(u.T)+' · ':'')+P.length+(P.length===1?' paso':' pasos')+' ›</span></button>'}).join('');
  box.innerHTML='<section class="card sc-c"><h2>Mis sectores</h2>'+(S.length?'<p class="sc-n">'+S.length+(S.length===1?' guardado':' guardados')+' · '+n+(n===1?' paso':' pasos')+'</p>'+h:'<p class="sc-n">Aún no hay ninguno. Abre una salida, elige una de sus subidas y guárdala.</p>')+'</section>'
- +'<section class="card sc-c"><h2>Añadir un paso o un sector</h2>'+msg()+'<button type="button" class="sc-b sc-p" data-sc="hoy">Buscar la salida de hoy</button><p class="sc-n">Para otro día, abre la salida en Calendario y pulsa «Sectores». Solo se descarga el GPS de esa salida.</p><div class="sc-fila"><button type="button" class="sc-b" data-sc="cal">Ir a Calendario</button>'+fit('Cargar un FIT')+'</div></section>'}
+ +'<section class="card sc-c"><h2>Añadir un paso o un sector</h2>'+msg()+'<button type="button" class="sc-b sc-p" data-sc="hoy">Buscar la salida de hoy</button>'+(window.AFFRUTAS?'<button type="button" class="sc-b" data-sc="mapa">Crear en el mapa</button>':'')+'<p class="sc-n">Para otro día, abre la salida en Calendario y pulsa «Sectores». Solo se descarga el GPS de esa salida.</p><div class="sc-fila"><button type="button" class="sc-b" data-sc="cal">Ir a Calendario</button>'+fit('Cargar un FIT')+'</div></section>'}
 
 /* ---------- una salida ---------- */
 const CICLO={Ride:1,GravelRide:1,MountainBikeRide:1,EBikeRide:1};
@@ -253,7 +253,7 @@ function dos(b){if(b.dataset.ok)return true;const t=b.textContent;b.dataset.ok='
 const NOG='No se ha podido guardar en este dispositivo.';
 const HAZ={
  atras(){if(V.t==='nuevo')ir({t:'sal',de:V.de});else if(V.t==='sal'&&V.de===7){vuelta++;MSG='';V={t:'lista'};AFFNAV.view(7,'mes')}else{vuelta++;ir({t:'lista'})}},
- sec(b){ir({t:'sec',id:b.dataset.id})},cal(){AFFNAV.view(7,'mes')},hoy(){deHoy()},una(b){traer(V.A[+b.dataset.i])},
+ sec(b){ir({t:'sec',id:b.dataset.id})},mapa(){AFFRUTAS.crear({modo:'sector',ret:{tipo:'sectores'}})},cal(){AFFNAV.view(7,'mes')},hoy(){deHoy()},una(b){traer(V.A[+b.dataset.i])},
  async clave(b){const v=$('scKey').value;b.disabled=true;di('Comprobando la clave…');try{await api().ponerClave(v);if(V.hoy){V={t:'lista'};lista();deHoy()}else traer(ACT)}catch(e){b.disabled=false;di(e.message,1)}},
  guarda(){const o=lee();mete(o,V.N);if(!guarda(o))return di(NOG,1);const n=V.N.length;pinta();di(n===1?'Paso guardado.':n+' pasos guardados.')},
  crea(b){const i=+b.dataset.i,L=R.d[R.n-1],c=i<0?{a:L*.4,b:L*.4+3000}:V.C[i],a=Math.max(500,c.a),z=Math.min(L-500,c.b);if(lim(a,z))return di('Esta salida es demasiado corta para crear un sector ahí.',1);ir({t:'nuevo',de:V.de,a,b:z,n:''})},
@@ -268,6 +268,17 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b&&HAZ
 box.addEventListener('change',async e=>{const i=e.target;if(!i.matches||!i.matches('[data-sc-fit]')||!i.files[0])return;const f=i.files[0],k=++vuelta;i.value='';di('Leyendo el archivo…');
  try{const B=await M.files(f),r=M.fit(B[0]);if(k!==vuelta)return;R=r;ACT={f:iso(r.ini)};ir({t:'sal',de:V.de})}catch(x){di(x.message||'No se puede leer el archivo.',1)}});
 
+/* v259: alta de un sector trazado en el mapa o sacado de una ruta. pts = [[lat,lon,altitud],…] de A a B; empieza con 0 pasos. */
+function alta(nombre,pts){
+ const d=[0];for(let i=1;i<pts.length;i++)d.push(d[i-1]+Math.hypot((pts[i][1]-pts[i-1][1])*Math.cos(pts[i][0]/57.29578)*111320,(pts[i][0]-pts[i-1][0])*110574));
+ const len=d[d.length-1];if(!(len>=500))throw Error('El sector debe medir al menos 500 m.');
+ const tr=M.track({d,lat:pts.map(p=>p[0]),lon:pts.map(p=>p[1])},0,len),o=lee(),m=(a,b)=>Math.hypot((b[1]-a[1])*Math.cos(a[0]/57.29578)*111320,(b[0]-a[0])*110574);
+ const ya=sectores(o).find(s=>{const q=dec(s.tr);return Math.abs(s.len/len-1)<.05&&m(q[0],tr[0])<50&&m(q[q.length-1],tr[tr.length-1])<50});
+ if(ya)return{id:ya.id,nuevo:false};
+ const t=Date.now(),id=t.toString(36)+Math.random().toString(36).slice(2,5);
+ o.s[id]={n:String(nombre||'').trim().slice(0,60)||'Sector '+(sectores(o).length+1),len:Math.round(len),g:Math.round(pts[pts.length-1][2]-pts[0][2]),tr:cod(tr),t};
+ if(!guarda(o))throw Error(NOG);
+ return{id,nuevo:true}}
 /* desde Calendario: la salida i del día; su id sale de calendario.json y, si no está, se busca en Intervals ese día */
 async function abrir(f,i){
  let a=null;try{a=(CLN.by[f]||[])[i]}catch(e){}
@@ -281,5 +292,5 @@ async function abrir(f,i){
  traer(act)}
 if(p7)p7.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sc-cal]');if(!b)return;const q=b.dataset.scCal.split('|');abrir(q[0],+q[1])});
 let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;if(visible()&&(R||V.t==='sec')&&V.t!=='lista'&&!V.clave)pinta()}});
-window.AFFSEC={version:'v248',key:KEY,motor:M,datos:lee,abrir};
+window.AFFSEC={version:'v259',key:KEY,motor:M,datos:lee,abrir,alta};
 }catch(e){try{console.error('AFFSEC (aff-sectores.js)',e)}catch(x){}}})();
