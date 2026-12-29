@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de rutas</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#fff;color:#111}
+#map{height:56vh;background:#eee}
+main{padding:10px}
+.bt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+button,select,label.b{min-height:44px;padding:0 12px;border:1px solid #888;border-radius:8px;background:#f3f3f3;color:#111;font:inherit;display:inline-flex;align-items:center}
+button:disabled{opacity:.4}
+#st{font-weight:600;margin:6px 0}
+#msg{color:#a40000;margin:6px 0}
+svg{width:100%;height:110px;background:#f6f6f6;border-radius:8px}
+small{color:#555;display:block;margin-top:8px}
+</style></head><body>
+<div id="map"></div>
+<main>
+<div id="st">Toca el mapa para marcar la salida.</div>
+<div id="msg" role="status"></div>
+<div class="bt">
+<button id="undo">Deshacer</button><button id="loop">Volver a la salida</button><button id="back">Ida y vuelta</button><button id="clr">Borrar</button>
+</div>
+<div class="bt">
+<select id="prof" aria-label="Tipo de ruta">
+<option value="fastbike">Carretera</option>
+<option value="fastbike-lowtraffic">Carretera, menos tráfico</option>
+<option value="trekking">Mixto (puede meter pistas)</option>
+</select>
+<button id="loc">Mi ubicación</button>
+<label class="b">Comparar con GPX<input id="ref" type="file" accept=".gpx" hidden></label>
+<button id="dl" disabled>Descargar GPX</button>
+</div>
+<svg id="prf" viewBox="0 0 600 110" preserveAspectRatio="none" aria-label="Perfil"></svg>
+<div id="cmp"></div>
+<small>Azul: tu ruta. Naranja: GPX de referencia. Arrastra un punto para moverlo. Los puntos se envían a brouter.de para calcular la ruta; esta página no guarda nada. El desnivel es una estimación del mapa.</small>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+if(!window.L){$('msg').textContent='No se ha cargado el mapa (Leaflet). Revisa la conexión.';throw 0}
+const map=L.map('map').setView([40.2,-3.7],6);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap · rutas: BRouter'}).addTo(map);
+let pts=[],marks=[],line=null,refLine=null,route=null,refSt=null,seq=0,ctl=null;
+const nf=(x,d=0)=>x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+function dist(a,b){const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371000}
+/* p=[lat,lon,ele]. Mismo cálculo para la ruta y la referencia; umbral 5 m */
+function stats(p){let d=0,up=0,base=null;const prof=[];
+ p.forEach((q,i)=>{if(i)d+=dist(p[i-1],q);const e=q[2];if(e==null||!isFinite(e))return;prof.push([d,e]);
+  if(base==null)base=e;else if(e-base>=5){up+=e-base;base=e}else if(base-e>=5)base=e});
+ return{d,up,prof}}
+function draw(){
+ marks.forEach(m=>m.remove());
+ marks=pts.map((p,i)=>L.marker(p,{draggable:true,title:'Punto '+(i+1),icon:L.divIcon({className:'',iconSize:[26,26],html:'<div style="width:22px;height:22px;border:2px solid #fff;border-radius:50%;background:'+(i?'#1456c8':'#0a7d2c')+';color:#fff;font:600 12px/22px system-ui;text-align:center">'+(i+1)+'</div>'})})
+  .on('dragend',e=>{const c=e.target.getLatLng();pts[i]=[c.lat,c.lng];calc()}).addTo(map))}
+function profile(s,r){
+ const all=[s,r].filter(x=>x&&x.prof.length>1);
+ if(!all.length){$('prf').innerHTML='';return}
+ let D=0,a=1e9,b=-1e9;all.forEach(x=>x.prof.forEach(([d,e])=>{D=Math.max(D,d);a=Math.min(a,e);b=Math.max(b,e)}));
+ const path=(x,c)=>x&&x.prof.length>1?'<polyline fill="none" stroke="'+c+'" stroke-width="2" vector-effect="non-scaling-stroke" points="'+x.prof.map(([d,e])=>(d/D*600).toFixed(1)+','+(100-(e-a)/Math.max(50,b-a)*90).toFixed(1)).join(' ')+'"/>':'';
+ $('prf').innerHTML=path(r,'#e8710a')+path(s,'#1456c8')}
+function show(){
+ const s=route&&stats(route);
+ $('st').textContent=s?nf(s.d/1000,1)+' km · '+nf(s.up)+' m de desnivel +':pts.length?'Marca el siguiente punto.':'Toca el mapa para marcar la salida.';
+ $('cmp').textContent=refSt?'Referencia: '+nf(refSt.d/1000,1)+' km · '+nf(refSt.up)+' m':'';
+ $('dl').disabled=!route;profile(s,refSt)}
+async function calc(){
+ const my=++seq;if(ctl)ctl.abort();draw();route=null;if(line){line.remove();line=null}$('msg').textContent='';
+ if(pts.length<2){show();return}
+ $('st').textContent='Calculando…';$('dl').disabled=true;
+ ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),30000),c=ctl;
+ try{
+  const u='https://brouter.de/brouter?lonlats='+pts.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join('%7C')+'&profile='+$('prof').value+'&alternativeidx=0&format=geojson';
+  const res=await fetch(u,{signal:c.signal}),txt=await res.text();
+  if(!res.ok||txt[0]!=='{')throw Error('BRouter responde: '+txt.slice(0,160));
+  const co=JSON.parse(txt).features[0].geometry.coordinates;
+  if(my!==seq)return;
+  route=co.map(x=>[x[1],x[0],x[2]]);
+  line=L.polyline(route.map(p=>[p[0],p[1]]),{color:'#1456c8',weight:5}).addTo(map);show()
+ }catch(e){if(my!==seq)return;show();$('msg').textContent='No se ha podido calcular. '+(e.name==='AbortError'?'Ha tardado demasiado.':e.message)+' Prueba a deshacer el último punto.'}
+ finally{clearTimeout(t)}}
+map.on('click',e=>{pts.push([e.latlng.lat,e.latlng.lng]);calc()});
+$('undo').onclick=()=>{pts.pop();calc()};
+$('clr').onclick=()=>{pts=[];calc()};
+$('loop').onclick=()=>{if(pts.length>1){pts.push(pts[0].slice());calc()}};
+$('back').onclick=()=>{if(pts.length>1){pts=pts.concat(pts.slice(0,-1).reverse().map(p=>p.slice()));calc()}};
+$('prof').onchange=calc;
+$('loc').onclick=()=>map.locate({setView:true,maxZoom:14});
+map.on('locationerror',()=>$('msg').textContent='No se ha podido obtener tu ubicación.');
+$('ref').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('msg').textContent='';
+ const x=new DOMParser().parseFromString(await f.text(),'application/xml');
+ let n=[...x.getElementsByTagName('trkpt')];if(!n.length)n=[...x.getElementsByTagName('rtept')];
+ const p=n.map(q=>{const el=q.getElementsByTagName('ele')[0];return[+q.getAttribute('lat'),+q.getAttribute('lon'),el?+el.textContent:null]});
+ if(p.length<2){$('msg').textContent='El archivo no es un GPX con recorrido.';return}
+ if(refLine)refLine.remove();
+ refLine=L.polyline(p.map(q=>[q[0],q[1]]),{color:'#e8710a',weight:8,opacity:.6}).addTo(map);
+ map.fitBounds(refLine.getBounds());if(line)line.bringToFront();refSt=stats(p);show()};
+$('dl').onclick=()=>{
+ const g='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="prueba-rutas" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Ruta de prueba</name><trkseg>'
+  +route.map(p=>'<trkpt lat="'+p[0].toFixed(6)+'" lon="'+p[1].toFixed(6)+'">'+(p[2]==null?'':'<ele>'+p[2]+'</ele>')+'</trkpt>').join('')+'</trkseg></trk></gpx>';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([g],{type:'application/gpx+xml'}));a.download='ruta-prueba.gpx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+</script></body></html>
