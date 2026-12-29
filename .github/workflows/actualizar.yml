@@ -1,8 +1,8 @@
 name: Actualizar datos de Intervals.icu
 
 on:
-  schedule:
-    - cron: "17 * * * *"      # cada hora, minuto 17 (hora UTC)
+  #schedule:
+   #- cron: "17 * * * *"      # cada hora, minuto 17 (hora UTC)
   push:
     paths: ["*.zip"]          # v238: al subir vNNN.zip a la raiz, se instala solo
   workflow_dispatch:           # boton "Run workflow" para lanzarlo a mano
