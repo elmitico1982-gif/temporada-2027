@@ -64,7 +64,8 @@
 /* v251: VERSION aff-v251; Nutrición › Hoy simplificada (aff-nut-hoy.js y .css, aff-comidas.js, aff-uso.js y aff-dia.js ?v=251). */
 /* v252: VERSION aff-v252; Nutrición › Historial (aff-nut-hist.js y .css nuevos); aff-nav, aff-nutri, aff-nut-hoy, aff-ingesta, aff-uso, aff-sync y aff-cierre ?v=252. */
 /* v253: VERSION aff-v253; Nutrición › Ajustes y mantenimiento (aff-ajustes.js y .css nuevos); aff-nutricion, aff-nav, aff-nutri, aff-peso, aff-nut-hoy y aff-nut-hist ?v=253. */
-const VERSION='aff-v253',SHELL=[
+/* v254: VERSION aff-v254; peso con referencias en Historial e informe solo en Ajustes (aff-nut-hist.js y .css, aff-ajustes.js y aff-nutricion.js ?v=254). */
+const VERSION='aff-v254',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -116,7 +117,7 @@ const VERSION='aff-v253',SHELL=[
  'aff-libre.js?v=239',
  'aff-calfix.js?v=83',
  'aff-proyeccion.js?v=197',
- 'aff-nutricion.js?v=253',
+ 'aff-nutricion.js?v=254',
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
@@ -169,7 +170,7 @@ const VERSION='aff-v253',SHELL=[
  'aff-analisis.js?v=198',
  'aff-avit-ruta.js?v=235',
  'aff-bien-hoy.js?v=209','aff-bien-hoy.css?v=231',
- 'aff-nut-hoy.js?v=253','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=253','aff-nut-hist.css?v=252','aff-ajustes.js?v=253','aff-ajustes.css?v=253',
+ 'aff-nut-hoy.js?v=253','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=254','aff-nut-hist.css?v=254','aff-ajustes.js?v=254','aff-ajustes.css?v=253',
  'aff-mensual.js?v=248','aff-mensual.css?v=203',
  'aff-diaria.css?v=204',
  'aff-chequeo.js?v=207','aff-chequeo.css?v=207',

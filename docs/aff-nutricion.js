@@ -237,7 +237,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:8px 0 0}
 </section>
 
 <section class="card" id="s6"><h2>6. Parámetros del motor automático</h2>
-<p class="hint" style="margin-top:0">La web genera sola la pauta de cada día a partir del calendario de Intervals con estos parámetros. Los valores iniciales son provisionales (salen de las reglas del proyecto de Nutrición y de lo observado). Todo se puede editar; cada cambio queda registrado con su fecha y va en el Resumen Semana y en el informe de periodo. Los cambios que te devuelva Claude se importan en Ajustes › Informes y cambios de Claude. Los suelos de seguridad (proteína ≥ 2,0 g/kg, grasa ≥ 0,8 g/kg) no se pueden bajar.</p>
+<p class="hint" style="margin-top:0">La web genera sola la pauta de cada día a partir del calendario de Intervals con estos parámetros. Los valores iniciales son provisionales (salen de las reglas del proyecto de Nutrición y de lo observado). Todo se puede editar; cada cambio queda registrado con su fecha y va en el Resumen Semana y en el informe de periodo. Los cambios que te devuelva Claude se importan en Ajustes › Informe y cambios de Claude. Los suelos de seguridad (proteína ≥ 2,0 g/kg, grasa ≥ 0,8 g/kg) no se pueden bajar.</p>
 <div id="parBox"></div>
 <div id="parMsg"></div>
 <div class="mcap" style="margin-top:16px">Últimos cambios</div>
@@ -2011,7 +2011,7 @@ EVALUACIÓN
 
 REGLAS
 - Cambia parámetros solo si los datos lo respaldan. No cambies nada por fluctuaciones aisladas.
-- Los parámetros del motor no los modificas tú: propón en la evaluación qué parámetro cambiar, a qué valor y por qué. La persona lo aplica en la web (Nutrición, Ajustes › Motor avanzado) o importando el archivo de parámetros (Ajustes › Informes y cambios de Claude): para eso, entrega un JSON con el formato descrito ahí ("tipo":"nutricion","contenido":"parametros","version":1, "fecha", "motivo" y "parametros" con las claves de parametros_motor; solo las que cambian). La web valida cada valor y no aplica nada hasta que la persona lo revisa.
+- Los parámetros del motor no los modificas tú: propón en la evaluación qué parámetro cambiar, a qué valor y por qué. La persona lo aplica en la web (Nutrición, Ajustes › Motor avanzado) o importando el archivo de parámetros (Ajustes › Informe y cambios de Claude): para eso, entrega un JSON con el formato descrito ahí ("tipo":"nutricion","contenido":"parametros","version":1, "fecha", "motivo" y "parametros" con las claves de parametros_motor; solo las que cambian). La web valida cada valor y no aplica nada hasta que la persona lo revisa.
 - Distingue observaciones, hipótesis y conclusiones respaldadas.
 - Consulta 00, 01 y 02 del proyecto antes de evaluar.
 - Actualiza 02_Seguimiento_nutricional.md (evolución, conclusiones, ajustes, aprendizajes, hipótesis, formato del reporte). Si puedes modificarlo directamente, hazlo; si no, entrega la versión actualizada. No afirmes haber modificado nada si no lo has hecho.
@@ -2046,7 +2046,7 @@ EVALUACIÓN
 5. Qué comprobar en el siguiente periodo.
 
 ENTREGA DE PARÁMETROS (opcional)
-Si propones cambios, entrégalos además como un JSON que la persona pueda importar en Nutrición, Ajustes › Informes y cambios de Claude:
+Si propones cambios, entrégalos además como un JSON que la persona pueda importar en Nutrición, Ajustes › Informe y cambios de Claude:
 {"tipo":"nutricion","contenido":"parametros","version":1,"fecha":"AAAA-MM-DD","motivo":"texto breve","parametros":{"clave":valor}}
 - Usa las claves exactas de "parametros" (clave) y solo incluye las que cambian.
 - Respeta min y max de cada parámetro; la web rechaza los valores fuera de rango, los desconocidos y los suelos de seguridad (proteína ≥ 2,0 g/kg, grasa ≥ 0,8 g/kg). La web no aplica nada hasta que la persona revisa los cambios.
@@ -2309,7 +2309,7 @@ $("rpGo").onclick=function(){
   m.innerHTML='<div class="note">Informe de '+dlab(a)+' – '+dlab(b)+' ('+R.nd+' días): '+R.n+(R.n===1?" día con datos":" días con datos")+".</div>"+
     (R.n===0?'<div class="alert">No hay ningún dato en ese periodo: el archivo solo lleva los parámetros.</div>':"")+
     (R.errs.length?'<div class="alert">Campos con #error# ('+R.errs.map(function(x){return dlab(x.fecha)+" · "+x.c+": "+esc(x.e);}).join("; ")+'). El archivo se ha generado igualmente.</div>':"");
-  btn.textContent="Informe generado";setTimeout(function(){btn.textContent="Generar informe";},1500);
+  btn.textContent="Informe generado";setTimeout(function(){btn.textContent="Descargar informe";},1500);
 };
 
 /* ---- v113: importación de parámetros desde Claude (apartado 9) ---- */
@@ -2485,7 +2485,7 @@ window.NUT={
   defs:function(){var o=JSON.parse(JSON.stringify(PDEF));MAINK.forEach(function(k){o[k]=DEF[k];});return o;},
   refresh:function(){try{progRun();finRepaso();calc()}catch(e){}},
   load:function(o,name){try{
-    if(isParFile(o)){stageImp(o);return{ok:0,m:"parámetros recibidos: revísalos y pulsa «Aplicar» en Nutrición, Ajustes › Informes y cambios de Claude"};}
+    if(isParFile(o)){stageImp(o);return{ok:0,m:"parámetros recibidos: revísalos y pulsa «Aplicar» en Nutrición, Ajustes › Informe y cambios de Claude"};}
     loadPlan(o);var k=Object.keys(S.plan).sort();return{ok:1,m:"pauta cargada ("+k.length+" días, "+k[0]+" – "+k[k.length-1]+")"}}catch(e){return{ok:0,m:"no se pudo leer la pauta: "+e.message}}},
   info:function(){var k=Object.keys(S.plan).sort();return{n:k.length,desde:k[0]||null,hasta:k[k.length-1]||null,auto:k.filter(function(x){return S.plan[x].auto;}).length}},
   hora:function(d,k){var p=S.plan&&S.plan[d],c=p&&p.comidas&&p.comidas[k],h=c&&typeof c.hora==="string"?c.hora.trim():"";return /^([01]?\d|2[0-3]):[0-5]\d$/.test(h)?h:""},

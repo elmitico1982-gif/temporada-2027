@@ -62,7 +62,7 @@ const st=mk('style');st.id='ajCss';st.textContent=[
 /* ---------- estructura ---------- */
 const ax=mk('div');ax.id='ajx';q('s6').parentNode.insertBefore(ax,q('s6'));
 const P={};['','horas','intra','motor','claude'].forEach(k=>{const d=mk('div','aj-p');d.dataset.p=k;P[k]=d;ax.appendChild(d)});
-const T={horas:'Horas habituales',intra:'Intra',motor:'Motor avanzado',claude:'Informes y cambios de Claude'};
+const T={horas:'Horas habituales',intra:'Intra',motor:'Motor avanzado',claude:'Informe y cambios de Claude'};
 P[''].appendChild(mk('button','aj-back','‹ Nutrición')).dataset.aj='salir';
 Object.keys(T).forEach(k=>{const b=mk('button','aj-back','‹ Ajustes');b.dataset.aj='ir';b.dataset.v='';P[k].append(b,mk('h2','aj-t',T[k]))});
 /* objetivo */
@@ -97,7 +97,12 @@ const gf=mk('div','aj-f');gen.appendChild(gf);['wk','pctUp','pctDn','rnd'].forEa
 if(q('usoAdv'))q('usoAdv').open=true;
 [].forEach.call(q('parBox').querySelectorAll('details.pg'),d=>{const c=d.querySelector(':scope>summary .nu-cnt');if(c)c.remove()});
 /* Claude */
-const c8=q('s8'),c9=q('s9');c8.insertBefore(mk('h3','','Informe de periodo'),c8.firstChild);c9.insertBefore(mk('h3','','Importar cambios'),c9.firstChild);P.claude.append(c8,c9);
+const c8=q('s8'),c9=q('s9');c8.insertBefore(mk('h3','','Informe para Claude'),c8.firstChild);c9.insertBefore(mk('h3','','Importar cambios'),c9.firstChild);P.claude.append(c8,c9);
+/* v254: el informe solo sale de aquí. Explicación corta y rangos con su nombre */
+{const h=c8.querySelectorAll('.hint');if(h[0])h[0].textContent='Elige un rango o escribe las fechas (máximo 70 días). Lleva comidas, déficit, entrenos, intra, digestión, peso y parámetros.';if(h[1])h[1].remove();
+ const W={rpW:'Esta semana',rp14:'14 días',rp28:'28 días',rpL:'Desde el último'};Object.keys(W).forEach(i=>{const b=q(i);if(b)b.textContent=W[i]});
+ const b=q('rpW');if(b)b.onclick=()=>{const d=new Date(),n=(d.getDay()+6)%7,l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-n);q('rpA').value=l.getFullYear()+'-'+p2(l.getMonth()+1)+'-'+p2(l.getDate());q('rpB').value=today()};
+ const g=q('rpGo');if(g)g.textContent='Descargar informe'}
 
 /* ---------- objetivo: perder peso o mantenimiento ---------- */
 let pide=false;
@@ -112,7 +117,7 @@ function pintaObj(){
  df.classList.toggle('aj-off',E.on);
  const t=E.on?'En mantenimiento no se aplican. Se guardan para cuando vuelvas a perder peso.':'En víspera de fondo y con doble sesión, el máximo es '+S().par.dfVisp+' kcal.';if(dfs.textContent!==t)dfs.textContent=t}
 function pintaNav(){
- const p=S().par,n=mods().length,it=[['horas',T.horas,[p.hDes,p.hCom,p.hMer,p.hCen].join(' · ')],['intra',T.intra,'Escalón '+p.esc+' g/h · sube de '+p.escStep+' en '+p.escStep],['motor',T.motor,'Resto de parámetros · '+(n?n+(n===1?' modificado':' modificados'):'sin modificar')],['claude',T.claude,'Descargar un informe o aplicar cambios']];
+ const p=S().par,n=mods().length,it=[['horas',T.horas,[p.hDes,p.hCom,p.hMer,p.hCen].join(' · ')],['intra',T.intra,'Escalón '+p.esc+' g/h · sube de '+p.escStep+' en '+p.escStep],['motor',T.motor,'Resto de parámetros · '+(n?n+(n===1?' modificado':' modificados'):'sin modificar')],['claude',T.claude,'Elegir fechas y descargar, o aplicar cambios']];
  const h=it.map(x=>'<button type="button" class="aj-n" data-aj="ir" data-v="'+x[0]+'"><span><b>'+x[1]+'</b><small>'+esc(x[2])+'</small></span><u></u></button>').join('');
  if(nav.dataset.h!==h){nav.innerHTML=h;nav.dataset.h=h}}
 
@@ -171,5 +176,5 @@ document.addEventListener('aff-view',e=>{const d=e.detail||{},n=d.n,on=n===10&&d
 ['aff-datos','fz-log'].forEach(n=>document.addEventListener(n,()=>setTimeout(()=>{if(host.getAttribute('data-nv')==='param')render()},600)));
 pantalla('');
 {const s=AFFNAV.state();btn.hidden=!(s.n===10||s.n===1)}
-window.AFFAJ={version:'v253',render,abrir:v=>{AFFNAV.go(10,'param');pantalla(v||'')}};
+window.AFFAJ={version:'v254',render,abrir:v=>{AFFNAV.go(10,'param');pantalla(v||'')}};
 }catch(e){console.error('AFFAJ (aff-ajustes.js)',e)}})();

@@ -1,7 +1,7 @@
 /* AFF · aff-nut-hist.js (v252) — Nutrición › Historial (M13, entrega 2). Sustituye al plegable «Semana» de Hoy.
    - 7 días, 28 días y Temporada, siempre con días terminados: medias, comido y gasto, peso (media de 7 días), día a día y ficha de cada día.
    - Gasto, ingesta y déficit: los del seguimiento del motor (S.log). El resto de cada día sale de NUT.informe(), que es la misma fila del informe
-     para Claude: aquí no se recalcula ninguna regla.
+     para Claude (que se descarga en Ajustes; v254): aquí no se recalcula ninguna regla.
    - Un día cuenta en las medias si está completo (misma definición que aff-ingesta.js) o si lo confirmas («No comí más: contar el día», AFFUSO.contar).
    - Resumen diario: Comidas solo guarda 60 días, así que lo que sale de ella se copia aquí y dura toda la temporada.
    Clave «aff-nuthist-v1» = {v:1, d:{fecha:{t, k,ch,p,g, ci, ih, ok, och,op,og, io,ioh, m:{comida:kcal}, e:comidas estimadas, f:motivo si está incompleto, gs:gasto estimado}
@@ -111,14 +111,44 @@ function barras(P){
   if((X.length-1-i)%cada===0)s+='<text x="'+Math.min(W0-(sem?18:8),Math.max(sem?18:8,x+bw/2)).toFixed(1)+'" y="138" text-anchor="middle" font-size="12" fill="#62626E">'+d.l+'</text>'});
  const al=(sem?'Media diaria por semana. ':'')+X.map(d=>d.t+': '+(d.ok?'comido '+nf(d.k)+', gasto '+nf(d.g):'incompleto')).join('; ');
  return'<svg role="img" aria-label="'+esc(al)+'" viewBox="0 0 '+W0+' 144" width="100%">'+s+'</svg>'}
-function peso(P){
- const pts=[];for(let k=P.a,i=0;k<=P.b;k=add(k,1),i++){const m=media7(k);if(m!=null)pts.push({i,m,k})}
- if(pts.length<2)return'<div class="hs-c"><div class="hs-h"><h3>Peso, media de 7 días</h3>'+(pts.length?'<b>'+f1(pts[0].m)+' kg</b>':'')+'</div><p class="hs-s">Faltan pesajes: hacen falta '+MINP+' cada 7 días.</p></div>';
- const v=pts.map(p=>p.m),mn=Math.min(...v),mx=Math.max(...v),c=(mn+mx)/2,sp=Math.max(mx-mn,.6),n=Math.max(1,nd(P.a,P.b)-1),x=i=>8+i/n*(W0-16),y=m=>38-(m-c)/sp*50;
- let d='',pi=null;pts.forEach(p=>{d+=(pi===p.i-1?'L':'M')+x(p.i).toFixed(1)+' '+y(p.m).toFixed(1);pi=p.i});
- const u=pts[pts.length-1],r=Math.round(u.m*10)/10-Math.round(pts[0].m*10)/10;
- return'<div class="hs-c"><div class="hs-h"><h3>Peso, media de 7 días</h3><b>'+f1(u.m)+' kg</b></div><p class="hs-s">'+(Math.abs(r)<.05?'Sin cambio':(r>0?'+':'−')+f1(Math.abs(r))+' kg')+' desde el '+fecha(pts[0].k)+' · entre '+f1(mn)+' y '+f1(mx)+' kg</p>'+
-  '<svg role="img" aria-label="Media de 7 días del peso: de '+f1(pts[0].m)+' a '+f1(u.m)+' kg" viewBox="0 0 '+W0+' 76" width="100%"><path d="'+d+'" fill="none" stroke="#6B5BD6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+x(u.i).toFixed(1)+'" cy="'+y(u.m).toFixed(1)+'" r="5" fill="#6B5BD6"/></svg></div>'}
+/* v254 · peso con referencias y sin objetivo: 7 días, escala, pesaje de cada día y media de 7 días; 28 días y Temporada, media de cada semana */
+const r1=x=>Math.round(x*10)/10;
+const camb=d=>Math.abs(d)<.05?'=':(d>0?'+':'−')+f1(Math.abs(d));
+const caja=(t,v,sub,g)=>'<div class="hs-c"><div class="hs-h"><h3>'+t+'</h3>'+(v!=null?'<b>'+f1(v)+' kg</b>':'')+'</div><p class="hs-s">'+sub+'</p>'+(g||'')+'</div>';
+function escala(v,H0,H1){ /* líneas de referencia: cada 0,5 kg o, si el margen es grande, cada 1 o 2 */
+ let mn=Math.min(...v),mx=Math.max(...v);const st=mx-mn<=1.6?.5:mx-mn<=4?1:2;
+ let lo=Math.floor(mn/st+1e-9)*st,hi=Math.ceil(mx/st-1e-9)*st;if(hi-lo<st*2){if(mn-lo<hi-mx)lo-=st;else hi+=st}if(hi-lo<st*2)hi+=st;
+ const y=k=>H1-(k-lo)/(hi-lo)*(H1-H0);let s='';for(let k=lo;k<=hi+1e-9;k+=st)s+='<path d="M34 '+y(k).toFixed(1)+'H'+W0+'" stroke="#E4E1EE"/><text x="0" y="'+(y(k)+4).toFixed(1)+'" font-size="12" fill="#62626E">'+f1(k)+'</text>';
+ return{y,s}}
+function peso7(P){
+ const D=[];for(let k=P.a;k<=P.b;k=add(k,1))D.push({k,d:pesoK(k),m:media7(k)});
+ const v=[];D.forEach(x=>{if(x.d!=null)v.push(x.d);if(x.m!=null)v.push(x.m)});
+ const u=media7(P.b),a=media7(add(P.b,-7));
+ if(!v.length)return caja('Peso',null,'Sin pesajes estos días.');
+ const E=escala(v,12,122),st=(W0-40)/D.length;let s=E.s;
+ D.forEach((x,i)=>{const c=(40+st*(i+.5)).toFixed(1);
+  if(x.m!=null)s+='<rect x="'+(c-13).toFixed(1)+'" y="'+(E.y(x.m)-3).toFixed(1)+'" width="26" height="6" rx="3" fill="#6B5BD6"/>';
+  if(x.d!=null)s+='<circle cx="'+c+'" cy="'+E.y(x.d).toFixed(1)+'" r="4.5" fill="#fff" stroke="#A79FE0" stroke-width="2"/>';
+  s+='<text x="'+c+'" y="144" text-anchor="middle" font-size="12" fill="#62626E">'+(+x.k.slice(8))+'</text>'});
+ const t=u==null?'La media sale con '+MINP+' pesajes en 7 días.':a==null?'Media de 7 días. Falta la de la semana anterior para comparar.':(camb(r1(u)-r1(a))==='='?'Igual que la semana anterior':'<strong>'+camb(r1(u)-r1(a))+' kg</strong> frente a la semana anterior')+' ('+f1(a)+').';
+ const al=D.map(x=>dia(x.k)+': '+(x.d!=null?'pesaje '+f1(x.d):'sin pesaje')+(x.m!=null?', media '+f1(x.m):'')).join('; ');
+ return caja('Peso',u,t,'<svg role="img" aria-label="'+esc(al)+'" viewBox="0 0 '+W0+' 150" width="100%">'+s+'</svg><p class="hs-l"><span><i class="pm"></i>Media de 7 días</span><span><i class="pd"></i>Pesaje del día</span></p>')}
+function pesoSem(P){
+ const S=[];for(let w=lun(P.a);w<=P.b;w=add(w,7)){const v=[];for(let i=0;i<7;i++){const k=add(w,i),x=k<=P.b?pesoK(k):null;if(x!=null)v.push(x)}S.push({w,m:v.length>=MINP?v.reduce((a,b)=>a+b,0)/v.length:null})}
+ const C=S.filter(x=>x.m!=null);
+ if(!C.length)return caja('Peso medio por semana',null,'Hacen falta '+MINP+' pesajes en una semana.');
+ const u=C[C.length-1],p=C[0],n=S.length,poco=n<=8,v=C.map(x=>x.m),E=poco?null:escala(v,12,122),mn=Math.min(...v),mx=Math.max(...v),rg=Math.max(mx-mn,.8);
+ const x0=poco?0:40,st=(W0-x0)/n,bw=Math.min(38,st*.78),y=poco?k=>24+(mx-k)/rg*62:E.y,cada=Math.ceil(n/6);let s=poco?'<path d="M0 124H'+W0+'" stroke="#D9D7E3"/>':E.s,pre=null;
+ S.forEach((x,i)=>{const c=x0+st*(i+.5),X=c.toFixed(1),ult=x===u;
+  if(x.m!=null)s+='<rect x="'+(c-bw/2).toFixed(1)+'" y="'+y(x.m).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(poco?124-y(x.m):Math.max(2,122-y(x.m))).toFixed(1)+'" rx="'+Math.min(7,bw/3).toFixed(1)+'" fill="'+(ult?'#6B5BD6':'#C9C3EE')+'"/>';
+  if(poco){s+='<text x="'+X+'" y="'+(x.m!=null?y(x.m)-6:116).toFixed(1)+'" text-anchor="middle" font-size="12.5" font-weight="600" fill="'+(x.m!=null?'#14141A':'#62626E')+'">'+(x.m!=null?f1(x.m):'—')+'</text>';
+   if(x.m!=null&&pre!=null)s+='<text x="'+X+'" y="158" text-anchor="middle" font-size="12" font-weight="600" fill="#14141A">'+camb(r1(x.m)-r1(pre))+'</text>'}
+  if(poco||(n-1-i)%cada===0)s+='<text x="'+Math.min(W0-17,c).toFixed(1)+'" y="'+(poco?141:142)+'" text-anchor="middle" font-size="'+(poco?11.5:12)+'" fill="#62626E">'+fecha(x.w)+'</text>';
+  if(x.m!=null)pre=x.m});
+ const d=r1(u.m)-r1(p.m),t=C.length<2?'Primera semana con '+MINP+' pesajes o más.':(camb(d)==='='?'Igual que':'<strong>'+camb(d)+' kg</strong> desde')+' la semana del '+fecha(p.w)+' ('+f1(p.m)+').';
+ const al=S.map(x=>'Semana del '+fecha(x.w)+': '+(x.m!=null?f1(x.m)+' kg':'sin media')).join('; ');
+ return caja('Peso medio por semana',u.m,t,'<svg role="img" aria-label="'+esc(al)+'" viewBox="0 0 '+W0+' '+(poco?164:148)+'" width="100%">'+s+'</svg><p class="hs-s">'+(poco?'Debajo, el cambio de cada semana. ':'')+'Las columnas no empiezan en 0, para que se vea la diferencia.</p>')}
+const peso=P=>PER===7?peso7(P):pesoSem(P);
 
 /* ---------- pantallas ---------- */
 let PER=7,DIA='',ABI={},top0=0;
@@ -141,7 +171,7 @@ function general(){
   const e=P.ok.reduce((t,d)=>t+(d.h&&d.h.e||0),0);if(e)h+='<p class="hs-s">Incluye '+e+(e===1?' comida estimada.':' comidas estimadas.')+'</p>'}
  else h+='<p class="hs-s">Sin días completos no hay medias. Un día cuenta cuando tiene desayuno, comida, merienda y cena, y el intra si tocaba.</p>';
  h+='</div><div class="hs-c"><h3>Comido y gasto</h3><p class="hs-l"><span><i class="v"></i>Comido</span><span><i class="g"></i>Gasto</span><span><i class="n"></i>Incompleto</span></p>'+barras(P)+(PER==='t'?'<p class="hs-s">Media diaria de cada semana.</p>':'')+'</div>'+peso(P)+
-  '<div class="hs-c li"><h3>'+(PER===7?'Día a día':'Semanas')+'</h3>'+lista(P)+'</div><button type="button" class="hs-bt p" data-hs="inf">Informe para Claude</button>'+(PER==='t'&&P.L.length>70?'<p class="hs-s c">El informe lleva los últimos 70 días.</p>':'');
+  '<div class="hs-c li"><h3>'+(PER===7?'Día a día':'Semanas')+'</h3>'+lista(P)+'</div>';
  return h}
 function ficha(k){
  const d=unDia(k,lee().d),h=d.h,dg=NUT.dig(k),m7=media7(k),com=lj('comidas',{})[k],row=(t,s,v,m)=>'<div class="hs-f"><span>'+t+(s?'<small>'+s+'</small>':'')+'</span><b>'+v+(m?' <small>'+m+'</small>':'')+'</b></div>';
@@ -184,8 +214,6 @@ box.addEventListener('click',ev=>{const b=ev.target.closest('[data-hs]');if(!b)r
  else if(a==='no'){AFFUSO.descontar(k);toast(dia(k)+' ya no cuenta en las medias.');capturar()}
  else if(a==='hoy'){irHoy(k);return}
  else if(a==='com'){irHoy(k,b.dataset.m);return}
- else if(a==='inf'){const r=rango(),A=q('rpA'),B=q('rpB'),G=q('rpGo');if(!A||!B||!G)return;
-  B.value=r[1];A.value=nd(r[0],r[1])>70?add(r[1],-69):r[0];G.click();toast('Informe descargado: '+fecha(A.value)+' – '+fecha(B.value)+'.');return}
  render();
  const f=a==='per'?box.querySelector('[data-hs="per"][aria-pressed="true"]'):a==='sem'?box.querySelector('[data-hs="sem"][data-k="'+k+'"]'):null;if(f)f.focus({preventScroll:true})});
 document.addEventListener('aff-view',e=>{const d=e.detail||{};if(d.n===10&&d.v==='hist'){last='';setTimeout(todo,0)}else DIA=''});
@@ -193,5 +221,5 @@ let tm=0;const cola=ms=>{clearTimeout(tm);tm=setTimeout(todo,ms)};
 ['aff-datos','fz-log'].forEach(n=>document.addEventListener(n,()=>cola(1200)));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{capturar()}catch(e){}}else cola(800)});
 cola(6000);
-window.AFFNHIST={version:'v253',key:KEY,capturar,render,datos:()=>{const P=periodo();return P},abrir:p=>{PER=p==='t'?'t':+p===28?28:7;DIA='';AFFNAV.go(10,'hist');sube(0)}};
+window.AFFNHIST={version:'v254',key:KEY,capturar,render,datos:()=>{const P=periodo();return P},abrir:p=>{PER=p==='t'?'t':+p===28?28:7;DIA='';AFFNAV.go(10,'hist');sube(0)}};
 }catch(e){console.error('AFFNHIST (aff-nut-hist.js)',e)}})();
