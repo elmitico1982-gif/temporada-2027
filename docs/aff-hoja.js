@@ -26,7 +26,7 @@ function data(key){
  if(!MEMO[key]||MEMO[key].sig!==sig)MEMO[key]={sig,v:P.stageData(key)};
  return MEMO[key].v}
 function hoy(){
- try{const t=today(),d=P.state(),s=P.stages().find(s=>s.e[1]===t&&d.rt[s.k]);return s?data(s.k):(d.libre||{}).d===t&&d.rt.libre?data('libre'):null}catch(e){console.error('AFFHOJA hoy',e);return null}}
+ try{const t=today(),d=P.state(),s=P.stages().find(s=>s.e[1]===t&&d.rt[s.k]);return s?data(s.k):(d.libre||{}).d===t&&d.rt.libre&&!(window.AFFSR&&AFFSR.manda(t))?data('libre'):null /* v260: con sesión de bici manda la sesión */}catch(e){console.error('AFFHOJA hoy',e);return null}}
 const params=()=>{const p=Object.assign({ch:70,calor:1,rf:60,combo:'550+750',na:550,ftp:297,mx:90,bx:false},jget(AK,{}).p||{},(c=>c==null?{}:{ch:c})(jget(AK,{}).chPrev)),NA=window.AVNAR||[[0,0,550],[0,0,550],[0,0,550]];
  p.na=NA[Math.min(2,Math.max(0,+p.calor||0))][2];return Object.assign(p,{ch:+p.ch,calor:+p.calor,rf:+p.rf||0,na:+p.na||0})};
 /* CH/h de la etapa */

@@ -1,0 +1,17 @@
+/* AFF · aff-sesruta.css (v260) · Ruta de la sesión en Avituallamiento */
+#srTop,#srBot{display:flex;flex-direction:column;gap:12px;min-width:0}
+#srTop:empty,#srBot:empty{display:none}
+.sr-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#avRuta label.avr-b{display:flex;align-items:center;justify-content:center;margin:0;cursor:pointer}
+#avRuta svg.sr-prf{width:100%;height:auto}
+.sr-s{display:flex;align-items:center;gap:8px;border-top:1px solid #E9E7F1;padding:9px 0 2px}
+.sr-s>div{flex:1;min-width:0}.sr-s b{display:block;font-size:14.5px}.sr-s small{display:block;color:#62626E}
+.sr-m{width:44px;height:44px;flex:none;border:0;border-radius:14px;background:#F3F1F8;color:#14141A;font:600 20px inherit;padding:0}
+#avRuta .sr-t{min-height:40px;font-size:13px}
+.sr-c{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:14px}
+.sr-c input{width:20px;height:20px;flex:none;accent-color:#14141A}
+.sr-a{display:flex;align-items:center;gap:10px;min-height:40px;border-top:1px solid #E9E7F1}
+.sr-a>span{width:40px;flex:none;font-weight:600;font-size:14px}
+.sr-a>i{font:600 13px ui-monospace,monospace;font-style:normal;background:#F3F1F8;border-radius:8px;padding:4px 7px;margin-right:auto}
+.sr-a>i.l{background:#14141A;color:#fff}.sr-a>i.f{background:#DDF3E8;color:#145440}
+.sr-a>small{color:#62626E}

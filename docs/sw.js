@@ -70,7 +70,8 @@
 /* v257: VERSION aff-v257; TSS estimado de las pruebas en el Planificador y carrera prevista en la revisión semanal (aff-planificador, aff-plan y aff-veredicto ?v=257). */
 /* v258: VERSION aff-v258; la evaluación del ciclo deja fuera las pruebas B y C, como las A (aff-planificador.js ?v=258). */
 /* v259: VERSION aff-v259; Rutas (M15, fase 1): aff-rutas.js y .css nuevos; aff-objetivos, aff-pacing, aff-sectores y aff-sync ?v=259. */
-const VERSION='aff-v259',SHELL=[
+/* v260: VERSION aff-v260; ruta de la sesión con avisos por km (aff-sesruta.js y .css nuevos; aff-rutas, aff-pacing, aff-hoja, aff-avit, aff-autopauta y aff-sync ?v=260). */
+const VERSION='aff-v260',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -127,7 +128,7 @@ const VERSION='aff-v259',SHELL=[
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
- 'aff-avit.js?v=235',
+ 'aff-avit.js?v=260',
  'aff-planificador.js?v=258',
  'aff-paron.js?v=227',
  'aff-avit-plan.js?v=235',
@@ -136,7 +137,7 @@ const VERSION='aff-v259',SHELL=[
  'aff-comidas.js?v=251',
  'aff-claves.js?v=140',
  'aff-extras.js?v=207',
- 'aff-sync.js?v=259',
+ 'aff-sync.js?v=260',
  'aff-cierre.js?v=252',
  'aff-turnos.js?v=231',
  'aff-bienestar.js?v=130',
@@ -163,14 +164,14 @@ const VERSION='aff-v259',SHELL=[
  'aff-cambiodia.js?v=161',
  'aff-durabilidad.js?v=236',
  'aff-capacidades.js?v=164',
- 'aff-pacing.js?v=259',
- 'aff-hoja.js?v=221',
+ 'aff-pacing.js?v=260',
+ 'aff-hoja.js?v=260',
  'aff-envio.js?v=224',
  'aff-enviar.js?v=250',
  'aff-calor.js?v=194',
  'aff-cerrar.js?v=218',
  'aff-uso.js?v=252',
- 'aff-autopauta.js?v=235',
+ 'aff-autopauta.js?v=260',
  'aff-resumen.js?v=196',
  'aff-objetivos.js?v=259',
  'aff-analisis.js?v=198',
@@ -195,7 +196,7 @@ const VERSION='aff-v259',SHELL=[
  'aff-esfuerzo.js?v=249','aff-esfuerzo.css?v=237',
  'aff-sectores.js?v=259','aff-sectores.css?v=248',
  'aff-directo.js?v=250','aff-directo.css?v=249',
- 'aff-rutas.js?v=259','aff-rutas.css?v=259'];
+ 'aff-rutas.js?v=260','aff-rutas.css?v=259','aff-sesruta.js?v=260','aff-sesruta.css?v=260'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

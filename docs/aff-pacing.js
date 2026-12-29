@@ -501,5 +501,5 @@ function show(on){
 document.addEventListener('aff-view',e=>{try{const d=e.detail||{};if(d.n===2)show(d.v==='pacing')}catch(x){console.error('AFFPACE',x)}});
 
 box();
-window.AFFPACE={version:'v221',stageData,stages,save,timeAt,parseGpx,profile,climbs,speed,simulate,blocksFor,importText,sendAvit,render,state:db,sources:()=>CUR&&CUR.L};
+window.AFFPACE={version:'v221',par,stageData,stages,save,timeAt,parseGpx,profile,climbs,speed,simulate,blocksFor,importText,sendAvit,render,state:db,sources:()=>CUR&&CUR.L};
 }catch(e){console.error('AFFPACE (aff-pacing.js)',e)}})();

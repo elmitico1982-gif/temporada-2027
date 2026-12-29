@@ -171,6 +171,8 @@ function plan(B,p){
   ev.push({t:s.t,b:s.c.n,p:s.dr>0.5?'Bebida con CH':'Agua',q:Math.round(ml)+' ml',ch:s.dr,ml,na});
   if(s.u)ev.push({t:s.t,b:s.c.n,p:CAT[s.u].n,q:'1 ud.',ch:CAT[s.u].ch,ml:0,na:CAT[s.u].na,sol:s.u})});
  ev.sort((a,b)=>a.t-b.t);if(window.AVNA)window.AVNA.addPills(ev,+p.na||0,T,t=>blk(t).n);
+ /* v260: con ruta en la sesión, las tomas sólidas salen de las bajadas (mismas cantidades; t0 guarda el minuto original) */
+ if(typeof p.mueve==='function'){p.mueve(ev);ev.sort((a,b)=>a.t-b.t)}
  /* v211: sales de Evolytes en los rellenos sin bolsa (opcionales: solo suman si se activan); cuentan para el máximo de 4 bolsas */
  let sales=null;
  if(Z){const miss=NaT-ev.reduce((a,e)=>a+e.na,0),doses=[];
@@ -189,8 +191,8 @@ function plan(B,p){
  ck(p.ch<=mx,'Objetivo '+f(p.ch,1)+' g/h '+(p.ch<=mx?'dentro del máximo ordinario ('+mx+' g/h)':'supera el máximo ordinario ('+mx+' g/h): se planifica con tope de '+mx+' g/h (no se compensa en otras horas)'));
  ck(hmax<=mx+.5,'Máximo por hora: '+f(hmax,1)+' g (límite '+mx+' g) · reparto: '+hv.map(x=>f(x[1],1)).join(' / ')+' g');
  ck(spread<=SPR,'Diferencia entre horas completas: '+f(spread,1)+' g (máx. admitida '+f(SPR)+' g: una guayaba o un gel enteros)');
- ck(!ev.some(e=>e.sol==='gua'&&blk(e.t).pct>=89),'Coherencia con la intensidad: sin sólidos en bloques ≥ Sweet Spot');
- ck(!ev.some(e=>e.sol&&isGel(e.sol)&&!sl.some(s=>s.t===e.t&&s.gel)),'Geles: ninguno en la primera hora; después, al acabarse el CH de los bidones (≈ '+hm(tb)+' h) o en esfuerzos ≥ Sweet Spot');
+ ck(!ev.some(e=>e.sol==='gua'&&blk(e.t0??e.t).pct>=89),'Coherencia con la intensidad: sin sólidos en bloques ≥ Sweet Spot');
+ ck(!ev.some(e=>e.sol&&isGel(e.sol)&&!sl.some(s=>s.t===(e.t0??e.t)&&s.gel)),'Geles: ninguno en la primera hora; después, al acabarse el CH de los bidones (≈ '+hm(tb)+' h) o en esfuerzos ≥ Sweet Spot');
  ck(true,'Tomas viables: máx. 1 producto sólido por toma (cada 20 min)');
  ck(Math.abs(CH-Ctot)<=Math.max(.05*Ctot,4*T/60),'CH totales: objetivo '+Ctot+' g, planificado '+Math.round(CH)+' g ('+(CH>=Ctot?'+':'')+Math.round(CH-Ctot)+' g)');
  ck(Dc>=.88*(m0*MDc+f0*FRc),'Bidones de salida: '+f(Dc,0)+' g de CH de '+f(m0*MDc+f0*FRc,0)+' posibles');

@@ -260,8 +260,8 @@ function ficha(){
  let uso='';
  if(V.uso){const libre=rtDe(LIBRE),otra=libre&&libre.ruta!==r.id,d=(st().libre||{}).d;
   uso='<div class="rt-ask"><label class="rt-f"><span>Día del entrenamiento</span><input type="date" id="rtDia" value="'+esc(V.d||today())+'"></label>'
-   +(otra?'<p><b>Sustituirá tu «Ruta libre» actual</b>: '+esc(libre.name||'sin nombre')+(d?', del '+dia(d):'')+'.</p>':'')
-   +'<div class="rt-2">'+btn('usaok',otra?'Sustituir y usar':'Usar ese día','rt-p')+btn('usano','Cancelar')+'</div></div>'}
+   +(otra&&!(window.AFFSR&&AFFSR.manda(V.d||today()))?'<p><b>Sustituirá tu «Ruta libre» actual</b>: '+esc(libre.name||'sin nombre')+(d?', del '+dia(d):'')+'.</p>':'')
+   +'<div class="rt-2">'+btn('usaok',otra&&!(window.AFFSR&&AFFSR.manda(V.d||today()))?'Sustituir y usar':'Usar ese día','rt-p')+btn('usano','Cancelar')+'</div></div>'}
  return atras('Mis rutas')+'<section class="card rt-c"><h2>'+esc(r.n)+'</h2><p class="rt-n">'+linea(r)+'</p>'+perfilSvg(k)+mini(r,'rt-plano')+msgP()+'</section>'
   +'<section class="card rt-c"><h2>Usar esta ruta</h2>'+btn('pacing','Abrir en Pacing','rt-p')+(V.uso?uso:btn('usar1','Usar en un entrenamiento'))
   +(k.C.length?btn('sectores','Crear sectores de sus puertos'):'')+btn('fit','Descargar para el Garmin')+'</section>'
@@ -290,18 +290,21 @@ function corta(T,X,a,b){
  const at=m=>{let i=1;while(i<X.length-1&&X[i]<m)i++;const f=Math.max(0,Math.min(1,(m-X[i-1])/((X[i]-X[i-1])||1)));return[0,1,2].map(j=>T[i-1][j]+(T[i][j]-T[i-1][j])*f)};
  const o=[at(a)];T.forEach((p,i)=>{if(X[i]>a&&X[i]<b)o.push(p)});o.push(at(b));return o}
 
-/* archivo FIT de recorrido (el que Garmin Connect abre y envía al Edge); sin avisos */
-function fit(r){
+/* archivo FIT de recorrido (el que Garmin Connect abre y envía al Edge). v260: con «av» añade avisos (course_point);
+   av=[{m (metros),txt (≤15, sin tildes),ty (0 genérico, 3 agua, 4 comida)}] en orden; tAt da el minuto de cada metro y len la longitud del cálculo */
+function fit(r,av,tAt,len){
  const T0=dec(r.tr),T=[T0[0]];
  for(let i=1;i<T0.length;i++){const a=T0[i-1],b=T0[i],n=Math.max(1,Math.ceil(dist(a,b)/40));for(let j=1;j<=n;j++)T.push([0,1,2].map(q=>a[q]+(b[q]-a[q])*j/n))}
  const X=[0];for(let i=1;i<T.length;i++)X.push(X[i-1]+dist(T[i-1],T[i]));
- const N=T.length-1,B=[],F0=Math.floor(Date.now()/1000)-631065600,S=[];X.forEach((x,i)=>S.push(i?Math.max(S[i-1]+1,Math.round(x/7)):0));
+ const N=T.length-1,B=[],F0=Math.floor(Date.now()/1000)-631065600,S=[],esc_=av&&len?X[N]/len:1;X.forEach((x,i)=>S.push(i?Math.max(S[i-1]+1,Math.round(tAt?tAt(x/esc_)*60:x/7)):0));
  const sc=v=>Math.round(v*2147483648/180),u=(v,n)=>{for(let i=0;i<n;i++)B.push(Math.floor(v/Math.pow(2,8*i))&255)},Z={e:[1,0],h:[2,0x84],I:[4,0x86],i:[4,0x85],z:[4,0x8c]};
  const def=(l,g,f)=>{B.push(64|l,0,0);u(g,2);B.push(f.length);f.forEach(([n,k])=>B.push(n,...(k>0?[k,7]:Z[k])));return(...v)=>{B.push(l);f.forEach(([,k],j)=>{if(k>0){const t=new TextEncoder().encode(v[j]);for(let i=0;i<k;i++)B.push(i<k-1?t[i]||0:0)}else u(v[j]<0?v[j]+4294967296:v[j],Z[k][0])})}};
  def(0,0,[[0,'e'],[1,'h'],[2,'h'],[3,'z'],[4,'I']])(6,255,1,F0,F0);
  def(1,31,[[4,'e'],[5,32]])(2,r.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,' '));
  def(2,19,[[253,'I'],[2,'I'],[3,'i'],[4,'i'],[5,'i'],[6,'i'],[7,'I'],[8,'I'],[9,'I'],[21,'h'],[254,'h']])(F0+S[N],F0,sc(T[0][0]),sc(T[0][1]),sc(T[N][0]),sc(T[N][1]),S[N]*1000,S[N]*1000,Math.round(X[N]*100),r.g,0);
  const ev=def(3,21,[[253,'I'],[0,'e'],[1,'e'],[4,'e']]);ev(F0,0,0,0);
+ if(av&&av.length){const cp=def(4,32,[[254,'h'],[1,'I'],[2,'i'],[3,'i'],[4,'I'],[5,'e'],[6,16]]);let j=0,ult=-1;
+  av.forEach((a,k)=>{const x=a.m*esc_;while(j<N&&X[j]<x)j++;if(j<=ult)j=Math.min(N,ult+1);ult=j;cp(k,F0+S[j],sc(T[j][0]),sc(T[j][1]),Math.round(X[j]*100),a.ty,a.txt.slice(0,15))})}
  const rc=def(5,20,[[253,'I'],[0,'i'],[1,'i'],[2,'h'],[5,'I']]);T.forEach((p,i)=>rc(F0+S[i],sc(p[0]),sc(p[1]),Math.max(0,Math.round((p[2]+500)*5)),Math.round(X[i]*100)));ev(F0+S[N],0,9,0);
  const crc=b=>{const t=[0,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];let c=0;for(const x of b)for(const n of[x&15,x>>4]){const q=t[c&15];c=(c>>4)&0xfff;c^=q^t[n]}return c};
  const H=[14,16,2132&255,2132>>8,...[0,8,16,24].map(k=>B.length>>k&255),46,70,73,84],c=crc(H);H.push(c&255,c>>8);const D=H.concat(B),e=crc(D);D.push(e&255,e>>8);return new Uint8Array(D)}
@@ -454,7 +457,7 @@ function pie(){
    +'<div class="rt-2">'+btn('invertir','Invertir sentido','',T?'':' disabled')+btn('limpia','Borrar','rt-del',S.p.length?'':' disabled')+'</div>'+btn('gsector','Guardar en Mis sectores','rt-p',T&&d>=500&&!S.busy?'':' disabled')}
  el.innerHTML=h}
 function creador(){
- return atras(RET&&RET.tipo==='form'?'Volver a la prueba':RET&&RET.tipo==='pacing'?'Volver a Pacing':RET&&RET.tipo==='sectores'?'Volver a Sectores':E&&E.id?'Volver':'Mis rutas')
+ return atras(RET&&RET.tipo==='form'?'Volver a la prueba':RET&&RET.tipo==='pacing'?'Volver a Pacing':RET&&RET.tipo==='sesion'?'Volver a Avituallamiento':RET&&RET.tipo==='sectores'?'Volver a Sectores':E&&E.id?'Volver':'Mis rutas')
   +'<section class="card rt-c"><h2>Crear en el mapa</h2><div class="rt-2" role="group" aria-label="Qué crear">'+btn('mruta','Ruta',MODO==='ruta'?'rt-on':'',' aria-pressed="'+(MODO==='ruta')+'"')+btn('msector','Sector',MODO==='sector'?'rt-on':'',' aria-pressed="'+(MODO==='sector')+'"')+'</div>'
   +'<div class="rt-mapbox"><div id="rtMap" role="application" aria-label="Mapa: toca para marcar puntos"><p>Cargando el mapa…</p></div>'+btn('loc','Mi ubicación','rt-loc')+'</div><div id="rtPie" class="rt-c"></div>'
   +'<p class="rt-n">Los puntos marcados se envían a valhalla1.openstreetmap.de. El desnivel es una estimación del mapa.</p></section>'}
@@ -467,7 +470,9 @@ function guardarRuta(){
  const ret=RET;RET=null;E=null;
  if(ret&&ret.tipo==='form'){V={t:'lista'};volverAForm(ret.tid);setTimeout(()=>{if(!era)ponRuta(ret.tid,id);else decora()},200);return}
  if(ret&&ret.tipo==='pacing'){V={t:'lista'};return usarEnPacing(ret.key,id)}
+ if(ret&&ret.tipo==='sesion'){V={t:'lista'};return enSesion(ret.d,id)}
  ver({t:'ficha',id},'Ruta guardada.')}
+function enSesion(d,id){if(window.AFFSR&&AFFSR.pon(d,id))AFFSR.ir();else ver({t:'ficha',id},NOG,1)}
 function guardarSector(){
  if(!S.T||!window.AFFSEC||!AFFSEC.alta)return;
  try{const res=AFFSEC.alta((S.n||'').trim(),S.T);S=nuevaS();RET=null;V={t:'lista'};quitaMapa();AFFNAV.go(6,'sectores');try{window.scrollTo(0,0)}catch(e){}
@@ -483,6 +488,7 @@ function volver(){
  const ret=RET;RET=null;
  if(ret&&ret.tipo==='form'){V={t:'lista'};return volverAForm(ret.tid)}
  if(ret&&ret.tipo==='pacing'){V={t:'lista'};return AFFNAV.view(2,'pacing')}
+ if(ret&&ret.tipo==='sesion'){V={t:'lista'};quitaMapa();return AFFNAV.go(1)}
  if(ret&&ret.tipo==='sectores'){V={t:'lista'};return AFFNAV.go(6,'sectores')}
  if(V.t==='crear'&&E&&E.id)return ver({t:'ficha',id:E.id});
  ver({t:'lista'})}
@@ -513,7 +519,8 @@ function accion(b){
  else if(a==='nueva')crear({limpia:true,ret:RET});
  else if(a==='ficha')ver({t:'ficha',id:b.dataset.id});
  else if(a==='usar'){const id=b.dataset.id,ret=RET;if(!ret)return ver({t:'ficha',id});
-  if(ret.tipo==='pacing'){const rt=rtDe(ret.key);if(rt&&rt.ruta!==id&&ARM!==id){ARM=id;pinta();return di('Sustituirá el recorrido que ya hay en Pacing'+(rt.name?' ('+rt.name+')':'')+'. Toca otra vez la ruta.',1)}RET=null;V={t:'lista'};usarEnPacing(ret.key,id)}
+  if(ret.tipo==='sesion'){RET=null;V={t:'lista'};enSesion(ret.d,id)}
+  else if(ret.tipo==='pacing'){const rt=rtDe(ret.key);if(rt&&rt.ruta!==id&&ARM!==id){ARM=id;pinta();return di('Sustituirá el recorrido que ya hay en Pacing'+(rt.name?' ('+rt.name+')':'')+'. Toca otra vez la ruta.',1)}RET=null;V={t:'lista'};usarEnPacing(ret.key,id)}
   else{const d=DR[ret.tid],key=ret.tid[0]==='e'?ret.tid.slice(2):null,rt=key&&rtDe(key);
    if(rt&&!rt.ruta&&ARM!==id){ARM=id;pinta();return di('La prueba ya tiene un GPX en Pacing: se sustituirá. Toca otra vez la ruta.',1)}
    RET=null;V={t:'lista'};volverAForm(ret.tid);setTimeout(()=>ponRuta(ret.tid,id),200)}}
@@ -522,6 +529,7 @@ function accion(b){
  else if(a==='usar1'){V.uso=true;V.d=today();pinta()}
  else if(a==='usano'){V.uso=false;pinta()}
  else if(a==='usaok'){const d=$('rtDia').value;if(!/^20\d\d-\d\d-\d\d$/.test(d))return di('Indica el día.',1);
+  if(r&&window.AFFSR&&AFFSR.manda(d)){V.uso=false;if(!AFFSR.pon(d,r.id))return di(NOG,1);if(d===today())return AFFSR.ir();MSG='Puesta en tu sesión del '+dia(d)+'. La verás en Avituallamiento.';MAL=false;return pinta()}
   if(!r||!libreOk(r,d))return di(NOG,1);V.uso=false;MSG='Puesta como «Ruta libre» del '+dia(d)+'. Ese día, Inicio y Avituallamiento la usan.';MAL=false;
   if(etapas().some(x=>x.e[1]===d&&rtDe(x.k)))MSG+=' Ojo: ese día hay una prueba con recorrido, y manda la prueba.';pinta()}
  else if(a==='sectores'){if(r)sectoresDe(r)}
@@ -551,6 +559,7 @@ document.addEventListener('change',e=>{
  else{di('Leyendo el GPX…');leeGpx(f,id=>{const ret=RET;
    if(ret&&ret.tipo==='form'){RET=null;V={t:'lista'};volverAForm(ret.tid);setTimeout(()=>ponRuta(ret.tid,id),200)}
    else if(ret&&ret.tipo==='pacing'){RET=null;V={t:'lista'};usarEnPacing(ret.key,id)}
+   else if(ret&&ret.tipo==='sesion'){RET=null;V={t:'lista'};enSesion(ret.d,id)}
    else ver({t:'ficha',id},'GPX guardado en tus rutas.')},m=>di(m,1))}});
 
 /* ---------- montaje ---------- */
@@ -573,5 +582,6 @@ window.addEventListener('load',luegoDur);
 decora();luegoDur();
 /* la pestaña se añade después de pintar la navegación: se repinta */
 try{const s=AFFNAV.state();if(s.grupo==='temporada'){AFFNAV.go(9);AFFNAV.go(s.n,s.vista)}else AFFNAV.sync()}catch(e){}
-window.AFFRUTAS={version:'v259',key:KEY,lista:todas,ruta:una,elegir,crear,gpx,fit,deGpx,cifras,codifica:cod,decodifica:dec,simplifica,duraciones,trazar};
+const importa=f=>new Promise((ok,no)=>leeGpx(f,ok,m=>no(Error(m.replace(/^No se ha cargado: /,'')))));
+window.AFFRUTAS={version:'v260',ficha:id=>ver({t:'ficha',id}),importa,key:KEY,lista:todas,ruta:una,elegir,crear,gpx,fit,deGpx,cifras,codifica:cod,decodifica:dec,simplifica,duraciones,trazar};
 }catch(e){console.error('AFFRUTAS (aff-rutas.js)',e)}})();
