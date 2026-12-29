@@ -40,7 +40,7 @@ async function olvidarClave(){memoria=null;try{await kv('readwrite',s=>s.delete(
 /* ---------- API ---------- */
 async function api(clave,metodo,ruta,cuerpo){
  let r;
- try{r=await fetch(API+ruta,{method:metodo,cache:'no-store',headers:Object.assign({Authorization:'Basic '+btoa('API_KEY:'+clave),Accept:'application/json'},cuerpo?{'Content-Type':'application/json'}:{}),body:cuerpo?JSON.stringify(cuerpo):undefined})}
+ try{r=await fetch((/^\/activity\//.test(ruta)?API.replace('/athlete/0',''):API)+ruta,{method:metodo,cache:'no-store',headers:Object.assign({Authorization:'Basic '+btoa('API_KEY:'+clave),Accept:'application/json'},cuerpo?{'Content-Type':'application/json'}:{}),body:cuerpo?JSON.stringify(cuerpo):undefined})}
  catch(e){throw new Error('Sin respuesta de Intervals (conexión o bloqueo del navegador).')}
  if(!r.ok){let t='';try{t=(await r.text()).slice(0,160)}catch(e){}
   const x=new Error(r.status===401||r.status===403?'Intervals rechaza la clave ('+r.status+').':'Intervals responde '+r.status+(t?': '+t:'')+'.');x.status=r.status;throw x}
@@ -49,6 +49,10 @@ async function api(clave,metodo,ruta,cuerpo){
 async function reintenta(clave,metodo,ruta,cuerpo){
  try{return await api(clave,metodo,ruta,cuerpo)}
  catch(e){if(e.status&&e.status<500&&e.status!==429)throw e;await pausa(1500);return api(clave,metodo,ruta,cuerpo)}}
+
+/* v248 · para aff-sectores.js: solo lectura (GET) con la clave de este dispositivo; la clave no sale de este módulo */
+async function leer(ruta){const k=await leerClave();if(!k){const e=new Error('Falta la clave de Intervals en este dispositivo.');e.sinClave=1;throw e}return reintenta(k,'GET',ruta)}
+async function ponerClave(v){v=String(v||'').trim();if(!v)throw new Error('Escribe la clave.');await api(v,'GET','/events?oldest='+hoyISO()+'&newest='+hoyISO());try{await guardarClave(v)}catch(e){memoria=v}}
 
 /* mismo formato que datos/calendario.json (sync_intervals.py v160) */
 function aCal(eventos,actividades){
@@ -306,7 +310,7 @@ function montar(){
  b.innerHTML='<h2>Enviar a Intervals</h2><p class="hp-note">Escribe solo lo que confirmes, desde el '+DESDE+'. Solo borra eventos creados por la web.</p><p class="ev-pend hp-note"></p><div class="ev-cl"></div><div class="ev-out"></div>';
  b.addEventListener('click',e=>{const t=e.target.closest('[data-ev]');if(t)accion(b,t.dataset.ev,t)});
  ref.after(b);estadoClave(b)}
-window.AFFENVIAR={aCal,contrastar,calcularVivo,cambios,pendientes,enviar,probar,firmas,foto,desvio,registro:leerRegistro,DESDE,version:'v170'};
+window.AFFENVIAR={aCal,contrastar,calcularVivo,cambios,pendientes,enviar,probar,firmas,foto,desvio,registro:leerRegistro,leer,ponerClave,DESDE,version:'v248'};
 const root=typeof document!=='undefined'&&document.getElementById('plannerRoot');
 if(root){new MutationObserver(montar).observe(root,{childList:true,subtree:true});['aff-horas','aff-turnos'].forEach(t=>document.addEventListener(t,montar));montar()}
 }catch(e){try{console.error('AFFENVIAR (aff-enviar.js)',e)}catch(x){}}})();

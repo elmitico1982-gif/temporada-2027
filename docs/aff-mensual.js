@@ -137,7 +137,9 @@ function session(a,i,iso,tod){
    ['Valoración',[[cu!=null,row('Cumplimiento',cuv)],[!!a.fe,row('Sensaciones',a.fe?face(a.fe,18)+FEL[a.fe-1][0]:'—')]]]];
   /* en bici salen todas las filas (con «—» si falta el dato); en otras actividades solo las que tienen dato */
   G.forEach(g=>{const rs=g[1].filter(r=>bike||r[0]).map(r=>r[1]);if(rs.length)h+='<div class="mn-g"><h3>'+g[0]+'</h3>'+rs.join('')+'</div>'})}
- else{
+ /* v248: sectores (aff-sectores.js) */
+ if(!p&&bike&&window.AFFSEC)h+='<button type="button" class="mn-btn alt" data-sc-cal="'+iso+'|'+i+'">Sectores</button>';
+ if(p){
   h+=chart(a)+'<div class="mn-g"><h3>Pasos</h3>'+(a.ps&&a.ps.length?'<ol class="mn-stp">'+a.ps.map((x,j)=>'<li><i>'+(j+1)+'</i><span>'+E(x)+'</span></li>').join('')+'</ol>':'<p class="mn-note">Sin pasos detallados.</p>')+'</div>'
    +(miss?'<p class="mn-note">Sesión planificada sin actividad en ese día. Cuenta como no hecha en «Plan vs realizado».</p>':'')}
  return h+'</div>'}
