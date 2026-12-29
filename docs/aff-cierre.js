@@ -227,6 +227,7 @@
   up.arranque=Object.assign({cerrada:hoy},foto0);
   /* v236: copiar los CH por salida antes de recortar Comidas */
   try{if(window.AFFDURA&&AFFDURA.capturar)AFFDURA.capturar()}catch(e){console.error('AFF cierre · CH',e)}
+  try{if(window.AFFNHIST)AFFNHIST.capturar()}catch(e){console.error('AFF cierre · Historial',e)} /* v252 */
   const com=lj('comidas',{});Object.keys(com).forEach(k=>{if(k<P.corteComidas)delete com[k]});
   const w={upl:JSON.stringify(up),fz2:'{}',comidas:JSON.stringify(com),lts:String(Date.now()),comidasts:String(Date.now()),'aff-season-v1':JSON.stringify({start:ns,ts:Date.now(),src:'cierre'}),
    [MK]:JSON.stringify({nuevo:ns,nuevoFin:ne,cerrada:hoy,anterior:{inicio:SEASON0,fin:seasonEnd()}})};

@@ -42,7 +42,7 @@ x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const GROUPS=[
  {id:'inicio',t:'Inicio',ic:'home',tabs:[{n:9,l:'Inicio'}]},
  {id:'calendario',t:'Calendario',ic:'cal',tabs:[{n:7,v:'mes',l:'Mensual'},{n:7,v:'dia',l:'Diaria'},{n:7,v:'turnos',l:'Turnos'}]},
- {id:'nutricion',t:'Nutrición',ic:'food',tabs:[{n:10,v:'hoy',l:'Hoy'},{n:10,v:'alimentos',l:'Alimentos'},{n:1,l:'Avituallamiento'},{n:10,v:'param',l:'Parámetros'}]},
+ {id:'nutricion',t:'Nutrición',ic:'food',tabs:[{n:10,v:'hoy',l:'Hoy'},{n:10,v:'hist',l:'Historial'},{n:1,l:'Avituallamiento'},{n:10,v:'alimentos',l:'Alimentos'},{n:10,v:'param',l:'Parámetros'}]},
  {id:'fuerza',t:'Fuerza',ic:'gym',tabs:[{n:4,v:'sesion',l:'Hoy'},{n:4,v:'musculos',l:'Músculos'},{n:4,v:'progreso',l:'Progreso'}]},
  {id:'temporada',t:'Temporada',ic:'trend',tabs:[{n:3,v:'res',l:'Resumen'},{n:3,v:'forma',l:'Análisis',sub:[{n:6,v:'rend'},{n:6,v:'niveles'}]},{n:13,l:'Plan'},{n:2,v:'pruebas',l:'Objetivos',sub:[{n:2,v:'pacing'},{n:2,v:'calor'}]}]},
  {id:'bienestar',t:'Bienestar',ic:'heart',tabs:[{n:5,v:'tend',l:'Hoy'},{n:5,v:'turno',l:'Por turno'},{n:5,v:'pasos',l:'Pasos'}]},
@@ -179,5 +179,5 @@ if(typeof window.tab==='function'){
   if(!INGO&&LINK[n])ST.v[n]=LINK[n];
   try{r=t0.apply(this,[n].concat([].slice.call(arguments,1)))}finally{try{sync(n)}catch(e){console.error('AFFNAV.sync',e)}}return r}}
 setDate();sync(current());
-window.AFFNAV={version:'v196',groups:GROUPS,open,close,go,view,viewOf,sync:()=>sync(current()),state:()=>({n:ST.n,grupo:ST.g&&ST.g.id,vista:viewOf(ST.n),abierto:ST.open})};
+window.AFFNAV={version:'v252',groups:GROUPS,open,close,go,view,viewOf,sync:()=>sync(current()),state:()=>({n:ST.n,grupo:ST.g&&ST.g.id,vista:viewOf(ST.n),abierto:ST.open})};
 }catch(e){console.error('AFFNAV (aff-nav.js)',e)}})();

@@ -1,0 +1,47 @@
+/* AFF · aff-nut-hist.css (v252) — Nutrición › Historial. Todo acotado a #nuHist. */
+#nuHist{display:none;min-width:0;font-variant-numeric:tabular-nums;color:#14141A}
+#p10[data-nv="hist"]>#nuHist{display:block}
+#p10[data-nv="hist"]>#nutri{display:none!important}
+#nuHist *{box-sizing:border-box}
+#nuHist button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nuHist button:focus-visible{outline:2px solid #14141A;outline-offset:2px}
+#nuHist h2,#nuHist h3,#nuHist p{margin:0}
+#nuHist .hs-c{margin:0 0 12px;padding:16px;background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(60,50,100,.08);display:flex;flex-direction:column;gap:10px;min-width:0}
+#nuHist .hs-c h3{font-size:16px;font-weight:600;letter-spacing:0;flex:1}
+#nuHist .hs-c svg{display:block;height:auto;font-family:inherit}
+#nuHist .hs-s{font-size:12.5px;line-height:1.45;color:#62626E}
+#nuHist .hs-s.c{text-align:center;margin:0 0 12px}
+#nuHist .hs-h{display:flex;align-items:center;gap:10px}#nuHist .hs-h b{font-size:17px;font-weight:600;white-space:nowrap}
+#nuHist .hs-seg{display:flex;padding:4px;margin:0 0 12px;background:#fff;border-radius:99px}
+#nuHist .hs-seg button{flex:1;min-height:44px;border:0;border-radius:99px;background:none;font-size:13.5px;font-weight:600}
+#nuHist .hs-seg button[aria-pressed="true"]{background:#14141A;color:#fff}
+#nuHist .hs-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#nuHist .hs-b{padding:10px 12px;border-radius:16px;background:#F3F1F8;min-width:0}
+#nuHist .hs-b span{display:block;font-size:12px;color:#62626E}#nuHist .hs-b b{display:block;font-size:18px;font-weight:600}
+#nuHist .hs-b.ok{background:#DDF3E8}#nuHist .hs-b.ok span{color:#145440}
+#nuHist .hs-b.am{background:#FCE9C8}#nuHist .hs-b.am span{color:#6B4300}
+#nuHist .hs-l{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#62626E}
+#nuHist .hs-l span{display:flex;align-items:center;gap:6px}
+#nuHist .hs-l i{width:11px;height:11px;border-radius:3px}
+#nuHist .hs-l .v{background:#2F8F68}#nuHist .hs-l .g{height:3px;width:14px;background:#14141A}#nuHist .hs-l .n{border:1px dashed #8A8798}
+#nuHist .hs-c.li{gap:0;padding-bottom:6px}#nuHist .hs-c.li h3{margin-bottom:8px}
+#nuHist .hs-r{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid #E9E7F1;background:none;text-align:left}
+#nuHist .hs-r .t{flex:1;min-width:0;font-size:14.5px;line-height:1.35}
+#nuHist .hs-r b{font-weight:600}#nuHist .hs-r i{font-style:normal}
+#nuHist .hs-r small{display:block;font-size:12.5px;color:#62626E}
+#nuHist .hs-r strong{font-size:15px;font-weight:600;white-space:nowrap}
+#nuHist .hs-r em{flex:none;max-width:42%;font-style:normal;font-size:12px;font-weight:600;padding:5px 10px;border-radius:14px;background:#FCE9C8;color:#6B4300;text-align:center}
+#nuHist .hs-r u{flex:none;width:8px;height:8px;border:solid #14141A;border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 3px 0 2px}
+#nuHist .hs-r.sem u{transform:rotate(135deg)}#nuHist .hs-r.sem[aria-expanded="true"] u{transform:rotate(-45deg)}
+#nuHist .hs-in{padding-left:12px;border-left:2px solid #E9E7F1}
+#nuHist .hs-f{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1px solid #E9E7F1;font-size:14.5px}
+#nuHist h3+.hs-f{border-top:0}
+#nuHist .hs-f span{flex:1;min-width:0}#nuHist .hs-f small{font-size:12.5px;font-weight:400;color:#62626E}#nuHist .hs-f span small{display:block}
+#nuHist .hs-f b{font-weight:600;text-align:right}
+#nuHist .hs-bt{display:block;width:100%;min-height:48px;margin:0 0 12px;padding:0 18px;border:1px solid #D9D7E3;border-radius:99px;background:#fff;font-size:14.5px;font-weight:600}
+#nuHist .hs-c .hs-bt{margin:0}#nuHist .hs-bt.p{background:#14141A;border:0;color:#fff}
+#nuHist .hs-lk{display:block;width:100%;min-height:44px;margin:0 0 12px;border:0;background:none;font-size:13px;font-weight:600;color:#1F7A5C}
+#nuHist .hs-back{min-height:44px;margin:0 0 4px;padding:0 16px 0 12px;border:0;border-radius:99px;background:#fff;font-size:14px;font-weight:600}
+#nuHist .hs-tt{margin:8px 4px 14px}#nuHist .hs-tt h2{font-size:21px;font-weight:600;letter-spacing:-.01em}#nuHist .hs-tt p{font-size:13.5px;color:#62626E}
+#nuHist .hs-c.av{background:#FCE9C8;color:#6B4300;gap:6px}#nuHist .hs-c.av .hs-s{color:#6B4300}#nuHist .hs-c.av .hs-bt{margin-top:6px;color:#14141A}
+@media(max-width:359px){#nuHist .hs-c{padding:14px 12px}#nuHist .hs-b{padding:9px}#nuHist .hs-b b{font-size:16px}}

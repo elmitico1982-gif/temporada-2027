@@ -141,7 +141,7 @@ function html(E){
  const T=textos(E),semana=E.def&&!E.peso;
  return'<section class="ai-card'+(T.firme?' firm':'')+'" aria-label="Aviso de ingesta baja"><h3>'+esc(T.t)+'</h3><p class="ai-w">'+T.why.map(esc).join('<br>')+'</p>'+
   T.p.map(x=>'<p>'+esc(x)+'</p>').join('')+'<p class="ai-n">'+AV+'</p><div class="ai-bs">'+
-  '<button type="button" class="ai-b p" data-ai="'+(semana?'sem':'par')+'">'+(semana?'Ver la semana':'Revisar déficits')+'</button>'+
+  '<button type="button" class="ai-b p" data-ai="'+(semana?'sem':'par')+'">'+(semana?'Ver el historial':'Revisar déficits')+'</button>'+
   '<button type="button" class="ai-b" data-ai="no">Descartar</button></div></section>'}
 let last='',bellSig='';
 function render(){
@@ -161,6 +161,7 @@ function sched(){clearTimeout(tm);tm=setTimeout(()=>{try{render()}catch(e){conso
 
 /* ---------- navegación ---------- */
 function ir(a){
+ if(a==='sem'&&window.AFFNHIST){AFFNHIST.abrir(7);return} /* v252 */
  try{if(window.AFFNAV&&typeof AFFNAV.go==='function')AFFNAV.go(10,a==='par'?'param':'hoy');else if(typeof window.tab==='function')window.tab(10)}catch(e){console.error('AFFING',e)}
  setTimeout(()=>{try{
   let el=null;

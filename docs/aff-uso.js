@@ -50,11 +50,11 @@ function comido(d,sn){let t=0;
   (Array.isArray(d[id])?d[id]:[]).forEach(x=>{const f=x.m==='u'?num(x.q):num(x.q)/100;t+=(num(x.ch)*4+num(x.p)*4+num(x.g)*9)*f})});
  return Math.round(t)}
 /* estado de un día pasado: {ok} listo para guardar · {falta} motivo · null = nada que hacer */
-function mira(k,L,c){
+function mira(k,L,c,todo){ /* todo (v252): la persona confirma que no comió más */
  const d=L[k],sn=day0(k);if(!d||!sn||!sn.tot)return null;
  const n=M4.filter(m=>Array.isArray(d[m[0]])&&d[m[0]].length);if(!n.length)return null;
  const f=M4.filter(m=>n.indexOf(m)<0).map(m=>m[1]);
- if(f.length)return{falta:'falta '+f.join(' y ')};
+ if(f.length&&!todo)return{falta:'falta '+f.join(' y ')};
  const b=bici(c,k);let fill=null;
  if(!sn.susp&&vac(sn.kjR)){
   if(b&&b.kj>0)fill=b.kj;
@@ -74,14 +74,24 @@ function guardar(){
  for(let i=1;i<=14;i++){
   const k=add(t,-i),e=s.log[k];
   if((e&&!e.a)||(s.autoNo&&s.autoNo[k]))continue;
-  const r=mira(k,L,c);if(!r||!r.ok)continue;
+  const r=mira(k,L,c,e&&e.x);if(!r||!r.ok)continue;
   if(r.fill!=null&&!ponKj(k,r.fill))continue;
   const sn=r.sn,kjP=num(sn.kjP),kjR=sn.susp?0:r.fill!=null?r.fill:num(sn.kjR),dP=num(sn.dP),dH=vac(sn.dH)?dP:num(sn.dH),pl=s.plan[k],fz=pl&&pl.auto?num(pl.fzKcal):0;
   const a=[r.ing,kjR,dP,dH,fz].join('|');
   if(e&&e.a===a)continue;
-  s.log[k]={dP:dP,dH:dH,g:s.base+kjR+fz,k:r.ing,a:a};ch++}
+  s.log[k]={dP:dP,dH:dH,g:s.base+kjR+fz,k:r.ing,a:a};if(e&&e.x)s.log[k].x=1;ch++}
  if(ch)ref0();
  return ch}
+/* v252 · Historial: contar un día aunque falte una comida (x:1 = confirmado) o quitarlo del seguimiento (igual que la ✕ de «Semana») */
+function contar(k){
+ const c=cal(),s=S();if(!c||!s||!s.log||k>=hoy())return{ok:0,m:'Todavía no se puede contar ese día.'};
+ const r=mira(k,jget('comidas',{}),c,true);
+ if(!r||!r.ok)return{ok:0,m:r&&r.falta?r.falta.charAt(0).toUpperCase()+r.falta.slice(1)+'.':'Ese día no tiene comidas registradas.'};
+ if(r.fill!=null&&!ponKj(k,r.fill))return{ok:0,m:'No se pudieron poner los kJ de la salida.'};
+ const sn=r.sn,kjP=num(sn.kjP),kjR=sn.susp?0:r.fill!=null?r.fill:vac(sn.kjR)?kjP:num(sn.kjR),dP=num(sn.dP),dH=vac(sn.dH)?dP:num(sn.dH),pl=s.plan[k],fz=pl&&pl.auto?num(pl.fzKcal):0;
+ if(s.autoNo)delete s.autoNo[k];
+ s.log[k]={dP:dP,dH:dH,g:s.base+kjR+fz,k:r.ing,a:[r.ing,kjR,dP,dH,fz].join('|'),x:1};ref0();return{ok:1}}
+function descontar(k){const s=S();if(!s||!s.log)return;delete s.log[k];(s.autoNo=s.autoNo||{})[k]=1;ref0()}
 function pendientes(){
  const c=cal(),s=S(),out=[];if(!c||!s||!s.date)return out;
  const p=s.date.split('-'),d0=new Date(+p[0],+p[1]-1,+p[2]),mon=add(s.date,-((d0.getDay()+6)%7)),L=jget('comidas',{}),t=hoy();
@@ -124,7 +134,7 @@ N.day=function(k){
  return sn};
 
 simplifica();
-window.AFFUSO={version:'v251',guardar:guardar,pendientes:pendientes};
+window.AFFUSO={version:'v252',guardar:guardar,contar:contar,descontar:descontar,pendientes:pendientes};
 cola(300);setTimeout(()=>cola(),4000);
 try{N.day(hoy());const p=$('p9');if(window.AFFINI&&AFFINI.render&&p&&!p.classList.contains('hidden'))AFFINI.render()}catch(e){console.error('AFFUSO',e)}
 }catch(e){console.error('AFFUSO (aff-uso.js)',e)}})();

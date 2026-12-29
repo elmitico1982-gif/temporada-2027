@@ -1,8 +1,8 @@
 /* AFF · aff-nut-hoy.js (v251) — Nutrición › Hoy: solo comer y registrar. Solo presentación.
    - Cabecera del día (lo que queda), «¿Por qué estas cifras?» (base + entreno − déficit, avisos y «Volver al automático»), sesión con «No lo hago»,
-     avisos, digestión y el plegable «Semana». La lista de comidas la dibuja aff-comidas.js.
+     avisos, y digestión. La lista de comidas la dibuja aff-comidas.js.
    - No calcula pautas: lee AFFDIA.nutDay, el calendario (UP.cal) y lo que ya pinta aff-nutricion.js. No crea claves de almacenamiento.
-   - v251: «Plan del día», «Ajustes del día» y «Notas» dejan de verse. Sus nodos siguen en el shadow, porque el motor lee y escribe en ellos.
+   - v251: «Plan del día», «Ajustes del día» y «Notas» dejan de verse (v252: también «Semana», que pasa a Nutrición › Historial). Sus nodos siguen en el shadow, porque el motor lee y escribe en ellos.
      Todo cambio se hace en el control de siempre del motor (#susp, #dH, #kjR, #h_*, #kjP, #dP, #intraG, #dg, #du, #dp), con su evento.
    Marcha atrás: ver claude/v251/LEEME_v251.md. API: AFFNH {version, render()} */
 (function(){try{
@@ -53,7 +53,7 @@ const CSS=[
  ':host([data-nv="hoy"]) #nuTg,:host([data-nv="hoy"]) #sa{display:none!important}',
  ':host([data-nv="hoy"]) .nh-wk,:host([data-nv="param"]) .nh-wk{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;align-items:center;margin:0 0 12px;padding:5px;background:#fff;border-radius:22px}',
  ':host([data-nv="param"]) .nh-wk{display:none}',
- ':host([data-nv]) #nhPlan,:host([data-nv]) #nhAj,:host([data-nv]) #nhNot{display:none!important}',
+ ':host([data-nv]) #nhPlan,:host([data-nv]) #nhAj,:host([data-nv]) #nhNot,:host([data-nv]) #nhSem{display:none!important}',
  '.nh-wk .days .dc small{display:none!important}',
  '.nh-wk .wnav{display:contents}',
  '.nh-wk .wnav button{width:28px;min-height:58px;margin:0;padding:0;font-size:0;text-decoration:none;color:var(--ink,#14141A);background:none;border:0;cursor:pointer}',
@@ -340,6 +340,6 @@ if(cn)cn.addEventListener('input',sched);
 document.addEventListener('aff-view',sched);document.addEventListener('visibilitychange',sched);
 setInterval(()=>{if(!document.hidden)sched()},60000);
 if(!document.querySelector('link[href^="aff-nut-hoy.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='aff-nut-hoy.css?v=251';document.head.appendChild(l)}
-window.AFFNH={version:'v251',render};
+window.AFFNH={version:'v252',render};
 AFFCOM.render();render();
 }catch(e){console.error('AFFNH (aff-nut-hoy.js)',e)}})();
