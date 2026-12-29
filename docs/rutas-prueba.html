@@ -78,15 +78,28 @@ function decode(t){const o=[];let i=0,la=0,lo=0;const n=()=>{let r=0,k=0,b;do{b=
  while(i<t.length){la+=n();lo+=n();o.push([la/1e6,lo/1e6])}return o}
 let last=0;
 async function wait(signal){const t=Math.max(0,last+1100-Date.now());if(t)await new Promise(r=>setTimeout(r,t));if(signal.aborted)throw new DOMException('','AbortError');last=Date.now()}
+/* tramos ya calculados: clave "salida|llegada". El servidor admite 10 puntos por petición */
+const legs=new Map(),MAXP=10,ck=x=>x[0].toFixed(6)+','+x[1].toFixed(6);
 async function valhalla(p,signal){
+ const key=i=>ck(p[i])+'|'+ck(p[i+1]),n=p.length-1;
+ let i=0;
+ while(i<n){
+  if(legs.has(key(i))){i++;continue}
+  let j=i+1;while(j<n&&j-i<MAXP-1&&!legs.has(key(j)))j++;
+  const r=await request(p.slice(i,j+1),signal);
+  if(r.length!==j-i)throw Error('Respuesta incompleta del servidor.');
+  r.forEach((l,k)=>legs.set(key(i+k),l));i=j}
+ const out=[];for(let k=0;k<n;k++)out.push(...legs.get(key(k)));
+ return out}
+async function request(p,signal){
  /* los puntos se pegan a calles o carreteras, no a caminos ni pistas */
  const q={locations:p.map(x=>({lat:+x[0].toFixed(6),lon:+x[1].toFixed(6),search_filter:{min_road_class:'residential'}})),
   costing:'bicycle',costing_options:{bicycle:{bicycle_type:'Road',use_roads:1,avoid_bad_surfaces:0.9,use_hills:0.5}},elevation_interval:30};
  await wait(signal);
  const d=await getJSON('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q)),{signal});
- const out=[];
+ const all=[];
  for(const leg of d.trip.legs){
-  const sh=decode(leg.shape);let ele=leg.elevation,step=leg.elevation_interval||30,rh=null;
+  const out=[],sh=decode(leg.shape);let ele=leg.elevation,step=leg.elevation_interval||30,rh=null;
   if(!ele){await wait(signal);
    const h=await getJSON('https://valhalla1.openstreetmap.de/height',{method:'POST',signal,body:JSON.stringify({range:true,encoded_polyline:leg.shape})}).catch(e=>{if(e.name==='AbortError')throw e;return null});
    rh=h&&h.range_height}
@@ -94,13 +107,14 @@ async function valhalla(p,signal){
   sh.forEach((c,i)=>{if(i)m+=dist(sh[i-1],c);let e=null;
    if(ele&&ele.length){const k=Math.min(ele.length-1,m/step),j=Math.floor(k),n=Math.min(ele.length-1,j+1);e=ele[j]+(ele[n]-ele[j])*(k-j)}
    else if(rh&&rh[i])e=rh[i][1];
-   out.push([c[0],c[1],e==null?null:Math.round(e*10)/10])})}
- return out}
+   out.push([c[0],c[1],e==null?null:Math.round(e*10)/10])});
+  all.push(out)}
+ return all}
 async function calc(){
  const my=++seq;if(ctl)ctl.abort();draw();route=null;if(line){line.remove();line=null}$('msg').textContent='';
  if(pts.length<2){show();return}
  $('st').textContent='Calculando…';$('dl').disabled=true;
- ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),30000),c=ctl;
+ ctl=new AbortController();const t=setTimeout(()=>c.abort(),90000),c=ctl;
  try{
   const co=$('prof').value==='valhalla'?await valhalla(pts,c.signal):await brouter(pts,c.signal);
   if(my!==seq)return;
