@@ -24,9 +24,10 @@ small{color:#555;display:block;margin-top:8px}
 </div>
 <div class="bt">
 <select id="prof" aria-label="Tipo de ruta">
-<option value="fastbike">Carretera</option>
-<option value="fastbike-lowtraffic">Carretera, menos tráfico</option>
-<option value="trekking">Mixto (puede meter pistas)</option>
+<option value="valhalla">Carretera principal (Valhalla)</option>
+<option value="fastbike">BRouter carretera</option>
+<option value="fastbike-lowtraffic">BRouter, menos tráfico</option>
+<option value="trekking">BRouter mixto (puede meter pistas)</option>
 </select>
 <button id="loc">Mi ubicación</button>
 <label class="b">Comparar con GPX<input id="ref" type="file" accept=".gpx" hidden></label>
@@ -34,14 +35,14 @@ small{color:#555;display:block;margin-top:8px}
 </div>
 <svg id="prf" viewBox="0 0 600 110" preserveAspectRatio="none" aria-label="Perfil"></svg>
 <div id="cmp"></div>
-<small>Azul: tu ruta. Naranja: GPX de referencia. Arrastra un punto para moverlo. Los puntos se envían a brouter.de para calcular la ruta; esta página no guarda nada. El desnivel es una estimación del mapa.</small>
+<small>Azul: tu ruta. Naranja: GPX de referencia. Arrastra un punto para moverlo. Los puntos se envían a valhalla1.openstreetmap.de o a brouter.de, según el motor; esta página no guarda nada. El desnivel es una estimación del mapa.</small>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(!window.L){$('msg').textContent='No se ha cargado el mapa (Leaflet). Revisa la conexión.';throw 0}
 const map=L.map('map').setView([40.2,-3.7],6);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap · rutas: BRouter'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap · rutas: Valhalla (FOSSGIS) / BRouter'}).addTo(map);
 let pts=[],marks=[],line=null,refLine=null,route=null,refSt=null,seq=0,ctl=null;
 const nf=(x,d=0)=>x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
 function dist(a,b){const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371000}
@@ -65,18 +66,45 @@ function show(){
  $('st').textContent=s?nf(s.d/1000,1)+' km · '+nf(s.up)+' m de desnivel +':pts.length?'Marca el siguiente punto.':'Toca el mapa para marcar la salida.';
  $('cmp').textContent=refSt?'Referencia: '+nf(refSt.d/1000,1)+' km · '+nf(refSt.up)+' m':'';
  $('dl').disabled=!route;profile(s,refSt)}
+async function getJSON(url,opt){
+ const res=await fetch(url,opt),txt=await res.text();
+ if(!res.ok||txt[0]!=='{')throw Error('El servidor responde: '+txt.slice(0,160));
+ return JSON.parse(txt)}
+async function brouter(p,signal){
+ const d=await getJSON('https://brouter.de/brouter?lonlats='+p.map(q=>q[1].toFixed(6)+','+q[0].toFixed(6)).join('%7C')+'&profile='+$('prof').value+'&alternativeidx=0&format=geojson',{signal});
+ return d.features[0].geometry.coordinates.map(x=>[x[1],x[0],x[2]])}
+/* polilínea codificada con 6 decimales */
+function decode(t){const o=[];let i=0,la=0,lo=0;const n=()=>{let r=0,k=0,b;do{b=t.charCodeAt(i++)-63;r|=(b&31)<<k;k+=5}while(b>=32);return r&1?~(r>>1):r>>1};
+ while(i<t.length){la+=n();lo+=n();o.push([la/1e6,lo/1e6])}return o}
+let last=0;
+async function wait(signal){const t=Math.max(0,last+1100-Date.now());if(t)await new Promise(r=>setTimeout(r,t));if(signal.aborted)throw new DOMException('','AbortError');last=Date.now()}
+async function valhalla(p,signal){
+ /* los puntos se pegan a calles o carreteras, no a caminos ni pistas */
+ const q={locations:p.map(x=>({lat:+x[0].toFixed(6),lon:+x[1].toFixed(6),search_filter:{min_road_class:'residential'}})),
+  costing:'bicycle',costing_options:{bicycle:{bicycle_type:'Road',use_roads:1,avoid_bad_surfaces:0.9,use_hills:0.5}},elevation_interval:30};
+ await wait(signal);
+ const d=await getJSON('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q)),{signal});
+ const out=[];
+ for(const leg of d.trip.legs){
+  const sh=decode(leg.shape);let ele=leg.elevation,step=leg.elevation_interval||30,rh=null;
+  if(!ele){await wait(signal);
+   const h=await getJSON('https://valhalla1.openstreetmap.de/height',{method:'POST',signal,body:JSON.stringify({range:true,encoded_polyline:leg.shape})}).catch(e=>{if(e.name==='AbortError')throw e;return null});
+   rh=h&&h.range_height}
+  let m=0;
+  sh.forEach((c,i)=>{if(i)m+=dist(sh[i-1],c);let e=null;
+   if(ele&&ele.length){const k=Math.min(ele.length-1,m/step),j=Math.floor(k),n=Math.min(ele.length-1,j+1);e=ele[j]+(ele[n]-ele[j])*(k-j)}
+   else if(rh&&rh[i])e=rh[i][1];
+   out.push([c[0],c[1],e==null?null:Math.round(e*10)/10])})}
+ return out}
 async function calc(){
  const my=++seq;if(ctl)ctl.abort();draw();route=null;if(line){line.remove();line=null}$('msg').textContent='';
  if(pts.length<2){show();return}
  $('st').textContent='Calculando…';$('dl').disabled=true;
  ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),30000),c=ctl;
  try{
-  const u='https://brouter.de/brouter?lonlats='+pts.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join('%7C')+'&profile='+$('prof').value+'&alternativeidx=0&format=geojson';
-  const res=await fetch(u,{signal:c.signal}),txt=await res.text();
-  if(!res.ok||txt[0]!=='{')throw Error('BRouter responde: '+txt.slice(0,160));
-  const co=JSON.parse(txt).features[0].geometry.coordinates;
+  const co=$('prof').value==='valhalla'?await valhalla(pts,c.signal):await brouter(pts,c.signal);
   if(my!==seq)return;
-  route=co.map(x=>[x[1],x[0],x[2]]);
+  route=co;
   line=L.polyline(route.map(p=>[p[0],p[1]]),{color:'#1456c8',weight:5}).addTo(map);show()
  }catch(e){if(my!==seq)return;show();$('msg').textContent='No se ha podido calcular. '+(e.name==='AbortError'?'Ha tardado demasiado.':e.message)+' Prueba a deshacer el último punto.'}
  finally{clearTimeout(t)}}
