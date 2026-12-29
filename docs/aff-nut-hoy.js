@@ -1,10 +1,10 @@
-/* AFF · aff-nut-hoy.js (v202) — Nutrición › Hoy, diseño «El día». Solo presentación.
-   - Cabecera del día (lo que queda, recorrido de comidas y sesiones), avisos, tarjeta de digestión y plegables
-     «Plan del día», «Ajustes del día», «Semana» y «Notas». La lista de comidas la dibuja aff-comidas.js.
+/* AFF · aff-nut-hoy.js (v251) — Nutrición › Hoy: solo comer y registrar. Solo presentación.
+   - Cabecera del día (lo que queda), «¿Por qué estas cifras?» (base + entreno − déficit, avisos y «Volver al automático»), sesión con «No lo hago»,
+     avisos, digestión y el plegable «Semana». La lista de comidas la dibuja aff-comidas.js.
    - No calcula pautas: lee AFFDIA.nutDay, el calendario (UP.cal) y lo que ya pinta aff-nutricion.js. No crea claves de almacenamiento.
-   - Plan, ajustes y semana son los mismos nodos e ids de aff-nutricion.js, metidos en plegables dentro de su shadow.
-   - La digestión escribe en los mismos controles de siempre (#dg, #du, #dp), con su evento «change».
-   Marcha atrás: ver claude/v202/LEEME_v202.md. API: AFFNH {version, render()} */
+   - v251: «Plan del día», «Ajustes del día» y «Notas» dejan de verse. Sus nodos siguen en el shadow, porque el motor lee y escribe en ellos.
+     Todo cambio se hace en el control de siempre del motor (#susp, #dH, #kjR, #h_*, #kjP, #dP, #intraG, #dg, #du, #dp), con su evento.
+   Marcha atrás: ver claude/v251/LEEME_v251.md. API: AFFNH {version, render()} */
 (function(){try{
 if(window.AFFNH)return;
 const $=id=>document.getElementById(id);
@@ -34,10 +34,10 @@ function sesiones(k){
  try{ph=window.AFFP&&AFFP.horaDia?AFFP.horaDia(k):null}catch(e){}
  (C.ev||[]).filter(e=>e&&e.d===k&&(tyOf(e)==='bici'||tyOf(e)==='fuerza')).forEach(e=>{
   const ty=tyOf(e),p=ph&&ph[ty];
-  out.push({ty,n:corto(e.n),h:(p&&p.h)||e.h||'',s:+e.s||0,pa:e.ac||null})});
+  out.push({ty,n:corto(e.n),h:(p&&p.h)||e.h||'',s:+e.s||0,pa:e.ac||null,pl:1})});
  (C.act||[]).filter(a=>a&&a.d===k&&tyOf(a)==='bici').forEach(a=>{
   const hay=out.some(o=>o.ty==='bici'&&o.pa&&o.pa.n===a.n&&Math.abs((+o.pa.s||0)-(+a.s||0))<60);
-  if(!hay&&!out.some(o=>o.ty==='bici'&&o.n===corto(a.n)))out.push({ty:'bici',n:corto(a.n),h:'',s:+a.s||0})});
+  if(!hay&&!out.some(o=>o.ty==='bici'&&o.n===corto(a.n)))out.push({ty:'bici',n:corto(a.n),h:'',s:+a.s||0,pa:a})});
  return out.sort((a,b)=>String(a.h||'99').localeCompare(String(b.h||'99')))}
 /* salidas realizadas, en el mismo orden que usa la digestión del motor */
 function salidas(k){const A=(cal().act||[]).filter(a=>a&&a.d===k&&tyOf(a)==='bici'),ok=a=>a.s!=null&&a.s!==''&&isFinite(+a.s)&&+a.s>0;
@@ -53,6 +53,8 @@ const CSS=[
  ':host([data-nv="hoy"]) #nuTg,:host([data-nv="hoy"]) #sa{display:none!important}',
  ':host([data-nv="hoy"]) .nh-wk,:host([data-nv="param"]) .nh-wk{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;align-items:center;margin:0 0 12px;padding:5px;background:#fff;border-radius:22px}',
  ':host([data-nv="param"]) .nh-wk{display:none}',
+ ':host([data-nv]) #nhPlan,:host([data-nv]) #nhAj,:host([data-nv]) #nhNot{display:none!important}',
+ '.nh-wk .days .dc small{display:none!important}',
  '.nh-wk .wnav{display:contents}',
  '.nh-wk .wnav button{width:28px;min-height:58px;margin:0;padding:0;font-size:0;text-decoration:none;color:var(--ink,#14141A);background:none;border:0;cursor:pointer}',
  '.nh-wk .wnav button::before{font-size:22px;line-height:1}',
@@ -118,33 +120,6 @@ const cn=$('cnotas');if(cn){if(cn.parentNode!==host)host.appendChild(cn);cn.setA
 const tg=q('nuTg');if(tg.getAttribute('aria-expanded')!=='true')tg.click();
 
 /* ---------- cabecera del día ---------- */
-const BIKE='<circle cx="-6" cy="3" r="4"/><circle cx="6.5" cy="3" r="4"/><path d="M-6,3L-2.5,-4H4L6.5,3M-2.5,-4L0,3L4,-4M3,-7H6"/>',GYM='<path d="M-10,-3V3M-7,-6V6M-7,0H7M7,-6V6M10,-3V3"/>',
- FORK='M-5,-8V-2A3,3 0 0 0 1,-2V-8M-2,-8V8M6,8V-8C3,-6 3,-1 3,1H6';
-function trayecto(nodes,ses){
- const W=358,A=465,B=1260; /* 07:45 – 21:00 */
- const xT=m=>Math.max(30,Math.min(W-30,38+(m-A)*(282/(B-A))));
- const n=nodes.length,gap=n>5?52:n>4?58:66,sep=Math.min(gap,n>1?298/(n-1):gap),r=n>4?16:18;
- const xs=nodes.map(o=>xT(mins(o.h)));
- for(let i=1;i<n;i++)xs[i]=Math.max(xs[i],xs[i-1]+sep);
- for(let i=n-1;i>=0;i--)xs[i]=Math.min(xs[i],W-28-(n-1-i)*sep);
- let s='<path d="M0,112H358V150H0Z" fill="#2F5B57"/>';
- const conH=ses.filter(o=>o.h);
- conH.filter(o=>o.ty==='bici').forEach(o=>{const xa=xT(mins(o.h)),xb=xT(mins(o.h)+o.s/60),w=Math.max(xb-xa,44),x=(xa+xb)/2-w/2;
-  s+='<path d="M'+x+',112L'+(x+w*.22)+',92L'+(x+w*.38)+',98L'+(x+w*.6)+',84L'+(x+w*.82)+',100L'+(x+w)+',112Z" fill="#2F5B57"/>'});
- s+='<path d="M0,112H358" stroke="#4B6F69" stroke-width="5" stroke-dasharray="2 7" stroke-linecap="round"/>';
- let last=0;nodes.forEach((o,i)=>{if(o.st==='done')last=Math.max(last,xs[i])});
- if(last)s+='<path d="M0,112H'+last+'" stroke="#5DBE96" stroke-width="5"/>';
- const used=[];
- conH.forEach(o=>{let x=(xT(mins(o.h))+xT(mins(o.h)+o.s/60))/2;while(used.some(u=>Math.abs(x-u)<32))x+=32;used.push(x);
-  s+='<g transform="translate('+Math.min(x,W-16)+',60)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(o.ty==='bici'?BIKE:GYM)+'</g>'});
- nodes.forEach((o,i)=>{const x=xs[i],c={done:['#5DBE96','#17322F'],next:['#F7D98A','#fff'],pend:['#17322F','#CFE6DF'],partial:['#17322F','#5DBE96']}[o.st];
-  s+='<circle cx="'+x+'" cy="112" r="'+r+'" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="3"/>';
-  s+=o.st==='done'?'<path d="M'+(x-6)+',112l5,5l8,-10" fill="none" stroke="#17322F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
-   :'<path transform="translate('+x+',112)" d="'+FORK+'" fill="none" stroke="'+(o.st==='next'?'#17322F':'#fff')+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
-  s+='<text x="'+x+'" y="86" text-anchor="middle" font-size="12.5" font-weight="600" fill="#fff">'+nf(o.k)+'</text><text x="'+x+'" y="146" text-anchor="middle" font-size="12" fill="#CFE6DF">'+o.h+'</text>'});
- const lbl='Recorrido del día: '+nodes.map(o=>o.n+' '+o.h+', '+nf(o.k)+' kcal'+(o.st==='done'?', hecha':'')).join('; ')+(ses.length?'. Sesiones: '+ses.map(o=>o.n+(o.h?' '+o.h:'')).join(', '):'');
- return'<svg role="img" aria-label="'+esc(lbl)+'" viewBox="0 0 358 150" width="100%">'+s+'</svg>'}
-
 function modelo(){
  const k=S().date,nd=AFFDIA.nutDay(k),td=today();
  const M={k,nd,past:k<td,fut:k>td,hoy:k===td};
@@ -155,23 +130,88 @@ function modelo(){
  return M}
 
 function heroHtml(M){
- const nd=M.nd,T=M.T,X=M.X,now=(d=>p2(d.getHours())+':'+p2(d.getMinutes()))(new Date());
- let label,big,rt,rs,yellow=false,mm,note='';
- const ses=sesiones(M.k),fz=+((S().plan[M.k]||{}).fzKcal)||0;
- const sesTxt=ses.length?ses.map(o=>o.n+(o.h?' '+o.h:'')).join(' · ')+(fz&&ses.every(o=>o.ty==='fuerza')?' · '+nf(fz)+' kcal en el plan':''):'Sin entreno';
+ const nd=M.nd,T=M.T,X=M.X;
+ let label,big,rt,rs,yellow=false,mm,note='',bar=true;
  const rem=()=>['ch','p','g'].map(c=>{const d=Math.round(T[c]-X[c]);return(d<0?'+':'')+nf(d)+' g'});
  const reg=()=>['ch','p','g'].map(c=>nf(X[c])+' g');
- if(M.fut){label=dayName(M.k)+' · previsto';big=T.k;rt=nf(nd.kjP);rs='kJ previstos';mm=['ch','p','g'].map(c=>nf(T[c])+' g');note='Plan del día'}
+ if(M.fut){label=dayName(M.k)+' · previsto';big=T.k;rt=nf(nd.susp?0:nd.kjP);rs='kJ previstos';mm=['ch','p','g'].map(c=>nf(T[c])+' g');bar=false}
  else if(M.past){label=dayName(M.k)+' · registraste';big=X.k;rt=nf(T.k);rs='kcal del plan';mm=reg();note='Registrado ese día'}
  else if(M.allClosed){label='Día cerrado';big=X.k;rt=nd.meals.length+' de '+nd.meals.length;rs='comidas cerradas';mm=reg();note='Registrado hoy'}
  else if(Math.round(X.k)>Math.round(T.k)){label='Te has pasado';big=X.k-T.k;yellow=true;rt=nf(X.k);rs='de '+nf(T.k)+' registradas';mm=['ch','p','g'].map(c=>{const d=Math.round(X[c]-T[c]);return(d>0?'+':d<0?'−':'')+nf(d)+' g'});note='Sobre el objetivo'}
  else{label='Te quedan';big=T.k-X.k;rt=nf(X.k);rs='de '+nf(T.k)+' registradas';mm=rem()}
- const L=nd.meals.filter(m=>m.id!=='int'&&m.hora).slice().sort((a,b)=>a.hora.localeCompare(b.hora));
- const nx=M.hoy?L.find(m=>!m.real&&!cerrada(m.id)&&!bloqueada(m.id)):null;
- const nodes=L.map(m=>({n:m.n,h:m.hora,k:kc(m.real||m),st:cerrada(m.id)||(M.past&&m.real)?'done':m.real?'partial':nx&&nx.id===m.id?'next':'pend'}));
- const plan=Math.round(M.B.k)!==Math.round(T.k)?'<small class="nh-ini">plan inicial '+nf(M.B.k)+'</small>':'';
- return'<div class="nh-hero"><div class="h1"><div><span>'+esc(label)+'</span><b class="big'+(yellow?' y':'')+'">'+nf(big)+' kcal</b></div><div class="r"><b>'+rt+'</b><span>'+rs+'</span>'+plan+'</div></div>'+
-  trayecto(nodes,ses)+'<div class="h2"><p>'+(note?esc(note)+' · ':'')+esc(sesTxt)+'</p><div class="m">'+['hidratos','proteína','grasa'].map((n,i)=>'<div><b>'+mm[i]+'</b><span><i class="c'+i+'"></i>'+n+'</span></div>').join('')+'</div></div></div>'}
+ if(!note&&!sesiones(M.k).length)note='Sin entreno';
+ const pc=T.k>0?Math.max(0,Math.min(100,X.k/T.k*100)):0,n=avisos(M).length;
+ return'<div class="nh-hero"><div class="h1"><div><span>'+esc(label)+'</span><b class="big'+(yellow?' y':'')+'">'+nf(big)+' kcal</b></div><div class="r"><b>'+rt+'</b><span>'+rs+'</span></div></div>'+
+  (bar?'<div class="nh-bar" role="img" aria-label="Registrado el '+Math.round(pc)+' % del objetivo"><i style="width:'+pc.toFixed(1)+'%"'+(yellow?' class="y"':'')+'></i></div>':'')+
+  '<div class="h2">'+(note?'<p>'+esc(note)+'</p>':'')+'<div class="m">'+['hidratos','proteína','grasa'].map((t,i)=>'<div><b>'+mm[i]+'</b><span><i class="c'+i+'"></i>'+t+'</span></div>').join('')+'</div>'+
+  '<button type="button" class="nh-why" data-nh="why" aria-expanded="'+WHY+'"><u>¿Por qué estas cifras?</u>'+(n?'<em>'+n+(n===1?' aviso':' avisos')+'</em>':'')+'</button></div></div>'}
+
+/* ---------- ¿Por qué estas cifras? ---------- */
+let WHY=false,EDIT='',whyK=''; /* EDIT: '' | 'dH' | 'kjR' */
+const vac=v=>String(v==null?'':v).trim()==='';
+const num=v=>{const x=parseFloat(String(v==null?'':v).trim().replace(',','.'));return isFinite(x)?x:0};
+const prm=(k,d)=>{const p=S().par,v=p&&p[k];return v==null||v===''||!isFinite(+v)?d:+v};
+/* kJ reales puestos por la web (Inicio, Mi día o el guardado automático) y no a mano */
+const kjAuto=k=>{try{const D=JSON.parse(localStorage.getItem('aff-dia-v1')||'{}');return!!(D.auto&&String(D.auto[k])===String(S().kjR).trim())}catch(e){return false}};
+const conPot=k=>{const A=salidas(k);return A.length>0&&A.every(a=>+a.pm>0&&+a.s>0)};
+const sinPot=k=>salidas(k).length>0&&!conPot(k);
+const TIPO={descanso:'Día de descanso',suave:'Día suave',moderado:'Día moderado',intenso:'Día intenso',fondo:'Día de fondo'};
+const limpia=t=>t.replace(/\s*\(apartado 6\)/g,' (Parámetros)').replace(/del apartado 6/g,'de Parámetros').replace(/«Regenerar día»/g,'«Volver al automático»');
+function avisos(M){
+ const out=[],arriba=(!M.allClosed&&!M.past&&!M.fut)?calcWarns().map(w=>w.t):[];
+ ['autoWarn','warns','mismatch','fcheck'].forEach(id=>[].forEach.call(q(id).querySelectorAll('.alert'),e=>{const t=txt(e);if(t&&arriba.indexOf(t)<0&&out.indexOf(t)<0&&id!=='mismatch')out.push(t)}));
+ return out.map(limpia)}
+/* algo del día cambiado a mano (se deshace con «Volver al automático») */
+function tocado(M){
+ const s=S(),k=M.k,p=s.plan[k];if(!p)return false;
+ return!p.auto||!!(s.man&&s.man[k])||!!(s.ov&&s.ov[k]&&['kj','def','intra','hm'].some(c=>s.ov[k][c]!=null))||!vac(s.dH)||(!vac(s.kjR)&&!kjAuto(k)&&conPot(k))||['des','com','mer','cen','sna'].some(bloqueada)}
+function whyHtml(M){
+ if(!WHY)return'';
+ const s=S(),k=M.k,p=s.plan[k]||{},e=p.eng||{},base=+s.base||0,susp=!!s.susp,kP=+s.kjP||0,kR=susp?0:vac(s.kjR)?kP:num(s.kjR),fz=p.auto?+p.fzKcal||0:0,
+  dP=+s.dP||0,dH=vac(s.dH)?dP:num(s.dH),T=Math.round(M.T.k),man=!p.auto||!!(s.man&&s.man[k]),real=!susp&&!vac(s.kjR),dKj=kR-kP;
+ const row=(t,sub,v,btn)=>'<div class="nh-wr"><div class="t"><span>'+t+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div><b>'+v+'</b>'+(btn||'')+'</div>';
+ const pill=(id,t)=>EDIT===id?'':'<button type="button" class="nh-pill" data-nh="ed" data-e="'+id+'">'+t+'</button>';
+ const ed=(id,lbl,ph,v)=>EDIT!==id?'':'<div class="nh-ed"><label>'+lbl+'<input type="text" inputmode="numeric" maxlength="5" id="nhEd" data-e="'+id+'" placeholder="'+ph+'" value="'+esc(v)+'"></label><button type="button" class="nh-btn p" data-nh="sv">Guardar</button><button type="button" class="nh-btn s" data-nh="ce">Cancelar</button></div>';
+ const ses=sesiones(k),bic=ses.filter(o=>o.ty==='bici'),hay=bic.length>0||kP>0||kR>0;
+ /* los kJ solo se piden cuando la web no puede saberlos: salida sin potencia, o sesión que ya debería estar hecha y no ha llegado */
+ const hoyMin=(d=>d.getHours()*60+d.getMinutes())(new Date()),toca=M.past||(M.hoy&&bic.some(o=>!o.h||mins(o.h)+o.s/60<=hoyMin));
+ const editKj=!M.fut&&!susp&&hay&&!conPot(k)&&(toca||sinPot(k)||real)||(real&&!kjAuto(k)&&!M.fut);
+ let h='<div class="nh-card nh-wy" id="nhWhy"><b class="nh-wt">Objetivo '+(M.hoy?'de hoy':'del día')+'</b>'+row('Base sin entreno','',nf(base));
+ h+=row('Entreno',susp?'No lo haces':!hay?'Sin bici':real?'previsto '+nf(kP)+' → real '+nf(kR)+' kJ'+(kjAuto(k)?'':' (escritos por ti)'):nf(kP)+' kJ previstos','+ '+nf(kR),editKj?pill('kjR',real?'Cambiar':'Escribir kJ'):'');
+ h+=ed('kjR','kJ reales de la salida',String(Math.round(kP)),vac(s.kjR)?'':String(s.kjR));
+ if(fz)h+=row('Fuerza','Estimación','+ '+nf(fz));
+ h+=row(dH<0?'Superávit':'Déficit',vac(s.dH)?(TIPO[e.tipo]||''):'Cambiado por ti; el previsto era '+(dP<0?'+':'')+nf(dP),(dH<0?'+ ':'− ')+nf(dH),M.past?'':pill('dH','Cambiar'));
+ h+=ed('dH','Déficit de hoy (kcal)',String(Math.round(dP)),vac(s.dH)?'':String(s.dH));
+ /* lo que separa la cuenta simple del objetivo: el motivo, sin repetir el cálculo del motor */
+ const aj=T-Math.round(base+kR+fz-dH);
+ if(Math.abs(aj)>15){const w=[],prot=dP<=prm('protDef',150),rep=prot?prm('repoProt',100):prm('repoDef',50);
+  if(man)w.push('Pauta que no es automática');
+  if(!susp&&dKj&&Math.abs(dKj)<=(+s.thr||0))w.push('Diferencia de kJ pequeña: no se ajusta');
+  else if(!susp&&dKj&&rep<100)w.push('De la diferencia de kJ se ajusta el '+rep+' %');
+  if(M.nd.meals.some(m=>cerrada(m.id)&&m.real))w.push('Comidas ya cerradas');
+  if(e.et&&e.et.mode)w.push('Modo etapas');
+  const red=Math.abs(aj)<=60&&!w.some(t=>/^(Pauta|Dif|De la|Modo)/.test(t)); /* cada comida se redondea a gramos (o a 5 g) */
+  h+=row(red?'Redondeo':'Ajuste',red?'Gramos de cada comida':w.join('. ')||'Límites del reparto',(aj>0?'+ ':'− ')+nf(aj))}
+ h+='<div class="nh-wr tt"><div class="t"><span>Objetivo</span>'+(aj&&Math.abs(aj)<=15?'<small>Redondeado a gramos</small>':'')+'</div><b>'+nf(T)+' kcal</b></div>';
+ const mas=[].map.call(q('autoInfo').querySelectorAll('.chip'),txt).filter(t=>/^(Víspera|Intra|Cena|Modo etapas|Superávit|Faltan)/.test(t));
+ if(mas.length&&!susp)h+='<p class="nh-note">'+mas.map(esc).join(' · ')+'</p>';
+ const A=avisos(M);if(A.length)h+='<div class="nh-av">'+A.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>';
+ if(tocado(M))h+='<button type="button" class="nh-btn s" data-nh="auto">Volver al automático</button>';
+ return h+'</div>'}
+
+/* ---------- sesión del día ---------- */
+function sesHtml(M){
+ const k=M.k,nd=M.nd,ses=sesiones(k),A=salidas(k),bic=ses.filter(o=>o.ty==='bici');
+ if(nd.susp)return A.length?banner('am','Hay una salida registrada','El día está marcado como «No lo hago» y esa salida no cuenta.','susp','Contar la salida')
+  :banner('am',M.hoy?'Hoy no haces el entreno':'Ese día no '+(M.past?'hiciste':'haces')+' el entreno','Nutrición no cuenta la salida ni el intra. El Planificador e Intervals no cambian.','susp','Deshacer');
+ if(!ses.length)return'';
+ const s=S(),hecho=A.length>0,kj=vac(s.kjR)?+s.kjP||0:num(s.kjR),kt=kj>0?nf(kj)+(hecho&&!vac(s.kjR)?' kJ reales':' kJ previstos'):'',fz=+((s.plan[k]||{}).fzKcal)||0;
+ const puede=!hecho&&bic.some(o=>o.pl)&&(+s.kjP||0)>0;
+ return'<div class="nh-card nh-ses">'+ses.map((o,i)=>{const b=o.ty==='bici',x=o.pa||null,sx=b&&x&&+x.s>0?+x.s:o.s;
+   const d=[o.h,sx>0?dur(sx):'',b?(bic.length===1?kt:''):(fz?nf(fz)+' kcal':'')].filter(Boolean).join(' · ');
+   return'<div class="nh-sr"><div class="t"><b>'+esc(o.n||(b?'Bici':'Fuerza'))+'</b><small>'+esc(d)+'</small></div>'+(b&&x?'<span class="nh-badge ok">Hecha</span>':puede&&o===bic[0]&&bic.length===1?'<button type="button" class="nh-btn s" data-nh="susp">'+(M.past?'No lo hice':'No lo hago')+'</button>':'')+'</div>'}).join('')+
+  (bic.length>1&&(kt||puede)?'<div class="nh-sr"><div class="t"><small>En total, '+kt+'</small></div>'+(puede?'<button type="button" class="nh-btn s" data-nh="susp">'+(M.past?'No las hice':'No las hago')+'</button>':'')+'</div>':'')+
+  (sinPot(k)&&vac(s.kjR)?'<div class="nh-sp"><p>La salida no trae potencia: se usan los kJ previstos.</p><button type="button" class="nh-btn s" data-nh="kj">Escribir kJ</button></div>':'')+'</div>'}
 
 const txt=e=>e.textContent.replace(/\s+/g,' ').trim();
 const calcWarns=()=>[].slice.call(q('warns').querySelectorAll('.alert,.note')).map(e=>({t:txt(e),a:e.classList.contains('alert')})).filter(w=>/^Se asumen|^No (hay comidas ajustables|se pueden repartir)|\((posterior|previa) al entreno\)/.test(w.t));
@@ -180,11 +220,10 @@ const esManual=()=>/Editada a mano/i.test(q('autoInfo').textContent||'');
 function topHtml(M){
  let h='';
  if(!M.nd||!M.T)return h;
- if(M.nd.susp)h+=banner('nu','Entreno suspendido','El día se calcula sin salida ni intraentreno.','susp','Reactivar entreno');
- if(esManual())h+=banner('nu','Pauta editada a mano','El motor no la toca.','regen','Volver a automático');
- h+=heroHtml(M);
+ if(esManual())h+=banner('nu','Pauta editada a mano','El motor no la toca.','regen','Volver al automático');
+ h+=heroHtml(M)+whyHtml(M)+sesHtml(M);
  const mm=q('mismatch').querySelector('.alert');if(mm)h+=banner('am','Las comidas no suman los totales',txt(mm));
- /* con todo cerrado ya no hay nada que hacer: los avisos quedan en Plan del día */
+ /* con todo cerrado ya no hay nada que hacer: los avisos quedan en «¿Por qué estas cifras?» */
  if(!M.allClosed&&!M.past&&!M.fut)calcWarns().forEach(w=>{
   const i=w.t.indexOf(': ');
   h+=/^Se asumen/.test(w.t)&&i>0?banner('am',w.t.slice(0,i),w.t.slice(i+2).replace(/^./,c=>c.toUpperCase())):banner('am','',w.t)});
@@ -202,8 +241,8 @@ function digHtml(M){
  const open=A.length>0&&(digUser===null?digOpen:digUser);
  const notas=D.map((a,i)=>({a,i})).filter(o=>tiene(o.a));
  if(!A.length){
-  if(!ses.length&&!notas.length)return'';
-  const sub=ses.some(o=>o.ty==='bici')?'Se anota después de la salida':ses.length?'La fuerza no lleva nota':'Nota guardada';
+  if(!notas.length)return''; /* v251: solo sale tras una salida (o si ya había nota) */
+  const sub='Nota guardada';
   return'<div class="nh-card nh-dg closed"><div class="nh-dh"><div class="t"><b>Digestión</b><small>'+sub+'</small></div></div>'+
    notas.map(o=>'<p class="nh-note">Nota guardada: '+(o.a.d!=null?NIV[o.a.d]||o.a.d:'sin nivel')+(o.a.u?' · última comida '+esc(o.a.u):'')+(o.a.p?' · paré o reduje':'')+'</p>').join('')+'</div>'}
  const todas=A.every((x,i)=>D[i]&&D[i].d!=null);
@@ -223,7 +262,36 @@ dig.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.targ
 dig.addEventListener('change',ev=>{const t=ev.target;digOpen=true;
  if(t.dataset.du!=null)escribe('du'+t.dataset.du,t.value);else if(t.dataset.dp!=null)escribe('dp'+t.dataset.dp,t.checked)});
 
-top.addEventListener('click',ev=>{const t=ev.target.closest('[data-nh]');if(!t)return;const b=q(t.dataset.nh==='susp'?'susp':'regen');if(b)b.click()});
+/* escribe en un control del motor y lanza su evento */
+const pon=(id,v)=>{const e=q(id);if(!e)return;e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};
+function alAuto(){
+ const s=S(),k=s.date,p=s.plan[k];if(!p)return;
+ if(!p.auto||(s.man&&s.man[k])){q('regen').click();return}
+ const o=Object.assign({},(s.ov&&s.ov[k])||{}),hm=Object.assign({},o.hm||{});
+ /* solo se quita lo cambiado a mano: las comidas cerradas, los kJ de la salida y «No lo hago» se quedan */
+ if(o.kj!=null)pon('kjP','');if(o.def!=null)pon('dP','');if(o.intra!=null)pon('intraG','');
+ /* ov.hs no se toca: es la hora del Planificador, que la escribe aff-horasesion.js */
+ Object.keys(hm).forEach(m=>pon('h_'+m,''));
+ if(!vac(S().dH))pon('dH','');
+ if(!vac(S().kjR)&&!kjAuto(k)&&conPot(k)){pon('kjR','');try{if(window.AFFINI&&AFFINI.render)AFFINI.render();if(window.AFFUSO)AFFUSO.guardar()}catch(e){}}
+ const l=S().lock||{};if(['des','com','mer','cen','sna'].some(m=>l[m])){['des','com','mer','cen','sna'].forEach(m=>{l[m]=0});NUT.refresh()}}
+function guardaEd(){
+ const e=$('nhEd');if(!e)return;const id=e.dataset.e,raw=e.value.trim(),v=raw.replace(/\s/g,'').replace(/\.(?=\d{3}$)/,'').replace(',','.'),max=id==='dH'?1500:9999;
+ if(raw!==''&&(!/^\d+(\.\d+)?$/.test(v)||+v>max)){e.setAttribute('aria-invalid','true');e.focus();return}
+ EDIT='';e.blur();pon(id,raw===''?'':String(Math.round(+v)));AFFCOM.render()}
+const foco=()=>setTimeout(()=>{const e=$('nhEd');if(e){e.focus();try{e.select()}catch(x){}if(e.scrollIntoView)e.scrollIntoView({block:'center',behavior:'smooth'})}},0);
+top.addEventListener('click',ev=>{const t=ev.target.closest('[data-nh]');if(!t)return;const a=t.dataset.nh;
+ if(a==='why'){WHY=!WHY;EDIT=''}
+ else if(a==='ed'){EDIT=t.dataset.e;foco()}
+ else if(a==='kj'){WHY=true;EDIT='kjR';foco()}
+ else if(a==='ce')EDIT='';
+ else if(a==='sv')guardaEd();
+ else if(a==='auto'){EDIT='';alAuto();AFFCOM.render()}
+ else if(a==='susp'||a==='regen'){const b=q(a);if(b)b.click();AFFCOM.render()}
+ try{render(true)}catch(e){console.error('AFFNH',e)}
+ if(a==='why'){const b=top.querySelector('[data-nh="why"]');if(b)b.focus({preventScroll:true})}});
+top.addEventListener('keydown',ev=>{if(ev.target.id!=='nhEd')return;
+ if(ev.key==='Enter'){ev.preventDefault();guardaEd();render(true)}else if(ev.key==='Escape'){EDIT='';render(true)}});
 
 /* ---------- avisos, estados y aviso del intra ---------- */
 function badge(d,t,c){const e=q(d).querySelector('summary .nh-bg');if(e.textContent!==t)e.textContent=t;const n='nh-bg'+(c?' '+c:'');if(e.className!==n)e.className=n}
@@ -234,17 +302,10 @@ function retoca(){
   const id=b.id.slice(3),x=S(),s=x.lock&&x.lock[id]?'pin':x.hec&&x.hec[id]===1?'done':'free';
   if(b.dataset.st!==s){b.dataset.st=s;b.setAttribute('aria-label',{done:'Tomada',pin:'Bloqueada',free:'Abierta'}[s])}})}
 function badges(M){
- const n=sr.querySelectorAll('#warns .alert,#autoWarn .alert,#mismatch .alert,#fcheck .alert').length;
- if(M.nd&&M.nd.susp)badge('nhPlan','Suspendido','am');
- else if(n)badge('nhPlan',n+(n===1?' aviso':' avisos'),'am');
- else if(M.nd&&M.nd.recalc&&Math.abs(M.nd.eff)>=1)badge('nhPlan','Recalculado '+(M.nd.eff>0?'+':'−')+nf(M.nd.eff),'');
- else badge('nhPlan',M.nd?'Sin cambios':'','');
- badge('nhAj',/Editada a mano|Pauta cargada desde un archivo|sin pauta automática/i.test(q('autoInfo').textContent||'')?'Manual':'Automático','');
  const row=sr.querySelector('#week .wr.now');let t='';
  if(row){const c=row.children,plan=c[1]&&c[1].textContent.trim(),real=c[2]&&c[2].textContent.trim();
   if((M.past||M.allClosed)&&real&&real!=='—')t='Real '+real+' kcal';else if(plan&&plan!=='—')t=plan+' kcal'+(M.hoy?' hoy':M.past?' ese día':'')}
- badge('nhSem',t,'');
- const ta=cn&&cn.querySelector('textarea');badge('nhNot',ta&&ta.value.trim()?'Anotada':'Opcional','')}
+ badge('nhSem',t,'')}
 /* intra planificado y sin registrar en un día que ya cuenta para el déficit real */
 function intra(M){
  const td=today(),k0=new Date(M.k+'T12:00:00'),off=(k0.getDay()+6)%7,out=[];
@@ -259,10 +320,10 @@ function intra(M){
  if(intraNote.textContent!==t)intraNote.textContent=t;intraNote.hidden=!t}
 
 let lastTop=null,tm=0;
-function render(){
+function render(force){
  retoca();
- const M=modelo();
- const h=topHtml(M);if(h!==lastTop){top.innerHTML=h;lastTop=h}
+ const M=modelo();if(M.k!==whyK){whyK=M.k;WHY=false;EDIT='';force=true}
+ const h=topHtml(M),act=document.activeElement;if(h!==lastTop&&(force===true||!(act&&act.id==='nhEd'))){top.innerHTML=h;lastTop=h}
  const g=digHtml(M),ae=document.activeElement;
  if(g!==digSig&&!(ae&&dig.contains(ae)&&ae.matches('input[type="text"]'))){dig.innerHTML=g;digSig=g}
  /* en un día pasado con la nota pendiente, la digestión va antes de las comidas */
@@ -278,7 +339,7 @@ sr.addEventListener('input',sched);sr.addEventListener('change',sched);sr.addEve
 if(cn)cn.addEventListener('input',sched);
 document.addEventListener('aff-view',sched);document.addEventListener('visibilitychange',sched);
 setInterval(()=>{if(!document.hidden)sched()},60000);
-if(!document.querySelector('link[href^="aff-nut-hoy.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='aff-nut-hoy.css?v=202';document.head.appendChild(l)}
-window.AFFNH={version:'v202',render};
+if(!document.querySelector('link[href^="aff-nut-hoy.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='aff-nut-hoy.css?v=251';document.head.appendChild(l)}
+window.AFFNH={version:'v251',render};
 AFFCOM.render();render();
 }catch(e){console.error('AFFNH (aff-nut-hoy.js)',e)}})();

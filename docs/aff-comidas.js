@@ -118,8 +118,20 @@ const boxes=(e,plan)=>'<div class="nh-bx">'+[['ch','Hidratos'],['p','Proteína']
 const addBtn=(id,cls,txt)=>'<button class="nh-btn '+cls+'" type="button" data-act="add"'+(id?' data-m="'+id+'"':'')+'>'+txt+'</button>';
 function nextHtml(M,m){
  const late=m.hora&&m.hora<hm();
- return'<div class="nh-card nh-next" data-next="'+m.id+'"><div class="nh-hd" role="button" tabindex="0" data-act="tg" data-m="'+m.id+'" aria-label="Abrir '+esc(m.n)+'"><span class="nh-fk">'+FORK+'</span><div class="t"><small>'+(late?'Pendiente':'Siguiente')+(m.hora?' · '+m.hora:'')+'</small><b>'+esc(m.n)+'</b></div><span class="kc">'+gf(kc3(m))+' kcal</span></div>'+
+ return'<div class="nh-card nh-next" data-next="'+m.id+'"><div class="nh-hd" role="button" tabindex="0" data-act="tg" data-m="'+m.id+'" aria-label="Abrir '+esc(m.n)+'"><div class="t"><small>'+(late?'Pendiente':'Siguiente')+(m.hora?' · '+m.hora:'')+'</small><b>'+esc(m.n)+'</b></div><span class="kc">'+gf(kc3(m))+' kcal</span><span class="chv">'+ic('chev',16)+'</span></div>'+
   boxes(m)+(m.id==='sna'?'<p class="nh-note">Sale de las comidas de después: el total del día no cambia.</p>':'')+addBtn(m.id,'p','Añadir alimento')+fuera(M,m.id,'s')+'</div>'}
+/* v251 · hora de la comida, solo para ese día: escribe en el campo de siempre del motor (#h_des, #h_com, #h_mer, #h_cen) */
+const H4=['des','com','mer','cen'];let HT=0;
+const horaOk=(M,id)=>{try{const e=nsr.getElementById('h_'+id),s=NUT._s(),p=s.plan[M.k];return H4.indexOf(id)>-1&&!!e&&M.k>=isoToday()&&!!p&&!!p.auto&&!(s.man&&s.man[M.k])&&!closed(id)}catch(e){return false}};
+function horaHtml(M,m){
+ if(!horaOk(M,m.id))return'';
+ let ed=false;try{const o=NUT._s().ov[M.k];ed=!!(o&&o.hm&&o.hm[m.id])}catch(e){}
+ return'<label class="nh-hr"><span>Hora<small>'+(ed?'Cambiada, solo este día':'Solo este día')+'</small></span><input type="time" id="cpHr" data-m="'+m.id+'" value="'+esc(m.hora||'')+'"></label>'}
+function ponHora(){
+ clearTimeout(HT);HT=0;const i=$('cpHr');if(!i||!MD)return;const id=i.dataset.m,m=MD.nd.meals.find(x=>x.id===id),v=i.value;
+ if(!m||!v||v===m.hora||!horaOk(MD,id))return;
+ const e=nsr.getElementById('h_'+id);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));
+ redraw();toast(m.n+' a las '+v+', solo este día.')}
 function openHtml(M,m){
  const L=itemsOf(M,m.id),on=closed(m.id),lk=locked(m.id),e=effm(m);
  const st=on?'cerrada':lk?'bloqueada':m.real?'abierta':'sin registrar';
@@ -131,7 +143,7 @@ function openHtml(M,m){
  const cp=L.length?'<button class="nh-lnk" type="button" data-act="cp" data-m="'+m.id+'" aria-expanded="'+(CPY===m.id)+'">'+ic('copy',15)+' Copiar esta comida a otro día</button>':'';
  const days=CPY===m.id?'<div class="u-days">'+(wdays(M.k).length?wdays(M.k).map(d=>'<button class="u-chip s" type="button" data-act="cpt" data-m="'+m.id+'" data-d="'+d+'">'+esc(dlab(d))+'</button>').join(''):'<p>Carga una pauta en Settings para elegir otro día.</p>')+'</div>':'';
  return'<div class="nh-card nh-open'+(on?' on':'')+'" data-open="'+m.id+'"><div class="nh-hd" role="button" tabindex="0" data-act="tg" data-m="'+m.id+'" aria-expanded="true" aria-label="Plegar '+esc(m.n)+'"><div class="t"><b>'+esc(m.n)+'</b><small>'+sub+'</small></div><div class="kc"><b>'+ap+gf(kc3(e))+' kcal</b>'+(m.real&&!on?'<small>de '+gf(kc3(m))+'</small>':'')+'</div></div>'+
-  boxes(e,m.real&&!on?m:null)+'<div class="u-fd">'+(L.length?L.map((_,k)=>foodRow(M,m.id,k)).join(''):'<p class="nh-note">Sin alimentos registrados. Se muestra el plan.</p>')+foot+fuera(M,m.id,'s')+cp+days+'</div></div>'}
+  boxes(e,m.real&&!on?m:null)+horaHtml(M,m)+'<div class="u-fd">'+(L.length?L.map((_,k)=>foodRow(M,m.id,k)).join(''):'<p class="nh-note">Sin alimentos registrados. Se muestra el plan.</p>')+foot+fuera(M,m.id,'s')+cp+days+'</div></div>'}
 function rowHtml(M,m){
  const on=closed(m.id),lk=locked(m.id),reg=!!m.real,past=M.k<isoToday(),e=effm(m);
  const dot=on?'<span class="nh-dot done" aria-label="Cerrada">'+ic('check',15)+'</span>':lk?'<span class="nh-dot lock" aria-label="Bloqueada">'+ic('lock',15)+'</span>':'<span class="nh-dot'+(reg?' reg':'')+'" aria-label="'+(reg?'Registrada y abierta':'Sin registrar')+'"></span>';
@@ -139,7 +151,6 @@ function rowHtml(M,m){
  let t;
  if(on)t='cerrada';else if(lk)t='bloqueada · '+mc;else if(reg)t=past?'plan '+gf(kc3(m)):'registrada · abierta';else t=past?'sin registrar':mc;
  return'<div class="nh-r'+(reg||on?' reg':'')+'" role="button" tabindex="0" data-act="tg" data-m="'+m.id+'">'+dot+'<div class="t"><b>'+esc(m.n)+'</b><small>'+(hr?hr+' · ':'')+t+(estIx(M,m.id)>-1?' · ≈ estimada':'')+'</small></div><span class="kc">'+(estIx(M,m.id)>-1?'≈ ':'')+gf(kc3(e))+'</span><span class="chv">'+ic('chev',16)+'</span></div>'}
-const FORK='<svg width="26" height="26" viewBox="-11 -11 22 22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M-5,-8V-2A3,3 0 0 0 1,-2V-8M-2,-8V8M6,8V-8C3,-6 3,-1 3,1H6"/></svg>';
 const foodById=id=>ALIM.list().filter(x=>x.id===id)[0];
 const defMeal=nd=>{const m=nd&&nd.meals.find(x=>!x.real&&x.id!=='int');return m?m.id:(nd&&nd.meals[0]?nd.meals[0].id:'')};
 
@@ -289,6 +300,7 @@ function render(force){
  if(M.k!==CUR){CUR=M.k;OPEN=null;ED=null;CPY=null;FLASH=null;if(CQ){CQ=null;hideSheetUI()}force=true}
  const nd=M.nd,sig=JSON.stringify([M.k,nd?[nd.hasPlan,nd.kjP,nd.recalc,nd.eff,nd.susp,nd.meals.map(m=>[m.id,m.n,m.hora,m.ch,m.p,m.g,m.real])]:null,M.items,stSig()]);
  if(!force&&sig===SIG)return;
+ if(!force&&HT)return; /* v251: hora a medio escribir */
  SIG=sig;MD=M;
  const a=document.activeElement,fid=a&&panel.contains(a)&&a.id?a.id:null,s0=fid&&a.selectionStart!=null?a.selectionStart:null,s1=fid&&a.selectionEnd!=null?a.selectionEnd:null;
  panel.innerHTML=html(M);
@@ -329,9 +341,11 @@ panel.addEventListener('click',e=>{
   if(!mutate(L=>{const src=L[k]&&L[k][m];if(!Array.isArray(src)||!src.length)return false;const d=L[to]||(L[to]={}),arr=Array.isArray(d[m])?d[m]:(d[m]=[]);if(src.some(it=>it&&it.est))for(let j=arr.length-1;j>=0;j--)if(arr[j]&&arr[j].est)arr.splice(j,1);src.forEach(it=>arr.push(clone(it)));n=src.length}))return;
   CPY=null;redraw();toast(n+' alimento(s) copiado(s) a '+dlab(to))}
 });
-panel.addEventListener('input',e=>{if(e.target.id==='cpEd')edPrev()});
+panel.addEventListener('input',e=>{if(e.target.id==='cpEd')edPrev();else if(e.target.id==='cpHr'){clearTimeout(HT);HT=setTimeout(ponHora,1500)}});
+panel.addEventListener('focusout',e=>{if(e.target.id==='cpHr'&&HT)ponHora()});
 panel.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[role="button"]')){e.preventDefault();e.target.click()}
+ else if(e.key==='Enter'&&e.target.id==='cpHr'){e.preventDefault();ponHora()}
  else if(e.key==='Enter'&&e.target.id==='cpEd'){e.preventDefault();const b=panel.querySelector('[data-act="sv"]');if(b)b.click()}
  else if(e.key==='Escape'&&ED){ED=null;redraw()}});
 
@@ -407,5 +421,5 @@ function setEst(mid,v,est){
  const ok=mutate(L=>{const d=L[k]||(L[k]={}),arr=Array.isArray(d[mid])?d[mid]:(d[mid]=[]),it={n:'Comida estimada',m:'u',ch:v.ch,p:v.p,g:v.g,q:1,est:est},j=arr.findIndex(x=>x&&x.est);if(j>-1)arr[j]=it;else arr.push(it)});
  if(ok){OPEN=mid;redraw()}return ok}
 function estOf(mid){const d=getLog()[cur()],a=d&&d[mid];return Array.isArray(a)?a.find(x=>x&&x.est)||null:null}
-window.AFFCOM={setEst:setEst,estOf:estOf,day:cur,version:'v202',render:()=>render(true),ing,open:m=>{try{if(!MD||!MD.nd)render(true);if(MD&&MD.nd)openSheet(m&&MD.nd.meals.some(x=>x.id===m)?m:defMeal(MD.nd))}catch(e){}},close:()=>closeSheet()};
+window.AFFCOM={setEst:setEst,estOf:estOf,day:cur,version:'v251',render:()=>render(true),ing,open:m=>{try{if(!MD||!MD.nd)render(true);if(MD&&MD.nd)openSheet(m&&MD.nd.meals.some(x=>x.id===m)?m:defMeal(MD.nd))}catch(e){}},close:()=>closeSheet()};
 }catch(e){console.error('Comidas (aff-comidas.js)',e)}})();

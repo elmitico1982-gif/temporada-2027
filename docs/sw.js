@@ -61,7 +61,8 @@
 /* v248: VERSION aff-v248; sectores propios (aff-sectores.js y .css nuevos; aff-enviar.js, aff-mensual.js y aff-sync.js ?v=248). */
 /* v249: VERSION aff-v249; lectura directa de Intervals (aff-directo.js y .css nuevos; aff-sync, aff-esfuerzo, aff-sudor, aff-turnorend y aff-ficha ?v=249). */
 /* v250: VERSION aff-v250; la lectura directa incluye las sesiones previstas del ciclo y se lanza al aplicar en Intervals (aff-directo.js, aff-enviar.js y aff-nutricion.js ?v=250). */
-const VERSION='aff-v250',SHELL=[
+/* v251: VERSION aff-v251; Nutrición › Hoy simplificada (aff-nut-hoy.js y .css, aff-comidas.js, aff-uso.js y aff-dia.js ?v=251). */
+const VERSION='aff-v251',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -122,8 +123,8 @@ const VERSION='aff-v250',SHELL=[
  'aff-paron.js?v=227',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
- 'aff-dia.js?v=239',
- 'aff-comidas.js?v=218',
+ 'aff-dia.js?v=251',
+ 'aff-comidas.js?v=251',
  'aff-claves.js?v=140',
  'aff-extras.js?v=207',
  'aff-sync.js?v=249',
@@ -159,14 +160,14 @@ const VERSION='aff-v250',SHELL=[
  'aff-enviar.js?v=250',
  'aff-calor.js?v=194',
  'aff-cerrar.js?v=218',
- 'aff-uso.js?v=177',
+ 'aff-uso.js?v=251',
  'aff-autopauta.js?v=235',
  'aff-resumen.js?v=196',
  'aff-objetivos.js?v=215',
  'aff-analisis.js?v=198',
  'aff-avit-ruta.js?v=235',
  'aff-bien-hoy.js?v=209','aff-bien-hoy.css?v=231',
- 'aff-nut-hoy.js?v=202','aff-nut-hoy.css?v=202',
+ 'aff-nut-hoy.js?v=251','aff-nut-hoy.css?v=251',
  'aff-mensual.js?v=248','aff-mensual.css?v=203',
  'aff-diaria.css?v=204',
  'aff-chequeo.js?v=207','aff-chequeo.css?v=207',

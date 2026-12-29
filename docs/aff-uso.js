@@ -59,7 +59,7 @@ function mira(k,L,c){
  if(!sn.susp&&vac(sn.kjR)){
   if(b&&b.kj>0)fill=b.kj;
   else if(b)return{falta:'la salida no trae potencia: escribe los kJ reales'};
-  else if(num(sn.kjP)>0)return{falta:'bici prevista sin actividad: marca «Entreno suspendido» o escribe los kJ'}}
+  else if(num(sn.kjP)>0)return{falta:'bici prevista sin actividad: marca «No lo hice» en ese día o escribe los kJ'}}
  return{ok:1,sn:sn,fill:fill,ing:comido(d,sn)}}
 function ponKj(k,kj){
  const s=S(),v=String(kj);
@@ -124,7 +124,7 @@ N.day=function(k){
  return sn};
 
 simplifica();
-window.AFFUSO={version:'v177',guardar:guardar,pendientes:pendientes};
+window.AFFUSO={version:'v251',guardar:guardar,pendientes:pendientes};
 cola(300);setTimeout(()=>cola(),4000);
 try{N.day(hoy());const p=$('p9');if(window.AFFINI&&AFFINI.render&&p&&!p.classList.contains('hidden'))AFFINI.render()}catch(e){console.error('AFFUSO',e)}
 }catch(e){console.error('AFFUSO (aff-uso.js)',e)}})();

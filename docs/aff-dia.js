@@ -283,7 +283,7 @@ function build(){
  if(ref!=null&&nd2&&nd2.hasPlan&&!nd2.susp&&nd2.kjR==null){
   if(noNut)warns.unshift('Nutrición no prevé entreno hoy (0 kJ), pero la sesión es de ≈'+nf(ref)+' kJ. Ajusta Nutrición o revisa la pauta.');
   else if(dp!=null&&Math.abs(dp)>10)warns.unshift('Los kJ '+(real!=null?'reales':'de la sesión')+' ('+nf(ref)+') '+(dp>0?'superan':'quedan por debajo de')+' los de la pauta de Nutrición ('+nf(nut)+') en un '+nf(Math.abs(dp))+' %. Revisa cuál es el correcto.')}
- if(R.kind!=='bici'&&hasCal&&nd2&&nd2.hasPlan&&nd2.kjP>0&&!nd2.susp)warns.push('Nutrición prevé '+nf(nd2.kjP)+' kJ de entreno, pero no hay salida en bici en el calendario de hoy. Si se cancela, marca «Entreno suspendido» en Nutrición.');
+ if(R.kind!=='bici'&&hasCal&&nd2&&nd2.hasPlan&&nd2.kjP>0&&!nd2.susp)warns.push('Nutrición prevé '+nf(nd2.kjP)+' kJ de entreno, pero no hay salida en bici en el calendario de hoy. Si se cancela, marca «No lo hago» en Nutrición › Hoy.');
  if(MSG){warns.push(MSG)}
  CTX=C;
  return'<div class="glass-card u-card gap"><div class="u-h"><h2>Tu día</h2><span>'+esc(new Date(td+'T00:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}))+'</span></div>'+ses+av+comHtml(nd2,ajusta)+(warns.length?'<div class="u-s">'+warns.map(w=>'<div class="u-w">⚠ '+esc(w)+'</div>').join('')+'</div>':'')+'</div>'}
