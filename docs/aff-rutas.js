@@ -1,4 +1,4 @@
-/* AFF · aff-rutas.js (v259, M15 fase 1) — Temporada › Rutas: creador en el mapa (ruta y sector), biblioteca, «Recorrido» al añadir o editar una prueba y paso a Pacing.
+/* AFF · aff-rutas.js (v265, M18; nace en v259, M15 fase 1) — Temporada › Rutas: creador en el mapa (ruta y sector), biblioteca, «Recorrido» al añadir o editar una prueba y paso a Pacing.
    Clave «aff-rutas-v1» = {v:1, r:{id:{n,p,tr,len,g,c,w,t}}}; lo borrado queda {t,del:1}. En copia y sincronización.
      p  = puntos marcados [[lat,lon,recto],…] (vacío si la ruta viene de un GPX) · tr = trazado comprimido (lat, lon y altitud)
      w  = fuentes y avisos del GPX [[lat,lon,texto],…] · len, g (desnivel) y c (puertos) salen del cálculo de Pacing
@@ -7,7 +7,9 @@
    Mapa: Leaflet desde cdnjs y teselas de OpenStreetMap. Trazado y altitud: Valhalla (servidor público, sin garantía).
    v262: el sector se crea tramo a tramo (lo marcado no se recalcula) y se puede recortar de una ruta guardada.
      S.seg[i] = trazado entre S.p[i] y S.p[i+1]; «Invertir» da la vuelta a lo guardado, sin volver a pedirlo.
-   No toca aff-core.js ni el Planificador. Marcha atrás: la de la v261. */
+   v265: lista A–Z con buscador, filtros, favoritas (f:1, sube t) y papelera; ficha con perfil y mapa unidos, reparto, partes y subidas.
+     Puertos y tiempos: los de Pacing (climbs y simulate). Además, solo en la ficha: «Corta y dura» (≥ 1 km al 7 %) y «Muro» (≥ 600 m al 12 %), fuera de los puertos.
+   No toca aff-core.js ni el Planificador. Marcha atrás: la de la v264. */
 (function(){try{
 if(window.AFFRUTAS||!window.AFFNAV||!window.AFFPACE)return;
 const VALHALLA='https://valhalla1.openstreetmap.de';
@@ -241,33 +243,209 @@ function volverAForm(tid){
    PESTAÑA RUTAS */
 let V={t:'lista'},RET=null,MSG='',MAL=false,ARM='';
 const visible=()=>{const s=AFFNAV.state();return s.n===2&&s.vista==='rutas'};
-function ver(v,m,mal){V=v;MSG=m||'';MAL=!!mal;ARM='';if(visible()){pinta();try{window.scrollTo(0,0)}catch(e){}}else AFFNAV.view(2,'rutas')}
+function ver(v,m,mal){if(!((v.t==='ficha'||v.t==='subida')&&(V.t==='ficha'||V.t==='subida')&&v.id===V.id))POS=null;V=v;MSG=m||'';MAL=!!mal;ARM='';if(visible()){pinta();try{window.scrollTo(0,0)}catch(e){}}else AFFNAV.view(2,'rutas')}
 const msgP=()=>'<p class="rt-msg'+(MAL?' rt-w':'')+'" id="rtMsg" role="status">'+esc(MSG)+'</p>';
 const di=(t,m)=>{MSG=t||'';MAL=!!m;const e=$('rtMsg');if(e){e.textContent=MSG;e.className='rt-msg'+(MAL?' rt-w':'')}};
 const atras=t=>'<button type="button" class="rt-back" data-rt="atras">‹ '+t+'</button>';
+/* nombres: orden y búsqueda sin distinguir tildes ni mayúsculas (la ñ sí cuenta), como en Sectores */
+const llano=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u0302\u0308]/g,'').normalize('NFC').toLocaleLowerCase('es');
+const porNombre=(a,b)=>a.n.localeCompare(b.n,'es',{sensitivity:'base',numeric:true})||(a.id<b.id?-1:1);
+const LI={q:'',f:'todas',y:0},PAP='🗑️';  /* la lista recuerda búsqueda, filtro y posición */
+const svg=(p,c)=>'<svg class="'+(c||'rt-ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+const ICO={mas:'<path d="M12 5v14M5 12h14"/>',sube:'<path d="M12 15V4M7 9l5-5 5 5M4 16v4h16v-4"/>',lupa:'<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 20.500 20.500"/>',
+ pac:'<path d="M4 17a8.500 8.500 0 1 1 16 0M12 15l4-5"/><circle cx="12" cy="15.500" r="1.400"/>',ent:'<rect x="4" y="5.500" width="16" height="15" rx="3"/><path d="M4 10.500h16M8.500 3v4M15.500 3v4M12.700 12.500l-2.200 3h3l-2.200 3"/>',
+ gar:'<rect x="6.500" y="3" width="11" height="18" rx="3"/><path d="M12 7v7M9.300 11.500 12 14.200l2.700-2.700M10 17.500h4"/>',sec:'<path d="M3 19l6-11 4 6 2.500-4L21 19zM9 8V3l4 1.700L9 6.500"/>',
+ ed:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',du:'<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',bo:'<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5"/>'};
+const estrella=r=>'<button type="button" class="rt-fav" data-rt="fav" data-id="'+esc(r.id)+'" aria-pressed="'+!!r.f+'" aria-label="'+(r.f?'Quitar de favoritas ':'Marcar como favorita ')+esc(r.n)+'">'+(r.f?'★':'☆')+'</button>';
+/* dónde está puesta una ruta: pruebas por venir, ruta libre y sesiones de hoy en adelante */
+function usos(id){
+ const o=[],t=today(),rt=st().rt;
+ etapas().forEach(x=>{if(x.e[1]>=t&&(rt[x.k]||{}).ruta===id)o.push(x.e[0])});
+ if((rt[LIBRE]||{}).ruta===id)o.push('tu «Ruta libre»');
+ try{const d=(JSON.parse(localStorage.getItem('aff-sesruta-v1'))||{}).d||{};Object.keys(d).sort().forEach(k=>{if(k>=t&&d[k].id===id&&!d[k].none)o.push('la sesión del '+dia(k))})}catch(e){}
+ return o}
+const avisoBorrar=id=>{const u=usos(id);return'Se borra la ruta. Los sectores creados con ella se quedan.'+(u.length?' Está puesta en '+(u.length>1?u.slice(0,-1).join(', ')+' y '+u[u.length-1]:u[0])+': las pruebas y Pacing conservan su recorrido; una sesión se queda sin ruta.':'')};
+function borra(id){
+ const o=lee();o.r[id]={t:Date.now(),del:1};if(!guarda(o)){di(NOG,1);return false}
+ const d=st();Object.keys(d.rt).forEach(k=>{if(d.rt[k].ruta===id){delete d.rt[k].ruta;delete d.rt[k].dj}});AFFPACE.save();if(E&&E.id===id)E=null;return true}
 function lista(){
- const L=todas(),pick=V.pick;
- return(pick?atras('Volver'):'')+'<section class="card rt-c"><h2>'+(pick?'Elegir una ruta':'Mis rutas')+'</h2><p class="rt-n">'+(L.length?L.length+(L.length===1?' guardada':' guardadas'):'Aún no tienes ninguna.')+'</p>'+msgP()
-  +'<div class="rt-2">'+btn('nueva','+ Crear ruta','rt-p')+fileBtn('lib','Cargar GPX')+'</div>'
-  +(L.length?'<div class="rt-l">'+L.map(r=>'<button type="button" class="rt-it" data-rt="'+(pick?'usar':'ficha')+'" data-id="'+r.id+'">'+mini(r)+'<span><b>'+esc(r.n)+'</b><small>'+linea(r)+'</small></span><i aria-hidden="true">'+(ARM===r.id?'Toca otra vez':'›')+'</i></button>').join('')+'</div>':'')+'</section>'
-  +(!pick&&L.length?'<section class="card rt-c">'+btn('exporta','Exportar todas mis rutas')+'<p class="rt-n">Se guardan en este dispositivo y, con la sincronización conectada, cifradas en tu gist. El archivo exportado (un GPX por ruta) <b>no va cifrado</b>: enseña los recorridos.</p></section>':'')}
+ const n=todas().length,pick=V.pick,chip=(k,t)=>'<button type="button" class="rt-chip" data-rt="filtro" data-f="'+k+'" aria-pressed="'+(LI.f===k)+'">'+t+'</button>';
+ return(pick?atras('Volver'):'')+'<section class="card rt-c"><h2>'+(pick?'Elegir una ruta':'Mis rutas')+'</h2>'
+  +'<div class="rt-2">'+btn('nueva',svg(ICO.mas)+'Crear ruta','rt-p')+fileBtn('lib',svg(ICO.sube)+'Cargar GPX')+'</div>'+msgP()
+  +(n?'<div class="rt-q">'+svg(ICO.lupa)+'<input type="text" id="rtQ" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Buscar una ruta" aria-label="Buscar una ruta"><button type="button" id="rtX" data-rt="limpiaq" aria-label="Limpiar la búsqueda">×</button></div>'
+   +'<div class="rt-chips" role="group" aria-label="Filtro">'+chip('todas','Todas')+chip('fav','★ Favoritas')+chip('puertos','Con puertos')+'</div><p id="rtCnt" class="rt-n" role="status"></p><div id="rtL" class="rt-lis"></div><p id="rtBo" class="rt-msg rt-w" role="alert" hidden></p>'
+   :'<p class="rt-n">Aún no tienes ninguna. Créala en el mapa o carga un GPX.</p>')+'</section>'
+  +(!pick&&n?'<section class="card rt-c">'+btn('exporta','Exportar todas mis rutas')+'<p class="rt-n">Se guardan en este dispositivo y, con la sincronización conectada, cifradas en tu gist. El archivo exportado (un GPX por ruta) <b>no va cifrado</b>: enseña los recorridos.</p></section>':'')}
+/* solo redibuja las filas: el campo de búsqueda no se toca y el teclado sigue abierto */
+function filasL(){
+ const el=$('rtL');if(!el)return;const S=todas().sort(porNombre),q=llano(LI.q.trim()),y=LI.y,pick=V.pick;
+ const F=S.filter(r=>llano(r.n).includes(q)&&(LI.f==='todas'||(LI.f==='fav'?r.f:r.c)));
+ $('rtX').hidden=!LI.q;$('rtBo').hidden=true;
+ $('rtCnt').textContent=F.length===S.length&&LI.f==='todas'&&!q?S.length+(S.length===1?' ruta':' rutas, de la A a la Z'):F.length+' de '+S.length+(S.length===1?' ruta':' rutas');
+ el.innerHTML=F.map(r=>'<div class="rt-fi">'+(pick?'':estrella(r))+'<button type="button" class="rt-ab" data-rt="'+(pick?'usar':'ficha')+'" data-id="'+esc(r.id)+'">'+mini(r)+'<span><b>'+(pick&&r.f?'★ ':'')+esc(r.n)+'</b><small>'+linea(r)+'</small></span>'+(pick?'<i>'+(ARM===r.id?'Toca otra vez':'›')+'</i>':'')+'</button>'+(pick?'':'<button type="button" class="rt-pap" data-rt="rm" data-id="'+esc(r.id)+'" aria-label="Eliminar '+esc(r.n)+'">'+PAP+'</button>')+'</div>').join('')
+  ||'<p class="rt-n rt-nada">'+(q?'Ninguna ruta coincide con la búsqueda.':LI.f==='fav'?'Aún no tienes favoritas. Toca la estrella de una ruta.':'Ninguna ruta tiene puertos.')+'</p>';
+ altoL(el);el.scrollTop=y;el.onscroll=()=>{LI.y=el.scrollTop}}
+/* altura fija de unas seis filas; el resto se desliza dentro */
+function altoL(el){el.style.maxHeight='';const f=el.children;if(f.length<=6||!f[6].offsetParent)return;el.style.maxHeight=(f[6].offsetTop-f[0].offsetTop)+'px'}
+function montaLista(){const q=$('rtQ');if(!q)return;q.value=LI.q;q.oninput=()=>{LI.q=q.value;LI.y=0;filasL()};filasL()}
+function desarma(b){if(!b.isConnected||!b.dataset.ok)return;delete b.dataset.ok;clearTimeout(+b.dataset.r);b.textContent=PAP;const n=$('rtBo');if(n&&!box.querySelector('.rt-pap[data-ok]'))n.hidden=true}
 
-function perfilSvg(k){
- const s=k.pr.s,x=k.pr.x,n=s.length,W=326,H=124,lo=Math.min(...s),hi=Math.max(Math.max(...s),lo+100),X=m=>(m/k.len*W).toFixed(1),Y=v=>(H-6-(H-18)*(v-lo)/(hi-lo)).toFixed(1);
- let d='';for(let i=0;i<n;i++)d+=(i?'L':'M')+X(x[i])+' '+Y(s[i]);
- return'<svg class="rt-prf" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Perfil de '+nf(k.len/1000,1)+' km, de '+nf(lo)+' a '+nf(Math.max(...s))+' metros de altitud">'+k.C.map(c=>'<rect x="'+X(x[c.i])+'" y="0" width="'+(X(x[c.j])-X(x[c.i])).toFixed(1)+'" height="'+H+'" class="rt-band"/>').join('')+'<path class="rt-area" d="'+d+'L'+W+' '+H+'L0 '+H+'Z"/><path class="rt-line" d="'+d+'"/></svg><div class="rt-ax"><span>0 km</span><span>'+nf(k.len/1000,1)+' km</span></div>'}
+/* ====================================================================
+   FICHA: cálculo (todo sale del perfil y del modelo de Pacing) */
+const PEND=[[0,'#8FB8DE','Baja'],[3,'#7CC7A0','0–3 %'],[6,'#F2CF63','3–6 %'],[9,'#EE9550','6–9 %'],[Infinity,'#CF4B3B','+9 %']];
+const nivel=p=>PEND.findIndex((x,i)=>i===4||p<x[0]),color=p=>PEND[nivel(p)][1];
+const minu=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h'};
+/* interpola y (valores) en la abscisa m; x creciente */
+function inter(x,y,m){let a=0,b=x.length-1;if(m<=x[0])return y[0];if(m>=x[b])return y[b];while(b-a>1){const c=(a+b)>>1;if(x[c]<=m)a=c;else b=c}return y[a]+(y[b]-y[a])*(m-x[a])/((x[b]-x[a])||1)}
+/* trozos de «paso» metros entre a y b; un resto de menos de un 10 % del paso se une al anterior */
+function trozos(alt,a,b,paso){const o=[];for(let q=a;q<b-1e-6;){let z=Math.min(b,q+paso);if(b-z<paso*.1)z=b;const m=alt(z)-alt(q);o.push({a:q,b:z,m,p:Math.round(m/(z-q)*1000)/10});q=z}return o}
+/* subidas cortas y duras fuera de los puertos: ≥ 1 km al 7 % o ≥ 600 m al 12 %. Altitud cada 20 m, sin suavizar.
+   Los primeros y últimos 60 m deben subir al 5 % o más: así no se alarga una rampa con llano hasta llegar al mínimo */
+const CORTA=[{t:'Corta y dura',len:1000,p:.07},{t:'Muro',len:600,p:.12}],MAXC=3000;
+function cortas(T,X,puertos){
+ const D=20,len=X[X.length-1],n=Math.floor(len/D),h=[],A=T.map(p=>p[2]);let j=1;
+ for(let i=0;i<=n;i++){const m=i*D;while(j<X.length-1&&X[j]<m)j++;h.push(A[j-1]+(A[j]-A[j-1])*Math.max(0,Math.min(1,(m-X[j-1])/((X[j]-X[j-1])||1))))}
+ const libre=new Uint8Array(n+1).fill(1);puertos.forEach(c=>{for(let i=Math.ceil(c.a/D);i<=Math.min(n,Math.floor(c.b/D));i++)libre[i]=0});
+ const tipo=(L,g)=>CORTA.find(q=>L>=q.len&&g/L>=q.p-5e-4),out=[];
+ const S=3,cu=new Uint8Array(n+1);for(let i=0;i+S<=n;i++)cu[i]=(h[i+S]-h[i])/(S*D)>=.05?1:0;
+ for(let v=0;v<30;v++){
+  let best=null;
+  for(let i=0;i<n;i++){if(!libre[i]||!cu[i])continue;for(let k=i+1;k<=n&&k-i<=MAXC/D&&libre[k];k++){const g=h[k]-h[i];if((!best||g>best.g+1e-9)&&g>=70-.5&&k-S>i&&cu[k-S]&&tipo((k-i)*D,g))best={i,k,g}}}
+  if(!best)break;
+  const{i,k}=best;
+  for(let q=i;q<=k;q++)libre[q]=0;
+  out.push({t:tipo((k-i)*D,h[k]-h[i]).t,a:i*D,b:k*D,g:h[k]-h[i],alt:m=>inter(X,A,m)})}
+ return out}
+let MEM={k:'',v:null};
+/* si la ruta ya está en Pacing (en una prueba por venir o como ruta libre), valen los % y nombres puestos allí */
+function enPacing(id){const d=st(),t=today(),x=etapas().find(x=>x.e[1]>=t&&(d.rt[x.k]||{}).ruta===id),l=d.rt[LIBRE];return x?d.rt[x.k]:l&&l.ruta===id?l:null}
+function analiza(r){
+ const pa=AFFPACE.par(),cl=(enPacing(r.id)||{}).cl||null,key=JSON.stringify([r.id,r.t,r.n,r.tr,pa,cl]);if(MEM.k===key)return MEM.v;
+ const rt=AFFPACE.parseGpx(gpx(r));if(cl)rt.cl=cl;
+ const R=AFFPACE.simulate(rt,pa),{s,x,n}=R.pr,T=dec(r.tr),X=metros(T),alt=m=>inter(x,s,m),tx=[0],tt=[0];
+ R.seg.forEach(q=>{tx.push(x[q.i]+q.L);tt.push(tt[tt.length-1]+q.t)});
+ const tm=(a,b)=>inter(tx,tt,b)-inter(tx,tt,a);
+ /* desnivel acumulado con la misma regla que Pacing (cambios de 3 m o más): las partes suman el total */
+ const cu=[0];let up=0,ref=s[0];for(let i=1;i<n;i++){if(s[i]-ref>=3){up+=s[i]-ref;ref=s[i]}else if(ref-s[i]>=3)ref=s[i];cu.push(up)}
+ const P=R.C.map((c,i)=>({t:'Puerto',num:i+1,name:c.name!=='Puerto '+(i+1)?c.name:'',a:x[c.i],b:x[c.j],g:c.gain,pct:c.pct,s:c.t,alt}));
+ const sub=P.concat(cortas(T,X,P).map(c=>Object.assign(c,{pct:+pa.rest,s:tm(c.a,c.b)}))).sort((a,b)=>a.a-b.a);
+ sub.forEach(c=>{c.len=c.b-c.a;c.p=c.g/c.len*100});
+ /* partes: puertos, bajadas (la misma regla, al revés) y lo que queda entre medias */
+ const B=AFFPACE.climbs({s:s.map(v=>-v),x,n}).map(c=>({k:'b',a:x[c.i],b:x[c.j]})),F=P.map(c=>({k:'p',a:c.a,b:c.b,c})).concat(B).sort((a,b)=>a.a-b.a),Q=[];let z=0;
+ F.forEach(f=>{f.a=Math.max(f.a,z);if(f.b-f.a<100)return;if(f.a>z)Q.push({k:'e',a:z,b:f.a});Q.push(f);z=f.b});if(rt.len-z>1)Q.push({k:'e',a:z,b:rt.len});
+ /* un enlace de menos de 1 km se une a la bajada de al lado */
+ for(let i=Q.length-1;i>=0;i--)if(Q[i].k==='e'&&Q[i].b-Q[i].a<1000){const l=Q[i-1],m=Q[i+1];if(l&&l.k==='b'){l.b=Q[i].b;Q.splice(i,1)}else if(m&&m.k==='b'){m.a=Q[i].a;Q.splice(i,1)}}
+ Q.forEach((q,i)=>{q.up=Math.round(inter(x,cu,q.b))-Math.round(inter(x,cu,q.a));q.s=tm(q.a,q.b);const km=(q.b-q.a)/1000,plano=q.up/km<6,fin=i===Q.length-1&&i>0;
+  q.n=q.k==='p'?q.c.name||(P.length>1?'Puerto '+q.c.num:'El puerto'):q.k==='b'?'Bajada':fin?(plano?'Final llano':'Final ondulado'):plano?'Llano':'Sube y baja';
+  const co=sub.filter(c=>c.t!=='Puerto'&&c.a>=q.a-1&&c.b<=q.b+1).length;
+  q.d=q.k==='p'?nf(q.c.g)+' m':q.k==='b'?nf(km,1)+' km seguidos':(plano?nf(km,1)+' km'+(q.up>=10?', '+nf(q.up)+' m de subida':''):nf(q.up)+' m de subida')+(co?', con '+co+(co===1?' subida corta':' subidas cortas'):P.length&&!plano?', sin puertos':'')});
+ const bar=trozos(alt,0,rt.len,500);
+ MEM={k:key,v:{r,rt,R,len:rt.len,T,X,x,s,alt,tm,sub,P,Q,bar,pa}};return MEM.v}
+const nomSub=(k,c)=>c.name||(c.t==='Puerto'?(k.P.length>1?'Puerto '+c.num:'Puerto'):c.t);
+
+/* ---------- ficha: pantalla ---------- */
+const leyenda=B=>'<p class="rt-ley">'+PEND.filter((x,i)=>B.some(b=>nivel(b.p)===i)).map(x=>'<span><i style="background:'+x[1]+'"></i>'+x[2]+'</span>').join('')+'</p>';
+const mapeo=(c,k)=>trozos(c.alt,c.a,c.b,Math.max(200,c.len/16)).map(b=>{const h=m=>(36-32*Math.max(0,Math.min(1,(c.alt(m)-c.alt(c.a))/(c.g||1)))).toFixed(1),x=m=>((m-c.a)/c.len*62).toFixed(1);return'<path fill="'+color(b.p)+'" d="M'+x(b.a)+' 38V'+h(b.a)+'L'+x(b.b)+' '+h(b.b)+'V38Z"/>'}).join('');
+const redondo=(a,i,t,cl)=>'<button type="button" class="rt-red '+cl+'" data-rt="'+a+'"><span>'+svg(ICO[i])+'</span>'+t+'</button>';
 function ficha(){
  const r=una(V.id);if(!r){V={t:'lista'};return lista()}
- let k;try{k=cifras(r)}catch(e){return atras('Mis rutas')+'<section class="card rt-c"><p class="rt-msg rt-w">No se puede leer esta ruta: '+esc(e.message)+'</p>'+btn('borrar','Borrar ruta','rt-del')+'</section>'}
+ let k;try{k=analiza(r)}catch(e){console.error('AFFRUTAS',e);return atras('Mis rutas')+'<section class="card rt-c"><p class="rt-msg rt-w">No se puede leer esta ruta: '+esc(e.message)+'</p>'+btn('borrar','Borrar ruta','rt-del')+'</section>'}
  let uso='';
  if(V.uso){const libre=rtDe(LIBRE),otra=libre&&libre.ruta!==r.id,d=(st().libre||{}).d;
   uso='<div class="rt-ask"><label class="rt-f"><span>Día del entrenamiento</span><input type="date" id="rtDia" value="'+esc(V.d||today())+'"></label>'
    +(otra&&!(window.AFFSR&&AFFSR.manda(V.d||today()))?'<p><b>Sustituirá tu «Ruta libre» actual</b>: '+esc(libre.name||'sin nombre')+(d?', del '+dia(d):'')+'.</p>':'')
    +'<div class="rt-2">'+btn('usaok',otra&&!(window.AFFSR&&AFFSR.manda(V.d||today()))?'Sustituir y usar':'Usar ese día','rt-p')+btn('usano','Cancelar')+'</div></div>'}
- return atras('Mis rutas')+'<section class="card rt-c"><h2>'+esc(r.n)+'</h2><p class="rt-n">'+linea(r)+'</p>'+perfilSvg(k)+mini(r,'rt-plano')+msgP()+'</section>'
-  +'<section class="card rt-c"><h2>Usar esta ruta</h2>'+btn('pacing','Abrir en Pacing','rt-p')+(V.uso?uso:btn('usar1','Usar en un entrenamiento'))
-  +(k.C.length?btn('sectores','Crear sectores de sus puertos'):'')+btn('recfic','Recortar un sector')+btn('fit','Descargar para el Garmin')+'</section>'
-  +'<section class="card rt-c"><div class="rt-2">'+btn('editarf','Editar')+btn('duplicar','Duplicar')+'</div>'+btn('borrar',ARM==='borrar'?'Toca otra vez para borrar':'Borrar ruta','rt-del')+'</section>'}
+ else if(V.sec)uso='<div class="rt-pan">'+(k.P.length?btn('sectores',k.P.length===1?'Crear un sector de su puerto':'Crear sectores de sus puertos'):'')+btn('recfic','Recortar un sector')+'</div>';
+ const kc=PEND.map(()=>0),tc=PEND.map(()=>0);k.bar.forEach(b=>{const i=nivel(b.p);kc[i]+=b.b-b.a;tc[i]+=k.tm(b.a,b.b)});
+ const hay=PEND.map((x,i)=>i).filter(i=>kc[i]>0);
+ return atras('Mis rutas')+'<section class="card rt-c"><div class="rt-tit"><h2>'+esc(r.n)+'</h2>'+estrella(r)+'</div>'
+  +metr([['Distancia',nf(k.len/1000,1)+' km'],['Desnivel',nf(k.R.up)+' m'],['Previsto',hm(k.R.T/3600)+' h']])
+  +'<div class="rt-bot" role="group" aria-label="Usar esta ruta">'+redondo('pacing','pac','Pacing','rt-r1')+redondo('usar1','ent','Entreno','rt-r2')+redondo('fit','gar','Garmin','rt-r3')+redondo('versec','sec','Sectores','rt-r4')+'</div>'+msgP()+uso
+  +'<svg id="rtPer" class="rt-gr" role="img" aria-label="Perfil de '+nf(k.len/1000,1)+' km, coloreado por pendiente cada 500 m"></svg>'+leyenda(k.bar)
+  +'<div id="rtCur" class="rt-cur" role="status"><span>Toca el perfil o el mapa: se marca en los dos.</span></div>'
+  +'<svg id="rtPla" class="rt-gr" role="img" aria-label="Trazado de la ruta, con los mismos colores que el perfil"></svg><p id="rtVe" class="rt-n" role="status"></p></section>'
+  +'<section class="card rt-c"><h2>De un vistazo</h2><div class="rt-fs">'+k.Q.map(q=>'<div class="rt-f1"><span class="rt-tag">km '+(q.a?nf(q.a/1000,1):'0')+'–'+nf(q.b/1000,1)+'</span><div><b>'+esc(q.n)+'</b><small>'+q.d+' · <span class="rt-nw">'+minu(q.s)+'</span>'+'</small></div></div>').join('')+'</div></section>'
+  +'<section class="card rt-c"><h2>Cómo se reparte</h2><div class="rt-sb" aria-hidden="true">'+hay.map(i=>'<i style="flex:'+Math.round(kc[i])+';background:'+PEND[i][1]+'"></i>').join('')+'</div><table class="rt-t"><thead><tr><th>Pendiente</th><th>km</th><th>% ruta</th><th>Tiempo</th></tr></thead><tbody>'
+   +hay.map(i=>'<tr><td><i style="background:'+PEND[i][1]+'"></i>'+PEND[i][2]+'</td><td>'+nf(kc[i]/1000,1)+'</td><td>'+nf(kc[i]/k.len*100)+' %</td><td>'+minu(tc[i])+'</td></tr>').join('')+'</tbody></table></section>'
+  +'<section class="card rt-c"><h2>Subidas</h2>'+(k.sub.length?'<p class="rt-n">'+(k.sub.length>1?'Toca una para verla por dentro.':'Tócala para verla por dentro.')+'</p><div class="rt-fs">'+k.sub.map((c,i)=>'<button type="button" class="rt-f1" data-rt="subida" data-i="'+i+'"><svg class="rt-ms" viewBox="0 0 62 38" aria-hidden="true">'+mapeo(c)+'</svg><div><b>'+esc(nomSub(k,c))+' · km '+nf(c.a/1000,1)+'</b><small>'+nf(c.len/1000,1)+' km · '+nf(c.p,1)+' % · '+nf(c.g)+' m</small></div><strong>'+minu(c.s)+'</strong></button>').join('')+'</div>'
+   :'<p class="rt-n">Esta ruta no tiene ninguna subida larga ni dura.</p>')
+  +'<p class="rt-n">Tiempos estimados por Pacing, sin viento.</p></section>'
+  +'<section class="card rt-c"><div class="rt-pie3">'+['editarf|ed|Editar','duplicar|du|Duplicar','borrar|bo|Borrar'].map(q=>{const[a,i,t]=q.split('|');return'<button type="button" class="'+(a==='borrar'?'rt-rojo':'')+'" data-rt="'+a+'">'+svg(ICO[i])+'<span>'+t+'</span></button>'}).join('')+'</div><p id="rtBo" class="rt-msg rt-w" role="alert" hidden></p></section>'}
+
+/* ---------- dibujos ---------- */
+const pinS=(el,W,H,h)=>{el.setAttribute('viewBox','0 0 '+W+' '+H);el.style.height=H+'px';el.innerHTML=h},anchoS=el=>el.clientWidth||320;
+let POS=null; /* metro marcado en la ficha */
+function montaFicha(){
+ const r=una(V.id),per=$('rtPer'),pla=$('rtPla');if(!r||!per||!pla)return;const k=analiza(r),W=anchoS(per),len=k.len,x=m=>m/len*W;
+ /* perfil */
+ const top=k.P.length?36:10,base=top+168,H=base+22,lo=Math.min(...k.s),hi=Math.max(Math.max(...k.s),lo+100),y=v=>base-4-(v-lo)/(hi-lo)*(base-4-top);
+ const pts=(a,b)=>{const o=[[a,k.alt(a)]];k.x.forEach((m,i)=>{if(m>a&&m<b)o.push([m,k.s[i]])});o.push([b,k.alt(b)]);return o.map(q=>x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join('L')};
+ let o=k.bar.map(b=>'<path fill="'+color(b.p)+'" stroke="'+color(b.p)+'" stroke-width=".4" d="M'+x(b.a).toFixed(1)+' '+base+'L'+pts(b.a,b.b)+'L'+x(b.b).toFixed(1)+' '+base+'Z"/>').join('')+'<path fill="none" stroke="#14141A" stroke-width="1.500" stroke-linejoin="round" d="M'+pts(0,len)+'"/>';
+ k.P.forEach(c=>{const a=x(c.a),b=Math.max(x(c.b),a+4),uno=k.P.length===1,t=uno?esc(c.name||'Puerto').slice(0,40)+' · '+nf(c.len/1000,1)+' km · '+nf(c.p,1)+' %':String(c.num),w=t.length*(uno?3.300:3.600);
+  o+='<path fill="none" stroke="#14141A" stroke-width="1.300" d="M'+a.toFixed(1)+' 27V20H'+b.toFixed(1)+'V27"/><text class="rt-b7" text-anchor="middle" y="13" x="'+Math.max(w,Math.min(W-w,(a+b)/2)).toFixed(1)+'">'+t+'</text>'});
+ const km=len/1000,sk=[1,2,5,10,20,50,100].find(v=>km/v<=6)||100;
+ for(let q=0;q<=km;q+=sk)if(!q||x(len)-x(q*1000)>58)o+='<text y="'+(H-5)+'" x="'+x(q*1000).toFixed(1)+'" text-anchor="'+(q?'middle':'start')+'">'+q+'</text>';
+ o+='<text y="'+(H-5)+'" x="'+W+'" text-anchor="end">'+nf(km,1)+' km</text>';
+ pinS(per,W,H,o+'<g id="rtM1"></g>');
+ /* mapa: norte arriba */
+ const kx=Math.cos(k.T[0][0]/57.29578),G=k.T.map(p=>[p[1]*kx,-p[0]]),xs=G.map(p=>p[0]),ys=G.map(p=>p[1]),mn=a=>a.reduce((u,v)=>Math.min(u,v)),mx=a=>a.reduce((u,v)=>Math.max(u,v)),x0=mn(xs),y0=mn(ys),gw=mx(xs)-x0,gh=mx(ys)-y0;
+ const HM=Math.round(Math.max(200,Math.min(W*.95,320,60+(W-60)*gh/(gw||1e-9)))),z=Math.min((W-60)/(gw||1e-9),(HM-60)/(gh||1e-9)),ox=(W-gw*z)/2,oy=(HM-gh*z)/2,pt=p=>[ox+(p[0]-x0)*z,oy+(p[1]-y0)*z],Z=G.map(pt),xk=k.X[k.X.length-1]/len;
+ const zx=Z.map(p=>p[0]),zy=Z.map(p=>p[1]),pun=m=>[inter(k.X,zx,m*xk),inter(k.X,zy,m*xk)],f1=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+ let g='<path fill="none" stroke="#fff" stroke-width="8.500" stroke-linejoin="round" stroke-linecap="round" d="M'+Z.map(f1).join('L')+'"/>',j=0;
+ k.bar.forEach(b=>{const a=b.a*xk,c=b.b*xk,l=[pun(b.a)];while(j<k.X.length&&k.X[j]<=a)j++;for(let i=j;i<k.X.length&&k.X[i]<c;i++)l.push(Z[i]);l.push(pun(b.b));g+='<path fill="none" stroke="'+color(b.p)+'" stroke-width="4.600" stroke-linejoin="round" stroke-linecap="round" d="M'+l.map(f1).join('L')+'"/>'});
+ /* rótulos: cada uno en el primer hueco libre; los km que no caben no salen */
+ const oc=[],cab=q=>q[0]>=2&&q[1]>=2&&q[0]+q[2]<=W-2&&q[1]+q[3]<=HM-2&&!oc.some(u=>q[0]<u[0]+u[2]+2&&u[0]<q[0]+q[2]+2&&q[1]<u[1]+u[3]+2&&u[1]<q[1]+q[3]+2);
+ const rot=(m,t)=>{const p=pun(m),w=t.length*6.800+14,h=21;g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4" fill="#111114"/>';
+  const q=[[10,-h/2],[-w-10,-h/2],[-w/2,10],[-w/2,-h-10],[8,8],[-w-8,8],[8,-h-8],[-w-8,-h-8]].map(d=>[p[0]+d[0],p[1]+d[1],w,h]).find(cab);if(!q)return;oc.push(q,[p[0]-4,p[1]-4,8,8]);
+  g+='<rect x="'+q[0].toFixed(1)+'" y="'+q[1].toFixed(1)+'" width="'+w.toFixed(1)+'" height="21" rx="10.500" fill="#111114"/><text class="rt-bl" text-anchor="middle" x="'+(q[0]+w/2).toFixed(1)+'" y="'+(q[1]+14.800).toFixed(1)+'">'+t+'</text>'};
+ rot(0,'Salida');if(dist(k.T[0],k.T[k.T.length-1])>300)rot(len,'Final');
+ if(k.P.length===1){rot(k.P[0].a,'Pie');rot(k.P[0].b,'Cima')}else k.P.forEach(c=>rot(c.b,'Puerto '+c.num));
+ const sm=[1,2,5,10,20,50].find(v=>km/v<=7)||50;for(let q=sm;q<km;q+=sm){const p=pun(q*1000),c=[p[0]-10,p[1]-10,20,20];if(!cab(c))continue;oc.push(c);g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(q>99?11.500:9.500)+'" fill="#fff" stroke="#62626E"/><text class="rt-b7" text-anchor="middle" x="'+p[0].toFixed(1)+'" y="'+(p[1]+4).toFixed(1)+'">'+q+'</text>'}
+ pinS(pla,W,HM,'<rect width="'+W+'" height="'+HM+'" rx="16" fill="#EEF3EC"/>'+g+'<g id="rtM2"></g>');
+ const marca=(m,veces)=>{
+  POS=m=Math.max(0,Math.min(len,m));const b=k.bar.find(q=>m<=q.b+1e-6)||k.bar[k.bar.length-1],p=pun(m),X1=x(m).toFixed(1);
+  $('rtM1').innerHTML='<path stroke="#14141A" stroke-width="1.300" stroke-dasharray="3 3" d="M'+X1+' '+top+'V'+base+'"/><circle cx="'+X1+'" cy="'+y(k.alt(m)).toFixed(1)+'" r="5.500" fill="#fff" stroke="#14141A" stroke-width="2.500"/>';
+  $('rtM2').innerHTML='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="7" fill="#fff" stroke="#14141A" stroke-width="3"/>';
+  const c=k.sub.find(q=>m>=q.a&&m<q.b),s=k.sub.find(q=>q.a>m),D=q=>nf(q/1000,1)+' km';
+  $('rtCur').innerHTML='<b>km '+(b.a?nf(b.a/1000,1):'0')+' a '+nf(b.b/1000,1)+' · '+nf(b.p,1)+' % · '+nf(b.m)+' m</b><span>'+(c?esc(nomSub(k,c))+' · quedan '+D(c.b-m)+' y '+nf(Math.max(0,c.alt(c.b)-c.alt(m)))+' m a la cima':s?esc(nomSub(k,s))+' en '+D(s.a-m):'Quedan '+D(len-m)+' para acabar')+'</span>';$('rtVe').textContent=veces?'Pasas '+(veces===2?'dos':veces)+' veces por aquí. Toca otra vez para ver '+(veces===2?'la otra.':'las demás.'):''};
+ const dedo=e=>{const b=per.getBoundingClientRect();marca((e.clientX-b.left)/b.width*len)};
+ per.onpointerdown=dedo;per.onpointermove=e=>{if(e.pointerType!=='mouse'||e.buttons)dedo(e)};
+ /* toque en el mapa: el punto más cercano; si la ruta pasa varias veces, el km más próximo al marcado y, al repetir, el siguiente */
+ pla.onclick=e=>{const b=pla.getBoundingClientRect(),q=[(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*HM/b.height],C=[];
+  for(let i=1;i<Z.length;i++){const vx=Z[i][0]-Z[i-1][0],vy=Z[i][1]-Z[i-1][1],f=Math.max(0,Math.min(1,((q[0]-Z[i-1][0])*vx+(q[1]-Z[i-1][1])*vy)/(vx*vx+vy*vy||1)));C.push([Math.hypot(Z[i-1][0]+f*vx-q[0],Z[i-1][1]+f*vy-q[1]),(k.X[i-1]+f*(k.X[i]-k.X[i-1]))/xk])}
+  const best=mn(C.map(c=>c[0]));if(best>40)return;
+  const N=[];C.filter(c=>c[0]<=best+5).forEach(c=>{const l=N[N.length-1],sep=Math.max(500,30/z*111320);if(l&&c[1]-l.fin<sep){l.fin=c[1];if(c[0]<l.d){l.d=c[0];l.m=c[1]}}else N.push({d:c[0],m:c[1],fin:c[1]})});
+  let i=0;if(POS!=null){i=N.reduce((u,c,n)=>Math.abs(c.m-POS)<Math.abs(N[u].m-POS)?n:u,0);if(N.length>1&&Math.abs(N[i].m-POS)<Math.max(200,12/z*111320))i=(i+1)%N.length}
+  marca(N[i].m,N.length>1?N.length:0)};
+ if(POS!=null)marca(POS)}
+
+/* ---------- una subida por dentro ---------- */
+const deSub=(k,c)=>k.r.n+' · '+(c.t==='Puerto'?'puerto '+c.num:c.t.toLowerCase()+' km '+nf(c.a/1000,1));
+const ptsSub=(k,c)=>{const f=k.X[k.X.length-1]/k.len;return corta(k.T,k.X,c.a*f,c.b*f)};
+/* segundos con unos vatios fijos, con la velocidad de Pacing (0 W en bajadas de más del 2 %) */
+function tiempoA(k,c,pct){const p=k.pa,m=+p.kg+ +p.bike;return trozos(c.alt,c.a,c.b,100).reduce((t,q)=>{const g=Math.max(-.2,Math.min(.2,q.m/(q.b-q.a)));return t+(q.b-q.a)/AFFPACE.speed(g<-.02?0:pct/100*p.ftp,g,(c.alt(q.a)+c.alt(q.b))/2,m,p)},0)}
+function subida(){
+ const r=una(V.id),k=r&&analiza(r),c=k&&k.sub[V.i];if(!c){V={t:'ficha',id:V.id};return ficha()}
+ let duro='';if(c.len>=1500){let b=null;for(let m=c.a;m+1000<=c.b+1e-6;m+=100){const g=c.alt(m+1000)-c.alt(m);if(!b||g>b.g)b={m,g}}
+  duro='<p class="rt-n">Kilómetro más duro: del '+nf((b.m-c.a)/1000,1)+' al '+nf((b.m-c.a)/1000+1,1)+', al '+nf(b.g/10,1)+' %.</p>'}
+ const paso=c.len<2000?100:500,ps=[70,80,90];if(!ps.includes(c.pct))ps.push(c.pct);ps.sort((a,b)=>a-b);
+ let sec='';if(window.AFFSEC&&AFFSEC.cerca){const q=AFFSEC.cerca(ptsSub(k,c));
+  sec='<section class="card rt-c"><h2>En Mis sectores</h2>'+(q?'<div class="rt-f1 rt-solo"><div><b>'+esc(q.n)+'</b><small>'+(q.p?'Tu mejor paso · '+dia(q.p.d)+(q.p.w!=null?' · '+nf(q.p.w)+' W':'')+(q.p.hr!=null?' · '+nf(q.p.hr)+' ppm':''):'Aún sin pasos guardados')+'</small></div>'+(q.p?'<strong class="rt-gd">'+q.p.T+'</strong>':'')+'</div>'+btn('ira','Ver el sector','',' data-id="'+esc(q.id)+'"')
+   :'<p class="rt-n">Guárdala para comparar tus tiempos cada vez que la subas.</p>'+btn('gsub','Guardar como sector'))+'</section>'}
+ return atras(esc(r.n))+'<section class="card rt-c"><h2>'+esc(nomSub(k,c))+' · km '+nf(c.a/1000,1)+' a '+nf(c.b/1000,1)+'</h2>'+metr([['Longitud',nf(c.len/1000,1)+' km'],['Desnivel',nf(c.g)+' m'],['Media',nf(c.p,1)+' %']])+msgP()
+  +'<svg id="rtBar" class="rt-gr" role="img" aria-label="Pendiente de la subida en barras de '+paso+' m"></svg>'+leyenda(trozos(c.alt,c.a,c.b,paso))+'<div id="rtCur" class="rt-cur" role="status"></div><p class="rt-n">Cada barra son '+paso+' m; más alta, más dura. Toca una.</p>'+duro+'</section>'
+  +'<section class="card rt-c"><h2>¿Cuánto tardarías?</h2><table class="rt-t"><thead><tr><th>Ritmo</th><th>Vatios</th><th>Tiempo</th></tr></thead><tbody>'+ps.map(p=>'<tr><td>'+p+' % del FTP'+(p===c.pct?' · Pacing':'')+'</td><td>'+nf(p/100*k.pa.ftp)+' W</td><td><b>'+minu(tiempoA(k,c,p))+'</b></td></tr>').join('')+'</tbody></table><p class="rt-n">Estimado, sin viento, con tu FTP de '+nf(k.pa.ftp)+' W y '+nf(k.pa.kg,1)+' kg.</p></section>'+sec}
+function montaSubida(){
+ const r=una(V.id),el=$('rtBar');if(!r||!el)return;const k=analiza(r),c=k.sub[V.i],paso=c.len<2000?100:500,B=trozos(c.alt,c.a,c.b,paso),W=anchoS(el),h=140,base=h+20,x=m=>(m-c.a)/c.len*W,mx=Math.max(1,...B.map(b=>b.p)),gap=B.length>30?.6:1.200;
+ let top=0;B.forEach((b,i)=>{if(b.b-b.a>=paso*.99&&(B[top].b-B[top].a<paso*.99||b.p>B[top].p))top=i});
+ const km=c.len/1000,sk=[.2,.5,1,2,5,10].find(v=>km/v<=6)||10;let o='';
+ for(let q=0;q<=km+1e-9;q+=sk)if(!q||W-q/km*W>34)o+='<text y="'+(base+18)+'" x="'+(q/km*W).toFixed(1)+'" text-anchor="'+(q?'middle':'start')+'">'+nf(q,sk<1&&q?1:0)+'</text>';
+ o+='<text y="'+(base+18)+'" x="'+W+'" text-anchor="end">'+nf(km,1)+' km</text>';
+ const pon=i=>{V.b=i;const b=B[i];
+  pinS(el,W,base+24,B.map((b,n)=>{const z=Math.max(3,b.p/mx*h);return'<rect rx="'+Math.min(3,W/B.length/3).toFixed(1)+'" x="'+(x(b.a)+gap).toFixed(1)+'" width="'+Math.max(1,x(b.b)-x(b.a)-2*gap).toFixed(1)+'" y="'+(base-z).toFixed(1)+'" height="'+z.toFixed(1)+'" fill="'+color(b.p)+'"'+(n===i?' stroke="#14141A" stroke-width="2"':'')+'/>'+(n===i?'<text class="rt-b7" text-anchor="middle" y="'+(base-z-6).toFixed(1)+'" x="'+Math.max(18,Math.min(W-18,(x(b.a)+x(b.b))/2)).toFixed(1)+'">'+nf(b.p,1)+' %</text>':'')}).join('')+o);
+  $('rtCur').innerHTML='<b>km '+nf((b.a-c.a)/1000,1)+' a '+nf((b.b-c.a)/1000,1)+' · '+nf(b.p,1)+' % · '+nf(b.m)+' m</b><span>'+(i===top?'El tramo de '+paso+' m más duro':'Quedan '+nf((c.b-b.b)/1000,1)+' km y '+nf(Math.max(0,c.alt(c.b)-c.alt(b.b)))+' m a la cima')+'</span>'};
+ const dedo=e=>{const b=el.getBoundingClientRect(),m=c.a+(e.clientX-b.left)/b.width*c.len,i=B.findIndex(q=>m<=q.b);pon(i<0?(m<c.a?0:B.length-1):i)};
+ el.onpointerdown=dedo;el.onpointermove=e=>{if(e.pointerType!=='mouse'||e.buttons)dedo(e)};pon(V.b!=null&&B[V.b]?V.b:top)}
 
 /* ---------- acciones de la ficha ---------- */
 function libreOk(r,d){
@@ -537,7 +715,7 @@ function recorte(){
  return atras(C.de==='ficha'?'Volver a la ruta':'Elegir otra ruta')+'<section class="card rt-c"><h2>Recortar de una ruta</h2><p class="rt-n">'+esc(C.ruta)+' · el sector sale exacto de la ruta, sin conexión con el servidor.</p>'
   +'<div class="rt-mapbox"><div id="rtMap" role="application" aria-label="Mapa de la ruta con el inicio y el final del sector"><p>Cargando el mapa…</p></div></div><div id="rtPie" class="rt-c"></div></section>'}
 function rlista(){
- const L=todas();
+ const L=todas().sort(porNombre);
  return atras('Volver al mapa')+'<section class="card rt-c"><h2>¿De qué ruta?</h2>'+msgP()+(L.length?'<div class="rt-l">'+L.map(r=>'<button type="button" class="rt-it" data-rt="recortar" data-id="'+r.id+'">'+mini(r)+'<span><b>'+esc(r.n)+'</b><small>'+linea(r)+'</small></span><i aria-hidden="true">›</i></button>').join('')+'</div>':'<p class="rt-n">Aún no tienes rutas guardadas. Crea una o carga un GPX en «Mis rutas».</p>')+'</section>'}
 function guardaRecorte(){
  if(!C||!window.AFFSEC||!AFFSEC.alta)return;
@@ -587,9 +765,14 @@ let box=null;
 function pinta(){
  if(!box)return;quitaMapa();
  if((V.t==='recorte'&&(!C||!una(C.id))))V={t:'lista'};
- try{box.innerHTML=V.t==='crear'?creador():V.t==='ficha'?ficha():V.t==='recorte'?recorte():V.t==='rlista'?rlista():lista()}catch(e){console.error('AFFRUTAS',e);box.innerHTML='<section class="card rt-c"><p class="rt-msg rt-w">No se ha podido mostrar esta pantalla: '+esc(e.message)+'</p></section>';V={t:'lista'};return}
+ try{box.innerHTML=V.t==='crear'?creador():V.t==='ficha'?ficha():V.t==='recorte'?recorte():V.t==='rlista'?rlista():V.t==='subida'?subida():lista()}catch(e){console.error('AFFRUTAS',e);box.innerHTML='<section class="card rt-c"><p class="rt-msg rt-w">No se ha podido mostrar esta pantalla: '+esc(e.message)+'</p></section>';V={t:'lista'};return}
  if(V.t==='crear'){pie();montaMapa();retoma()}
- else if(V.t==='recorte'){pieR();montaMapa()}}
+ else if(V.t==='recorte'){pieR();montaMapa()}
+ else if(V.t==='lista')montaLista();
+ else if(V.t==='ficha')montaFicha();
+ else if(V.t==='subida')montaSubida()}
+/* repinta sin perder la posición */
+function repintaF(){const y=window.scrollY;pinta();window.scrollTo(0,y)}
 function leeGpx(f,done,fail){
  if(f.size>15e6)return fail('El archivo pesa más de 15 MB.');
  f.text().then(x=>{const d=deGpx(x,f.name),id=nuevoId();guardaRuta(id,d);done(id)}).catch(e=>fail('No se ha cargado: '+e.message))}
@@ -609,7 +792,19 @@ function accion(b){
  const alMapa=()=>{MODO='sector';ver({t:'crear',fit:true})};
  if(a==='atras'&&V.t==='rlista')alMapa();
  else if(a==='atras'&&V.t==='recorte'){if(C.de==='ficha')ver({t:'ficha',id:C.id});else ver({t:'rlista'})}
+ else if(a==='atras'&&V.t==='subida'){const y=V.y||0;ver({t:'ficha',id:V.id});window.scrollTo(0,y)}
  else if(a==='atras'){if(V.uso)V.uso=false;volver()}
+ else if(a==='subida')ver({t:'subida',id:V.id,i:+b.dataset.i,y:window.scrollY});
+ else if(a==='fav'){const o=lee(),q=o.r[b.dataset.id];if(!q||q.del)return;q.f=q.f?0:1;q.t=Date.now();if(!guarda(o))return di(NOG,1);
+  if(V.t==='lista'){filasL();const n=[...box.querySelectorAll('.rt-fav')].find(x=>x.dataset.id===b.dataset.id);if(n)n.focus({preventScroll:true})}
+  else{b.setAttribute('aria-pressed',String(!!q.f));b.setAttribute('aria-label',(q.f?'Quitar de favoritas ':'Marcar como favorita ')+q.n);b.textContent=q.f?'★':'☆'}}
+ else if(a==='filtro'){LI.f=b.dataset.f;LI.y=0;box.querySelectorAll('.rt-chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));filasL()}
+ else if(a==='limpiaq'){LI.q='';LI.y=0;const q=$('rtQ');q.value='';filasL();q.focus()}
+ else if(a==='rm'){const n=$('rtBo');if(!b.dataset.ok){box.querySelectorAll('.rt-pap[data-ok]').forEach(desarma);b.dataset.ok='1';b.textContent='Toca otra vez';n.textContent=avisoBorrar(b.dataset.id);n.hidden=false;b.dataset.r=setTimeout(()=>desarma(b),4000);return}
+  if(!borra(b.dataset.id))return;const y=window.scrollY;MSG='Ruta borrada.';MAL=false;pinta();window.scrollTo(0,y)}
+ else if(a==='versec'){V.sec=!V.sec;V.uso=false;MSG='';repintaF()}
+ else if(a==='ira'){V={t:'ficha',id:V.id};AFFSEC.ver(b.dataset.id)}
+ else if(a==='gsub'){const k=r&&analiza(r),c=k&&k.sub[V.i];if(!c)return;AFFSEC.alta(deSub(k,c),ptsSub(k,c));MSG='Sector guardado. Sus pasos se añaden al abrir una salida que pase por él.';MAL=false;repintaF();try{$('rtMsg').scrollIntoView({block:'center'})}catch(e){}}
  else if(a==='rlista'){if(ctl)ctl.abort();seq++;ver({t:'rlista'})}
  else if(a==='recortar')abreRecorte(b.dataset.id,'lista');
  else if(a==='recfic'){if(r){RET=null;abreRecorte(r.id,'ficha')}}
@@ -627,20 +822,19 @@ function accion(b){
    RET=null;V={t:'lista'};volverAForm(ret.tid);setTimeout(()=>ponRuta(ret.tid,id),200)}}
  else if(a==='exporta')exporta();
  else if(a==='pacing'){if(r)abrirPacing(r)}
- else if(a==='usar1'){V.uso=true;V.d=today();pinta()}
- else if(a==='usano'){V.uso=false;pinta()}
+ else if(a==='usar1'){V.uso=!V.uso;V.sec=false;V.d=today();MSG='';repintaF()}
+ else if(a==='usano'){V.uso=false;repintaF()}
  else if(a==='usaok'){const d=$('rtDia').value;if(!/^20\d\d-\d\d-\d\d$/.test(d))return di('Indica el día.',1);
-  if(r&&window.AFFSR&&AFFSR.manda(d)){V.uso=false;if(!AFFSR.pon(d,r.id))return di(NOG,1);if(d===today())return AFFSR.ir();MSG='Puesta en tu sesión del '+dia(d)+'. La verás en Avituallamiento.';MAL=false;return pinta()}
+  if(r&&window.AFFSR&&AFFSR.manda(d)){V.uso=false;if(!AFFSR.pon(d,r.id))return di(NOG,1);if(d===today())return AFFSR.ir();MSG='Puesta en tu sesión del '+dia(d)+'. La verás en Avituallamiento.';MAL=false;return repintaF()}
   if(!r||!libreOk(r,d))return di(NOG,1);V.uso=false;MSG='Puesta como «Ruta libre» del '+dia(d)+'. Ese día, Inicio y Avituallamiento la usan.';MAL=false;
-  if(etapas().some(x=>x.e[1]===d&&rtDe(x.k)))MSG+=' Ojo: ese día hay una prueba con recorrido, y manda la prueba.';pinta()}
+  if(etapas().some(x=>x.e[1]===d&&rtDe(x.k)))MSG+=' Ojo: ese día hay una prueba con recorrido, y manda la prueba.';repintaF()}
  else if(a==='sectores'){if(r)sectoresDe(r)}
  else if(a==='fit'){if(r){try{baja(archivo(r.n)+'.fit',new Blob([fit(r)],{type:'application/octet-stream'}));di('Descargado. En el móvil, ábrelo con Garmin Connect y envíalo al Edge.')}catch(e){console.error(e);di('No se ha podido crear el archivo.',1)}}}
  else if(a==='editarf'){if(r)crear({id:r.id,limpia:false})}
- else if(a==='duplicar'){if(!r)return;const id=nuevoId(),d=Object.assign({},r,{n:(r.n+' (copia)').slice(0,60)});delete d.id;try{guardaRuta(id,d);ver({t:'ficha',id},'Copia creada.')}catch(e){di(e.message,1)}}
- else if(a==='borrar'){if(ARM!=='borrar'){ARM='borrar';b.textContent='Toca otra vez para borrar';return}
-  const o=lee();o.r[V.id]={t:Date.now(),del:1};if(!guarda(o))return di(NOG,1);
-  const d=st();Object.keys(d.rt).forEach(k=>{if(d.rt[k].ruta===V.id){delete d.rt[k].ruta;delete d.rt[k].dj}});AFFPACE.save();if(E&&E.id===V.id)E=null;
-  ver({t:'lista'},'Ruta borrada. Las pruebas que la usaban conservan sus datos y su GPX en Pacing.')}
+ else if(a==='duplicar'){if(!r)return;const id=nuevoId(),d=Object.assign({},r,{n:(r.n+' (copia)').slice(0,60)});delete d.id;delete d.f;try{guardaRuta(id,d);ver({t:'ficha',id},'Copia creada.')}catch(e){di(e.message,1)}}
+ else if(a==='borrar'){const t=b.querySelector('span')||b,n=$('rtBo');
+  if(!b.dataset.ok){b.dataset.ok='1';const v=t.textContent;t.textContent='Toca otra vez';if(n){n.textContent=avisoBorrar(V.id);n.hidden=false}setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;t.textContent=v;if(n)n.hidden=true}},4000);return}
+  if(borra(V.id))ver({t:'lista'},'Ruta borrada. Las pruebas que la usaban conservan sus datos y su GPX en Pacing.')}
  else if(a==='mruta'||a==='msector'){const m=a==='mruta'?'ruta':'sector';if(m===MODO)return;if(ctl)ctl.abort();seq++;MODO=m;MSG='';pinta()}
  else if(a==='loc'){if(map)map.locate({setView:true,maxZoom:14});if(map&&!map.affLoc){map.affLoc=1;map.on('locationerror',()=>di('No se ha podido obtener tu ubicación.',1))}}
  else if(a==='carretera'||a==='recta'){(MODO==='ruta'?E:S).recto=a==='recta';pie()}
@@ -665,6 +859,7 @@ document.addEventListener('change',e=>{
    else if(ret&&ret.tipo==='sesion'){RET=null;V={t:'lista'};enSesion(ret.d,id)}
    else ver({t:'ficha',id},'GPX guardado en tus rutas.')},m=>di(m,1))}});
 
+let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth===w0)return;w0=innerWidth;if(!visible())return;if(V.t==='ficha')montaFicha();else if(V.t==='subida')montaSubida();else if(V.t==='lista'&&$('rtL'))altoL($('rtL'))});
 /* ---------- montaje ---------- */
 AFFNAV.groups.forEach(g=>{if(g.id==='temporada'&&!g.tabs.some(t=>t.v==='rutas'))g.tabs.push({n:2,v:'rutas',l:'Rutas'})});
 const p2=$('p2');if(!p2)return;
@@ -686,5 +881,5 @@ decora();luegoDur();
 /* la pestaña se añade después de pintar la navegación: se repinta */
 try{const s=AFFNAV.state();if(s.grupo==='temporada'){AFFNAV.go(9);AFFNAV.go(s.n,s.vista)}else AFFNAV.sync()}catch(e){}
 const importa=f=>new Promise((ok,no)=>leeGpx(f,ok,m=>no(Error(m.replace(/^No se ha cargado: /,'')))));
-window.AFFRUTAS={version:'v263',altitudes,ficha:id=>ver({t:'ficha',id}),importa,key:KEY,lista:todas,ruta:una,elegir,crear,gpx,fit,deGpx,cifras,codifica:cod,decodifica:dec,simplifica,duraciones,trazar};
+window.AFFRUTAS={version:'v265',analiza,altitudes,ficha:id=>ver({t:'ficha',id}),importa,key:KEY,lista:todas,ruta:una,elegir,crear,gpx,fit,deGpx,cifras,codifica:cod,decodifica:dec,simplifica,duraciones,trazar};
 }catch(e){console.error('AFFRUTAS (aff-rutas.js)',e)}})();

@@ -1,4 +1,4 @@
-/* AFF · aff-sectores.js (v264; v263, M16; nace en v248, M10) — Sectores propios: mapa y subidas de una salida, y comparación de los pasos por un mismo tramo.
+/* AFF · aff-sectores.js (v265; v263, M16; nace en v248, M10) — Sectores propios: mapa y subidas de una salida, y comparación de los pasos por un mismo tramo.
    Bajo demanda: solo se pide a Intervals (en directo, solo lectura, AFFENVIAR.leer) la salida que eliges. No pasa por la Action ni por docs/datos.
    - Entradas: «Sectores» en una salida de Calendario › Mensual, «Buscar la salida de hoy» y, de reserva, el FIT.
    - Consulta: Temporada › Análisis › Sectores (página #p6, vista «sectores»).
@@ -395,12 +395,19 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b&&HAZ
 box.addEventListener('change',async e=>{const i=e.target;if(!i.matches||!i.matches('[data-sc-fit]')||!i.files[0])return;const f=i.files[0],k=++vuelta;i.value='';di('Leyendo el archivo…');
  try{const B=await M.files(f),r=M.fit(B[0]);if(k!==vuelta)return;R=r;ACT={f:iso(r.ini)};ir({t:'sal',de:V.de})}catch(x){di(x.message||'No se puede leer el archivo.',1)}});
 
+/* el sector ya guardado que coincide con un trazado: longitud ±5 %, y principio y final a menos de 50 m */
+function igual(o,tr,len){const m=(a,b)=>Math.hypot((b[1]-a[1])*Math.cos(a[0]/57.29578)*111320,(b[0]-a[0])*110574);
+ return sectores(o).find(s=>{const q=dec(s.tr);return Math.abs(s.len/len-1)<.05&&m(q[0],tr[0])<50&&m(q[q.length-1],tr[tr.length-1])<50})}
+/* v265: para la ficha de la ruta. Sector que coincide con pts = [[lat,lon,…],…] y su mejor paso; null si no hay */
+function cerca(pts){let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot((pts[i][1]-pts[i-1][1])*Math.cos(pts[i][0]/57.29578)*111320,(pts[i][0]-pts[i-1][0])*110574);
+ const o=lee(),s=igual(o,pts,len);if(!s)return null;const p=pasosDe(o,s.id)[0];return{id:s.id,n:s.n,p:p?{T:tm(p.T),d:iso(p.a),w:p.w,hr:p.hr}:null}}
+function ver(id){vuelta++;V={t:'sec',id};MSG='';mal=false;AFFNAV.go(6,'sectores');pinta();try{scrollTo(0,0)}catch(e){}}
 /* v259: alta de un sector trazado en el mapa o sacado de una ruta. pts = [[lat,lon,altitud],…] de A a B; empieza con 0 pasos. */
 function alta(nombre,pts){
  const d=[0];for(let i=1;i<pts.length;i++)d.push(d[i-1]+Math.hypot((pts[i][1]-pts[i-1][1])*Math.cos(pts[i][0]/57.29578)*111320,(pts[i][0]-pts[i-1][0])*110574));
  const len=d[d.length-1];if(!(len>=500))throw Error('El sector debe medir al menos 500 m.');
- const tr=M.track({d,lat:pts.map(p=>p[0]),lon:pts.map(p=>p[1])},0,len),o=lee(),m=(a,b)=>Math.hypot((b[1]-a[1])*Math.cos(a[0]/57.29578)*111320,(b[0]-a[0])*110574);
- const ya=sectores(o).find(s=>{const q=dec(s.tr);return Math.abs(s.len/len-1)<.05&&m(q[0],tr[0])<50&&m(q[q.length-1],tr[tr.length-1])<50});
+ const tr=M.track({d,lat:pts.map(p=>p[0]),lon:pts.map(p=>p[1])},0,len),o=lee();
+ const ya=igual(o,tr,len);
  const h=pts.every(p=>p[2]!=null&&isFinite(p[2]))?M.altura(d,pts.map(p=>+p[2]),0,len,ya?ya.len:Math.round(len)):null;
  if(ya){if(h&&ponAlt(o,ya.id,h,'m'))guarda(o);return{id:ya.id,nuevo:false}}
  const t=Date.now(),id=t.toString(36)+Math.random().toString(36).slice(2,5);
@@ -421,5 +428,5 @@ async function abrir(f,i){
  traer(act)}
 if(p7)p7.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sc-cal]');if(!b)return;const q=b.dataset.scCal.split('|');abrir(q[0],+q[1])});
 let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;if(!visible())return;if(V.t==='lista'){const e=$('scL');if(e)alto(e)}else if((V.t==='sec'||V.t==='paso'||(R&&V.t!=='otro'))&&!V.clave)repinta()}});
-window.AFFSEC={version:'v264',key:KEY,motor:M,datos:lee,abrir,alta};
+window.AFFSEC={version:'v265',key:KEY,motor:M,datos:lee,abrir,alta,cerca,ver};
 }catch(e){try{console.error('AFFSEC (aff-sectores.js)',e)}catch(x){}}})();
