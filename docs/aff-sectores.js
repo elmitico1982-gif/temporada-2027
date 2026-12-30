@@ -1,4 +1,4 @@
-/* AFF · aff-sectores.js (v265; v263, M16; nace en v248, M10) — Sectores propios: mapa y subidas de una salida, y comparación de los pasos por un mismo tramo.
+/* AFF · aff-sectores.js (v268; v263, M16; nace en v248, M10) — Sectores propios: mapa y subidas de una salida, y comparación de los pasos por un mismo tramo.
    Bajo demanda: solo se pide a Intervals (en directo, solo lectura, AFFENVIAR.leer) la salida que eliges. No pasa por la Action ni por docs/datos.
    - Entradas: «Sectores» en una salida de Calendario › Mensual, «Buscar la salida de hoy» y, de reserva, el FIT.
    - Consulta: Temporada › Análisis › Sectores (página #p6, vista «sectores»).
@@ -8,6 +8,7 @@
    v263: lista con buscador, filtros y favoritos; perfil en barras de 500 m; gráficas de cada paso y comparación con el mejor o con otro.
    Altitud del sector: al (metros enteros en diferencias, puntos repartidos por igual) y ao (origen: «s» salida, «m» mapa o ruta). Manda sobre g.
    Si falta, se pide una vez a Valhalla /height (AFFRUTAS.altitudes) al abrir el sector. La altitud no sube t (ver mergeSect en aff-sync.js).
+   v268: subidas de una salida, con la misma búsqueda del pie que Pacing (v267).
    Clave «aff-sectores-v1» = {v:1, s:{id:{n,len,g,tr,al,ao,f,t}}, p:{id:{s,a,act,T,L,w,hr,hm,cad,tmp,vam,kj,stop,fl,cu,t}}}; lo borrado queda {t,del:1}. En copia y sincronización.
    El recorrido completo no se guarda; del sector, solo su trazado, sin los primeros y últimos 500 m de la salida.
    Marcha atrás: quitar aff-sectores.js y .css de index.html. API: AFFSEC {version, key, motor, datos(), abrir(fecha,i)} */
@@ -75,7 +76,10 @@ function climbs(R){
  if(!R.hasAlt)return[];
  const h=[],x=[],L=R.d[R.n-1];for(let q=R.d[0];q<L;q+=100){x.push(q);h.push(at(R.alt,idx(R.d,q)))}
  const n=h.length,s=h.map((v,i)=>i&&i<n-1?(h[i-1]+v+h[i+1])/3:v),gr=(a,b)=>b>a?(s[b]-s[a])/(x[b]-x[a]):0,out=[];let a=0,p=0;
- const close=()=>{let i=a,j=p;while(j-i>5&&gr(i,i+5)<CL.trim)i++;while(j-i>5&&gr(j-5,j)<CL.trim)j--;const l=x[j]-x[i],g=s[j]-s[i];if(l>=CL.len&&g>=CL.gain&&g/l>=CL.avg)out.push({a:x[i],b:x[j]})};
+ const close=()=>{let i=a,j=p;while(j-i>5&&gr(i,i+5)<CL.trim)i++;while(j-i>5&&gr(j-5,j)<CL.trim)j--;
+  const ok=q=>{const l=x[j]-x[q],g=s[j]-s[q];return l>=CL.len&&g>=CL.gain&&g/l>=CL.avg};
+  if(!ok(i)){let b=-1;for(let q=i+1;q+5<j;q++)if(ok(q)&&gr(q,q+5)>=CL.trim&&(b<0||s[q]<s[b]))b=q;if(b>=0)i=b}
+  const l=x[j]-x[i],g=s[j]-s[i];if(l>=CL.len&&g>=CL.gain&&g/l>=CL.avg)out.push({a:x[i],b:x[j]})};
  for(let k=1;k<n;k++){if(s[k]>s[p])p=k;if(p===a&&s[k]<=s[a]){a=p=k;continue}
   if(s[p]-s[k]>CL.drop||x[k]-x[p]>CL.flat){close();let m=p;for(let q=p;q<=k;q++)if(s[q]<=s[m])m=q;a=p=m;for(let q=m;q<=k;q++)if(s[q]>s[p])p=q}}
  close();return out}
@@ -428,5 +432,5 @@ async function abrir(f,i){
  traer(act)}
 if(p7)p7.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sc-cal]');if(!b)return;const q=b.dataset.scCal.split('|');abrir(q[0],+q[1])});
 let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;if(!visible())return;if(V.t==='lista'){const e=$('scL');if(e)alto(e)}else if((V.t==='sec'||V.t==='paso'||(R&&V.t!=='otro'))&&!V.clave)repinta()}});
-window.AFFSEC={version:'v265',key:KEY,motor:M,datos:lee,abrir,alta,cerca,ver};
+window.AFFSEC={version:'v268',key:KEY,motor:M,datos:lee,abrir,alta,cerca,ver};
 }catch(e){try{console.error('AFFSEC (aff-sectores.js)',e)}catch(x){}}})();

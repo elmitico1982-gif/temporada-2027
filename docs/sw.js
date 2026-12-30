@@ -77,7 +77,9 @@
 /* v264: VERSION aff-v264; copia de seguridad y cierre (aff-copia.js y .css nuevos; aff-extras, aff-cierre, aff-sectores y aff-fuerza ?v=264; configurar.html). */
 /* v265: VERSION aff-v265; Rutas: lista con buscador y favoritas, ficha con perfil y mapa unidos, reparto y subidas (aff-rutas.js y .css, aff-sectores.js ?v=265). */
 /* v266: VERSION aff-v266; tiempo estimado al crear una ruta y creador con iconos (aff-rutas.js y .css ?v=266). */
-const VERSION='aff-v266',SHELL=[
+/* v267: VERSION aff-v267; puertos tras un sube y baja y recuento de las rutas guardadas (aff-pacing.js y aff-rutas.js ?v=267). */
+/* v268: VERSION aff-v268; subidas de una salida tras un sube y baja (aff-sectores.js ?v=268). */
+const VERSION='aff-v268',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -171,7 +173,7 @@ const VERSION='aff-v266',SHELL=[
  'aff-cambiodia.js?v=161',
  'aff-durabilidad.js?v=236',
  'aff-capacidades.js?v=164',
- 'aff-pacing.js?v=260',
+ 'aff-pacing.js?v=267',
  'aff-hoja.js?v=260',
  'aff-envio.js?v=224',
  'aff-enviar.js?v=250',
@@ -201,9 +203,9 @@ const VERSION='aff-v266',SHELL=[
  'aff-ruta90.js?v=234','aff-ruta90.css?v=234',
  'aff-fuera.js?v=218','aff-fuera.css?v=218',
  'aff-esfuerzo.js?v=249','aff-esfuerzo.css?v=237',
- 'aff-sectores.js?v=265','aff-sectores.css?v=264',
+ 'aff-sectores.js?v=268','aff-sectores.css?v=264',
  'aff-directo.js?v=250','aff-directo.css?v=249',
- 'aff-rutas.js?v=266','aff-rutas.css?v=266','aff-sesruta.js?v=262','aff-sesruta.css?v=262'];
+ 'aff-rutas.js?v=267','aff-rutas.css?v=266','aff-sesruta.js?v=262','aff-sesruta.css?v=262'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

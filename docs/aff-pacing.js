@@ -8,6 +8,7 @@
      fu[etapa] = fuentes puestas a mano {id,k (km),n,t,s (firma del recorrido revisado)}; sobreviven a cambiar o quitar el GPX
      libre = {d (fecha opcional de la ruta libre)}
      del[etapa] = puntos del GPX borrados o editados {s,k,t}
+   v267: una subida que no llega a puerto contada desde su inicio se vuelve a medir desde el punto más bajo que sí cumple.
    Marcha atrás: volver a los cuatro archivos de la v209. */
 (function(){try{
 if(window.AFFPACE)return;
@@ -120,6 +121,9 @@ function climbs(pr){
   let i=a,j=p;
   while(j-i>5&&gr(i,i+5)<CL.trim)i++;
   while(j-i>5&&gr(j-5,j)<CL.trim)j--;
+  /* v267: un sube y baja previo puede arrastrar el inicio kilómetros atrás y hundir la media: antes de descartar, se busca el pie */
+  const ok=q=>{const L=x[j]-x[q],g=s[j]-s[q];return L>=CL.len&&g>=CL.gain&&g/L>=CL.avg};
+  if(!ok(i)){let b=-1;for(let q=i+1;q+5<j;q++)if(ok(q)&&gr(q,q+5)>=CL.trim&&(b<0||s[q]<s[b]))b=q;if(b>=0)i=b}
   const L=x[j]-x[i],g=s[j]-s[i];
   if(L>=CL.len&&g>=CL.gain&&g/L>=CL.avg)out.push({i,j,len:L,gain:g,avg:g/L,km0:x[i]/1000,top:s[j]})};
  for(let k=1;k<n;k++){
@@ -501,5 +505,5 @@ function show(on){
 document.addEventListener('aff-view',e=>{try{const d=e.detail||{};if(d.n===2)show(d.v==='pacing')}catch(x){console.error('AFFPACE',x)}});
 
 box();
-window.AFFPACE={version:'v221',par,stageData,stages,save,timeAt,parseGpx,profile,climbs,speed,simulate,blocksFor,importText,sendAvit,render,state:db,sources:()=>CUR&&CUR.L};
+window.AFFPACE={version:'v267',par,stageData,stages,save,timeAt,parseGpx,profile,climbs,speed,simulate,blocksFor,importText,sendAvit,render,state:db,sources:()=>CUR&&CUR.L};
 }catch(e){console.error('AFFPACE (aff-pacing.js)',e)}})();

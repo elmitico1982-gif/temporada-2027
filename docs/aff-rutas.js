@@ -1,4 +1,4 @@
-/* AFF · aff-rutas.js (v266; v265, M18; nace en v259, M15 fase 1) — Temporada › Rutas: creador en el mapa (ruta y sector), biblioteca, «Recorrido» al añadir o editar una prueba y paso a Pacing.
+/* AFF · aff-rutas.js (v267; v265, M18; nace en v259, M15 fase 1) — Temporada › Rutas: creador en el mapa (ruta y sector), biblioteca, «Recorrido» al añadir o editar una prueba y paso a Pacing.
    Clave «aff-rutas-v1» = {v:1, r:{id:{n,p,tr,len,g,c,w,t}}}; lo borrado queda {t,del:1}. En copia y sincronización.
      p  = puntos marcados [[lat,lon,recto],…] (vacío si la ruta viene de un GPX) · tr = trazado comprimido (lat, lon y altitud)
      w  = fuentes y avisos del GPX [[lat,lon,texto],…] · len, g (desnivel) y c (puertos) salen del cálculo de Pacing
@@ -10,7 +10,8 @@
    v265: lista A–Z con buscador, filtros, favoritas (f:1, sube t) y papelera; ficha con perfil y mapa unidos, reparto, partes y subidas.
      Puertos y tiempos: los de Pacing (climbs y simulate). Además, solo en la ficha: «Corta y dura» (≥ 1 km al 7 %) y «Muro» (≥ 600 m al 12 %), fuera de los puertos.
    No toca aff-core.js ni el Planificador. Marcha atrás: la de la v265.
-   v266: tiempo estimado al crear la ruta y en su ficha (en Z2 y apretando en los puertos), y botones con icono en el creador. */
+   v266: tiempo estimado al crear la ruta y en su ficha (en Z2 y apretando en los puertos), y botones con icono en el creador.
+   v267: recuento de puertos de lo guardado con la detección nueva de Pacing. cv = versión de la detección con la que se contó c; no sube t. */
 (function(){try{
 if(window.AFFRUTAS||!window.AFFNAV||!window.AFFPACE)return;
 const VALHALLA='https://valhalla1.openstreetmap.de';
@@ -64,9 +65,15 @@ const gpx=r=>gpxDe(r.n,dec(r.tr),r.w);
 /* un solo cálculo de distancia, desnivel y puertos en toda la web: el de Pacing */
 function cifras(r){const rt=AFFPACE.parseGpx(gpx(r)),p=AFFPACE.profile(rt);return{rt,pr:p,C:AFFPACE.climbs(p),len:rt.len,g:Math.round(p.up)}}
 const linea=r=>nf(r.len/1000,1)+' km · '+nf(r.g)+' m · '+(r.c?r.c+(r.c===1?' puerto':' puertos'):'sin puertos');
+const CV=2;
+/* cuenta otra vez los puertos de las rutas guardadas con una detección anterior: una sola vez por ruta */
+function recuenta(){
+ const o=lee();let n=0;
+ Object.keys(o.r).forEach(k=>{const r=o.r[k];if(r.del||r.cv===CV)return;try{r.c=cifras(r).C.length;r.cv=CV;n++}catch(e){console.error('AFFRUTAS recuento',e)}});
+ if(n)guarda(o)}
 function guardaRuta(id,data){
  const o=lee(),old=o.r[id]||{},r=Object.assign({},old,data,{t:Date.now()});delete r.del;
- const k=cifras(r);r.len=k.len;r.g=k.g;r.c=k.C.length;o.r[id]=r;
+ const k=cifras(r);r.len=k.len;r.g=k.g;r.c=k.C.length;r.cv=CV;o.r[id]=r;
  if(!guarda(o))throw Error(NOG);return Object.assign({id},r)}
 
 /* ---------- GPX de fuera (organizador o descargado) ---------- */
@@ -273,6 +280,7 @@ function borra(id){
  const o=lee();o.r[id]={t:Date.now(),del:1};if(!guarda(o)){di(NOG,1);return false}
  const d=st();Object.keys(d.rt).forEach(k=>{if(d.rt[k].ruta===id){delete d.rt[k].ruta;delete d.rt[k].dj}});AFFPACE.save();if(E&&E.id===id)E=null;return true}
 function lista(){
+ recuenta();
  const n=todas().length,pick=V.pick,chip=(k,t)=>'<button type="button" class="rt-chip" data-rt="filtro" data-f="'+k+'" aria-pressed="'+(LI.f===k)+'">'+t+'</button>';
  return(pick?atras('Volver'):'')+'<section class="card rt-c"><h2>'+(pick?'Elegir una ruta':'Mis rutas')+'</h2>'
   +'<div class="rt-2">'+btn('nueva',svg(ICO.mas)+'Crear ruta','rt-p')+fileBtn('lib',svg(ICO.sube)+'Cargar GPX')+'</div>'+msgP()
@@ -894,5 +902,5 @@ decora();luegoDur();
 /* la pestaña se añade después de pintar la navegación: se repinta */
 try{const s=AFFNAV.state();if(s.grupo==='temporada'){AFFNAV.go(9);AFFNAV.go(s.n,s.vista)}else AFFNAV.sync()}catch(e){}
 const importa=f=>new Promise((ok,no)=>leeGpx(f,ok,m=>no(Error(m.replace(/^No se ha cargado: /,'')))));
-window.AFFRUTAS={version:'v266',analiza,altitudes,ficha:id=>ver({t:'ficha',id}),importa,key:KEY,lista:todas,ruta:una,elegir,crear,gpx,fit,deGpx,cifras,codifica:cod,decodifica:dec,simplifica,duraciones,trazar};
+window.AFFRUTAS={version:'v267',analiza,altitudes,ficha:id=>ver({t:'ficha',id}),importa,key:KEY,lista:todas,ruta:una,elegir,crear,gpx,fit,deGpx,cifras,codifica:cod,decodifica:dec,simplifica,duraciones,trazar};
 }catch(e){console.error('AFFRUTAS (aff-rutas.js)',e)}})();
