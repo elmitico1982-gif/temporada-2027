@@ -79,7 +79,7 @@
 /* v266: VERSION aff-v266; tiempo estimado al crear una ruta y creador con iconos (aff-rutas.js y .css ?v=266). */
 /* v267: VERSION aff-v267; puertos tras un sube y baja y recuento de las rutas guardadas (aff-pacing.js y aff-rutas.js ?v=267). */
 /* v268: VERSION aff-v268; subidas de una salida tras un sube y baja (aff-sectores.js ?v=268). */
-const VERSION='aff-v269',SHELL=[
+const VERSION='aff-v270',SHELL=['aff-calordia.js?v=270','aff-calordia.css?v=270',
  './',
  'index.html',
  'manifest.webmanifest',
@@ -136,17 +136,17 @@ const VERSION='aff-v269',SHELL=[
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
- 'aff-avit.js?v=260',
+ 'aff-avit.js?v=270',
  'aff-planificador.js?v=258',
  'aff-paron.js?v=227',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
- 'aff-dia.js?v=251',
+ 'aff-dia.js?v=270',
  'aff-comidas.js?v=251',
  'aff-claves.js?v=140',
- 'aff-copia.js?v=264','aff-copia.css?v=264',
+ 'aff-copia.js?v=270','aff-copia.css?v=264',
  'aff-extras.js?v=264',
- 'aff-sync.js?v=263',
+ 'aff-sync.js?v=270',
  'aff-cierre.js?v=264',
  'aff-turnos.js?v=231',
  'aff-bienestar.js?v=130',
@@ -173,18 +173,18 @@ const VERSION='aff-v269',SHELL=[
  'aff-cambiodia.js?v=161',
  'aff-durabilidad.js?v=236',
  'aff-capacidades.js?v=164',
- 'aff-pacing.js?v=267',
- 'aff-hoja.js?v=260',
+ 'aff-pacing.js?v=270',
+ 'aff-hoja.js?v=270',
  'aff-envio.js?v=224',
  'aff-enviar.js?v=250',
  'aff-calor.js?v=194',
  'aff-cerrar.js?v=218',
  'aff-uso.js?v=252',
- 'aff-autopauta.js?v=260',
+ 'aff-autopauta.js?v=270',
  'aff-resumen.js?v=196',
  'aff-objetivos.js?v=259',
  'aff-analisis.js?v=198',
- 'aff-avit-ruta.js?v=235',
+ 'aff-avit-ruta.js?v=270',
  'aff-bien-hoy.js?v=209','aff-bien-hoy.css?v=231',
  'aff-nut-hoy.js?v=256','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=254','aff-nut-hist.css?v=254','aff-ajustes.js?v=254','aff-ajustes.css?v=253',
  'aff-mensual.js?v=248','aff-mensual.css?v=203',
@@ -205,7 +205,7 @@ const VERSION='aff-v269',SHELL=[
  'aff-esfuerzo.js?v=249','aff-esfuerzo.css?v=237',
  'aff-sectores.js?v=268','aff-sectores.css?v=264',
  'aff-directo.js?v=250','aff-directo.css?v=249',
- 'aff-rutas.js?v=269','aff-rutas.css?v=266','aff-sesruta.js?v=262','aff-sesruta.css?v=262','aff-meteo.js?v=269','aff-meteo.css?v=269'];
+ 'aff-rutas.js?v=269','aff-rutas.css?v=266','aff-sesruta.js?v=270','aff-sesruta.css?v=262','aff-meteo.js?v=270','aff-meteo.css?v=269'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

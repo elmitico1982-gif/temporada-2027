@@ -7,7 +7,7 @@
    Se consulta al abrir la ficha o con «Actualizar previsión», con una hora de caché. No toca cálculos, Planificador ni Intervals. */
 (function(){try{
 if(window.AFFMETEO||!window.AFFRUTAS||!window.AFFPACE)return;
-const API='https://api.open-meteo.com/v1/forecast',KEY='meteo-v1',HORA=36e5,MAXC=4,LEJOS=7,CASA=1000;
+const API='https://api.open-meteo.com/v1/forecast',KEY='meteo-v1',HORA=36e5,MAXC=12,LEJOS=7,CASA=1000;
 const VARS=['temperature_2m','precipitation_probability','precipitation','wind_speed_10m','wind_direction_10m','wind_gusts_10m'];
 const COL=['#C2502E','#E8C15A','#4DBF8C'],NOM=['de cara','de lado','a favor'];
 const CARD=['norte','noreste','este','sureste','sur','suroeste','oeste','noroeste'];
@@ -157,12 +157,33 @@ function estado(){
  if(n<0)o.no='pasada';else if(n>LEJOS)o.no='pronto';else if(!H.h)o.no='hora';else if(!A.P.length)o.no='casa';
  if(!o.no){o.url=consulta(A.P,d);const c=lee().c[o.url];if(c)o.c=c}
  return o}
-function trae(url,forzar){
+function trae(url,forzar,np){
  const c=lee().c[url];
  if(EN[url]||(!forzar&&c&&Date.now()-c.ts<HORA)||(!forzar&&MAL[url]&&Date.now()-MAL[url].t<6e4))return;
- delete MAL[url];const n=A.P.length;
+ delete MAL[url];const n=np||A.P.length;
  EN[url]=pide(url,n).then(d=>{const o=lee();o.c[url]={ts:Date.now(),d};guarda(o)})
-  .catch(e=>{console.error('AFFMETEO',e);MAL[url]={t:Date.now(),m:e.message}}).then(()=>{delete EN[url];pinta()})}
+  .catch(e=>{console.error('AFFMETEO',e);MAL[url]={t:Date.now(),m:e.message}}).then(()=>{delete EN[url];pinta();document.dispatchEvent(new CustomEvent('aff-meteo'))})}
+
+/* v270: la previsión de una ruta un día, sin ficha en pantalla (nivel de calor y línea de la sesión y de Pacing) */
+const GEO={};
+function datosDe(id){const r=AFFRUTAS.ruta(id);if(!r)return null;const k=id+'|'+r.t;
+ if(!GEO[k])try{const a=AFFRUTAS.analiza(r);GEO[k]={id,r,k:a,P:puntos(a)}}catch(e){return null}
+ return GEO[k]}
+function dia(id,d){
+ const G=datosDe(id);if(!G)return null;const n=dias(d),H=horaSel(id,d);
+ if(n<0)return{no:'pasada',n};if(n>LEJOS)return{no:'pronto',n};if(!H.h)return{no:'hora',n};if(!G.P.length)return{no:'casa',n};
+ const url=consulta(G.P,d),c=lee().c[url];trae(url,false,G.P.length);
+ /* con más de 12 h y sin poder actualizar, no sirve */
+ if(!c||Date.now()-c.ts>12*HORA)return{no:EN[url]?'cargando':'sin',n};
+ const R=reloj(G.k,d),X=calcula(G.k,G.P,c.d,salida(d,H.h),R);
+ return X?{X,R,h:H.h,ts:c.ts,n}:{no:'sin',n}}
+/* las dos líneas azules, como en la ficha de la ruta */
+function linea(id,d){
+ d=d||diaSel(id);const m=dia(id,d);if(!m)return null;const H=horaSel(id,d),cu=cuando(d)+(H.h?' a las '+H.h.replace(/^0/,''):'');
+ if(m.no)return{pasada:null,pronto:{l1:cu,l2:'Aún es pronto para la previsión'},hora:{l1:'El tiempo en la ruta',l2:'Pon la hora de salida'},casa:null,cargando:{l1:cu,l2:'Consultando la previsión…'},sin:{l1:cu,l2:'No se ha podido ver la previsión'}}[m.no];
+ const X=m.X,C=caras(X);
+ return{l1:cu+' · '+grados(X),l2:m.n>5?(X.llu?'Posible lluvia':'Orientativo')+' · viento del '+rosa(X.de):(X.vmax<FLOJO?'Viento flojo':C.length?'De cara '+tramo(C[0]):'Sin viento de cara')+(X.llu?' · posible lluvia '+hh(X.llu.t):'')}}
+function abre(id,d){if(d)SEL[id]=d;AFFNAV.go(3);AFFRUTAS.ficha(id);setTimeout(()=>{const s=$('rtMz');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},350)}
 
 function controles(E){
  return'<div class="mz-c"><label class="rt-f"><span>Día</span><input type="date" data-mz-in="d" value="'+E.d+'" min="'+hoy()+'"></label>'
@@ -276,5 +297,5 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  }catch(x){console.error('AFFMETEO',x)}});
 document.addEventListener('change',e=>{const i=e.target;if(i.dataset&&i.dataset.mzIn)try{cambia(i.dataset.mzIn,i.value)}catch(x){console.error('AFFMETEO',x)}});
 let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth===w0)return;w0=innerWidth;if(A&&$('rtMz'))pinta()});
-window.AFFMETEO={version:'v269',key:KEY,monta,puntos,consulta,lado,tramos,enHora};
+window.AFFMETEO={version:'v270',dia,linea,abre,key:KEY,monta,puntos,consulta,lado,tramos,enHora};
 }catch(e){console.error('AFFMETEO (aff-meteo.js)',e)}})();

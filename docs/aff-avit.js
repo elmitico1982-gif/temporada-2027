@@ -311,7 +311,7 @@ root.addEventListener('click',e=>{
  else if(a==='ad'){ST.B.push(nb({n:'Bloque '+(ST.B.length+1)}));if(U.open)U.open['b'+(ST.B.length-1)]=true;sv();R()}
  else if(a==='rm'){ST.B.splice(i,1);RES=null;clearOpen();sv();R()}
  else if(a==='up'&&i>0||a==='dn'&&i<ST.B.length-1){const j=a==='up'?i-1:i+1;[ST.B[i],ST.B[j]]=[ST.B[j],ST.B[i]];clearOpen();sv();R()}
- else if(a==='go'){const er=validate();if(er.length){MSG='⚠ '+er.join(' ');RES=null;R();return}MSG='';try{const BB=ST.B.map(b=>({...b,min:+b.min,pct:+b.pct})),rx=rutaDe(BB);RSIG=JSON.stringify(rx);LAST=[BB,{...ST.p,...(rx||{}),ch:+ST.p.ch,calor:+ST.p.calor,rf:+ST.p.rf||0,na:+ST.p.na||0}];RES=plan(...LAST);R();$('aaOut').scrollIntoView({behavior:'smooth'})}catch(x){MSG='⚠ Error de cálculo: '+x.message;R()}}});
+ else if(a==='go'){const er=validate();if(er.length){MSG='⚠ '+er.join(' ');RES=null;R();return}MSG='';try{const BB=ST.B.map(b=>({...b,min:+b.min,pct:+b.pct})),rx=rutaDe(BB);RSIG=JSON.stringify(rx);LAST=[BB,{...ST.p,...(rx||{}),ch:+ST.p.ch,calor:+ST.p.calor,rf:+ST.p.rf||0,na:+ST.p.na||0}];if(window.AFFCD)AFFCD.para(LAST[1],AFFCD.fechaDe(ST.ruta));RES=plan(...LAST);R();$('aaOut').scrollIntoView({behavior:'smooth'})}catch(x){MSG='⚠ Error de cálculo: '+x.message;R()}}});
 R();
 }catch(e){console.error('AvitAuto',e);const r=document.getElementById('avAutoRoot');if(r)r.innerHTML='<div class="card"><p class="note" style="color:var(--coral)">Error al iniciar: '+e.message+'</p></div>'}})();
 ;
@@ -409,7 +409,7 @@ if(typeof o2==='function')window.chkItems=function(){const D=o2.apply(this,argum
   const ev=window.AVCRONO?window.AVCRONO.build(c):null,al=ev&&window.AVNA?window.AVNA.alarm(ev,+S.n,c.h*60):null;if(al)D.sal=al.txt;if(ev){const pg={};ev.filter(e=>e.pill).forEach(e=>pg[e.p]=(pg[e.p]||0)+1);const ad=Object.keys(pg).map(n=>n+' × '+pg[n]+' (pastillas de sales)');if(ad.length){const i=D.L.findIndex(l=>/^(Bolsa |Rellenos|Hacia)/.test(l));if(i<0)D.L.push.apply(D.L,ad);else D.L.splice.apply(D.L,[i,0].concat(ad))}}}
  return D};
 /* --- copiar pauta (los dos modos) --- */
-function copy(txt,b){const lab=b.innerHTML,done=()=>{b.textContent='Copiado ✓';setTimeout(()=>{b.innerHTML=lab},1600)},fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){b.textContent='No se pudo copiar';setTimeout(()=>{b.innerHTML=lab},1600)}document.body.removeChild(ta)};
+function copy(txt,b){const e=b.querySelector('em')||b,lab=e.innerHTML,done=()=>{e.textContent='Copiado ✓';setTimeout(()=>{e.innerHTML=lab},1600)},fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){b.textContent='No se pudo copiar';setTimeout(()=>{b.innerHTML=lab},1600)}document.body.removeChild(ta)};
  try{navigator.clipboard.writeText(txt).then(done,fb)}catch(e){fb()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.dataset.copy==='auto'?(window.AFA&&window.AFA.text?window.AFA.text():''):(window.AVEX&&window.AVEX.textDur?window.AVEX.textDur():'');if(t)copy(t,b)});
 window.AVEX={sync:syncCat,post:function(){},pick,active:exAct,pills:exPills,setRange,calc0};

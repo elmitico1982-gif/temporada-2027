@@ -48,7 +48,7 @@ function anadido(c,n){return ROT.filter(r=>['sect','pasos','rutas','pruebas','fu
 /* ---------- archivo ---------- */
 function crear(){const claves={};AFFKEYS.list().forEach(k=>{const v=get(k);if(v!=null)claves[k]=v});return{aff_backup:1,app:'AFF Temporada 2027',fecha:new Date().toISOString(),claves}}
 function bajar(nombre,o){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}a.remove()},4000)}
-const JSN=['upl','fz2','ftpreg','chk','avit','cmpf','foods','comidas','recalc-nutri-v1','aa-avit-v1','aff-cycle-planner-v1',S,RU,'aff-ficha-v1','aff-chequeo-v1','aff-nuthist-v1','aff-base-v1'];
+const JSN=['upl','fz2','ftpreg','chk','avit','cmpf','foods','comidas','recalc-nutri-v1','aa-avit-v1','aff-cycle-planner-v1',S,RU,'aff-ficha-v1','aff-chequeo-v1','aff-nuthist-v1','aff-base-v1','aff-calor-dia-v1'];
 /* devuelve {claves, ks, fecha} o lanza un error con el motivo */
 function lee(txt){
  const j=js(txt);if(!j)throw Error('El archivo no es una copia válida (no se puede leer).');
@@ -66,7 +66,7 @@ function refecha(n,a,t){
  if(!esO(n)||!esO(a))return;
  if(num(n.t)&&num(a.t)&&a.t>=n.t&&JSON.stringify(n)!==JSON.stringify(a))n.t=t;
  Object.keys(n).forEach(k=>refecha(n[k],a[k],t))}
-const FECHA=[S,RU,'aff-sesruta-v1','aff-chequeo-v1','aff-deficit-rec-v1','aff-ingesta-v1','aff-dura-ch-v1','aff-nuthist-v1','aff-sudor-v1','aff-ficha-v1','aff-gasto-v1'];
+const FECHA=[S,RU,'aff-sesruta-v1','aff-chequeo-v1','aff-deficit-rec-v1','aff-ingesta-v1','aff-dura-ch-v1','aff-nuthist-v1','aff-sudor-v1','aff-ficha-v1','aff-gasto-v1','aff-calor-dia-v1'];
 /* escribe todo o nada; w = {clave: texto, o null para quitarla} */
 function escribe(w){const prev={};
  const pon=(k,v)=>{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)};

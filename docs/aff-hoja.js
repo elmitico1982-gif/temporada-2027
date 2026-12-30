@@ -27,7 +27,8 @@ function data(key){
  return MEMO[key].v}
 function hoy(){
  try{const t=today(),d=P.state(),s=P.stages().find(s=>s.e[1]===t&&d.rt[s.k]);return s?data(s.k):(d.libre||{}).d===t&&d.rt.libre&&!(window.AFFSR&&AFFSR.manda(t))?data('libre'):null /* v260: con sesión de bici manda la sesión */}catch(e){console.error('AFFHOJA hoy',e);return null}}
-const params=()=>{const p=Object.assign({ch:70,calor:1,rf:60,combo:'550+750',na:550,ftp:297,mx:90,bx:false},jget(AK,{}).p||{},(c=>c==null?{}:{ch:c})(jget(AK,{}).chPrev)),NA=window.AVNAR||[[0,0,550],[0,0,550],[0,0,550]];
+const params=(fe,n)=>{const p=Object.assign({ch:70,calor:1,rf:60,combo:'550+750',na:550,ftp:297,mx:90,bx:false},jget(AK,{}).p||{},(c=>c==null?{}:{ch:c})(jget(AK,{}).chPrev)),NA=window.AVNAR||[[0,0,550],[0,0,550],[0,0,550]];
+ if(window.AFFCD&&fe)AFFCD.para(p,fe);if(n!=null)p.calor=n;
  p.na=NA[Math.min(2,Math.max(0,+p.calor||0))][2];return Object.assign(p,{ch:+p.ch,calor:+p.calor,rf:+p.rf||0,na:+p.na||0})};
 /* CH/h de la etapa */
 const enAvit=h=>!!(AFA.ruta&&AFA.ruta()===h.key);
@@ -55,13 +56,16 @@ function sesion(td){
 function need(){
  const h=hoy();if(!h)return null;const c=ch(h),m=h.blocks.reduce((a,b)=>a+b.min,0);
  return{need:true,g:Math.round(c.chh*m/60),chh:c.chh,src:c.src==='nut'?'nut':'hoja',nutMin:c.nutMin||0}}
-const sig=()=>{const h=hoy();return h?JSON.stringify([h.key,h.blocks.length,h.T,h.srcs,opt(h.key),ch(h)]):''};
+const sig=()=>{const h=hoy();return h?JSON.stringify([h.key,h.blocks.length,h.T,h.srcs,opt(h.key),ch(h),window.AFFCD?AFFCD.sig():'']):''};
 /* la pauta de la etapa: el mismo AFA.plan que usan Inicio y Avituallamiento */
 function calc(key){
  const h=data(key);if(!h)return null;const c=ch(h);
- const q=Object.assign(params(),{ch:c.chh,srcs:h.srcs,sales:!!opt(key).sales});
+ const q=Object.assign(params(h.date),{ch:c.chh,srcs:h.srcs,sales:!!opt(key).sales});
  const r=AFA.plan(h.blocks.map(b=>({n:b.n,min:b.min,pct:b.pct,km:'',sl:'',obs:''})),q);
  return{h,c,q,r}}
+/* v270: la pauta de la etapa con un nivel de calor concreto (tarjeta de calor) */
+function plan(key,n){const h=data(key);if(!h)return null;const q=Object.assign(params(h.date,n),{ch:ch(h).chh,srcs:h.srcs,sales:!!opt(key).sales});
+ return AFA.plan(h.blocks.map(b=>({n:b.n,min:b.min,pct:b.pct,km:'',sl:'',obs:''})),q)}
 
 /* ---------- dibujo ---------- */
 function svg(X){
@@ -200,5 +204,5 @@ function open(key){
  render()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('aff-view',close);
-window.AFFHOJA={version:'v221',ruta,chEnvio,open,close,calc,para,sesion,need,sig,hoy,svg};
+window.AFFHOJA={plan,version:'v221',ruta,chEnvio,open,close,calc,para,sesion,need,sig,hoy,svg};
 }catch(e){console.error('AFFHOJA (aff-hoja.js)',e)}})();

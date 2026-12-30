@@ -39,7 +39,7 @@ function targets(){
    return{B,k:sig(B),g:n.g,src:n.src,chh:s.hoja&&n.chh?n.chh:Math.round(n.g/h*10)/10,i:s.pj!=null?s.pj:-1,name:s.name||'',min,miss}}).filter(Boolean).map(t=>window.AFFSR?AFFSR.ajusta(t):t)}catch(e){return[]}}
 const params=()=>{
  const p=Object.assign({ch:70,calor:1,rf:60,combo:'550+750',na:550,ftp:297,mx:90,bx:false},jget(AK,{}).p||{}),NA=window.AVNAR||[[0,0,550],[0,0,550],[0,0,550]];
- p.na=NA[Math.min(2,Math.max(0,+p.calor||0))][2];return p};
+ p.na=NA[Math.min(2,Math.max(0,+p.calor||0))][2];return window.AFFCD?AFFCD.para(p,today()):p};
 
 /* la tarjeta de Inicio se calcula con el objetivo de Nutrición */
 const plan0=D.avitPlan,coh0=D.coherencia;

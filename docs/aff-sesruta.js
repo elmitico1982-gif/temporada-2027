@@ -167,8 +167,8 @@ function calcula(S,R){
  return{S,R,Br,T,SR,W,hayLap,srcs,mueve,dAt,tAt,baja,sig:sigB(Br)}}
 
 /* ---------- la pauta del día (mismo motor y mismos datos que la automática) ---------- */
-const params=()=>{const p=Object.assign({ch:70,calor:1,rf:60,combo:'550+750',na:550,ftp:+P.par().ftp,mx:90,bx:false},jget(AK,{}).p||{},(c=>c==null?{}:{ch:c})(jget(AK,{}).chPrev)),NA=window.AVNAR||[[0,0,550],[0,0,550],[0,0,550]];
- p.na=NA[Math.min(2,Math.max(0,+p.calor||0))][2];return p};
+const params=(d,n)=>{const p=Object.assign({ch:70,calor:1,rf:60,combo:'550+750',na:550,ftp:+P.par().ftp,mx:90,bx:false},jget(AK,{}).p||{},(c=>c==null?{}:{ch:c})(jget(AK,{}).chPrev)),NA=window.AVNAR||[[0,0,550],[0,0,550],[0,0,550]];
+ if(window.AFFCD&&d)AFFCD.para(p,d);if(n!=null)p.calor=n;p.na=NA[Math.min(2,Math.max(0,+p.calor||0))][2];return p};
 let MEMO={k:'',v:null};
 const firma=d=>{const st=P.state();return JSON.stringify([d,dayE(d),opts().one,P.par(),(st.fu||{}),(st.del||{}),(st.libre||{}).d])};
 function datos(d){
@@ -181,8 +181,8 @@ function chDe(S){
  if(n&&!n.need)return{ch:0,src:'no'};
  if(n&&(n.src==='nut'||n.src==='hoja')&&n.g>0)return{ch:n.chh&&S.s.hoja?n.chh:Math.round(n.g/(S.min/60)*10)/10,src:'nut'};
  return{ch:+params().ch||70,src:'aj'}}
-function pauta(c){
- const h=chDe(c.S),p=params();
+function pauta(c,n){
+ const h=chDe(c.S),p=params(c.S.d,n);
  try{const r=AFA.plan(c.Br.map(b=>Object.assign({},b)),Object.assign({},p,{ch:h.ch,calor:+p.calor,rf:0,na:+p.na||0,srcs:c.srcs,sales:false,mueve:c.mueve}));return{r,h}}
  catch(e){console.error('AFFSR pauta',e);return null}}
 
@@ -224,7 +224,8 @@ let DIA='',ABRE=false,TODOS=false;
 const btn=(a,t,cl,x)=>'<button type="button" class="avr-b '+(cl||'')+'" data-sr="'+a+'"'+(x||'')+'>'+t+'</button>';
 const card=h=>'<div class="avr-card">'+h+'</div>';
 const cab=(t,s,e)=>'<div class="avr-h"><div><b>'+t+'</b><small>'+s+'</small></div>'+(e||'')+'</div>';
-const elegir=()=>btn('elegir','Elegir una de mis rutas','p')+'<div class="sr-2">'+btn('crear','Crear ruta')+'<label class="avr-b" tabindex="0">Cargar GPX<input type="file" accept=".gpx,application/gpx+xml,application/octet-stream,text/xml" data-sr-file hidden></label></div>';
+const CD=()=>window.AFFCD,rd=(a,i,t,c)=>CD().red('data-sr="'+a+'"',i,t,c);
+const elegir=()=>CD().bot([rd('elegir','ruta','Mis rutas',1),rd('crear','mas','Crear ruta',2),'<label class="cd-rd c3" tabindex="0"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg></span><em>Cargar GPX</em><input type="file" accept=".gpx,application/gpx+xml,application/octet-stream,text/xml" data-sr-file hidden></label>']);
 function perfil(c,av){
  const{s,x,n}=c.R.pr,len=c.R.len,W=326,H=140,lo=Math.min(...s),hi=Math.max(Math.max(...s),lo+150),X=m=>2+Math.min(1,m/len)*(W-4),Y=v=>H-20-(H-48)*(v-lo)/(hi-lo),at=m=>s[Math.max(0,Math.min(n-1,Math.round(m/100)))];
  let d='';for(let i=0;i<n;i++)d+=(i?'L':'M')+X(x[i]).toFixed(1)+' '+Y(s[i]).toFixed(1);
@@ -242,12 +243,12 @@ function pinta(){
   const sub=esc(S.name)+' · '+hm(S.min);
   let c=null,err='';try{c=datos(DIA)}catch(e){console.error('AFFSR',e);err=e.message}
   if(!c){
-   a=card(cab('Ruta de la sesión',sub+' · sin ruta')+sel+(err?'<p class="avr-note">No se ha podido calcular la ruta: '+esc(err)+'</p>'+btn('quitar','Quitar ruta'):'')
-     +(ABRE?elegir():'<p class="avr-note">Con una ruta, cada serie va a su subida y las tomas salen por kilómetro.</p>'+btn('abre','Añadir ruta','p')))}
+   a=card(cab('Ruta de la sesión',sub+' · sin ruta')+sel+(err?'<p class="avr-note">No se ha podido calcular la ruta: '+esc(err)+'</p>'+CD().bot([rd('quitar','bin','Quitar ruta',5)]):'')
+     +(ABRE?elegir():'<p class="avr-note">Con una ruta, cada serie va a su subida y las tomas salen por kilómetro.</p>'+CD().bot([rd('abre','mas','Añadir ruta',1)])))}
   else{
    const pa=pauta(c),av=avisos(c,pa),o=opts(),R=c.R;ACT={c,pa,av};
-   a=card(cab(esc(R.name),sub+' · '+nf(R.len/1000,1)+' km · '+hm(c.T)+' estimado')+sel+(ABRE?elegir()+btn('cierra','Cancelar'):'<div class="sr-2">'+btn('abre','Cambiar')+btn('quitar','Quitar')+'</div>')+perfil(c,av)
-     +'<small>Rojo: series · verde: comida · azul: fuente</small>'+(R.id?btn('fuentes',R.src.length?'Fuentes: '+R.src.length+' · abrir la ruta':'Sin fuentes · abrir la ruta (se marcan en Pacing)'):''));
+   a=card(cab(esc(R.name),sub+' · '+nf(R.len/1000,1)+' km · '+hm(c.T)+' estimado')+sel+(window.AFFCD&&R.id?AFFCD.linea(R.id,DIA):'')+(ABRE?elegir()+CD().bot([rd('cierra','no','Cancelar',4)]):CD().bot([rd('abre','cambia','Cambiar',3),rd('quitar','bin','Quitar',5),R.id&&rd('fuentes','agua',R.src.length?'Fuentes: '+R.src.length:'Sin fuentes',1)]))+perfil(c,av)
+     +'<small>Rojo: series · verde: comida · azul: fuente</small>');
    if(c.SR.length){
     const varias=c.R.C.length>1&&c.SR.length>1&&c.hayLap;
     a+=card(cab('Series en la ruta',c.hayLap?'Mueve cada una de 100 en 100 m':'Sin «Press lap»: van por tiempo')+c.SR.map((s,i)=>'<div class="sr-s"><div><b>Serie '+(i+1)+' · '+nf(s.min)+' min</b><small>km '+nf(Math.min(R.len,s.k0)/1000,1)+' – '+nf(Math.min(R.len,s.k1)/1000,1)+' · '+s.txt+'</small></div>'
@@ -270,7 +271,7 @@ function pinta(){
      +(av.length>8?btn('todos',TODOS?'Ver menos':'Ver los '+av.length):'')
      +'<label class="avr-f"><span>Aviso de beber</span><select data-sr-o="drink">'+[[15,'Cada 15 min aprox.'],[20,'Cada 20 min aprox.'],[30,'Cada 30 min aprox.'],[0,'Sin aviso']].map(q=>'<option value="'+q[0]+'"'+(+o.drink===q[0]?' selected':'')+'>'+q[1]+'</option>').join('')+'</select></label>'
      +'<label class="sr-c"><input type="checkbox" data-sr-o="rep"'+(o.rep?' checked':'')+'>Repetir la comida 200 m después</label>'
-     +(R.r?btn('fit','FIT con avisos para el Edge','p')+'<p class="avr-note">Ábrelo con Garmin Connect y envíalo al Edge.</p>':'<p class="avr-note">Este recorrido solo está en Pacing, sin trazado. Para el FIT, cárgalo con «Cambiar › Cargar GPX».</p>'))}}
+     +(R.r?CD().bot([rd('fit','gar','FIT para el Edge',3)])+'<p class="avr-note">Ábrelo con Garmin Connect y envíalo al Edge.</p>':'<p class="avr-note">Este recorrido solo está en Pacing, sin trazado. Para el FIT, cárgalo con «Cambiar › Cargar GPX».</p>'))}}
  if(a!==lastA){arriba.innerHTML=a;lastA=a}
  if(b!==lastB){abajo.innerHTML=b;lastB=b}}
 let pend=false;
@@ -292,13 +293,13 @@ function ir(){AFFNAV.go(1);try{window.scrollTo(0,0)}catch(e){}luego()}
   else if(a==='top'){const top=Object.assign({},ev.top),off=Object.assign({},ev.off);top[k]=top[k]?0:1;delete off[k];setDay(DIA,{top,off});cambia()}
   else if(a==='todos'){TODOS=!TODOS;luego()}
   else if(a==='fit'){const c=ACT&&ACT.c;if(!c||!c.R.r)return;const u=URL.createObjectURL(new Blob([fit(c,ACT.av)],{type:'application/octet-stream'})),l=document.createElement('a');
-   l.href=u;l.download=((c.R.name+' avisos').replace(/[^\p{L}\p{N} _.-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,50)||'ruta')+'.fit';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},5000);toast('Descargado. Ábrelo con Garmin Connect y envíalo al Edge.')}
+   l.href=u;l.download=((c.R.name+' avisos').replace(/[^\p{L}\p{N} _.-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,50)||'ruta')+'.fit';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},5000);if(window.AFFCD)AFFCD.fit(DIA);toast('Descargado. Ábrelo con Garmin Connect y envíalo al Edge.')}
   }catch(x){console.error('AFFSR',x);toast('Algo ha fallado: '+x.message)}});
  box.addEventListener('change',e=>{const i=e.target;
   if(i.matches('[data-sr-dia]')){DIA=i.value;ABRE=false;TODOS=false;luego()}
   else if(i.matches('[data-sr-o]')){const n=i.dataset.srO;setO({[n]:n==='drink'?+i.value:i.checked});if(n==='one'){const o=lee();if(o.d[DIA]){o.d[DIA].off={};guarda(o)}}cambia()}
   else if(i.matches('[data-sr-file]')&&i.files[0]){const f=i.files[0],d=DIA;i.value='';AFFRUTAS.importa(f).then(id=>pon(d,id)).catch(x=>toast('No se ha cargado: '+x.message))}});
- box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('label.avr-b')){e.preventDefault();e.target.querySelector('input').click()}})});
+ box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('label.avr-b,label.cd-rd')){e.preventDefault();e.target.querySelector('input').click()}})});
 const top_=$('avTop');if(top_)new MutationObserver(luego).observe(top_,{childList:true});
 document.addEventListener('aff-view',luego);
 ['aff-datos','aff-horas'].forEach(n=>document.addEventListener(n,()=>{MEMO={k:'',v:null};luego()}));

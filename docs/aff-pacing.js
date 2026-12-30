@@ -361,6 +361,7 @@ function render(){
    +'<label class="pac-b1 pac-file" tabindex="0">Cargar GPX<input type="file" data-file accept=".gpx,application/gpx+xml" hidden></label></section>'+weekCard(st,p)+parCard(p,rt)}
  else h+=profileCard(R,L)+(ED?'':figuresCard(R,st)+sourcesCard(R,L)+weekCard(st,p)+parCard(p,rt));
  el.innerHTML=h;
+ if(window.AFFCD)try{AFFCD.pacing(el,DB.sel,st,rt)}catch(e){console.error('AFFPACE calor',e)}
  open.forEach(id=>{if($(id))$(id).open=true})}
 
 /* ---------- acciones ---------- */

@@ -128,6 +128,7 @@ function avitPlan(B){
  if(!B||!B.length||!window.AFA||!AFA.plan)return null;
  const st=jget(AK,{}),p=Object.assign({ch:70,calor:1,rf:60,combo:'550+750',na:550,ftp:297,mx:90,bx:false},st.p||{}),NA=window.AVNAR||[[0,0,550],[0,0,550],[0,0,550]];
  p.na=NA[Math.min(2,Math.max(0,+p.calor||0))][2];
+ if(window.AFFCD)AFFCD.para(p,AFFCD.fechaDe());
  const q=Object.assign({},p,{ch:+p.ch,calor:+p.calor,rf:+p.rf||0,na:+p.na||0}),BB=B.map(b=>({n:b.n,min:b.min,pct:b.pct,km:'',sl:'',obs:''}));
  let key='';try{key=JSON.stringify([BB,q,localStorage.getItem('avit'),window.AFFHOJA?AFFHOJA.sig():'',window.AFFSUD&&AFFSUD.sig?AFFSUD.sig():''])}catch(e){}
  if(key&&AC.k===key)return AC.r;
