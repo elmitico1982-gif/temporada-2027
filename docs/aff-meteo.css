@@ -1,0 +1,19 @@
+/* v269 (M20) · «El tiempo en la ruta». Zonas táctiles ≥ 44 px, texto ≥ 12 px. La web solo tiene tema claro. */
+#rutas button.mz-l{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0;padding:9px 14px;border:0;border-radius:16px;background:#DCE9F6;color:#14141A;font:inherit;text-align:left;cursor:pointer}
+.mz-l>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mz-l b{font-size:14px;font-weight:600;line-height:1.3}
+.mz-l small{font-size:13px;color:#3D4A5C;line-height:1.3}
+.mz-l i{font-style:normal;font-size:18px}
+#rtMz{scroll-margin-top:110px}
+.mz-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px}
+#rutas .mz-c input[type=date]{font-size:15px;padding:8px 8px}
+.mz-h{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;min-height:48px;border-radius:14px;background:var(--soft)}
+#rutas .mz-h button{width:44px;height:48px;margin:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:22px;cursor:pointer}
+#rutas .mz-h input{min-height:48px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:center;font-weight:600}
+.mz-h input::-webkit-calendar-picker-indicator{display:none}
+#rutas p.mz-f{font-size:15px;font-weight:600;line-height:1.4}
+#rutas p.mz-or{align-self:flex-start;padding:4px 10px;border-radius:12px;background:#FBEBC8;color:#6B4700;font-size:12px;font-weight:600}
+#rutas #rtMz .rt-3 b{font-size:16px}
+#mzCur{min-height:78px;justify-content:center}
+#rtMz a{color:inherit;text-decoration:underline}
+@media(max-width:370px){.mz-c{grid-template-columns:1fr}#rutas #rtMz .rt-3 b{font-size:14.5px}#rutas #rtMz .rt-3>div{padding:9px 7px}}

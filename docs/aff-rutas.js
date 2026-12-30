@@ -1,4 +1,4 @@
-/* AFF · aff-rutas.js (v267; v265, M18; nace en v259, M15 fase 1) — Temporada › Rutas: creador en el mapa (ruta y sector), biblioteca, «Recorrido» al añadir o editar una prueba y paso a Pacing.
+/* AFF · aff-rutas.js (v269: hueco para «El tiempo en la ruta», aff-meteo.js; v267; v265, M18; nace en v259, M15 fase 1) — Temporada › Rutas: creador en el mapa (ruta y sector), biblioteca, «Recorrido» al añadir o editar una prueba y paso a Pacing.
    Clave «aff-rutas-v1» = {v:1, r:{id:{n,p,tr,len,g,c,w,t}}}; lo borrado queda {t,del:1}. En copia y sincronización.
      p  = puntos marcados [[lat,lon,recto],…] (vacío si la ruta viene de un GPX) · tr = trazado comprimido (lat, lon y altitud)
      w  = fuentes y avisos del GPX [[lat,lon,texto],…] · len, g (desnivel) y c (puertos) salen del cálculo de Pacing
@@ -380,10 +380,11 @@ function ficha(){
  const hay=PEND.map((x,i)=>i).filter(i=>kc[i]>0);
  return atras('Mis rutas')+'<section class="card rt-c"><div class="rt-tit"><h2>'+esc(r.n)+'</h2>'+estrella(r)+'</div>'
   +metr([['Distancia',nf(k.len/1000,1)+' km'],['Desnivel',nf(k.R.up)+' m'],['Puertos',k.P.length]])+cajaT(k.tt)
-  +'<div class="rt-bot" role="group" aria-label="Usar esta ruta">'+redondo('pacing','pac','Pacing','rt-r1')+redondo('usar1','ent','Entreno','rt-r2')+redondo('fit','gar','Garmin','rt-r3')+redondo('versec','sec','Sectores','rt-r4')+'</div>'+msgP()+uso
+  +'<div class="rt-bot" role="group" aria-label="Usar esta ruta">'+redondo('pacing','pac','Pacing','rt-r1')+redondo('usar1','ent','Entreno','rt-r2')+redondo('fit','gar','Garmin','rt-r3')+redondo('versec','sec','Sectores','rt-r4')+'</div><button type="button" id="rtMzL" class="mz-l" hidden></button>'+msgP()+uso
   +'<svg id="rtPer" class="rt-gr" role="img" aria-label="Perfil de '+nf(k.len/1000,1)+' km, coloreado por pendiente cada 500 m"></svg>'+leyenda(k.bar)
   +'<div id="rtCur" class="rt-cur" role="status"><span>Toca el perfil o el mapa: se marca en los dos.</span></div>'
   +'<svg id="rtPla" class="rt-gr" role="img" aria-label="Trazado de la ruta, con los mismos colores que el perfil"></svg><p id="rtVe" class="rt-n" role="status"></p></section>'
+  +'<section class="card rt-c" id="rtMz" hidden></section>'
   +'<section class="card rt-c"><h2>De un vistazo</h2><div class="rt-fs">'+k.Q.map(q=>'<div class="rt-f1"><span class="rt-tag">km '+(q.a?nf(q.a/1000,1):'0')+'–'+nf(q.b/1000,1)+'</span><div><b>'+esc(q.n)+'</b><small>'+q.d+' · <span class="rt-nw">'+minu(q.s)+'</span>'+'</small></div></div>').join('')+'</div></section>'
   +'<section class="card rt-c"><h2>Cómo se reparte</h2><div class="rt-sb" aria-hidden="true">'+hay.map(i=>'<i style="flex:'+Math.round(kc[i])+';background:'+PEND[i][1]+'"></i>').join('')+'</div><table class="rt-t"><thead><tr><th>Pendiente</th><th>km</th><th>% ruta</th><th>Tiempo</th></tr></thead><tbody>'
    +hay.map(i=>'<tr><td><i style="background:'+PEND[i][1]+'"></i>'+PEND[i][2]+'</td><td>'+nf(kc[i]/1000,1)+'</td><td>'+nf(kc[i]/k.len*100)+' %</td><td>'+minu(tc[i])+'</td></tr>').join('')+'</tbody></table></section>'
@@ -790,7 +791,7 @@ function pinta(){
  if(V.t==='crear'){pie();montaMapa();retoma()}
  else if(V.t==='recorte'){pieR();montaMapa()}
  else if(V.t==='lista')montaLista();
- else if(V.t==='ficha')montaFicha();
+ else if(V.t==='ficha'){montaFicha();if(window.AFFMETEO)try{AFFMETEO.monta(V.id)}catch(e){console.error('AFFMETEO',e)}}
  else if(V.t==='subida')montaSubida()}
 /* repinta sin perder la posición */
 function repintaF(){const y=window.scrollY;pinta();window.scrollTo(0,y)}

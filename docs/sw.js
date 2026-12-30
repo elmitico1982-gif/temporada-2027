@@ -79,7 +79,7 @@
 /* v266: VERSION aff-v266; tiempo estimado al crear una ruta y creador con iconos (aff-rutas.js y .css ?v=266). */
 /* v267: VERSION aff-v267; puertos tras un sube y baja y recuento de las rutas guardadas (aff-pacing.js y aff-rutas.js ?v=267). */
 /* v268: VERSION aff-v268; subidas de una salida tras un sube y baja (aff-sectores.js ?v=268). */
-const VERSION='aff-v268',SHELL=[
+const VERSION='aff-v269',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -205,7 +205,7 @@ const VERSION='aff-v268',SHELL=[
  'aff-esfuerzo.js?v=249','aff-esfuerzo.css?v=237',
  'aff-sectores.js?v=268','aff-sectores.css?v=264',
  'aff-directo.js?v=250','aff-directo.css?v=249',
- 'aff-rutas.js?v=267','aff-rutas.css?v=266','aff-sesruta.js?v=262','aff-sesruta.css?v=262'];
+ 'aff-rutas.js?v=269','aff-rutas.css?v=266','aff-sesruta.js?v=262','aff-sesruta.css?v=262','aff-meteo.js?v=269','aff-meteo.css?v=269'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
