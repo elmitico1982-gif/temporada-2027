@@ -82,7 +82,8 @@
 /* v271: VERSION aff-v271; botones tipo icono en Nutrición (M24, entrega 1): aff-botones.js y .css nuevos; aff-comidas, aff-calordia, aff-avit-ruta y aff-sesruta ?v=271. */
 /* v272: VERSION aff-v272; botones tipo icono en Temporada sin Plan (M24, entrega 2): aff-botones.js y .css, aff-rutas, aff-sectores y aff-pacing ?v=272. */
 /* v273: VERSION aff-v274; botones tipo icono en Inicio, Calendario, Fuerza, Bienestar y Settings (M24, entrega 3): aff-botones.js y .css ?v=273. */
-const VERSION='aff-v274',SHELL=['aff-botones.js?v=274','aff-botones.css?v=274','aff-calordia.js?v=271','aff-calordia.css?v=271',
+/* v275: VERSION aff-v275; recuento provisional de M23 (aff-prevcuenta.js ?v=275). */
+const VERSION='aff-v275',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=274','aff-botones.css?v=274','aff-calordia.js?v=271','aff-calordia.css?v=271',
  './',
  'index.html',
  'manifest.webmanifest',
