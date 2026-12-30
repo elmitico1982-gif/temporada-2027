@@ -17,7 +17,7 @@
 
 /* A · redondo */
 .ib-bot.ib-bot{display:flex;justify-content:space-around;align-items:flex-start;gap:6px;width:100%;margin:12px 0 4px;padding:0;border:0}
-.ib-red.ib-red.ib-red{display:flex;flex:1 1 0;flex-direction:column;align-items:center;gap:7px;min-width:0;min-height:44px;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#14141A;font-family:inherit;font-size:13px;font-weight:600;line-height:1.25;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ib-red.ib-red.ib-red{display:flex;flex:1 1 0;flex-direction:column;align-items:center;gap:7px;min-width:0;min-height:44px!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#14141A!important;font-family:inherit;font-size:13px;font-weight:600;line-height:1.25;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ib-red.ib-red>.ib-i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;transition:transform .12s}
 .ib-red.ib-red>.ib-i>.ib-s{width:27px;height:27px}
 .ib-red.ib-red>em{font-style:normal;pointer-events:none}
@@ -54,3 +54,20 @@ details[open]>summary.ib-sm.ib-sm::after{transform:translateY(2px) rotate(225deg
 #sectores .ib-c.ib-c>svg.ib-s{display:block;width:22px;height:22px}
 #sectores .ib-red.ib-red>.ib-i>svg.ib-s{width:27px;height:27px}
 #sectores .ib-solo>svg.ib-s{display:inline-block;width:22px;height:22px}
+
+/* v273: botones principales dentro de filas estrechas */
+.ib-p.ib-p>.ib-s{flex:none}
+.ib-p.ib-p.ib-p{gap:0!important}
+.ib-c.ib-c.ib-c{text-decoration:none!important}
+.ib-red.ib-red.ib-red{text-decoration:none!important}
+.ib-red.ib-red>.ib-i{flex:none;padding:0!important;margin:0!important;min-width:0!important}
+/* la fila de redondos no hereda los estilos que cada tarjeta da a sus <div> */
+.ib-bot.ib-bot{display:flex!important;flex-direction:row!important;flex:none!important;width:100%!important;background:none!important;padding:0!important}
+.ib-p.ib-p.ib-p>.ib-s{margin:0 8px 0 0!important}
+
+/* v274: Plan. aff-plan.css y la piel usan dos ids, así que aquí también */
+#p13 #plannerRoot .hp-acts.hp-acts.ib-bot{display:flex!important;margin:12px 0 4px!important}
+#p13 #plannerRoot .hp-acts button.hp-act.ib-red{justify-content:flex-start!important;gap:7px!important;min-height:44px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:0!important;font-size:13px!important}
+#p13 #plannerRoot .hp-acts button.hp-act.ib-red>.ib-i{font-size:0}
+#p13 #plannerRoot .hp-acts button.hp-act.ib-red:disabled{opacity:.38}
+@media(max-width:359px){#p13 #plannerRoot .hp-acts button.hp-act.ib-red{font-size:12px!important}}
