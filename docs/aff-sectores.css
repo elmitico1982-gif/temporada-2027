@@ -1,4 +1,4 @@
-/* AFF · aff-sectores.css (v248, M10) — Temporada › Análisis › Sectores. */
+/* AFF · aff-sectores.css (v263, M16) — Temporada › Análisis › Sectores. */
 #p6:not(.sc-on)>#sectores{display:none!important}
 #p6.sc-on>:not(.tm-seg):not(#sectores){display:none!important}
 #p3>.tm-seg button,#p6>.tm-seg button{flex:1 1 auto;padding:0 6px;font-size:.84rem}
@@ -25,11 +25,6 @@
 #sectores .sc-r>strong{font-size:21px;font-weight:600;white-space:nowrap}
 #sectores .sc-r i,#sectores .sc-t i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 #sectores .sc-tag{display:inline-block;background:#DDF3E8;color:#14563F;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:12px;white-space:nowrap}
-#sectores .sc-h{border-top:1px solid #E9E7F1;padding-bottom:8px}
-#sectores .sc-m1{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 10px;align-items:center;width:100%;min-height:44px;margin:0;padding:10px 0 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-#sectores .sc-m1>.sc-n{grid-column:2}
-#sectores .sc-ck{width:20px;height:20px;border-radius:50%;border:2px solid #8d889f;box-sizing:border-box}
-#sectores .A{background:#257de0;border-color:#257de0}#sectores .B{background:#f47230;border-color:#f47230}
 #sectores .sc-st{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;text-align:center}
 #sectores .sc-st>div{display:flex;flex-direction:column}#sectores .sc-st .sc-b{padding:0;font-size:22px}
 #sectores .sc-re{text-align:center;font-weight:600}
@@ -40,3 +35,47 @@
 #sectores .sc-t td:first-child{text-align:left;color:var(--mute)}
 #sectores svg{display:block;width:100%;touch-action:pan-y}
 #sectores svg text{font-size:12.5px;fill:#62626E}#sectores svg .sc-num{font-weight:700;fill:#14141A}
+/* v263: lista */
+#sectores .sc-q{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 4px 0 16px;border:1px solid #a9a6b8;border-radius:14px;background:#fff}
+#sectores .sc-q:focus-within{outline:2px solid #14141A;outline-offset:1px}
+#sectores .sc-lupa{width:17px;height:17px;flex:none;fill:none;stroke:#62626E;stroke-width:2;stroke-linecap:round}
+#sectores .sc-q input:not([type=file]){flex:1;min-width:0;border:0;outline:0;padding:8px 0;background:none;border-radius:0;box-shadow:none;margin:0}
+#sectores .sc-q button{width:40px;height:44px;flex:none;border:0;background:none;color:#14141A;font:inherit;font-size:20px;cursor:pointer}
+#sectores [hidden]{display:none!important}
+#sectores .sc-chips{display:flex;flex-wrap:wrap;gap:7px}
+#sectores .sc-chip{min-height:44px;margin:0;padding:6px 13px;border:1px solid #E3E0EE;border-radius:22px;background:#fff;color:#14141A;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#sectores .sc-chip[aria-pressed=true]{background:#111114;border-color:#111114;color:#fff}
+#sectores .sc-l{position:relative;overflow-y:auto;overscroll-behavior:contain;min-width:0}
+#sectores .sc-fi{display:flex;align-items:center;gap:2px;min-width:0;border-bottom:1px solid #E9E7F1}
+#sectores .sc-fi:last-child{border-bottom:0}
+#sectores .sc-fav{width:42px;min-width:42px;height:44px;margin:0;padding:0;border:0;background:none;color:#8d889f;font:inherit;font-size:23px;line-height:1;cursor:pointer}
+#sectores .sc-fav[aria-pressed=true]{color:#D18F00}
+#sectores .sc-ab{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;min-height:44px;margin:0;padding:11px 2px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#sectores .sc-ab>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+#sectores .sc-ab b{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+#sectores .sc-ab strong{font-size:17px;font-weight:600;white-space:nowrap}
+#sectores .sc-del{min-width:40px;height:44px;flex:none;margin:0;padding:0;border:0;border-radius:14px;background:none;color:inherit;font:inherit;font-size:17px;cursor:pointer}
+#sectores .sc-del[data-ok]{padding:0 10px;background:#FCE9E3;color:#8F3A22;font-size:13px;font-weight:600;white-space:nowrap}
+#sectores .sc-nada{padding:12px 0}
+/* v263: sector y paso */
+#sectores .sc-tit{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+#sectores .sc-tit h2{min-width:0}
+#sectores .sc-re:empty{display:none}
+#sectores .sc-ley{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:500}
+#sectores .sc-ley i,#sectores .sc-cur i,#sectores .sc-t th i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+#sectores .sc-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#sectores .sc-3>div{display:flex;flex-direction:column;gap:3px;padding:11px 12px;border-radius:16px;background:#F6F5FA}
+#sectores .sc-3 span{font-size:13px;color:var(--mute);font-weight:500}#sectores .sc-3 b{font-size:20px;font-weight:600}
+#sectores .sc-tog{display:flex;gap:4px;padding:3px;border-radius:30px;background:#F6F5FA}
+#sectores .sc-tog button{flex:1;min-width:0;min-height:44px;margin:0;padding:4px 8px;border:0;border-radius:24px;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#sectores .sc-tog button[aria-pressed=true]{background:#111114;color:#fff}
+#sectores svg.sc-g,#sectores svg#scBar{user-select:none;-webkit-user-select:none;cursor:crosshair}
+#sectores .sc-cur{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;background:#F6F5FA;font-size:14.5px}
+#sectores .sc-cur>b{font-weight:600}
+#sectores .sc-ok{background:#DDF3E8;color:#14563F;border-radius:12px;padding:8px 11px;font-size:13px}
+#sectores .sc-det{min-width:0}
+#sectores .sc-det summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:600;cursor:pointer;list-style:none;border-top:1px solid #E9E7F1}
+#sectores .sc-det summary::-webkit-details-marker{display:none}
+#sectores .sc-det summary::after{content:'▾'}#sectores .sc-det[open] summary::after{content:'▴'}
+#sectores .sc-det>p{margin-top:8px}
+@media(max-width:359px){#sectores .sc-chips{gap:5px}#sectores .sc-chip{padding:6px 8px;font-size:13px}}

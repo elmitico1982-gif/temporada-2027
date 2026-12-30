@@ -122,10 +122,14 @@ function mergeDura(ls,rs){
  try{const a=JSON.parse(ls),b=JSON.parse(rs);if(!a||!b||!a.d||!b.d)return null;
   const d=Object.assign({},a.d);Object.keys(b.d).forEach(k=>{if(!d[k]||(+b.d[k].t||0)>(+d[k].t||0))d[k]=b.d[k]});
   return JSON.stringify({v:1,d})}catch(e){return null}}
-/* v248 · sectores (s) y pasos (p): unión por id; gana lo más reciente (lo borrado queda como del:1). */
+/* v248 · sectores (s) y pasos (p): unión por id; gana lo más reciente (lo borrado queda como del:1).
+   v263: la altitud del sector (al, ao) se rellena sin subir t; el registro que gana la toma del otro si la suya falta
+   o es peor (salida «s» por delante de mapa «m»). A igual t y origen se elige siempre la misma, venga de donde venga. */
 function mergeSect(ls,rs){
  try{const a=JSON.parse(ls),b=JSON.parse(rs);if(!a||!b||!a.s||!b.s||!a.p||!b.p)return null;
-  const u=(x,y)=>{const d=Object.assign({},x);Object.keys(y).forEach(k=>{if(!d[k]||(+y[k].t||0)>(+d[k].t||0))d[k]=y[k]});return d};
+  const u=(x,y)=>{const d=Object.assign({},x);Object.keys(y).forEach(k=>{if(!d[k]){d[k]=y[k];return}
+    const n=(+y[k].t||0)>(+d[k].t||0),w=n?y[k]:d[k],o=n?d[k]:y[k],r=q=>q.al?q.ao==='s'?2:1:0;
+    d[k]=!w.del&&!o.del&&(r(o)>r(w)||(r(o)&&r(o)===r(w)&&(+o.t||0)===(+w.t||0)&&String(o.al)<String(w.al)))?Object.assign({},w,{al:o.al,ao:o.ao}):w});return d};
   return JSON.stringify({v:1,s:u(a.s,b.s),p:u(a.p,b.p)})}catch(e){return null}}
 /* v259 · rutas: unión por id; gana lo más reciente (lo borrado queda como del:1). */
 function mergeRutas(ls,rs){

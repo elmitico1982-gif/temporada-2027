@@ -1,11 +1,14 @@
-/* AFF · aff-sectores.js (v248, M10) — Sectores propios: mapa y subidas de una salida, y comparación de los pasos por un mismo tramo.
+/* AFF · aff-sectores.js (v263, M16; nace en v248, M10) — Sectores propios: mapa y subidas de una salida, y comparación de los pasos por un mismo tramo.
    Bajo demanda: solo se pide a Intervals (en directo, solo lectura, AFFENVIAR.leer) la salida que eliges. No pasa por la Action ni por docs/datos.
    - Entradas: «Sectores» en una salida de Calendario › Mensual, «Buscar la salida de hoy» y, de reserva, el FIT.
    - Consulta: Temporada › Análisis › Sectores (página #p6, vista «sectores»).
    Un paso cuenta si pasa a menos de 30 m del inicio y del final, con el 90 % del trazado a menos de 40 m, en orden y con la longitud ±7 %.
    Si un mismo paso sale dos veces, queda el que más se ajusta a la longitud. Tiempo total, con paradas. «Mejor» = menor tiempo.
    Umbrales: criterio propio, probado con dos salidas reales.
-   Clave «aff-sectores-v1» = {v:1, s:{id:{n,len,g,tr,t}}, p:{id:{s,a,act,T,L,w,hr,hm,cad,tmp,vam,kj,stop,fl,cu,t}}}; lo borrado queda {t,del:1}. En copia y sincronización.
+   v263: lista con buscador, filtros y favoritos; perfil en barras de 500 m; gráficas de cada paso y comparación con el mejor o con otro.
+   Altitud del sector: al (metros enteros en diferencias, puntos repartidos por igual) y ao (origen: «s» salida, «m» mapa o ruta). Manda sobre g.
+   Si falta, se pide una vez a Valhalla /height (AFFRUTAS.altitudes) al abrir el sector. La altitud no sube t (ver mergeSect en aff-sync.js).
+   Clave «aff-sectores-v1» = {v:1, s:{id:{n,len,g,tr,al,ao,f,t}}, p:{id:{s,a,act,T,L,w,hr,hm,cad,tmp,vam,kj,stop,fl,cu,t}}}; lo borrado queda {t,del:1}. En copia y sincronización.
    El recorrido completo no se guarda; del sector, solo su trazado, sin los primeros y últimos 500 m de la salida.
    Marcha atrás: quitar aff-sectores.js y .css de index.html. API: AFFSEC {version, key, motor, datos(), abrir(fecha,i)} */
 (function(){try{
@@ -102,7 +105,16 @@ function stats(R,i,j){
 /* curva resumida del paso, 101 puntos: potencia y pulso (media de 30 s) y tiempo */
 function curva(R,m){const d0=at(R.d,m.i),L=at(R.d,m.j)-d0,o={w:[],hr:[],t:[]},r=x=>x==null?null:Math.round(x),sm=(v,c)=>{let s=0,k=0;for(let q=c;q>=0&&R.ts[c]-R.ts[q]<=15;q--)if(v[q]===v[q]){s+=v[q];k++}for(let q=c+1;q<R.n&&R.ts[q]-R.ts[c]<=15;q++)if(v[q]===v[q]){s+=v[q];k++}return k?s/k:null};
  for(let k=0;k<=100;k++){const i=idx(R.d,d0+L*k/100),c=Math.round(i);o.w.push(r(sm(R.w,c)));o.hr.push(r(sm(R.hr,c)));o.t.push(r(at(R.ts,i)-at(R.ts,m.i)))}return o}
-return{fit,files,deIntervals,climbs,track,match,stats,curva,at,idx,REG}})();
+/* altitud entre las distancias a y b: tantos puntos como el trazado de un sector de longitud len */
+function altura(d,alt,a,b,len){const n=Math.max(2,Math.round(len/20)),o=[];for(let k=0;k<=n;k++)o.push(Math.round(at(alt,idx(d,a+(b-a)*k/n))));return o}
+/* perfil del sector: altitud suavizada (±50 m, sin mover los extremos), relativa al inicio, y barras de 500 m.
+   La suma de las barras es exactamente el desnivel neto. Un resto de menos de 50 m se une a la barra anterior. */
+function perfilDe(h,len){const n=h.length-1,paso=len/n,k=Math.max(1,Math.round(50/paso)),
+  y=h.map((v,i)=>{const q=Math.min(k,i,n-i);let t=0;for(let j=i-q;j<=i+q;j++)t+=h[j];return t/(2*q+1)-h[0]}),
+  en=m=>at(y,m/paso),B=[];
+ for(let a=0;a<len-1e-6;){let b=Math.min(len,a+500);if(len-b<50)b=len;const m=en(b)-en(a);B.push({a,b,m,p:Math.round(m/(b-a)*1000)/10});a=b}
+ return{y,paso,len,B,en,g:y[n],lo:Math.min(0,...y),hi:Math.max(...y)}}
+return{fit,files,deIntervals,climbs,track,match,stats,curva,at,idx,altura,perfilDe,REG}})();
 
 /* ===================== datos ===================== */
 const KEY='aff-sectores-v1';
@@ -114,6 +126,15 @@ const pasosDe=(o,id)=>Object.keys(o.p).filter(k=>!o.p[k].del&&o.p[k].s===id).map
 const cod=tr=>{let a=0,b=0;const o=[];tr.forEach(p=>{const x=Math.round(p[0]*1e5),y=Math.round(p[1]*1e5);o.push(x-a,y-b);a=x;b=y});return o};
 const dec=c=>{let a=0,b=0;const o=[];for(let i=0;i<c.length;i+=2){a+=c[i];b+=c[i+1];o.push([a/1e5,b/1e5])}return o};
 const r1=(v,d)=>v==null||!isFinite(v)?null:+v.toFixed(d||0);
+const codA=h=>h.map((v,i)=>i?v-h[i-1]:v),decA=c=>{let a=0;return c.map(v=>a+=v)};
+const conAlt=s=>Array.isArray(s.al)&&s.al.length>2;
+/* una sola cifra de desnivel: la del perfil si lo hay; si no, la guardada al crear el sector */
+const desn=s=>conAlt(s)?decA(s.al)[s.al.length-1]-s.al[0]:s.g;
+/* pone la altitud sin subir t; la de una salida sustituye a la del mapa, nunca al revés */
+function ponAlt(o,id,h,ao){const s=o.s[id];if(!s||s.del||(conAlt(s)&&(s.ao==='s'||ao!=='s')))return false;s.al=codA(h);s.ao=ao;return true}
+/* nombres: orden y búsqueda sin distinguir tildes ni mayúsculas (la ñ sí cuenta) */
+const llano=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u0302\u0308]/g,'').normalize('NFC').toLocaleLowerCase('es');
+const porNombre=(a,b)=>a.n.localeCompare(b.n,'es',{sensitivity:'base',numeric:true})||(a.id<b.id?-1:1);
 /* pasos de la salida R por el sector s (sin guardar) */
 function busca(R,s){return M.match(R,dec(s.tr),s.len).map(m=>{const x=M.stats(R,m.i,m.j);
  return{s:s.id,a:Math.round(R.ini+M.at(R.ts,m.i)),act:R.act||null,T:r1(x.t,1),L:r1(x.L),w:r1(x.w),hr:r1(x.hr),hm:r1(x.hm),cad:r1(x.cad),tmp:r1(x.tmp),vam:R.hasAlt?r1(x.vam):null,kj:x.w==null?null:r1(x.kj),wh:x.w&&x.hr?r1(x.w/x.hr,2):null,
@@ -131,7 +152,8 @@ const hoy=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOStrin
 const dia=d=>new Date(d+'T12:00:00Z').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:d.slice(0,4)===hoy().slice(0,4)?undefined:'numeric',timeZone:'UTC'}).replace('.','');
 /* nombre de cada paso: fecha y, si hay varios ese día, su número */
 function nombres(P){const o={};P.forEach(p=>{const d=iso(p.a),m=P.filter(q=>iso(q.a)===d).sort((x,y)=>x.a-y.a);o[p.id||p.a]=dia(d)+(m.length>1?', paso '+(m.indexOf(p)+1):'')});return o}
-const ficha=s=>nf(s.len/1000,1)+' km · '+nf(s.g)+' m · '+nf(s.g/s.len*100,1)+' %';
+const ficha=s=>{const g=desn(s);return nf(s.len/1000,1)+' km · '+nf(g)+' m · '+nf(g/s.len*100,1)+' %'};
+const corta=s=>nf(s.len/1000,1)+' km · '+nf(desn(s)/s.len*100,1)+' %';
 const cifras=p=>[p.w!=null&&nf(p.w)+' W',p.hr!=null&&nf(p.hr)+' ppm',p.vam!=null&&'VAM '+nf(p.vam),p.kj!=null&&nf(p.kj)+' kJ antes'].filter(Boolean).join(' · ');
 const avisos=(p,len)=>(p.fl?'<p class="sc-av">Esfuerzo desigual: del km '+nf(p.fl.q*len/5000,1)+' al '+nf((p.fl.q+1)*len/5000,1)+' fuiste a '+nf(p.fl.w)+' W.</p>':'')+(p.stop>3?'<p class="sc-av">Incluye '+nf(p.stop)+' s parado.</p>':'');
 
@@ -142,24 +164,40 @@ AFFNAV.groups.forEach(g=>g.tabs.forEach(t=>{if(t.l==='Análisis'&&t.sub&&!t.sub.
 function boton(){document.querySelectorAll('#p3>.tm-seg,#p6>.tm-seg').forEach(d=>{if(d.querySelector('[data-v="sectores"]'))return;
  const b=document.createElement('button');b.type='button';b.dataset.n='6';b.dataset.v='sectores';b.setAttribute('aria-pressed','false');b.textContent='Sectores';d.appendChild(b)})}
 boton();
-let V={t:'lista'},R=null,ACT=null,sel=[],MSG='',mal=false,vuelta=0,CERO=false;
+let V={t:'lista'},R=null,ACT=null,MSG='',mal=false,vuelta=0;
+/* la lista recuerda búsqueda, filtro y posición; ALT = petición de altitud por sector ('' pidiendo; texto = fallo) */
+const L={q:'',f:'todos',y:0},ALT={};
 const visible=()=>{const s=AFFNAV.state();return s.n===6&&s.vista==='sectores'};
-document.addEventListener('aff-view',e=>{const d=e.detail||{};if(d.n!==6)return;const on=d.v==='sectores',era=p6.classList.contains('sc-on');p6.classList.toggle('sc-on',on);if(!on&&era){MSG='';mal=false}if(on&&(!era||!box.firstChild||V.t==='lista'))pinta()});
+document.addEventListener('aff-view',e=>{const d=e.detail||{};if(d.n!==6)return;const on=d.v==='sectores',era=p6.classList.contains('sc-on');p6.classList.toggle('sc-on',on);if(!on&&era){MSG='';mal=false}if(on&&(!era||!box.firstChild||V.t==='lista')){if(V.t==='lista'&&document.activeElement===$('scQ')&&$('scQ'))filas();else pinta()}});
 /* tocar «Sectores» en el selector vuelve a la lista */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tm-seg [data-v="sectores"]');if(b&&V.t!=='lista'){ir({t:'lista'})}},true);
 const di=(t,m)=>{MSG=t||'';mal=!!m;const e=$('scMsg');if(e){e.textContent=MSG;e.className='sc-m'+(mal?' sc-mal':'')}};
-function ir(v,m){V=v;sel=[];MSG=m||'';mal=false;if(visible()){pinta();try{scrollTo(0,0)}catch(e){}}}
+function ir(v,m){V=v;MSG=m||'';mal=false;if(visible()){pinta();try{scrollTo(0,0)}catch(e){}}}
 const cab=(t,s,a)=>'<div class="sc-cab"><button type="button" class="sc-b sc-at" data-sc="atras">‹ '+a+'</button><h2>'+t+'</h2>'+(s?'<p class="sc-n">'+s+'</p>':'')+'</div>';
 const msg=()=>'<p id="scMsg" class="sc-m'+(mal?' sc-mal':'')+'" role="status">'+esc(MSG)+'</p>';
 const fit=t=>'<label class="sc-b sc-file">'+t+'<input type="file" accept=".fit,.zip,.gz,application/octet-stream,application/zip" data-sc-fit></label>';
-const PINTA={lista,sec,sal,nuevo,elige};
+const PINTA={lista,sec,paso,otro,sal,nuevo,elige};
 function pinta(){try{PINTA[V.t]()}catch(e){console.error('AFFSEC',e);if(V.t!=='lista'){V={t:'lista'};lista();di('No se ha podido mostrar esa pantalla.',1)}}}
 
-function lista(){const o=lee(),S=sectores(o);let n=0;
- const h=S.map(s=>{const P=pasosDe(o,s.id),u=P.slice().sort((a,b)=>b.a-a.a)[0];n+=P.length;
-  return'<button type="button" class="sc-s" data-sc="sec" data-id="'+s.id+'"><span class="sc-r"><b>'+esc(s.n)+'</b><strong>'+(P[0]?tm(P[0].T):'—')+'</strong></span><span class="sc-r sc-n"><span>'+ficha(s)+'</span>'+(P[0]?'<span class="sc-tag">Mejor: '+dia(iso(P[0].a))+'</span>':'')+'</span><span class="sc-n">'+(u?'Último: '+dia(iso(u.a))+', '+tm(u.T)+' · ':'')+P.length+(P.length===1?' paso':' pasos')+' ›</span></button>'}).join('');
- box.innerHTML='<section class="card sc-c"><h2>Mis sectores</h2>'+(S.length?'<p class="sc-n">'+S.length+(S.length===1?' guardado':' guardados')+' · '+n+(n===1?' paso':' pasos')+'</p>'+h:'<p class="sc-n">Aún no hay ninguno. Abre una salida, elige una de sus subidas y guárdala.</p>')+'</section>'
- +'<section class="card sc-c"><h2>Añadir un paso o un sector</h2>'+msg()+'<button type="button" class="sc-b sc-p" data-sc="hoy">Buscar la salida de hoy</button>'+(window.AFFRUTAS?'<button type="button" class="sc-b" data-sc="mapa">Crear en el mapa</button>':'')+'<p class="sc-n">Para otro día, abre la salida en Calendario y pulsa «Sectores». Solo se descarga el GPS de esa salida.</p><div class="sc-fila"><button type="button" class="sc-b" data-sc="cal">Ir a Calendario</button>'+fit('Cargar un FIT')+'</div></section>'}
+/* ---------- lista ---------- */
+const PAP='🗑️';
+const estrella=(s,id)=>'<button type="button" class="sc-fav" data-sc="fav" data-id="'+esc(id)+'" aria-pressed="'+!!s.f+'" aria-label="'+(s.f?'Quitar de favoritos ':'Marcar como favorito ')+esc(s.n)+'">'+(s.f?'★':'☆')+'</button>';
+const LUPA='<svg class="sc-lupa" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.7 12.7 17 17"/></svg>';
+function lista(){const o=lee(),n=sectores(o).length;
+ const chip=(k,t)=>'<button type="button" class="sc-chip" data-sc="filtro" data-f="'+k+'" aria-pressed="'+(L.f===k)+'">'+t+'</button>';
+ box.innerHTML='<section class="card sc-c"><h2>Mis sectores</h2>'+(n?'<div class="sc-q">'+LUPA+'<input type="text" id="scQ" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Buscar un sector" aria-label="Buscar un sector"><button type="button" id="scX" data-sc="limpia" aria-label="Limpiar la búsqueda">×</button></div><div class="sc-chips" role="group" aria-label="Filtro">'+chip('todos','Todos')+chip('fav','★ Favoritos')+chip('pasos','Con pasos')+'</div><p id="scCnt" class="sc-n" role="status"></p><div id="scL" class="sc-l"></div><p id="scBo" class="sc-n" role="alert" hidden>Se borran el sector y sus pasos guardados.</p>':'<p class="sc-n">Aún no hay ninguno. Abre una salida, elige una de sus subidas y guárdala.</p>')+'</section>'
+ +'<section class="card sc-c"><h2>Añadir un paso o un sector</h2>'+msg()+'<button type="button" class="sc-b sc-p" data-sc="hoy">Buscar la salida de hoy</button>'+(window.AFFRUTAS?'<button type="button" class="sc-b" data-sc="mapa">Crear en el mapa</button>':'')+'<p class="sc-n">Para otro día, abre la salida en Calendario y pulsa «Sectores». Solo se descarga el GPS de esa salida.</p><div class="sc-fila"><button type="button" class="sc-b" data-sc="cal">Ir a Calendario</button>'+fit('Cargar un FIT')+'</div></section>';
+ if(!n)return;const q=$('scQ');q.value=L.q;q.oninput=()=>{L.q=q.value;L.y=0;filas()};filas()}
+/* solo redibuja las filas: el campo de búsqueda no se toca y el teclado sigue abierto */
+function filas(){const el=$('scL');if(!el)return;const o=lee(),S=sectores(o).sort(porNombre),q=llano(L.q.trim()),y=L.y;
+ const F=S.map(s=>({s,P:pasosDe(o,s.id)})).filter(x=>llano(x.s.n).includes(q)&&(L.f==='todos'||(L.f==='fav'?x.s.f:x.P.length)));
+ $('scX').hidden=!L.q;$('scBo').hidden=true;
+ $('scCnt').textContent=F.length===S.length&&L.f==='todos'&&!q?S.length+(S.length===1?' sector':' sectores, de la A a la Z'):F.length+' de '+S.length+(S.length===1?' sector':' sectores');
+ el.innerHTML=F.map(x=>'<div class="sc-fi">'+estrella(x.s,x.s.id)+'<button type="button" class="sc-ab" data-sc="sec" data-id="'+esc(x.s.id)+'"><span><b>'+esc(x.s.n)+'</b><span class="sc-n">'+corta(x.s)+'</span></span><strong>'+(x.P[0]?tm(x.P[0].T):'—')+'</strong></button><button type="button" class="sc-del" data-sc="bs" data-id="'+esc(x.s.id)+'" aria-label="Eliminar '+esc(x.s.n)+'">'+PAP+'</button></div>').join('')
+  ||'<p class="sc-n sc-nada">'+(q?'Ningún sector coincide con la búsqueda.':L.f==='fav'?'Aún no tienes favoritos. Toca la estrella de un sector.':'Ningún sector tiene pasos guardados.')+'</p>';
+ alto(el);el.scrollTop=y;el.onscroll=()=>{L.y=el.scrollTop}}
+/* altura fija de unas seis filas; el resto se desliza dentro */
+function alto(el){el.style.maxHeight='';const f=el.children;if(f.length<=6||!f[6].offsetParent)return;el.style.maxHeight=(f[6].offsetTop-f[0].offsetTop)+'px'}
 
 /* ---------- una salida ---------- */
 const CICLO={Ride:1,GravelRide:1,MountainBikeRide:1,EBikeRide:1};
@@ -206,22 +244,63 @@ function tramo(){const x=M.stats(R,M.idx(R.d,V.a),M.idx(R.d,V.b)),c=[{a:V.a,b:V.
  $('sc_a').textContent='km '+nf(V.a/1000,1);$('sc_b').textContent='km '+nf(V.b/1000,1);$('scRe').textContent=nf(x.L/1000,2)+' km · '+nf(x.g)+' m · '+nf(x.g/x.L*100,1)+' % · '+tm(x.t)}
 function lim(a,b){const L=R.d[R.n-1];return a<500||b>L-500?'Los primeros y últimos 500 m de la salida no se usan.':b-a<500?'El sector debe medir al menos 500 m.':''}
 
-/* ---------- historial y comparación ---------- */
-function sec(){const o=lee(),s=sectores(o).find(x=>x.id===V.id);if(!s)return ir({t:'lista'});const P=pasosDe(o,s.id),N=nombres(P);
- sel=sel.filter(k=>P.some(p=>p.id===k));if(!CERO&&P.length>1&&!sel.length){const u=P.slice().sort((a,b)=>b.a-a.a)[0];sel=[P[0].id,(u===P[0]?P[1]:u).id]}CERO=false;
- box.innerHTML='<section class="card sc-c">'+cab(esc(s.n),ficha(s),'Sectores')+msg()+(P.length>1?'<p class="sc-n">Del mejor al peor tiempo. Marca dos para compararlos.</p>':'')
- +(P.length?P.map((p,i)=>{const k=sel.indexOf(p.id);return'<div class="sc-h"><button type="button" class="sc-m1" data-sc="marca" data-id="'+esc(p.id)+'" aria-pressed="'+(k>=0)+'"><i class="sc-ck'+(k===0?' A':k===1?' B':'')+'"></i><span class="sc-r"><b>'+N[p.id]+(i===0&&P.length>1?' <span class="sc-tag">Mejor</span>':'')+'</b><strong>'+tm(p.T)+'</strong></span><span class="sc-n">'+(i?'+'+nf(p.T-P[0].T)+' s · ':'')+cifras(p)+'</span></button>'+avisos(p,s.len)+'</div>'}).join(''):'<p class="sc-n">Sin pasos guardados. Abre una salida que pase por aquí y guárdalos.</p>')+'</section>'
- +(P.length>1?'<section class="card sc-c" id="scCmp"></section>':'')
- +'<section class="card sc-c"><h2>Ajustes del sector</h2><label class="sc-n" for="scRen">Nombre</label><input type="text" id="scRen" maxlength="60" autocomplete="off"><div class="sc-fila"><button type="button" class="sc-b" data-sc="ren">Cambiar nombre</button>'+(sel.length===1||P.length===1?'<button type="button" class="sc-b" data-sc="bp">Borrar el paso marcado</button>':'')+'<button type="button" class="sc-b" data-sc="bs">Borrar sector</button></div>'+(P.length>1&&sel.length!==1?'<p class="sc-n">Para borrar un paso, deja marcado solo ese.</p>':'')+'</section>';
- $('scRen').value=s.n;if(P.length>1)compara(s,P,N)}
-function compara(s,P,N){const el=$('scCmp'),a=P.find(p=>p.id===sel[0]),b=P.find(p=>p.id===sel[1]);
- if(!a||!b){el.innerHTML='<h2>Comparación</h2><p class="sc-n">Marca dos pasos del historial.</p>';return}
- const f=[['Tiempo',tm(a.T),tm(b.T)],['Potencia, W',nf(a.w),nf(b.w)],['Pulso medio',nf(a.hr),nf(b.hr)],['Pulso máximo',nf(a.hm),nf(b.hm)],['W por pulsación',nf(a.wh,2),nf(b.wh,2)],['Cadencia',nf(a.cad),nf(b.cad)],['VAM, m/h',nf(a.vam),nf(b.vam)],['kJ antes',nf(a.kj),nf(b.kj)],['Temperatura, °C',nf(a.tmp),nf(b.tmp)]];
- const casi=a.w&&b.w&&Math.abs(b.w/a.w-1)<.02&&Math.abs(b.T/a.T-1)>.02&&!a.fl&&!b.fl&&!(a.stop>3)&&!(b.stop>3);
- el.innerHTML='<h2>Comparación</h2><table class="sc-t"><thead><tr><th></th><th><i class="A"></i>'+N[a.id]+'</th><th><i class="B"></i>'+N[b.id]+'</th></tr></thead><tbody>'+f.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table>'
- +(casi?'<p class="sc-av">Casi los mismos vatios y tiempos distintos: pudo influir el viento, el peso, ir en grupo o el medidor. El tiempo solo no indica mejor forma.</p>':'')+(a.tmp!=null&&b.tmp!=null&&Math.abs(a.tmp-b.tmp)>=4?'<p class="sc-av">Hay '+nf(Math.abs(a.tmp-b.tmp))+' °C de diferencia. El calor sube el pulso.</p>':'')
- +[['w','Potencia, W'],['hr','Pulso'],['dt','Ventaja de '+N[a.id]+', en segundos']].map(q=>'<h3>'+q[1]+'</h3><p class="sc-n" id="scl_'+q[0]+'"></p><svg id="scg_'+q[0]+'" role="img" aria-label="'+q[1]+' a lo largo del sector"></svg>').join('');
- linea('w',[a.cu.w,b.cu.w],s.len);linea('hr',[a.cu.hr,b.cu.hr],s.len);linea('dt',[b.cu.t.map((v,i)=>v-a.cu.t[i])],s.len)}
+/* ---------- sector ---------- */
+const PEND=[[0,'#8FB8DE','Baja'],[3,'#7CC7A0','0–3 %'],[6,'#F2CF63','3–6 %'],[9,'#EE9550','6–9 %'],[Infinity,'#CF4B3B','+9 %']];
+const color=p=>p<0?PEND[0][1]:p<3?PEND[1][1]:p<6?PEND[2][1]:p<9?PEND[3][1]:PEND[4][1];
+const leyenda=()=>'<p class="sc-ley">'+PEND.map(x=>'<span><i style="background:'+x[1]+'"></i>'+x[2]+'</span>').join('')+'</p>';
+const perfilS=s=>conAlt(s)?M.perfilDe(decA(s.al),s.len):null;
+const sector=id=>sectores(lee()).find(x=>x.id===id);
+/* altitud de un sector ya guardado: una sola petición con 400 puntos como mucho, al abrirlo */
+async function pideAlt(s){if(conAlt(s)||ALT[s.id]!=null)return;const id=s.id;
+ if(!window.AFFRUTAS||!AFFRUTAS.altitudes){ALT[id]='Falta el módulo de rutas, que pide la altitud.';return}
+ ALT[id]='';const c=new AbortController(),reloj=setTimeout(()=>c.abort(),20000);
+ try{const tr=dec(s.tr),n=tr.length,m=Math.min(n,400),q=[];for(let i=0;i<m;i++)q.push(tr[Math.round(i*(n-1)/(m-1))]);
+  const h=await AFFRUTAS.altitudes(q,c.signal),todo=tr.map((p,i)=>Math.round(M.at(h,i*(m-1)/(n-1)))),o=lee();
+  if(ponAlt(o,id,todo,'m')&&!guarda(o))throw Error(NOG);delete ALT[id]}
+ catch(e){ALT[id]=e&&e.name==='AbortError'?'El servidor de rutas no responde.':e&&e.message||'No se ha podido pedir la altitud.'}
+ finally{clearTimeout(reloj)}
+ if(visible()&&V.id===id&&(V.t==='sec'||V.t==='paso'))repinta()}
+/* redibuja sin perder la posición ni lo que se esté escribiendo en «Nombre» */
+function repinta(){const y=window.scrollY,i=$('scRen'),v=i&&i.value,foco=i&&document.activeElement===i;pinta();const j=$('scRen');if(j&&v!=null){j.value=v;if(foco)j.focus({preventScroll:true})}window.scrollTo(0,y)}
+const sinPerfil=id=>ALT[id]?'<p class="sc-av">No se ve el perfil. '+esc(ALT[id])+'</p><button type="button" class="sc-b" data-sc="reint">Reintentar</button>':'<p class="sc-n" role="status">Pidiendo la altitud del sector…</p>';
+function sec(){const s=sector(V.id);if(!s)return ir({t:'lista'});pideAlt(s);const o=lee(),P=pasosDe(o,s.id),N=nombres(P),pf=perfilS(s);
+ box.innerHTML='<section class="card sc-c"><div class="sc-cab"><button type="button" class="sc-b sc-at" data-sc="atras">‹ Sectores</button></div><div class="sc-tit"><h2>'+esc(s.n)+'</h2>'+estrella(s,s.id)+'</div><p class="sc-n">'+ficha(s)+'</p>'+msg()
+ +(pf?'<svg id="scBar" role="img" aria-label="Perfil del sector en barras de 500 m, coloreadas por pendiente"></svg><p id="scLee" class="sc-re" role="status"></p>'+leyenda()+'<p class="sc-n">Cada barra son 500 m. Toca una para ver su pendiente.</p>':sinPerfil(s.id))+'</section>'
+ +'<section class="card sc-c"><h2>Pasos</h2>'+(P.length?'<p class="sc-n">'+(P.length>1?'Del mejor al peor. Toca uno para ver su gráfica.':'Toca el paso para ver su gráfica.')+'</p>'+P.map((p,i)=>'<button type="button" class="sc-s" data-sc="paso" data-id="'+esc(p.id)+'"><span class="sc-r"><b>'+N[p.id]+(i===0&&P.length>1?' <span class="sc-tag">Mejor</span>':'')+'</b><strong>'+tm(p.T)+'</strong></span><span class="sc-n">'+(i?'+'+nf(p.T-P[0].T)+' s · ':'')+cifras({w:p.w,hr:p.hr,vam:p.vam})+'</span></button>').join(''):'<p class="sc-n">Sin pasos guardados. Abre una salida que pase por aquí y guárdalos.</p>')+'</section>'
+ +'<section class="card sc-c"><label class="sc-n" for="scRen">Nombre del sector</label><input type="text" id="scRen" maxlength="60" autocomplete="off"><button type="button" class="sc-b" data-sc="ren">Cambiar nombre</button></section>';
+ $('scRen').value=s.n;if(pf)barras($('scBar'),pf)}
+
+/* ---------- un paso ---------- */
+/* this = el paso abierto; ref = el paso con el que se compara (V.ref, o el mejor) */
+function paso(){const s=sector(V.id);if(!s)return ir({t:'lista'});pideAlt(s);const P=pasosDe(lee(),s.id),p=P.find(x=>x.id===V.pid);if(!p)return ir({t:'sec',id:s.id});
+ const N=nombres(P),best=P[0],esMejor=p===best,ref=P.find(x=>x.id===V.ref&&x!==p)||(esMejor?null:best),cmp=!!(V.cmp&&ref),pf=perfilS(s);
+ const nom=ref?(ref===best?'el mejor':'el '+N[ref.id]):'',otros=P.filter(x=>x!==p&&!(cmp&&x===ref));
+ const dot=c=>'<i style="background:'+c+'"></i>',caja=(t,v)=>'<div><span>'+t+'</span><b>'+v+'</b></div>';
+ const tog=(on,t,v)=>'<button type="button" data-sc="modo" data-v="'+v+'" aria-pressed="'+on+'">'+t+'</button>';
+ const C=cmp?[p,ref]:[p],hay=k=>C.some(x=>x.cu&&x.cu[k]&&x.cu[k].some(v=>v!=null));
+ const bloque=(k,t,sin)=>'<h3>'+t+'</h3>'+(hay(k)?'<svg id="scg_'+k+'" class="sc-g" role="img" aria-label="'+t+' a lo largo del sector"></svg>':'<p class="sc-n">'+sin+'</p>');
+ let pierde='';
+ if(cmp){const d=p.cu.t.map((v,i)=>v-ref.cu.t[i]);let m=null;for(let k=0;k<3;k++){const a=Math.round(k*100/3),b=Math.round((k+1)*100/3),x=d[b]-d[a];if(!m||x>m.x)m={a,b,x}}
+  pierde=m.x>=1?'<p class="sc-av">Donde más pierdes: del km '+nf(m.a*s.len/1e5,1)+' al '+nf(m.b*s.len/1e5,1)+', '+nf(m.x)+' s.</p>':'<p class="sc-ok">No pierdes tiempo en ningún tercio del sector.</p>'}
+ const f=[['Tiempo',x=>tm(x.T)],['Potencia, W',x=>nf(x.w)],['Pulso medio',x=>nf(x.hr)],['Pulso máximo',x=>nf(x.hm)],['W por pulsación',x=>nf(x.wh,2)],['Cadencia',x=>nf(x.cad)],['VAM, m/h',x=>nf(x.vam)],['kJ antes',x=>nf(x.kj)],['Temperatura, °C',x=>nf(x.tmp)]];
+ const casi=cmp&&p.w&&ref.w&&Math.abs(ref.w/p.w-1)<.02&&Math.abs(ref.T/p.T-1)>.02&&!p.fl&&!ref.fl&&!(p.stop>3)&&!(ref.stop>3);
+ const avi=C.map(x=>{const a=avisos(x,s.len);return a&&cmp?'<p class="sc-n"><b>'+N[x.id]+'</b></p>'+a:a}).join('')
+  +(casi?'<p class="sc-av">Casi los mismos vatios y tiempos distintos: pudo influir el viento, el peso, ir en grupo o el medidor. El tiempo solo no indica mejor forma.</p>':'')
+  +(cmp&&p.tmp!=null&&ref.tmp!=null&&Math.abs(p.tmp-ref.tmp)>=4?'<p class="sc-av">Hay '+nf(Math.abs(p.tmp-ref.tmp))+' °C de diferencia. El calor sube el pulso.</p>':'');
+ box.innerHTML='<section class="card sc-c"><div class="sc-cab"><button type="button" class="sc-b sc-at" data-sc="atras">‹ '+esc(s.n)+'</button></div><div class="sc-tit"><h2>Paso del '+N[p.id]+'</h2><button type="button" class="sc-del" data-sc="bp" aria-label="Eliminar este paso">'+PAP+'</button></div>'+msg()
+ +(cmp?'':'<div class="sc-3">'+caja('Tiempo',tm(p.T))+caja('Vatios',nf(p.w))+caja('Pulso',nf(p.hr))+'</div>')
+ +(ref&&(cmp||!esMejor)?'<div class="sc-tog" role="group" aria-label="Qué ver">'+tog(!cmp,'Solo este paso',0)+tog(cmp,'Con '+nom,1)+'</div>':'')
+ +(cmp?'<p class="sc-ley sc-ley2"><span>'+dot(C1)+N[p.id]+' · '+tm(p.T)+'</span><span>'+dot(C2)+(ref===best?'Mejor, ':'')+N[ref.id]+' · '+tm(ref.T)+'</span></p>':'')
+ +bloque('w','Vatios','Sin dato de vatios.')+bloque('hr','Pulso','Sin dato de pulso.')
+ +(cmp?'<h3>Segundos perdidos con '+nom+'</h3><svg id="scg_dt" class="sc-g" role="img" aria-label="Segundos perdidos a lo largo del sector"></svg>':'')
+ +'<div id="scCur" class="sc-cur" role="status"></div>'+pierde
+ +(otros.length&&(cmp||esMejor)?'<button type="button" class="sc-b" data-sc="otro">Comparar con otro paso</button>':'')
+ +(pf?(cmp?'':leyenda()):sinPerfil(s.id))+(cmp?'':'<p class="sc-n">Desliza el dedo por la gráfica. Media de 30 s.'+(pf?' El fondo es el perfil del sector.':'')+'</p>')
+ +'<details class="sc-det"'+(V.det?' open':'')+'><summary>Más datos'+(avi?' y avisos':'')+'</summary><table class="sc-t"><thead><tr><th></th>'+C.map((x,i)=>'<th>'+(cmp?dot(i?C2:C1):'')+N[x.id]+'</th>').join('')+'</tr></thead><tbody>'+f.map(r=>'<tr><td>'+r[0]+'</td>'+C.map(x=>'<td>'+r[1](x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+avi+'</details></section>';
+ box.querySelector('.sc-det').ontoggle=e=>{V.det=e.target.open};
+ graficas(s,pf,p,cmp?ref:null)}
+function otro(){const s=sector(V.id);if(!s)return ir({t:'lista'});const P=pasosDe(lee(),s.id),N=nombres(P),p=P.find(x=>x.id===V.pid);if(!p)return ir({t:'sec',id:s.id});
+ box.innerHTML='<section class="card sc-c">'+cab('Comparar con','','Paso del '+N[p.id])+P.map((x,i)=>x===p?'':'<button type="button" class="sc-s" data-sc="con" data-id="'+esc(x.id)+'"><span class="sc-r"><b>'+N[x.id]+(i===0?' <span class="sc-tag">Mejor</span>':'')+'</b><strong>'+tm(x.T)+'</strong></span><span class="sc-n">'+cifras({w:x.w,hr:x.hr,vam:x.vam})+'</span></button>').join('')+'</section>'}
 
 /* ===================== dibujos (norte arriba; sin los primeros y últimos 500 m) ===================== */
 const ancho=el=>el.clientWidth||320,pon=(el,W,H,h)=>{el.setAttribute('viewBox','0 0 '+W+' '+H);el.style.height=H+'px';el.innerHTML=h};
@@ -238,32 +317,72 @@ function mapa(el,R,tr,C){const W=ancho(el),H=Math.min(400,Math.round(W*.86)),L=R
 function perfil(el,R,tr,C){if(!R.hasAlt){el.style.display='none';return}const W=ancho(el),H=126,L=R.d[R.n-1],P=[];for(let k=0;k<=200;k++)P.push(M.at(R.alt,M.idx(R.d,L*k/200)));
  const lo=Math.min(...P),hi=Math.max(...P),y=v=>108-(v-lo)/((hi-lo)||1)*86,x=q=>q/L*W,ar=c=>{const o=[];for(let k=0;k<=60;k++){const q=c.a+(c.b-c.a)*k/60;o.push(x(q).toFixed(1)+' '+y(M.at(R.alt,M.idx(R.d,q))).toFixed(1))}return'<path fill="'+c.c+'" d="M'+x(c.a).toFixed(1)+' 108L'+o.join('L')+'L'+x(c.b).toFixed(1)+' 108Z"/>'};
  pon(el,W,H,'<path fill="#dcd8e6" d="M0 108L'+P.map((v,k)=>(k/200*W).toFixed(1)+' '+y(v).toFixed(1)).join('L')+'L'+W+' 108Z"/>'+tr.map(ar).join('')+C.map((c,n)=>'<text x="'+Math.min(W-6,x(c.b))+'" y="'+(y(M.at(R.alt,M.idx(R.d,c.b)))-5)+'" text-anchor="middle" class="sc-num">'+(n+1)+'</text>').join('')+'<text x="0" y="123">km 0</text><text x="'+W+'" y="123" text-anchor="end">'+nf(L/1000,1)+'</text>')}
-function linea(k,Y,len){const el=$('scg_'+k),pie=$('scl_'+k),W=ancho(el),H=146,al=Y.flat().filter(v=>v!=null);if(!al.length){pie.textContent='Sin dato';el.style.display='none';return}
- let lo=Math.min(...al),hi=Math.max(...al);if(k==='dt'){lo=Math.min(0,lo);hi=Math.max(0,hi)}const st=[1,2,5,10,20,25,50,100,200].find(s=>(hi-lo)/s<=4)||500;lo=Math.floor(lo/st)*st;hi=Math.max(lo+st,Math.ceil(hi/st)*st);
- const x0=34,x=i=>x0+i/100*(W-x0-6),y=v=>8+(hi-v)/(hi-lo)*110,c=Y.length>1?['#257de0','#f47230']:['#14141A'];let o='';
- for(let v=lo;v<=hi+1e-9;v+=st)o+='<path d="M'+x0+' '+y(v)+'H'+W+'" stroke="'+(v===0&&k==='dt'?'#8b8898':'#E3E0EE')+'"/><text x="'+(x0-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+nf(v)+'</text>';
- for(let q=0;q<=len/1000;q+=len>12000?5:len>6000?2:1)o+='<text x="'+x(q*1e5/len)+'" y="'+(H-6)+'" text-anchor="'+(q?'middle':'start')+'">'+q+(q?'':' km')+'</text>';
- Y.forEach((s,n)=>{let p='',on=0;s.forEach((v,i)=>{if(v==null){on=0;return}p+=(on?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);on=1});o+='<path fill="none" stroke-width="2" stroke-linejoin="round" stroke="'+c[n]+'" d="'+p+'"/>'});
- pon(el,W,H,o+'<path class="sc-cur" stroke="#14141A" stroke-dasharray="3 3" d=""/>');
- pie.textContent=k==='dt'?'Por encima de 0, va por delante. Toca para ver valores.':'Media de 30 s. Toca para ver valores.';
- el.onpointermove=el.onpointerdown=e=>{const b=el.getBoundingClientRect(),i=Math.max(0,Math.min(100,Math.round((e.clientX-b.left-x0)/(W-x0-6)*100)));el.querySelector('.sc-cur').setAttribute('d','M'+x(i)+' 8V118');pie.textContent='km '+nf(i*len/1e5,1)+': '+Y.map(s=>nf(s[i])).join(' y ')}}
+const C1='#14141A',C2='#2563C9';
+const marcasKm=(len,x,y)=>{const km=len/1000,st=[.5,1,2,3,5,10,20,50].find(v=>km/v<=4.5)||100;let o='';for(let q=0;q<=km+1e-9;q+=st)o+='<text x="'+x(q*1000).toFixed(1)+'" y="'+y+'" text-anchor="'+(q?x(q*1000)>x(len)-12?'end':'middle':'start')+'">'+nf(q,st<1&&q?1:0)+(q?'':' km')+'</text>';return o};
+/* puntos del perfil entre a y b metros */
+const tramoY=(pf,a,b)=>{const o=[[a,pf.en(a)]];for(let i=Math.floor(a/pf.paso)+1;i*pf.paso<b;i++)o.push([i*pf.paso,pf.y[i]]);o.push([b,pf.en(b)]);return o};
+const areas=(pf,x,y,base,op)=>pf.B.map(k=>'<path fill="'+color(k.p)+'" fill-opacity="'+op+'" d="M'+x(k.a).toFixed(1)+' '+base+'L'+tramoY(pf,k.a,k.b).map(q=>x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join('L')+'L'+x(k.b).toFixed(1)+' '+base+'Z"/>').join('');
+/* desliza el dedo (o toca): devuelve la posición de 0 a 1 en el eje de km */
+const dedo=(el,x0,x1,fn)=>{el.onpointerdown=el.onpointermove=e=>{const b=el.getBoundingClientRect(),W=el.viewBox.baseVal.width;fn(Math.max(0,Math.min(1,((e.clientX-b.left)*W/b.width-x0)/(x1-x0))))}};
+function barras(el,pf){const W=ancho(el),H=276,x0=46,x1=W-4,len=pf.len,lo=pf.lo,hi=Math.max(pf.hi,lo+10),base=250,x=m=>x0+m/len*(x1-x0),y=v=>base-(v-lo)/(hi-lo)*224;
+ const g=pf.B.length>30?.4:1.2;
+ pon(el,W,H,areas(pf,x,y,base,1)+pf.B.slice(1).map(k=>'<path stroke="#fff" stroke-width="'+g+'" d="M'+x(k.a).toFixed(1)+' '+base+'V'+y(pf.en(k.a)).toFixed(1)+'"/>').join('')
+  +'<path fill="none" stroke="#14141A" stroke-width="1.6" stroke-linejoin="round" d="M'+tramoY(pf,0,len).map(q=>x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join('L')+'"/>'
+  +'<text x="'+(x0-8)+'" y="'+(y(hi)+4)+'" text-anchor="end">'+nf(hi)+'</text><text x="'+(x0-8)+'" y="'+(y(lo)-2)+'" text-anchor="end">'+nf(lo)+'</text>'+marcasKm(len,x,H-6)+'<rect id="scMar" fill="none" stroke="#14141A" stroke-width="2" rx="4" y="8" height="'+(base-8)+'" width="0"/>');
+ const marca=i=>{const k=pf.B[i];if(!k)return;V.b=i;const r=$('scMar'),w=Math.max(8,x(k.b)-x(k.a));r.setAttribute('x',(x(k.a)+x(k.b)-w)/2);r.setAttribute('width',w);
+  $('scLee').textContent='km '+nf(k.a/1000,1)+' a '+nf(k.b/1000,1)+' · '+nf(k.p,1)+' % · '+nf(k.m)+' m'};
+ dedo(el,x0,x1,q=>marca(Math.min(pf.B.length-1,pf.B.findIndex(k=>q*len<=k.b+1e-6))));
+ if(V.b!=null)marca(V.b)}
+/* vatios, pulso y segundos: mismo eje de km, perfil suave de fondo y cursor común (V.i, de 0 a 100) */
+function graficas(s,pf,p,ref){const len=s.len,C=ref?[p,ref]:[p],G=[];
+ ['w','hr','dt'].forEach(k=>{const el=$('scg_'+k);if(!el)return;
+  const Y=k==='dt'?[p.cu.t.map((v,i)=>v-ref.cu.t[i])]:C.map(q=>q.cu[k]),al=Y.flat().filter(v=>v!=null);
+  let lo=Math.min(...al),hi=Math.max(...al);if(k==='dt'){lo=Math.min(0,lo);hi=Math.max(0,hi)}
+  const st=[1,2,5,10,20,25,50,100,200].find(v=>(hi-lo)/v<=4)||500;lo=Math.floor(lo/st)*st;hi=Math.max(lo+st,Math.ceil(hi/st)*st);
+  G.push({k,el,Y,lo,hi,st})});
+ /* los km van bajo Pulso (o Vatios, si no hay pulso) y bajo la de segundos */
+ const conKm=G.filter(g=>g.k!=='dt').pop();
+ G.forEach(g=>{const{k,el,Y,lo,hi,st}=g,km=g===conKm||k==='dt',W=ancho(el),H=km?146:128,x0=40,x1=W-4,x=m=>x0+m/len*(x1-x0),y=v=>10+(hi-v)/(hi-lo)*108,base=120;
+  const c=k==='dt'?['#C4492F']:[C1,C2];let o='';
+  if(pf){const h=(pf.hi-pf.lo)||1;o+=areas(pf,x,v=>base-4-(v-pf.lo)/h*104,base,k==='dt'?.2:.32)}
+  for(let v=lo;v<=hi+1e-9;v+=st)o+='<path stroke="'+(v===0&&k==='dt'?'#8b8898':'rgba(98,98,110,.18)')+'" d="M'+x0+' '+y(v).toFixed(1)+'H'+x1+'"/><text x="'+(x0-8)+'" y="'+(y(v)+4).toFixed(1)+'" text-anchor="end">'+nf(v)+'</text>';
+  if(km)o+=marcasKm(len,x,H-6);
+  Y.map((q,n)=>[q,n]).reverse().forEach(([q,n])=>{let d='',on=0;q.forEach((v,i)=>{if(v==null){on=0;return}d+=(on?'L':'M')+x(len*i/100).toFixed(1)+' '+y(v).toFixed(1);on=1});o+='<path fill="none" stroke-width="2" stroke-linejoin="round" stroke="'+c[n]+'" d="'+d+'"/>'});
+  pon(el,W,H,o+'<path class="sc-cl" stroke="#14141A" stroke-width="1.5" stroke-dasharray="4 4" d=""/>');
+  g.x=x;dedo(el,x0,x1,q=>cursor(Math.round(q*100)))});
+ function cursor(i){const box=$('scCur');if(!box)return;
+  box.hidden=i==null;if(i==null)return;
+  V.i=i;const m=len*i/100;G.forEach(g=>g.el.querySelector('.sc-cl').setAttribute('d','M'+g.x(m).toFixed(1)+' 6V120'));
+  const b=pf&&pf.B.find(k=>m<=k.b+1e-6);
+  box.innerHTML='<b>km '+nf(m/1000,1)+(b?' · '+nf(b.p,1)+' %':'')+'</b>'+C.map((q,n)=>'<p><i style="background:'+(n?C2:C1)+'"></i>'+nf(q.cu.w[i])+' W · '+nf(q.cu.hr[i])+' ppm · '+(q.cu.t[i]==null?'—':tm(q.cu.t[i]))+'</p>').join('')}
+ cursor(V.i)}
 
 /* ===================== acciones ===================== */
-function dos(b){if(b.dataset.ok)return true;const t=b.textContent;b.dataset.ok='1';b.textContent='Toca otra vez para borrar';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=t}},3000);return false}
+function desarma(b){if(!b.isConnected||!b.dataset.ok)return;delete b.dataset.ok;clearTimeout(+b.dataset.r);b.textContent=PAP;const n=$('scBo');if(n&&!box.querySelector('[data-ok]'))n.hidden=true}
+function dos(b){if(b.dataset.ok)return true;box.querySelectorAll('[data-ok]').forEach(desarma);b.dataset.ok='1';b.textContent='Toca otra vez';const n=$('scBo');if(n)n.hidden=false;b.dataset.r=setTimeout(()=>desarma(b),3000);return false}
 const NOG='No se ha podido guardar en este dispositivo.';
 const HAZ={
- atras(){if(V.t==='nuevo')ir({t:'sal',de:V.de});else if(V.t==='sal'&&V.de===7){vuelta++;MSG='';V={t:'lista'};AFFNAV.view(7,'mes')}else{vuelta++;ir({t:'lista'})}},
+ atras(){if(V.t==='paso')ir({t:'sec',id:V.id});else if(V.t==='otro')ir(Object.assign({},V,{t:'paso'}));else if(V.t==='nuevo')ir({t:'sal',de:V.de});else if(V.t==='sal'&&V.de===7){vuelta++;MSG='';V={t:'lista'};AFFNAV.view(7,'mes')}else{vuelta++;ir({t:'lista'})}},
  sec(b){ir({t:'sec',id:b.dataset.id})},mapa(){AFFRUTAS.crear({modo:'sector',ret:{tipo:'sectores'}})},cal(){AFFNAV.view(7,'mes')},hoy(){deHoy()},una(b){traer(V.A[+b.dataset.i])},
  async clave(b){const v=$('scKey').value;b.disabled=true;di('Comprobando la clave…');try{await api().ponerClave(v);if(V.hoy){V={t:'lista'};lista();deHoy()}else traer(ACT)}catch(e){b.disabled=false;di(e.message,1)}},
- guarda(){const o=lee();mete(o,V.N);if(!guarda(o))return di(NOG,1);const n=V.N.length;pinta();di(n===1?'Paso guardado.':n+' pasos guardados.')},
+ guarda(){const o=lee();mete(o,V.N);if(R.hasAlt)V.N.forEach(p=>{const q=o.s[p.s];if(q&&!q.del)ponAlt(o,p.s,M.altura(R.d,R.alt,p.da,p.db,q.len),'s')});if(!guarda(o))return di(NOG,1);const n=V.N.length;pinta();di(n===1?'Paso guardado.':n+' pasos guardados.')},
  crea(b){const i=+b.dataset.i,L=R.d[R.n-1],c=i<0?{a:L*.4,b:L*.4+3000}:V.C[i],a=Math.max(500,c.a),z=Math.min(L-500,c.b);if(lim(a,z))return di('Esta salida es demasiado corta para crear un sector ahí.',1);ir({t:'nuevo',de:V.de,a,b:z,n:''})},
  mv(b){const k=b.dataset.k,v=V[k]+ +b.dataset.q,a=k==='a'?v:V.a,z=k==='b'?v:V.b,e=lim(a,z);if(e)return di(e,1);di('');V[k]=v;tramo()},
  ok(){const o=lee(),x=M.stats(R,M.idx(R.d,V.a),M.idx(R.d,V.b)),t=Date.now(),id=t.toString(36),s={n:(V.n||'').trim()||'Sector '+(sectores(o).length+1),len:Math.round(V.b-V.a),g:Math.round(x.g),tr:cod(M.track(R,V.a,V.b)),t};
+  if(R.hasAlt){s.al=codA(M.altura(R.d,R.alt,V.a,V.b,s.len));s.ao='s'}
   o.s[id]=s;const P=busca(R,Object.assign({id},s));mete(o,P);if(!guarda(o))return di(NOG,1);ir({t:'sec',id},'Sector guardado, con '+P.length+(P.length===1?' paso.':' pasos.'))},
- marca(b){const k=b.dataset.id,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else{if(sel.length>1)sel.pop();sel.push(k)}CERO=!sel.length;MSG='';const y=window.scrollY;pinta();window.scrollTo(0,y);const f=[...box.querySelectorAll('.sc-m1')].find(x=>x.dataset.id===k);if(f)f.focus({preventScroll:true})},
+ filtro(b){L.f=b.dataset.f;L.y=0;box.querySelectorAll('.sc-chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));filas()},
+ limpia(){L.q='';L.y=0;const q=$('scQ');q.value='';filas();q.focus()},
+ fav(b){const o=lee(),s=o.s[b.dataset.id];if(!s||s.del)return;s.f=s.f?0:1;s.t=Date.now();if(!guarda(o))return di(NOG,1);const k=b.dataset.id;if(V.t==='lista')filas();else repinta();const n=[...box.querySelectorAll('.sc-fav')].find(x=>x.dataset.id===k);if(n)n.focus({preventScroll:true})},
+ paso(b){ir({t:'paso',id:V.id,pid:b.dataset.id})},
+ modo(b){V.cmp=b.dataset.v==='1';repinta()},
+ otro(){const P=pasosDe(lee(),V.id),p=P.find(x=>x.id===V.pid),ref=V.cmp&&(P.find(x=>x.id===V.ref&&x!==p)||(P[0]!==p?P[0]:null)),C=P.filter(x=>x!==p&&x!==ref);
+  if(C.length===1&&!ref){V.ref=C[0].id;V.cmp=true;repinta()}else ir(Object.assign({},V,{t:'otro'}))},
+ con(b){ir(Object.assign({},V,{t:'paso',ref:b.dataset.id,cmp:true}))},
+ reint(){delete ALT[V.id];repinta()},
  ren(){const n=$('scRen').value.trim();if(!n)return di('Escribe un nombre.',1);const o=lee();o.s[V.id].n=n;o.s[V.id].t=Date.now();if(!guarda(o))return di(NOG,1);pinta();di('Nombre cambiado.')},
- bp(b){if(!dos(b))return;const o=lee(),k=sel[0]||(pasosDe(o,V.id)[0]||{}).id;if(!k)return;o.p[k]={t:Date.now(),del:1};if(!guarda(o))return di(NOG,1);sel=[];pinta();di('Paso borrado.')},
- bs(b){if(!dos(b))return;const o=lee(),t=Date.now();Object.keys(o.p).forEach(k=>{if(o.p[k].s===V.id)o.p[k]={t,del:1}});o.s[V.id]={t,del:1};if(!guarda(o))return di(NOG,1);ir({t:'lista'},'Sector borrado.')}};
+ bp(b){if(!dos(b))return;const o=lee();if(!o.p[V.pid])return;o.p[V.pid]={t:Date.now(),del:1};if(!guarda(o))return di(NOG,1);ir({t:'sec',id:V.id},'Paso borrado.')},
+ bs(b){if(!dos(b))return;const o=lee(),t=Date.now(),id=b.dataset.id;Object.keys(o.p).forEach(k=>{if(o.p[k].s===id)o.p[k]={t,del:1}});o.s[id]={t,del:1};if(!guarda(o))return di(NOG,1);const y=window.scrollY;pinta();di('Sector borrado.');window.scrollTo(0,y)}};
 box.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b&&HAZ[b.dataset.sc])HAZ[b.dataset.sc](b)});
 box.addEventListener('change',async e=>{const i=e.target;if(!i.matches||!i.matches('[data-sc-fit]')||!i.files[0])return;const f=i.files[0],k=++vuelta;i.value='';di('Leyendo el archivo…');
  try{const B=await M.files(f),r=M.fit(B[0]);if(k!==vuelta)return;R=r;ACT={f:iso(r.ini)};ir({t:'sal',de:V.de})}catch(x){di(x.message||'No se puede leer el archivo.',1)}});
@@ -274,9 +393,11 @@ function alta(nombre,pts){
  const len=d[d.length-1];if(!(len>=500))throw Error('El sector debe medir al menos 500 m.');
  const tr=M.track({d,lat:pts.map(p=>p[0]),lon:pts.map(p=>p[1])},0,len),o=lee(),m=(a,b)=>Math.hypot((b[1]-a[1])*Math.cos(a[0]/57.29578)*111320,(b[0]-a[0])*110574);
  const ya=sectores(o).find(s=>{const q=dec(s.tr);return Math.abs(s.len/len-1)<.05&&m(q[0],tr[0])<50&&m(q[q.length-1],tr[tr.length-1])<50});
- if(ya)return{id:ya.id,nuevo:false};
+ const h=pts.every(p=>p[2]!=null&&isFinite(p[2]))?M.altura(d,pts.map(p=>+p[2]),0,len,ya?ya.len:Math.round(len)):null;
+ if(ya){if(h&&ponAlt(o,ya.id,h,'m'))guarda(o);return{id:ya.id,nuevo:false}}
  const t=Date.now(),id=t.toString(36)+Math.random().toString(36).slice(2,5);
  o.s[id]={n:String(nombre||'').trim().slice(0,60)||'Sector '+(sectores(o).length+1),len:Math.round(len),g:Math.round(pts[pts.length-1][2]-pts[0][2]),tr:cod(tr),t};
+ if(h){o.s[id].al=codA(h);o.s[id].ao='m'}
  if(!guarda(o))throw Error(NOG);
  return{id,nuevo:true}}
 /* desde Calendario: la salida i del día; su id sale de calendario.json y, si no está, se busca en Intervals ese día */
@@ -291,6 +412,6 @@ async function abrir(f,i){
  if(act.id){try{const x=await api().leer('/activity/'+encodeURIComponent(act.id));if(act!==ACT)return;if(x&&x.start_date_local)act.ini=x.start_date_local}catch(e){if(act!==ACT)return;if(e&&e.sinClave)return fallo(e)}}
  traer(act)}
 if(p7)p7.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sc-cal]');if(!b)return;const q=b.dataset.scCal.split('|');abrir(q[0],+q[1])});
-let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;if(visible()&&(R||V.t==='sec')&&V.t!=='lista'&&!V.clave)pinta()}});
-window.AFFSEC={version:'v259',key:KEY,motor:M,datos:lee,abrir,alta};
+let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;if(!visible())return;if(V.t==='lista'){const e=$('scL');if(e)alto(e)}else if((V.t==='sec'||V.t==='paso'||(R&&V.t!=='otro'))&&!V.clave)repinta()}});
+window.AFFSEC={version:'v263',key:KEY,motor:M,datos:lee,abrir,alta};
 }catch(e){try{console.error('AFFSEC (aff-sectores.js)',e)}catch(x){}}})();
