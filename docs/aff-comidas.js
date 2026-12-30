@@ -115,11 +115,17 @@ function topMeal(M){
  const n=byHour(L).find(x=>x.id!=='int'&&!x.real&&!closed(x.id)&&!locked(x.id));if(n)return{m:n,open:false};
  const r=byHour(L).find(x=>x.id!=='int'&&x.real&&!closed(x.id)&&!locked(x.id));return r?{m:r,open:true}:null}
 const boxes=(e,plan)=>'<div class="nh-bx">'+[['ch','Hidratos'],['p','Proteína'],['g','Grasa']].map(a=>'<div class="nh-b'+a[0]+'"><span><i></i>'+a[1]+'</span><b>'+gf(e[a[0]])+' g</b>'+(plan?'<small>de '+gf(plan[a[0]])+'</small>':'')+'</div>').join('')+'</div>';
+/* v271 (M24) · acciones de la comida en botones redondos (aff-botones.js); los data-act son los de siempre */
+const R=()=>window.AFFIB;
+const dm=id=>id?' data-m="'+id+'"':'';
+const rAdd=(id,t)=>R().red('data-act="add"'+dm(id),'mas',t,'y');
+const rFuera=(M,id)=>id!=='int'&&window.AFFFUERA?R().red('data-act="fuera"'+dm(id),'fuera',estIx(M,id)>-1?'Estimación':'Comida fuera','y'):'';
+const rBot=L=>{const B=L.filter(Boolean);return B.length?'<div class="ib-bot">'+B.join('')+'</div>':''};
 const addBtn=(id,cls,txt)=>'<button class="nh-btn '+cls+'" type="button" data-act="add"'+(id?' data-m="'+id+'"':'')+'>'+txt+'</button>';
 function nextHtml(M,m){
  const late=m.hora&&m.hora<hm();
  return'<div class="nh-card nh-next" data-next="'+m.id+'"><div class="nh-hd" role="button" tabindex="0" data-act="tg" data-m="'+m.id+'" aria-label="Abrir '+esc(m.n)+'"><div class="t"><small>'+(late?'Pendiente':'Siguiente')+(m.hora?' · '+m.hora:'')+'</small><b>'+esc(m.n)+'</b></div><span class="kc">'+gf(kc3(m))+' kcal</span><span class="chv">'+ic('chev',16)+'</span></div>'+
-  boxes(m)+(m.id==='sna'?'<p class="nh-note">Sale de las comidas de después: el total del día no cambia.</p>':'')+addBtn(m.id,'p','Añadir alimento')+fuera(M,m.id,'s')+'</div>'}
+  boxes(m)+(m.id==='sna'?'<p class="nh-note">Sale de las comidas de después: el total del día no cambia.</p>':'')+(R()?rBot([rAdd(m.id,'Añadir alimento'),rFuera(M,m.id)]):addBtn(m.id,'p','Añadir alimento')+fuera(M,m.id,'s'))+'</div>'}
 /* v251 · hora de la comida, solo para ese día: escribe en el campo de siempre del motor (#h_des, #h_com, #h_mer, #h_cen) */
 const H4=['des','com','mer','cen'];let HT=0;
 const horaOk=(M,id)=>{try{const e=nsr.getElementById('h_'+id),s=NUT._s(),p=s.plan[M.k];return H4.indexOf(id)>-1&&!!e&&M.k>=isoToday()&&!!p&&!!p.auto&&!(s.man&&s.man[M.k])&&!closed(id)}catch(e){return false}};
@@ -138,12 +144,14 @@ function openHtml(M,m){
  const es=estIx(M,m.id)>-1,ap=es?'≈ ':'';
  const sub=(m.id==='int'?'en la salida':m.hora||'')+(m.id==='int'||m.hora?' · ':'')+st+(es?' · ≈ estimada':'');
  let foot;
- if(L.length||m.real)foot='<div class="u-fa">'+(on?'':addBtn(m.id,'s','Añadir'))+'</div>';
- else foot='<div class="u-fa">'+addBtn(m.id,'p','Añadir alimento')+'</div>';
- const cp=L.length?'<button class="nh-lnk" type="button" data-act="cp" data-m="'+m.id+'" aria-expanded="'+(CPY===m.id)+'">'+ic('copy',15)+' Copiar esta comida a otro día</button>':'';
+ if(L.length||m.real)foot='<div class="u-fa">'+(on||R()?'':addBtn(m.id,'s','Añadir'))+'</div>';
+ else foot='<div class="u-fa">'+(R()?'':addBtn(m.id,'p','Añadir alimento'))+'</div>';
+ const cpA='data-act="cp" data-m="'+m.id+'" aria-expanded="'+(CPY===m.id)+'"';
+ const cp=!L.length?'':R()?R().red(cpA,'copy','Copiar','g'):'<button class="nh-lnk" type="button" '+cpA+'>'+ic('copy',15)+' Copiar esta comida a otro día</button>';
+ const acc=R()?rBot([!on&&rAdd(m.id,L.length||m.real?'Añadir':'Añadir alimento'),rFuera(M,m.id),cp]):fuera(M,m.id,'s')+cp;
  const days=CPY===m.id?'<div class="u-days">'+(wdays(M.k).length?wdays(M.k).map(d=>'<button class="u-chip s" type="button" data-act="cpt" data-m="'+m.id+'" data-d="'+d+'">'+esc(dlab(d))+'</button>').join(''):'<p>Carga una pauta en Settings para elegir otro día.</p>')+'</div>':'';
  return'<div class="nh-card nh-open'+(on?' on':'')+'" data-open="'+m.id+'"><div class="nh-hd" role="button" tabindex="0" data-act="tg" data-m="'+m.id+'" aria-expanded="true" aria-label="Plegar '+esc(m.n)+'"><div class="t"><b>'+esc(m.n)+'</b><small>'+sub+'</small></div><div class="kc"><b>'+ap+gf(kc3(e))+' kcal</b>'+(m.real&&!on?'<small>de '+gf(kc3(m))+'</small>':'')+'</div></div>'+
-  boxes(e,m.real&&!on?m:null)+horaHtml(M,m)+'<div class="u-fd">'+(L.length?L.map((_,k)=>foodRow(M,m.id,k)).join(''):'<p class="nh-note">Sin alimentos registrados. Se muestra el plan.</p>')+foot+fuera(M,m.id,'s')+cp+days+'</div></div>'}
+  boxes(e,m.real&&!on?m:null)+horaHtml(M,m)+'<div class="u-fd">'+(L.length?L.map((_,k)=>foodRow(M,m.id,k)).join(''):'<p class="nh-note">Sin alimentos registrados. Se muestra el plan.</p>')+foot+acc+days+'</div></div>'}
 function rowHtml(M,m){
  const on=closed(m.id),lk=locked(m.id),reg=!!m.real,past=M.k<isoToday(),e=effm(m);
  const dot=on?'<span class="nh-dot done" aria-label="Cerrada">'+ic('check',15)+'</span>':lk?'<span class="nh-dot lock" aria-label="Bloqueada">'+ic('lock',15)+'</span>':'<span class="nh-dot'+(reg?' reg':'')+'" aria-label="'+(reg?'Registrada y abierta':'Sin registrar')+'"></span>';
@@ -156,7 +164,7 @@ const defMeal=nd=>{const m=nd&&nd.meals.find(x=>!x.real&&x.id!=='int');return m?
 
 function html(M){
  const nd=M.nd;
- if(!nd||!nd.meals||!nd.meals.length)return'<div class="nh-card nh-none"><b>No hay pauta para este día</b><p>La web puede crearla con los parámetros actuales, o puedes cargarla en Settings › Datos.</p><button class="nh-btn p" type="button" data-act="gen">Generar automática</button><button class="nh-btn s" type="button" data-act="set">Ir a Settings</button></div>';
+ if(!nd||!nd.meals||!nd.meals.length)return'<div class="nh-card nh-none"><b>No hay pauta para este día</b><p>La web puede crearla con los parámetros actuales, o puedes cargarla en Settings › Datos.</p>'+(R()?rBot([R().red('data-act="gen"','ciclo','Generar','y'),R().red('data-act="set"','ajus','Settings','g')]):'<button class="nh-btn p" type="button" data-act="gen">Generar automática</button><button class="nh-btn s" type="button" data-act="set">Ir a Settings</button>')+'</div>';
  const meals=nd.meals,top=topMeal(M),td=isoToday(),fut=M.k>td,past=M.k<td;
  const rest=byHour(meals.filter(m=>m.id!=='int'&&(!top||m.id!==top.m.id)));
  const it=meals.find(m=>m.id==='int');

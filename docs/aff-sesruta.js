@@ -225,7 +225,7 @@ const btn=(a,t,cl,x)=>'<button type="button" class="avr-b '+(cl||'')+'" data-sr=
 const card=h=>'<div class="avr-card">'+h+'</div>';
 const cab=(t,s,e)=>'<div class="avr-h"><div><b>'+t+'</b><small>'+s+'</small></div>'+(e||'')+'</div>';
 const CD=()=>window.AFFCD,rd=(a,i,t,c)=>CD().red('data-sr="'+a+'"',i,t,c);
-const elegir=()=>CD().bot([rd('elegir','ruta','Mis rutas',1),rd('crear','mas','Crear ruta',2),'<label class="cd-rd c3" tabindex="0"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg></span><em>Cargar GPX</em><input type="file" accept=".gpx,application/gpx+xml,application/octet-stream,text/xml" data-sr-file hidden></label>']);
+const elegir=()=>CD().bot([rd('elegir','ruta','Mis rutas',1),rd('crear','mas','Crear ruta',4),'<label class="cd-rd ib-red ib-a" tabindex="0"><i class="ib-i"><svg class="ib-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg></i><em>Cargar GPX</em><input type="file" accept=".gpx,application/gpx+xml,application/octet-stream,text/xml" data-sr-file hidden></label>']);
 function perfil(c,av){
  const{s,x,n}=c.R.pr,len=c.R.len,W=326,H=140,lo=Math.min(...s),hi=Math.max(Math.max(...s),lo+150),X=m=>2+Math.min(1,m/len)*(W-4),Y=v=>H-20-(H-48)*(v-lo)/(hi-lo),at=m=>s[Math.max(0,Math.min(n-1,Math.round(m/100)))];
  let d='';for(let i=0;i<n;i++)d+=(i?'L':'M')+X(x[i]).toFixed(1)+' '+Y(s[i]).toFixed(1);
@@ -244,10 +244,10 @@ function pinta(){
   let c=null,err='';try{c=datos(DIA)}catch(e){console.error('AFFSR',e);err=e.message}
   if(!c){
    a=card(cab('Ruta de la sesión',sub+' · sin ruta')+sel+(err?'<p class="avr-note">No se ha podido calcular la ruta: '+esc(err)+'</p>'+CD().bot([rd('quitar','bin','Quitar ruta',5)]):'')
-     +(ABRE?elegir():'<p class="avr-note">Con una ruta, cada serie va a su subida y las tomas salen por kilómetro.</p>'+CD().bot([rd('abre','mas','Añadir ruta',1)])))}
+     +(ABRE?elegir():'<p class="avr-note">Con una ruta, cada serie va a su subida y las tomas salen por kilómetro.</p>'+CD().bot([rd('abre','mas','Añadir ruta',4)])))}
   else{
    const pa=pauta(c),av=avisos(c,pa),o=opts(),R=c.R;ACT={c,pa,av};
-   a=card(cab(esc(R.name),sub+' · '+nf(R.len/1000,1)+' km · '+hm(c.T)+' estimado')+sel+(window.AFFCD&&R.id?AFFCD.linea(R.id,DIA):'')+(ABRE?elegir()+CD().bot([rd('cierra','no','Cancelar',4)]):CD().bot([rd('abre','cambia','Cambiar',3),rd('quitar','bin','Quitar',5),R.id&&rd('fuentes','agua',R.src.length?'Fuentes: '+R.src.length:'Sin fuentes',1)]))+perfil(c,av)
+   a=card(cab(esc(R.name),sub+' · '+nf(R.len/1000,1)+' km · '+hm(c.T)+' estimado')+sel+(window.AFFCD&&R.id?AFFCD.linea(R.id,DIA):'')+(ABRE?elegir()+CD().bot([rd('cierra','no','Cancelar',1)]):CD().bot([rd('abre','cambia','Cambiar',1),rd('quitar','bin','Quitar',5),R.id&&rd('fuentes','agua',R.src.length?'Fuentes: '+R.src.length:'Sin fuentes',1)]))+perfil(c,av)
      +'<small>Rojo: series · verde: comida · azul: fuente</small>');
    if(c.SR.length){
     const varias=c.R.C.length>1&&c.SR.length>1&&c.hayLap;

@@ -49,8 +49,10 @@ const ICO={ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',no:'<path d="M6 6l12 
  ruta:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h7"/>',mas:'<path d="M12 5v14M5 12h14"/>',
  sube:'<path d="M12 15V4M7 9l5-5 5 5M4 16v4h16v-4"/>',cambia:'<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',agua:'<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
  gar:'<rect x="6.500" y="3" width="11" height="18" rx="3"/><path d="M12 7v7M9.300 11.500 12 14.200l2.700-2.700M10 17.500h4"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7.500h6M9 12h.1M12 12h.1M15 12h.1M9 16h.1M12 16h.1M15 16h.1"/>'};
-const svg=i=>'<span><svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[i]+'</svg></span>';
-const red=(attrs,i,t,c)=>'<button type="button" class="cd-rd c'+c+'" '+attrs+'>'+svg(i)+'<em>'+t+'</em></button>';
+const svg=i=>'<i class="ib-i"><svg class="ib-s" viewBox="0 0 24 24" aria-hidden="true">'+ICO[i]+'</svg></i>';
+/* v271 (M24): mismo aspecto, con las clases comunes de aff-botones.css */
+const COL={1:'g',2:'l',3:'a',4:'y',5:'r'};
+const red=(attrs,i,t,c)=>'<button type="button" class="cd-rd ib-red ib-'+COL[c]+'" '+attrs+'>'+svg(i)+'<em>'+t+'</em></button>';
 const bot=L=>{const B=L.filter(Boolean);return'<div class="cd-bt n'+B.length+'">'+B.join('')+'</div>'};
 
 /* ---------- la línea de previsión (ruta de la sesión y Pacing) ---------- */
@@ -109,21 +111,21 @@ function tabla(o,n){
  return'<table class="cd-t"><tr><th></th><th>'+NOM[o.cur]+'</th><th>'+NOM[n]+'</th></tr>'+f.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table>'
   +(a&&b?'':'<p class="cd-n">Sin sesión ese día: solo agua y sodio por hora.</p>')+aviso}
 const NOTA='<p class="cd-n">Solo cambia ese día. Temperatura del aire: no cuenta viento ni sol. Umbrales, agua y sodio son estimaciones. Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</p>';
-const volver=()=>bot([red('data-cd="volver"','undo','Volver al general ('+NOM[general()]+')',2)]);
+const volver=()=>bot([red('data-cd="volver"','undo','Volver al general ('+NOM[general()]+')',1)]);
 const azul=h=>'<div class="cd-az">'+h+'</div>';
 function cuerpo(o){
  const sub=o.h?'<p class="cd-s">'+esc(cuando(o.d)+', '+fecha(o.d,{weekday:'long'})+' · '+o.h.replace(/^0/,'')+' · '+Math.floor(Math.round(o.min)/60)+' h '+String(Math.round(o.min)%60).padStart(2,'0'))+'</p>':'';
  if(o.no)return o.ap!=null?azul('<p><b>Nivel '+elDia(o.d)+': '+NOM[o.ap]+'</b></p>'+volver()):'<p class="cd-n">'+esc(cuando(o.d))+': '+({'Sin ruta':'sin ruta puesta, no se propone nada.','Sin hora':'falta la hora de salida (Planificador o ficha de la ruta).','Rodillo':'sesión de rodillo.','Hecha':'la salida ya está hecha.','…':'consultando la previsión…'}[o.no]||'no hay previsión disponible.')+'</p>';
  const R=o.R,prev='Previsión de '+grados(o.X),media='Media de la salida, '+nf(R.tm)+' °C.'+(R.alto?' Pasas '+nf(R.alto.s/3600,1)+' h a unos '+nf(R.alto.t)+' °C.':'');
  if(o.ap!=null&&o.ap===R.n)return azul(sub+'<p><b>Nivel '+elDia(o.d)+': '+NOM[o.ap]+'</b><br>'+prev+', media '+nf(R.tm)+' °C.</p>'+volver());
- if(o.E.no===R.n&&R.n!==o.cur)return azul(sub+'<p><b>Dejado en '+NOM[o.cur]+'</b><br>'+prev+': daría '+NOM[R.n]+'.</p>'+bot([red('data-cd="aplica" data-n="'+R.n+'"','ok','Aplicar '+NOM[R.n].toLowerCase(),1),o.ap!=null&&red('data-cd="volver"','undo','Volver al general',2)]));
+ if(o.E.no===R.n&&R.n!==o.cur)return azul(sub+'<p><b>Dejado en '+NOM[o.cur]+'</b><br>'+prev+': daría '+NOM[R.n]+'.</p>'+bot([red('data-cd="aplica" data-n="'+R.n+'"','ok','Aplicar '+NOM[R.n].toLowerCase(),1),o.ap!=null&&red('data-cd="volver"','undo','Volver al general',1)]));
  let n=R.n,tit=prev+': nivel '+NOM[n].toLowerCase();
  if(R.n===o.cur){
   if(R.otro==null||o.E.no===R.otro)return azul(sub+'<p><b>'+prev+': coincide con tu nivel, '+NOM[o.cur]+'</b></p>'+(o.ap!=null?volver():''));
   n=R.otro}
  if(R.otro!=null)tit=prev+': en el límite';
  return sub+'<h3>'+tit+'</h3><p>'+media+' Tienes puesto '+NOM[o.cur]+'.'+(o.d!==hoy()?' La pauta de abajo sigue siendo la de hoy.':'')+'</p>'+tabla(o,n)
-  +bot([red('data-cd="aplica" data-n="'+n+'"','ok','Aplicar '+NOM[n].toLowerCase(),1),red('data-cd="deja" data-n="'+n+'"','no','Dejar '+NOM[o.cur].toLowerCase(),4)])+NOTA}
+  +bot([red('data-cd="aplica" data-n="'+n+'"','ok','Aplicar '+NOM[n].toLowerCase(),1),red('data-cd="deja" data-n="'+n+'"','no','Dejar '+NOM[o.cur].toLowerCase(),1)])+NOTA}
 function avisos(o){
  let h='';const n=nivel(o.d);
  if(o.d===hoy()&&o.ap!=null&&window.AFFAUTO&&AFFAUTO.manual())h+='<div class="cd-am"><b>Hoy has cambiado la pauta a mano</b><span>No se ha tocado. El nivel entra si vuelves a la automática o generas otra.</span></div>';

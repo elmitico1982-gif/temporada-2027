@@ -143,8 +143,8 @@ function checklist(c,i){
  if(!D){CK={all:false,html:''};return}
  const st=CHK.cur||(CHK.cur={ck:{},t:'',s:'',n:''}),P=prepData(c),L=D.L.filter(t=>!/^(Rellenos de agua|Hacia el min)/.test(t)),n=L.filter(t=>st.ck[t]).length,all=L.length>0&&n===L.length;
  const card='<div class="avr-card avr-chk"><div class="avr-h"><div><b>Antes de salir</b><small>'+esc(i.name)+' · '+dur(c.vm.T)+' · '+nf(c.vm.CH)+' g CH</small></div><em id="chkCnt">'+n+' de '+L.length+'</em></div><div class="avr-list">'+L.map(t=>item(t,P,!!st.ck[t])).join('')+'</div>'+
-  AFFCD.bot([AFFCD.red('data-cs="save"','save','Guardar',1),AFFCD.red('data-copy="'+(c.mode==='auto'?'auto':'dur')+'"','copy','Copiar pauta',3),AFFCD.red('data-cs="clear"','box','Desmarcar todo',2),AFFCD.red('data-r="quitar"','bin','Quitar pauta',5)])+'</div>';
- const done='<div class="avr-done"><button type="button" data-r="all" aria-expanded="'+ALLOPEN+'"><span><b>✓ Antes de salir</b><small>Todo listo · '+n+' de '+L.length+'. Guardar y copiar, dentro.</small></span>'+CHEV+'</button>'+AFFCD.bot([AFFCD.red('data-cs="clear"','box','Desmarcar todo',2)])+'</div>';
+  AFFCD.bot([AFFCD.red('data-cs="save"','save','Guardar',1),AFFCD.red('data-copy="'+(c.mode==='auto'?'auto':'dur')+'"','copy','Copiar pauta',3),AFFCD.red('data-cs="clear"','box','Desmarcar todo',1),AFFCD.red('data-r="quitar"','bin','Quitar pauta',5)])+'</div>';
+ const done='<div class="avr-done"><button type="button" data-r="all" aria-expanded="'+ALLOPEN+'"><span><b>✓ Antes de salir</b><small>Todo listo · '+n+' de '+L.length+'. Guardar y copiar, dentro.</small></span>'+CHEV+'</button>'+AFFCD.bot([AFFCD.red('data-cs="clear"','box','Desmarcar todo',1)])+'</div>';
  CK={all,html:!all?card:ALLOPEN?'<button type="button" class="avr-b" data-r="all">Plegar «Antes de salir»</button>'+card:done}}
 
 /* ---------- días sin pauta ---------- */
@@ -157,7 +157,7 @@ function empty(){
  else{const s=bici.find(x=>!x.done);let need=null;try{need=AFFINI.needIntra(s,window.NUT&&NUT.intra?NUT.intra(today()):null)}catch(e){}
   if(need&&!need.need){t='Hoy no lleva intra';b='Nutrición no prevé carbohidratos durante esta salida, así que no se genera pauta.'}else{t='Sin pauta automática';b='Falta la cifra de Nutrición o los pasos de la sesión. Puedes calcularla en Ajustes.'}
   sub=(s.name||'Salida')+(s.s?' · '+dur(s.s/60):'')}
- return'<div class="avr-card avr-empty"><small>'+esc(sub)+'</small><b>'+t+'</b><p>'+b+'</p>'+AFFCD.bot([targets().length&&AFFCD.red('data-r="back"','undo','Volver a la automática',1),AFFCD.red('data-r="manual"','calc','Calcular a mano',2)])+'</div>'}
+ return'<div class="avr-card avr-empty"><small>'+esc(sub)+'</small><b>'+t+'</b><p>'+b+'</p>'+AFFCD.bot([targets().length&&AFFCD.red('data-r="back"','undo','Volver a la automática',1),AFFCD.red('data-r="manual"','calc','Calcular a mano',1)])+'</div>'}
 
 /* ---------- v235 · quitar la pauta cargada ---------- */
 /* la ruta enviada desde Pacing cuyo GPX ya no existe */

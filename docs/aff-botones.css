@@ -1,0 +1,45 @@
+/* AFF · aff-botones.css (v271, M24) — se carga en la página y dentro de Nutrición (#nutri). El último de index.html. */
+.ib-s{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+[data-ib]{pointer-events:none}
+.ib-i{pointer-events:none;font-style:normal}
+
+/* B · principal */
+.ib-p.ib-p>.ib-s{display:inline-block;vertical-align:-4px;margin:0 8px 0 0}
+.ib-p.ib-p{gap:0;justify-content:center;align-items:center;min-height:44px}
+.ib-p>[data-ib]{font:inherit;color:inherit}
+
+/* C · menor */
+.ib-c.ib-c.ib-c{flex-direction:column!important;align-items:center;justify-content:center;gap:2px!important;width:auto!important;min-width:48px!important;height:auto!important;min-height:44px!important;padding:2px 4px!important;background:none!important;border:0!important;border-radius:10px!important;box-shadow:none!important;color:#14141A!important;font-size:12px!important;font-weight:600!important;line-height:1.25!important;text-align:center;cursor:pointer}
+.ib-c.ib-c>.ib-s{display:block;width:22px;height:22px;margin:0 auto}
+.ib-c.ib-c>[data-ib]{display:block;font:inherit}
+.ib-c.ib-c.ib-r{color:#8F3A22!important}
+.ib-c:disabled{opacity:.38}
+
+/* A · redondo */
+.ib-bot.ib-bot{display:flex;justify-content:space-around;align-items:flex-start;gap:6px;width:100%;margin:12px 0 4px;padding:0;border:0}
+.ib-red.ib-red.ib-red{display:flex;flex:1 1 0;flex-direction:column;align-items:center;gap:7px;min-width:0;min-height:44px;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#14141A;font-family:inherit;font-size:13px;font-weight:600;line-height:1.25;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ib-red.ib-red>.ib-i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;transition:transform .12s}
+.ib-red.ib-red>.ib-i>.ib-s{width:27px;height:27px}
+.ib-red.ib-red>em{font-style:normal;pointer-events:none}
+.ib-red:active>.ib-i{transform:scale(.94)}
+.ib-red:disabled{opacity:.38}
+.ib-red.ib-g>.ib-i{background:#DDF3E8;color:#14563F}.ib-red.ib-l>.ib-i{background:#E6E1F8;color:#46348A}
+.ib-red.ib-a>.ib-i{background:#DCEAF7;color:#1F4E79}.ib-red.ib-y>.ib-i{background:#FBEBC8;color:#6B4700}.ib-red.ib-r>.ib-i{background:#FCE9E3;color:#8F3A22}
+.ib-red:focus-visible,.ib-c:focus-visible,.ib-p:focus-visible{outline:2px solid #14141A;outline-offset:2px}
+
+
+@media(max-width:359px){.ib-red.ib-red>.ib-i{width:52px;height:52px}.ib-red.ib-red.ib-red{font-size:12px}}
+/* «Generar plan»: el módulo dibujaba su icono en el <span>; ahora ese <span> es el nombre */
+#p1 .u-add.ib-p>span[data-ib],#p1 .u-add.ib-p>span[data-ib]::before,#p1 .u-add.ib-p>span[data-ib]::after{position:static;display:inline;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;flex:none}
+#p1 .u-add.ib-p>span[data-ib]::before,#p1 .u-add.ib-p>span[data-ib]::after{content:none}
+/* Alimentos: con nombre bajo cada icono, el nombre largo del alimento pasa a otra línea en vez de cortarse */
+html body #fods .fr>.ft>b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}
+/* en pantalla estrecha los tres botones bajan a una fila propia */
+@media(max-width:379px){html body #fods .fr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n k" "m m" "a a"}html body #fods .fr>.ft>span{justify-content:flex-end;gap:14px!important;padding-top:4px}html body #fods .fr>.fa{grid-row:4}}
+
+/* desplegables: una sola flecha */
+summary.ib-sm.ib-sm{list-style:none;cursor:pointer}
+summary.ib-sm.ib-sm::-webkit-details-marker{display:none}
+summary.ib-sm.ib-sm::marker{content:''}
+summary.ib-sm.ib-sm::after{content:''!important;display:inline-block;flex:none;width:7px;height:7px;margin:0 3px 0 auto;padding:0;border:solid currentColor;border-width:0 2px 2px 0;background:none;transform:translateY(-2px) rotate(45deg);float:right;align-self:center;position:static}
+details[open]>summary.ib-sm.ib-sm::after{transform:translateY(2px) rotate(225deg)}
