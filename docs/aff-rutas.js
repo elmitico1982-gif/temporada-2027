@@ -5,7 +5,9 @@
    La prueba y su ruta se unen en el recorrido de Pacing: UP.pacing.rt[prueba].ruta = id. Cargar otro GPX en Pacing deshace la unión.
    Duración: con ruta y sin duración escrita, se guarda la de Pacing al cuarto de hora (UP.eventDetails[prueba].durAuto la marca como automática).
    Mapa: Leaflet desde cdnjs y teselas de OpenStreetMap. Trazado y altitud: Valhalla (servidor público, sin garantía).
-   No toca aff-core.js ni el Planificador. Marcha atrás: la de la v258. */
+   v262: el sector se crea tramo a tramo (lo marcado no se recalcula) y se puede recortar de una ruta guardada.
+     S.seg[i] = trazado entre S.p[i] y S.p[i+1]; «Invertir» da la vuelta a lo guardado, sin volver a pedirlo.
+   No toca aff-core.js ni el Planificador. Marcha atrás: la de la v261. */
 (function(){try{
 if(window.AFFRUTAS||!window.AFFNAV||!window.AFFPACE)return;
 const VALHALLA='https://valhalla1.openstreetmap.de';
@@ -264,7 +266,7 @@ function ficha(){
    +'<div class="rt-2">'+btn('usaok',otra&&!(window.AFFSR&&AFFSR.manda(V.d||today()))?'Sustituir y usar':'Usar ese día','rt-p')+btn('usano','Cancelar')+'</div></div>'}
  return atras('Mis rutas')+'<section class="card rt-c"><h2>'+esc(r.n)+'</h2><p class="rt-n">'+linea(r)+'</p>'+perfilSvg(k)+mini(r,'rt-plano')+msgP()+'</section>'
   +'<section class="card rt-c"><h2>Usar esta ruta</h2>'+btn('pacing','Abrir en Pacing','rt-p')+(V.uso?uso:btn('usar1','Usar en un entrenamiento'))
-  +(k.C.length?btn('sectores','Crear sectores de sus puertos'):'')+btn('fit','Descargar para el Garmin')+'</section>'
+  +(k.C.length?btn('sectores','Crear sectores de sus puertos'):'')+btn('recfic','Recortar un sector')+btn('fit','Descargar para el Garmin')+'</section>'
   +'<section class="card rt-c"><div class="rt-2">'+btn('editarf','Editar')+btn('duplicar','Duplicar')+'</div>'+btn('borrar',ARM==='borrar'?'Toca otra vez para borrar':'Borrar ruta','rt-del')+'</section>'}
 
 /* ---------- acciones de la ficha ---------- */
@@ -378,10 +380,13 @@ async function trazar(p,signal){
 
 /* ====================================================================
    CREADOR */
-/* E = ruta en edición {id,n,p,T (trazado),w,hist,straight,busy,err,dirty}; S = sector {p:[A,B],T,n,inv} */
+/* E = ruta en edición {id,n,p,T (trazado),w,hist,straight,busy,err,dirty}
+   S = sector {p:[A,…,B], seg:[trazado de cada tramo o null], T (todos unidos o null), n, recto, busy, err}
+   C = recorte de una ruta {id,n,T,X (metros),a,b,mv (extremo que mueve el toque)} */
 let E=null,S=null,MODO='ruta',map=null,capa=[],seq=0,ctl=null,leafP=null;
 const nuevaE=()=>({id:null,n:'',p:[],T:null,hist:[],recto:false,busy:false,err:''});
-const nuevaS=()=>({p:[],T:null,n:'',inv:false,busy:false,err:''});
+const nuevaS=()=>({p:[],seg:[],T:null,n:'',recto:false,busy:false,err:''});
+let C=null;
 function crear(o){
  o=o||{};MODO=o.modo||'ruta';RET=o.ret||null;
  if(o.id){const r=una(o.id);if(!r)return;E=nuevaE();E.id=r.id;E.n=r.n;E.p=(r.p||[]).map(p=>p.slice());E.T=dec(r.tr);E.gpx=!E.p.length;E.recto=false}
@@ -410,29 +415,60 @@ function montaMapa(){
   setTimeout(()=>{if(map)map.invalidateSize()},250)
  }).catch(()=>{if(el.isConnected)el.innerHTML='<p>No se puede cargar el mapa sin conexión. Tus rutas guardadas se siguen viendo en «Mis rutas».</p>'})}
 function punto(i,txt,color,p,drag){
- const L=window.L,m=L.marker([p[0],p[1]],{draggable:true,title:'Punto '+txt,icon:L.divIcon({className:'rt-mk',iconSize:[30,30],html:'<span style="background:'+color+'">'+txt+'</span>'})});
+ const L=window.L,m=L.marker([p[0],p[1]],{draggable:true,title:txt?'Punto '+txt:'Punto intermedio '+i,icon:L.divIcon({className:'rt-mk',iconSize:[30,30],html:txt?'<span style="background:'+color+'">'+txt+'</span>':'<span class="rt-mid" style="background:'+color+'"></span>'})});
  m.on('dragend',e=>{const c=e.target.getLatLng();drag([c.lat,c.lng])});m.addTo(map);capa.push(m)}
+function linea_(T,color,w,fit){const l=window.L.polyline(T.map(p=>[p[0],p[1]]),{color,weight:w});l.addTo(map);capa.push(l);if(fit)map.fitBounds(l.getBounds(),{padding:[30,30]})}
 function dibuja(fit){
- if(!map)return;const L=window.L;capa.forEach(x=>x.remove());capa=[];
- const M=MODO==='ruta'?E:S,col=MODO==='ruta'?'#1F7A5C':'#C4502F';
- if(M.T&&M.T.length>1){const l=L.polyline(M.T.map(p=>[p[0],p[1]]),{color:col,weight:5});l.addTo(map);capa.push(l);if(fit)map.fitBounds(l.getBounds(),{padding:[30,30]})}
- if(MODO==='ruta')E.p.forEach((p,i)=>punto(i,i+1,i?'#1F7A5C':'#111114',p,q=>{paso();E.p[i]=[q[0],q[1],E.p[i][2]];calcula()}));
- else S.p.forEach((p,i)=>punto(i,i?'B':'A',i?'#C4502F':'#111114',p,q=>{S.p[i]=[q[0],q[1],0];calcula()}))}
+ if(!map)return;capa.forEach(x=>x.remove());capa=[];
+ if(V.t==='recorte'){if(!C)return;linea_(C.T,'#8b8898',4,fit);linea_(corta(C.T,C.X,C.a,C.b),'#C4502F',6);
+  [['a','A','#111114'],['b','B','#C4502F']].forEach(q=>punto(0,q[1],q[2],enKm(C[q[0]]),p=>{mueveA(q[0],p)}));return}
+ if(MODO==='ruta'){
+  if(E.T&&E.T.length>1)linea_(E.T,'#1F7A5C',5,fit);
+  E.p.forEach((p,i)=>punto(i,i+1,i?'#1F7A5C':'#111114',p,q=>{paso();E.p[i]=[q[0],q[1],E.p[i][2]];calcula()}))}
+ else{
+  const hechos=S.seg.filter(Boolean);hechos.forEach(T=>linea_(T,'#C4502F',5));
+  if(fit&&hechos.length)map.fitBounds(window.L.latLngBounds([].concat(...hechos).map(p=>[p[0],p[1]])),{padding:[30,30]});
+  const n=S.p.length;
+  S.p.forEach((p,i)=>punto(i,!i?'A':i===n-1?'B':'',!i?'#111114':'#C4502F',p,q=>{
+   S.p[i]=[q[0],q[1],S.p[i][2]];if(i)S.seg[i-1]=null;if(i<S.seg.length)S.seg[i]=null;calcula()}))}}
 const paso=()=>{E.hist.push({p:E.p.map(p=>p.slice()),T:E.T});if(E.hist.length>50)E.hist.shift()};
 function toca(q){
+ if(V.t==='recorte')return C&&mueveA(C.mv,q,true);
  if(MODO==='ruta'){
   if(E.gpx)return di('Esta ruta viene de un GPX: no se puede redibujar.',1);
   paso();E.p.push([q[0],q[1],E.p.length&&E.recto?1:0]);calcula()}
- else{if(S.p.length<2)S.p.push([q[0],q[1],0]);else S.p[1]=[q[0],q[1],0];S.inv=false;calcula()}}
+ else{MSG='';S.p.push([q[0],q[1],S.p.length&&S.recto?1:0]);if(S.p.length>1)S.seg.push(null);calcula()}}
+const falla=e=>'No se ha podido calcular. '+(e.name==='AbortError'?'Ha tardado demasiado.':e.message);
 async function calcula(){
- const M=MODO==='ruta'?E:S,my=++seq;if(ctl)ctl.abort();M.T=null;M.err='';M.busy=M.p.length>1;pie();dibuja();
+ if(MODO==='sector')return calculaS();
+ const M=E,my=++seq;if(ctl)ctl.abort();M.T=null;M.err='';M.busy=M.p.length>1;pie();dibuja();
  if(M.p.length<2){M.busy=false;pie();return}
  const c=new AbortController(),t=setTimeout(()=>c.abort(),90000);ctl=c;
  try{const T=await trazar(M.p,c.signal);if(my!==seq)return;M.T=simplifica(T);M.busy=false;pie();dibuja()}
- catch(e){if(my!==seq)return;M.busy=false;M.err='No se ha podido calcular. '+(e.name==='AbortError'?'Ha tardado demasiado.':e.message)+(MODO==='ruta'?' Prueba con «Deshacer».':' Mueve A o B.');pie()}
+ catch(e){if(my!==seq)return;M.busy=false;M.err=falla(e)+' Prueba con «Deshacer».';pie()}
  finally{clearTimeout(t)}}
+/* sector: solo se piden los tramos que faltan; los ya calculados no se tocan */
+function une(){
+ S.T=null;if(S.p.length<2||S.seg.some(x=>!x))return;
+ const o=[];S.seg.forEach(T=>T.forEach((q,m)=>{if(!(m===0&&o.length&&dist(o[o.length-1],q)<1))o.push(q)}));S.T=o}
+async function calculaS(){
+ const my=++seq;if(ctl)ctl.abort();S.err='';S.busy=S.seg.some(x=>!x);une();pie();dibuja();
+ for(let i=0;i<S.seg.length;i++){
+  if(S.seg[i])continue;
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),90000);ctl=c;
+  try{const T=await trazar([S.p[i],S.p[i+1]],c.signal);if(my!==seq)return;S.seg[i]=simplifica(T);
+   if(!S.seg.some(x=>!x)){S.busy=false;une()}pie();dibuja()}
+  catch(e){if(my!==seq)return;S.busy=false;S.err=falla(e)+' Lo ya marcado se conserva: pulsa «Reintentar» o «Deshacer».';pie();return}
+  finally{clearTimeout(t)}}}
+/* quita solo el último punto y su tramo */
+function deshazS(){if(!S.p.length)return;if(ctl)ctl.abort();seq++;S.p.pop();S.seg.length=Math.max(0,S.p.length-1);S.err='';S.busy=false;calcula()}
+/* da la vuelta a lo ya trazado, sin pedirlo otra vez (podría cambiar de carretera) */
+function inviertePartes(){
+ if(!S.T)return;const n=S.p.length,p=S.p.slice().reverse().map(q=>[q[0],q[1],0]);
+ for(let k=0;k<n-1;k++)p[n-1-k][2]=S.p[k+1][2];
+ S.p=p;S.seg=S.seg.slice().reverse().map(T=>T.slice().reverse());une();pie();dibuja()}
 /* un cálculo interrumpido al salir de la pantalla se rehace al volver */
-function retoma(){const M=MODO==='ruta'?E:S;if(M.busy||(!M.T&&M.p.length>1&&!M.err))calcula()}
+function retoma(){if(MODO==='sector'){if(S.busy||(!S.err&&S.seg.some(x=>!x)))calcula();return}if(E.busy||(!E.T&&E.p.length>1&&!E.err))calcula()}
 function metr(a){return'<div class="rt-3">'+a.map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'}
 function largo(T){let d=0;for(let i=1;i<T.length;i++)d+=dist(T[i-1],T[i]);return d}
 function pie(){
@@ -450,12 +486,66 @@ function pie(){
   else h+='<p class="rt-n">Esta ruta viene de un GPX: puedes cambiarle el nombre, pero no redibujarla.</p>';
   h+='<label class="rt-f"><span>Nombre de la ruta</span><input type="text" id="rtNom" maxlength="60" autocomplete="off" value="'+esc(E.n)+'" placeholder="Ruta del '+dia(today())+'"></label>'+btn('guardar','Guardar ruta','rt-p',k&&!E.busy?'':' disabled')}
  else{
-  const T=S.T,d=T?largo(T):0,g=T?T[T.length-1][2]-T[0][2]:0;
+  const T=S.T,d=T?largo(T):0,g=T?T[T.length-1][2]-T[0][2]:0,n=S.p.length;
   h=metr([['Longitud',T?nf(d/1000,1)+' km':'—'],['Desnivel',T?nf(g)+' m':'—'],['Media',T&&d?nf(g/d*100,1)+' %':'—']])
-   +'<p class="rt-n">'+(S.p.length===0?'Toca el mapa para marcar el inicio (A).':S.p.length===1?'Toca el mapa para marcar el final (B).':'A es el inicio y B el final. Solo cuenta en ese sentido.')+'</p>'+(T&&d<500?'<p class="rt-n">El sector debe medir al menos 500 m.</p>':'')+av
+   +'<p class="rt-n">'+(!n?'Toca el mapa para marcar el inicio (A).':n===1?'Toca el mapa para marcar el siguiente punto.':'Cada toque alarga el sector desde B; lo ya marcado no cambia. Solo cuenta de A a B.')+'</p>'+(T&&d<500?'<p class="rt-n">El sector debe medir al menos 500 m.</p>':'')+av
+   +(S.err?btn('reintenta','Reintentar'):'')
+   +'<p class="rt-n">Siguiente tramo</p><div class="rt-2">'+btn('carretera','Por carretera',S.recto?'':'rt-on',' aria-pressed="'+!S.recto+'"')+btn('recta','Línea recta',S.recto?'rt-on':'',' aria-pressed="'+S.recto+'"')
+   +btn('undo','Deshacer','',n?'':' disabled')+btn('invertir','Invertir sentido','',T?'':' disabled')+btn('limpia','Borrar','rt-del',n?'':' disabled')+btn('rlista','Recortar de una ruta')+'</div>'
    +'<label class="rt-f"><span>Nombre del sector</span><input type="text" id="rtNomS" maxlength="60" autocomplete="off" value="'+esc(S.n)+'"></label>'
-   +'<div class="rt-2">'+btn('invertir','Invertir sentido','',T?'':' disabled')+btn('limpia','Borrar','rt-del',S.p.length?'':' disabled')+'</div>'+btn('gsector','Guardar en Mis sectores','rt-p',T&&d>=500&&!S.busy?'':' disabled')}
+   +btn('gsector','Guardar en Mis sectores','rt-p',T&&d>=500&&!S.busy?'':' disabled')}
  el.innerHTML=h}
+/* ---------- recortar un sector de una ruta guardada (sin servidor) ---------- */
+const metros=T=>{const X=[0];for(let i=1;i<T.length;i++)X.push(X[i-1]+dist(T[i-1],T[i]));return X};
+const enKm=m=>corta(C.T,C.X,m,m)[0];
+function abreRecorte(id,de){
+ const r=una(id);if(!r)return;const T=dec(r.tr),X=metros(T),len=X[X.length-1];
+ if(len<500)return di('Esta ruta mide menos de 500 m.',1);
+ C={id,n:'',ruta:r.n,T,X,a:0,b:len,mv:'a',de};ver({t:'recorte',fit:true})}
+/* pone un extremo; A y B no se cruzan y quedan a 500 m o más */
+function ponKm(k,m){
+ const len=C.X[C.X.length-1];
+ C[k]=k==='a'?Math.max(0,Math.min(C.b-500,m)):Math.min(len,Math.max(C.a+500,m))}
+/* toque o arrastre en el mapa: el punto de la ruta más cercano. Si pasa dos veces por ahí, el de km más próximo al actual */
+function mueveA(k,q,sigue){
+ const T=C.T,X=C.X,c=Math.cos(q[0]*Math.PI/180),cand=[];let best=1e18;
+ for(let i=1;i<T.length;i++){const ax=(T[i-1][1]-q[1])*c*111320,ay=(T[i-1][0]-q[0])*110574,vx=(T[i][1]-T[i-1][1])*c*111320,vy=(T[i][0]-T[i-1][0])*110574,
+   f=Math.max(0,Math.min(1,-(ax*vx+ay*vy)/(vx*vx+vy*vy||1))),d=Math.hypot(ax+f*vx,ay+f*vy);
+  cand.push([d,X[i-1]+f*(X[i]-X[i-1])]);if(d<best)best=d}
+ const otro=k==='a'?m=>m<=C.b-500:m=>m>=C.a+500,cerca=cand.filter(x=>x[0]<=best+25),val=cerca.filter(x=>otro(x[1]));
+ if(best>500){dibuja();return di('Toca más cerca de la ruta.',1)}
+ ponKm(k,(val.length?val:cerca).sort((a,b)=>Math.abs(a[1]-C[k])-Math.abs(b[1]-C[k]))[0][1]);
+ MSG='';if(sigue&&k==='a')C.mv='b';pieR();dibuja()}
+const medidas=()=>{const P=corta(C.T,C.X,C.a,C.b),d=C.b-C.a,g=P[P.length-1][2]-P[0][2];return metr([['Longitud',nf(d/1000,2)+' km'],['Desnivel',nf(g)+' m'],['Media',nf(g/d*100,1)+' %']])};
+function extremo(k,t){
+ const len=C.X[C.X.length-1],km=nf(C[k]/1000,2);
+ return'<div class="rt-ext"><div class="rt-st">'+btn('rmenos','−','',' data-k="'+k+'" aria-label="'+t+', 100 m antes"')+'<div><span>'+t+' ('+k.toUpperCase()+')</span><b id="rtKm_'+k+'">km '+km+'</b></div>'+btn('rmas','+','',' data-k="'+k+'" aria-label="'+t+', 100 m después"')+'</div>'
+  +'<input type="range" id="rtR_'+k+'" data-rt-km="'+k+'" min="0" max="'+Math.ceil(len)+'" step="10" value="'+Math.round(C[k])+'" aria-label="'+t+' del sector"></div>'}
+function pieR(){
+ const el=$('rtPie');if(!el||!C)return;
+ el.innerHTML='<div id="rtMed">'+medidas()+'</div>'+extremo('a','Inicio')+extremo('b','Final')
+  +'<p class="rt-n">Al tocar el mapa se mueve:</p><div class="rt-2">'+btn('mva','Inicio (A)',C.mv==='a'?'rt-on':'',' aria-pressed="'+(C.mv==='a')+'"')+btn('mvb','Final (B)',C.mv==='b'?'rt-on':'',' aria-pressed="'+(C.mv==='b')+'"')+'</div>'
+  +btn('rinv','Invertir sentido')
+  +'<p class="rt-msg'+(MAL?' rt-w':'')+'" id="rtMsg" role="status">'+esc(MSG)+'</p>'
+  +'<label class="rt-f"><span>Nombre del sector</span><input type="text" id="rtNomC" maxlength="60" autocomplete="off" value="'+esc(C.n)+'" placeholder="'+esc(C.ruta)+' · sector"></label>'
+  +btn('grec','Guardar en Mis sectores','rt-p')}
+/* al arrastrar el deslizador solo se actualiza lo que cambia (no se repinta el propio control) */
+function desliza(i){
+ const k=i.dataset.rtKm;ponKm(k,+i.value);i.value=Math.round(C[k]);
+ $('rtKm_'+k).textContent='km '+nf(C[k]/1000,2);$('rtMed').innerHTML=medidas();dibuja()}
+function recorte(){
+ return atras(C.de==='ficha'?'Volver a la ruta':'Elegir otra ruta')+'<section class="card rt-c"><h2>Recortar de una ruta</h2><p class="rt-n">'+esc(C.ruta)+' · el sector sale exacto de la ruta, sin conexión con el servidor.</p>'
+  +'<div class="rt-mapbox"><div id="rtMap" role="application" aria-label="Mapa de la ruta con el inicio y el final del sector"><p>Cargando el mapa…</p></div></div><div id="rtPie" class="rt-c"></div></section>'}
+function rlista(){
+ const L=todas();
+ return atras('Volver al mapa')+'<section class="card rt-c"><h2>¿De qué ruta?</h2>'+msgP()+(L.length?'<div class="rt-l">'+L.map(r=>'<button type="button" class="rt-it" data-rt="recortar" data-id="'+r.id+'">'+mini(r)+'<span><b>'+esc(r.n)+'</b><small>'+linea(r)+'</small></span><i aria-hidden="true">›</i></button>').join('')+'</div>':'<p class="rt-n">Aún no tienes rutas guardadas. Crea una o carga un GPX en «Mis rutas».</p>')+'</section>'}
+function guardaRecorte(){
+ if(!C||!window.AFFSEC||!AFFSEC.alta)return;
+ try{const res=AFFSEC.alta((C.n||'').trim()||C.ruta+' · sector',corta(C.T,C.X,C.a,C.b));C=null;aSectores(res)}
+ catch(e){di(e.message,1)}}
+function aSectores(res){
+ RET=null;V={t:'lista'};quitaMapa();AFFNAV.go(6,'sectores');try{window.scrollTo(0,0)}catch(e){}
+ try{if(window.affToast)affToast(res.nuevo?'Sector guardado. Sus pasos se añaden al abrir una salida que pase por él.':'Ese sector ya estaba en «Mis sectores».')}catch(e){}}
 function creador(){
  return atras(RET&&RET.tipo==='form'?'Volver a la prueba':RET&&RET.tipo==='pacing'?'Volver a Pacing':RET&&RET.tipo==='sesion'?'Volver a Avituallamiento':RET&&RET.tipo==='sectores'?'Volver a Sectores':E&&E.id?'Volver':'Mis rutas')
   +'<section class="card rt-c"><h2>Crear en el mapa</h2><div class="rt-2" role="group" aria-label="Qué crear">'+btn('mruta','Ruta',MODO==='ruta'?'rt-on':'',' aria-pressed="'+(MODO==='ruta')+'"')+btn('msector','Sector',MODO==='sector'?'rt-on':'',' aria-pressed="'+(MODO==='sector')+'"')+'</div>'
@@ -475,8 +565,7 @@ function guardarRuta(){
 function enSesion(d,id){if(window.AFFSR&&AFFSR.pon(d,id))AFFSR.ir();else ver({t:'ficha',id},NOG,1)}
 function guardarSector(){
  if(!S.T||!window.AFFSEC||!AFFSEC.alta)return;
- try{const res=AFFSEC.alta((S.n||'').trim(),S.T);S=nuevaS();RET=null;V={t:'lista'};quitaMapa();AFFNAV.go(6,'sectores');try{window.scrollTo(0,0)}catch(e){}
-  try{if(window.affToast)affToast(res.nuevo?'Sector guardado. Sus pasos se añaden al abrir una salida que pase por él.':'Ese sector ya estaba en «Mis sectores».')}catch(e){}}
+ try{const res=AFFSEC.alta((S.n||'').trim(),simplifica(S.T));S=nuevaS();aSectores(res)}
  catch(e){di(e.message,1)}}
 function usarEnPacing(key,id){
  const r=una(id);if(!r)return;
@@ -497,8 +586,10 @@ function volver(){
 let box=null;
 function pinta(){
  if(!box)return;quitaMapa();
- try{box.innerHTML=V.t==='crear'?creador():V.t==='ficha'?ficha():lista()}catch(e){console.error('AFFRUTAS',e);box.innerHTML='<section class="card rt-c"><p class="rt-msg rt-w">No se ha podido mostrar esta pantalla: '+esc(e.message)+'</p></section>';V={t:'lista'};return}
- if(V.t==='crear'){pie();montaMapa();retoma()}}
+ if((V.t==='recorte'&&(!C||!una(C.id))))V={t:'lista'};
+ try{box.innerHTML=V.t==='crear'?creador():V.t==='ficha'?ficha():V.t==='recorte'?recorte():V.t==='rlista'?rlista():lista()}catch(e){console.error('AFFRUTAS',e);box.innerHTML='<section class="card rt-c"><p class="rt-msg rt-w">No se ha podido mostrar esta pantalla: '+esc(e.message)+'</p></section>';V={t:'lista'};return}
+ if(V.t==='crear'){pie();montaMapa();retoma()}
+ else if(V.t==='recorte'){pieR();montaMapa()}}
 function leeGpx(f,done,fail){
  if(f.size>15e6)return fail('El archivo pesa más de 15 MB.');
  f.text().then(x=>{const d=deGpx(x,f.name),id=nuevoId();guardaRuta(id,d);done(id)}).catch(e=>fail('No se ha cargado: '+e.message))}
@@ -515,7 +606,17 @@ function accion(b){
   else if(a==='dejar'){const r=una(id);if(r){rt.dj=firma(r);AFFPACE.save()}repinta(tid,'')}
   return}
  const r=V.id&&una(V.id);
- if(a==='atras'){if(V.uso)V.uso=false;volver()}
+ const alMapa=()=>{MODO='sector';ver({t:'crear',fit:true})};
+ if(a==='atras'&&V.t==='rlista')alMapa();
+ else if(a==='atras'&&V.t==='recorte'){if(C.de==='ficha')ver({t:'ficha',id:C.id});else ver({t:'rlista'})}
+ else if(a==='atras'){if(V.uso)V.uso=false;volver()}
+ else if(a==='rlista'){if(ctl)ctl.abort();seq++;ver({t:'rlista'})}
+ else if(a==='recortar')abreRecorte(b.dataset.id,'lista');
+ else if(a==='recfic'){if(r){RET=null;abreRecorte(r.id,'ficha')}}
+ else if(a==='rmenos'||a==='rmas'){ponKm(b.dataset.k,C[b.dataset.k]+(a==='rmas'?100:-100));pieR();dibuja()}
+ else if(a==='mva'||a==='mvb'){C.mv=a==='mva'?'a':'b';pieR()}
+ else if(a==='rinv'){const len=C.X[C.X.length-1];C.T=C.T.slice().reverse();C.X=metros(C.T);const a0=C.a;C.a=len-C.b;C.b=len-a0;pieR();dibuja()}
+ else if(a==='grec')guardaRecorte();
  else if(a==='nueva')crear({limpia:true,ret:RET});
  else if(a==='ficha')ver({t:'ficha',id:b.dataset.id});
  else if(a==='usar'){const id=b.dataset.id,ret=RET;if(!ret)return ver({t:'ficha',id});
@@ -542,17 +643,19 @@ function accion(b){
   ver({t:'lista'},'Ruta borrada. Las pruebas que la usaban conservan sus datos y su GPX en Pacing.')}
  else if(a==='mruta'||a==='msector'){const m=a==='mruta'?'ruta':'sector';if(m===MODO)return;if(ctl)ctl.abort();seq++;MODO=m;MSG='';pinta()}
  else if(a==='loc'){if(map)map.locate({setView:true,maxZoom:14});if(map&&!map.affLoc){map.affLoc=1;map.on('locationerror',()=>di('No se ha podido obtener tu ubicación.',1))}}
- else if(a==='carretera'||a==='recta'){E.recto=a==='recta';pie()}
+ else if(a==='carretera'||a==='recta'){(MODO==='ruta'?E:S).recto=a==='recta';pie()}
+ else if(a==='reintenta')calcula();
+ else if(a==='undo'&&MODO==='sector')deshazS();
  else if(a==='undo'){const h=E.hist.pop();if(!h)return;if(ctl)ctl.abort();seq++;E.p=h.p;E.T=h.T;E.err='';E.busy=false;dibuja();if(!E.T&&E.p.length>1)calcula();else pie()}
  else if(a==='idavuelta'){paso();const n=E.p.length;for(let i=n-2;i>=0;i--)E.p.push([E.p[i][0],E.p[i][1],E.p[i+1][2]]);calcula()}
  else if(a==='loop'){paso();E.p.push([E.p[0][0],E.p[0][1],E.recto?1:0]);calcula()}
- else if(a==='limpia'){if(ctl)ctl.abort();seq++;if(MODO==='ruta'){paso();E.p=[];E.T=null;E.err='';E.busy=false}else{const n=S.n;S=nuevaS();S.n=n}pie();dibuja()}
- else if(a==='invertir'){if(!S.T)return;S.p.reverse();S.T=S.T.slice().reverse();S.inv=!S.inv;pie();dibuja()}
+ else if(a==='limpia'){if(ctl)ctl.abort();seq++;if(MODO==='ruta'){paso();E.p=[];E.T=null;E.err='';E.busy=false}else{const n=S.n,rc=S.recto;S=nuevaS();S.n=n;S.recto=rc}pie();dibuja()}
+ else if(a==='invertir')inviertePartes();
  else if(a==='guardar')guardarRuta();
  else if(a==='gsector')guardarSector()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rt]');if(!b||b.disabled)return;e.preventDefault();try{accion(b)}catch(x){console.error('AFFRUTAS',x);di('Algo ha fallado: '+x.message,1)}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('label.rt-b')){e.preventDefault();e.target.querySelector('input').click()}});
-document.addEventListener('input',e=>{if(e.target.id==='rtNom'&&E)E.n=e.target.value;else if(e.target.id==='rtNomS'&&S)S.n=e.target.value;else if(e.target.id==='rtDia')V.d=e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='rtNom'&&E)E.n=e.target.value;else if(e.target.id==='rtNomS'&&S)S.n=e.target.value;else if(e.target.id==='rtNomC'&&C)C.n=e.target.value;else if(e.target.dataset&&e.target.dataset.rtKm&&C)desliza(e.target);else if(e.target.id==='rtDia')V.d=e.target.value});
 document.addEventListener('change',e=>{
  const i=e.target;if(!i.matches||!i.matches('[data-rt-file]')||!i.files[0])return;const f=i.files[0],tid=(i.closest('.rt-rec')||{dataset:{}}).dataset.tid;i.value='';
  if(tid){const t=destino(tid);if(!t)return;captura(t.c);repinta(tid,'Leyendo el GPX…');leeGpx(f,id=>{MSGF[tid]='';ponRuta(tid,id)},m=>repinta(tid,m))}
@@ -583,5 +686,5 @@ decora();luegoDur();
 /* la pestaña se añade después de pintar la navegación: se repinta */
 try{const s=AFFNAV.state();if(s.grupo==='temporada'){AFFNAV.go(9);AFFNAV.go(s.n,s.vista)}else AFFNAV.sync()}catch(e){}
 const importa=f=>new Promise((ok,no)=>leeGpx(f,ok,m=>no(Error(m.replace(/^No se ha cargado: /,'')))));
-window.AFFRUTAS={version:'v260',ficha:id=>ver({t:'ficha',id}),importa,key:KEY,lista:todas,ruta:una,elegir,crear,gpx,fit,deGpx,cifras,codifica:cod,decodifica:dec,simplifica,duraciones,trazar};
+window.AFFRUTAS={version:'v262',ficha:id=>ver({t:'ficha',id}),importa,key:KEY,lista:todas,ruta:una,elegir,crear,gpx,fit,deGpx,cifras,codifica:cod,decodifica:dec,simplifica,duraciones,trazar};
 }catch(e){console.error('AFFRUTAS (aff-rutas.js)',e)}})();

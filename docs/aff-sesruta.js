@@ -2,6 +2,7 @@
    Reglas aprobadas el 29-12-2026: series al pie de la subida (botón para acabar arriba); varias por subida si caben (opción «Una por subida»);
    las tomas solo evitan las bajadas; beber cada 15 min; aviso de comida repetido 200 m después (se puede quitar); «LAP SERIE n» solo con «Press lap»;
    con sesión de bici manda la sesión y la ruta pone kilómetros, pendientes y fuentes. Pruebas y etapas, como antes.
+   v262: en los avisos el dato principal es el km; el tiempo y la bebida se rotulan como aproximados (el cálculo no cambia).
    No cambia la sesión, lo enviado a Intervals, el TSS ni los niveles. La pauta es la de AFA.plan (aff-avit.js); la velocidad, la de Pacing.
    Clave «aff-sesruta-v1» = {v:1, d:{fecha:{id,none,off,top,t}}, o:{drink,rep,one,t}}. Marcha atrás: la de la v259. */
 (function(){try{
@@ -264,10 +265,10 @@ function pinta(){
      b+=card(cab('Bidones de salida','Para '+nf(r.CH)+' g de CH · '+nf(r.CH/(r.T/60))+' g/h')+r.bots.map((x,i)=>'<div class="sr-s"><div><b>Bidón '+(i+1)+' · '+x.cap+' ml</b><small>'+nf(x.m,1)+' g maltodextrina · '+nf(x.f,1)+' g fructosa · '+nf(x.e,1)+' g Evolytes</small></div></div>').join('')
       +(r.bag&&r.nbag?'<small>Bolsas: '+r.nbag+' de '+nf(r.bag.w,1)+' g</small>':'')+'<small>'+(pr.length?'Llevar: '+esc(pr.join(', '))+' · ':'')+nf(r.LQ/1000,1)+' L · '+nf(r.NA)+' mg de sodio</small>')}}
    const ver=TODOS||av.length<=8?av:av.slice(0,6);
-   b+=card(cab('Avisos en el Edge','Kilómetros estimados sin viento ni paradas','<em>'+av.length+'</em>')
-     +ver.map(q=>'<div class="sr-a"><span>'+nf(q.m/1000,1)+'</span><i class="'+(q.pri===4?'l':q.pri===3?'f':'')+'">'+esc(q.txt)+'</i><small>'+hm(q.t)+'</small></div>').join('')
+   b+=card(cab('Avisos en el Edge','Saltan por kilómetro · tiempos aproximados, sin viento ni paradas','<em>'+av.length+'</em>')
+     +ver.map(q=>'<div class="sr-a"><span><u>km</u> '+nf(q.m/1000,1)+'</span><i class="'+(q.pri===4?'l':q.pri===3?'f':'')+'">'+esc(q.txt)+'</i><small>aprox. '+hm(q.t)+'</small></div>').join('')
      +(av.length>8?btn('todos',TODOS?'Ver menos':'Ver los '+av.length):'')
-     +'<label class="avr-f"><span>Aviso de beber</span><select data-sr-o="drink">'+[[15,'Cada 15 min'],[20,'Cada 20 min'],[30,'Cada 30 min'],[0,'Sin aviso']].map(q=>'<option value="'+q[0]+'"'+(+o.drink===q[0]?' selected':'')+'>'+q[1]+'</option>').join('')+'</select></label>'
+     +'<label class="avr-f"><span>Aviso de beber</span><select data-sr-o="drink">'+[[15,'Cada 15 min aprox.'],[20,'Cada 20 min aprox.'],[30,'Cada 30 min aprox.'],[0,'Sin aviso']].map(q=>'<option value="'+q[0]+'"'+(+o.drink===q[0]?' selected':'')+'>'+q[1]+'</option>').join('')+'</select></label>'
      +'<label class="sr-c"><input type="checkbox" data-sr-o="rep"'+(o.rep?' checked':'')+'>Repetir la comida 200 m después</label>'
      +(R.r?btn('fit','FIT con avisos para el Edge','p')+'<p class="avr-note">Ábrelo con Garmin Connect y envíalo al Edge.</p>':'<p class="avr-note">Este recorrido solo está en Pacing, sin trazado. Para el FIT, cárgalo con «Cambiar › Cargar GPX».</p>'))}}
  if(a!==lastA){arriba.innerHTML=a;lastA=a}
@@ -301,6 +302,6 @@ function ir(){AFFNAV.go(1);try{window.scrollTo(0,0)}catch(e){}luego()}
 const top_=$('avTop');if(top_)new MutationObserver(luego).observe(top_,{childList:true});
 document.addEventListener('aff-view',luego);
 ['aff-datos','aff-horas'].forEach(n=>document.addEventListener(n,()=>{MEMO={k:'',v:null};luego()}));
-window.AFFSR={version:'v260',key:KEY,manda,sesion,ruta,datos,pauta,avisos,fit,series,lineas,alinea,pon,ir,ajusta,sig,draw:luego};
+window.AFFSR={version:'v262',key:KEY,manda,sesion,ruta,datos,pauta,avisos,fit,series,lineas,alinea,pon,ir,ajusta,sig,draw:luego};
 if(window.AFFAUTO&&hoyD())cambia();else luego();
 }catch(e){console.error('AFFSR (aff-sesruta.js)',e)}})();

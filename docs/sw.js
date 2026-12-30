@@ -72,7 +72,8 @@
 /* v259: VERSION aff-v259; Rutas (M15, fase 1): aff-rutas.js y .css nuevos; aff-objetivos, aff-pacing, aff-sectores y aff-sync ?v=259. */
 /* v260: VERSION aff-v260; ruta de la sesión con avisos por km (aff-sesruta.js y .css nuevos; aff-rutas, aff-pacing, aff-hoja, aff-avit, aff-autopauta y aff-sync ?v=260). */
 /* v261: VERSION aff-v261; Salud de los datos con una descarga al día (aff-salud.js ?v=261). */
-const VERSION='aff-v261',SHELL=[
+/* v262: VERSION aff-v262; sector tramo a tramo y recortado de una ruta, avisos por km con el tiempo «aprox.» (aff-rutas y aff-sesruta ?v=262). */
+const VERSION='aff-v262',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -197,7 +198,7 @@ const VERSION='aff-v261',SHELL=[
  'aff-esfuerzo.js?v=249','aff-esfuerzo.css?v=237',
  'aff-sectores.js?v=259','aff-sectores.css?v=248',
  'aff-directo.js?v=250','aff-directo.css?v=249',
- 'aff-rutas.js?v=260','aff-rutas.css?v=259','aff-sesruta.js?v=260','aff-sesruta.css?v=260'];
+ 'aff-rutas.js?v=262','aff-rutas.css?v=262','aff-sesruta.js?v=262','aff-sesruta.css?v=262'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

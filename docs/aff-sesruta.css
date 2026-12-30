@@ -11,7 +11,8 @@
 .sr-c{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:14px}
 .sr-c input{width:20px;height:20px;flex:none;accent-color:#14141A}
 .sr-a{display:flex;align-items:center;gap:10px;min-height:40px;border-top:1px solid #E9E7F1}
-.sr-a>span{width:40px;flex:none;font-weight:600;font-size:14px}
+.sr-a>span{flex:none;min-width:62px;font-weight:600;font-size:16px;white-space:nowrap}
+.sr-a>span>u{text-decoration:none;font-size:11px;font-weight:600;color:#62626E}
 .sr-a>i{font:600 13px ui-monospace,monospace;font-style:normal;background:#F3F1F8;border-radius:8px;padding:4px 7px;margin-right:auto}
 .sr-a>i.l{background:#14141A;color:#fff}.sr-a>i.f{background:#DDF3E8;color:#145440}
-.sr-a>small{color:#62626E}
+.sr-a>small{color:#62626E;font-size:11.5px;white-space:nowrap}
