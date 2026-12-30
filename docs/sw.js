@@ -71,7 +71,8 @@
 /* v258: VERSION aff-v258; la evaluación del ciclo deja fuera las pruebas B y C, como las A (aff-planificador.js ?v=258). */
 /* v259: VERSION aff-v259; Rutas (M15, fase 1): aff-rutas.js y .css nuevos; aff-objetivos, aff-pacing, aff-sectores y aff-sync ?v=259. */
 /* v260: VERSION aff-v260; ruta de la sesión con avisos por km (aff-sesruta.js y .css nuevos; aff-rutas, aff-pacing, aff-hoja, aff-avit, aff-autopauta y aff-sync ?v=260). */
-const VERSION='aff-v260',SHELL=[
+/* v261: VERSION aff-v261; Salud de los datos con una descarga al día (aff-salud.js ?v=261). */
+const VERSION='aff-v261',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -146,7 +147,7 @@ const VERSION='aff-v260',SHELL=[
  'aff-nufix.js?v=128',
  'aff-rotulos.js?v=141',
  'aff-peso.js?v=253',
- 'aff-salud.js?v=143',
+ 'aff-salud.js?v=261',
  'aff-fuerza.js?v=247',
  'aff-temporada.js?v=198',
  'aff-progresion.js?v=155',

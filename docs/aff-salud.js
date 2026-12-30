@@ -1,7 +1,7 @@
-/* AFF · aff-salud.js (v143) · N2 · Panel de salud de los datos (Settings › Datos) + avisos en la campana
+/* AFF · aff-salud.js (v261) · N2 · Panel de salud de los datos (Settings › Datos) + avisos en la campana
    La Action de GitHub escribe datos/estado.json en cada ejecución (hora, modo, motivo, avisos y cuántos datos ha recogido). La web no lo leía: solo usaba AFFLOAD.fail y STALE = 3 días.
    Este módulo lo consulta y lo muestra en una tarjeta nueva «Salud de los datos» (bajo «Estado de los archivos»):
-   · Última ejecución de la descarga (hace cuánto) y si va retrasada: ≥ 6 h = retrasada, ≥ 24 h = parada (la Action debería correr cada hora).
+   · Última ejecución de la descarga (hace cuánto) y si va retrasada: ≥ 26 h = retrasada, ≥ 48 h = parada (v261: la Action corre una vez al día, a las 00:00; lo de hoy se pide desde Inicio).
    · Modo (completo / incremental / en espera), motivo, ventana y rango.
    · Avisos de la descarga (los de sync_intervals.py: curvas vacías, intervalos sin leer, pasos…).
    · Cobertura (actividades, días de CTL/ATL y bienestar, pasos, eventos, intervalos…).
@@ -18,7 +18,7 @@
 (function(){try{
 if(window.AFFSALUD)return;
 var $=function(id){return document.getElementById(id)};
-var H=36e5,DAY=864e5,AV_H=6,CR_H=24,GAP=60e3,KEY='affsalud-v1',ALERTA_LOG=true;
+var H=36e5,DAY=864e5,AV_H=26,CR_H=48,GAP=60e3,KEY='affsalud-v1',ALERTA_LOG=true;
 var isHttp=/^https?:$/.test(location.protocol);
 var ST={j:null,http:null,err:null,at:0,busy:false};
 var seenAv='',bellSig='',tm=0;
@@ -138,7 +138,7 @@ function html(){
   var f=AFFLOAD.fail||[];
   h+='<div class="sa-h">Esta sesión</div>'+(f.length?'<p class="sa-wr">No se pudieron cargar: '+esc(f.map(function(n){return n+'.json'}).join(', '))+'. Los datos pueden estar desactualizados.</p>':AFFLOAD.done?'<p class="sa-ok">Los cuatro archivos de datos se cargaron al abrir la web.</p>':'<p class="sa-sub">Cargando los archivos de datos…</p>')}
  h+='<div class="sa-b"><button type="button" data-sa="consultar"'+(isHttp?'':' disabled')+'>Volver a consultar</button></div><p class="sa-msg" id="saMsg" role="status"></p>';
- h+='<p class="st-foot">Fuente: datos/estado.json, que escribe la Action de GitHub en cada ejecución (debería ser cada hora). «Retrasada» desde 6 h sin ejecutarse y «Parada» desde 24 h. Los avisos de la descarga son los que genera sync_intervals.py; un aviso no siempre es un fallo (por ejemplo, un día sin pasos). La comprobación de cada fuente usa los mismos umbrales que la campana.</p>';
+ h+='<p class="st-foot">Fuente: datos/estado.json, que escribe la Action de GitHub en cada ejecución (una vez al día, a las 00:00). «Retrasada» desde 26 h sin ejecutarse y «Parada» desde 48 h. Los datos de hoy se piden desde Inicio. Los avisos de la descarga son los que genera sync_intervals.py; un aviso no siempre es un fallo (por ejemplo, un día sin pasos). La comprobación de cada fuente usa los mismos umbrales que la campana.</p>';
  return h}
 function visible(){var p=$('p8');return!!p&&!p.classList.contains('hidden')&&(!p.getAttribute('data-sv')||p.getAttribute('data-sv')==='datos')}
 function tarjeta(){
@@ -210,6 +210,6 @@ function init(){
  setInterval(function(){if(!document.hidden)consultar(false)},10*60e3);
  pintar();
  setTimeout(function(){consultar(true)},1200)}
-window.AFFSALUD={estado:function(){return ST},accion:accion,alertas:alertas,consultar:consultar,pintar:pintar,update:update,version:143};
+window.AFFSALUD={estado:function(){return ST},accion:accion,alertas:alertas,consultar:consultar,pintar:pintar,update:update,version:261};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 }catch(e){try{console.error('aff-salud (aff-salud.js)',e)}catch(x){}}})();
