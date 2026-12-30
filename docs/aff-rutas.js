@@ -186,6 +186,10 @@ const mini=(r,cls)=>{const P=dec(r.tr);if(P.length<2)return'';const k=Math.cos(P
 const btn=(a,t,cl,extra)=>'<button type="button" class="rt-b '+(cl||'')+'" data-rt="'+a+'"'+(extra||'')+'>'+t+'</button>';
 const fileBtn=(a,t,cl)=>'<label class="rt-b '+(cl||'')+'" tabindex="0">'+t+'<input type="file" accept=".gpx,application/gpx+xml,application/octet-stream,text/xml" data-rt-file="'+a+'" hidden></label>';
 const MSGF={};
+/* v272 (M24): filas de redondos con el módulo común; los data-rt son los de siempre */
+const IB=()=>window.AFFIB;
+const ibBot=L=>'<div class="ib-bot">'+L.join('')+'</div>';
+const ibFile=(a,t,dato,cl)=>'<label class="ib-red ib-a '+cl+'" tabindex="0"><i class="ib-i">'+IB().ico('sube')+'</i><span data-ib>'+t+'</span><input type="file" accept=".gpx,application/gpx+xml,application/octet-stream,text/xml" '+dato+' hidden></label>';
 function bloqueHtml(t){
  /* t = {c: contenedor, row: fila del alta o null} */
  const key=t.key,id=t.row?t.row.dataset.rtId:t.el.dataset.rtId,rt=key?rtDe(key):null,ruta=una(key?(rt&&rt.ruta):id),msg=MSGF[t.tid];
@@ -199,7 +203,7 @@ function bloqueHtml(t){
   h+='<b class="rt-h">Recorrido</b>';
   if(rt)h+='<p class="rt-n">GPX cargado en Pacing: '+nf(rt.len/1000,1)+' km. Si eliges una ruta, lo sustituye.</p>';
   else h+='<p class="rt-n">Crea la ruta y se rellenan distancia y desnivel. También puedes escribirlos a mano. Si el organizador da un GPX, mejor cárgalo.</p>';
-  h+=btn('crear','Crear ruta en el mapa','rt-p')+'<div class="rt-2">'+btn('elegir','Elegir una mía')+fileBtn('form','Cargar GPX')+'</div>'+(rt?btn('quitar','Quitar ruta','rt-del'):'')}
+  h+=(IB()?ibBot([IB().red('data-rt="crear"','map','Crear ruta','y'),IB().red('data-rt="elegir"','ruta','Mis rutas','g'),ibFile('form','Cargar GPX','data-rt-file="form"','rt-file')]):btn('crear','Crear ruta en el mapa','rt-p')+'<div class="rt-2">'+btn('elegir','Elegir una mía')+fileBtn('form','Cargar GPX')+'</div>')+(rt?btn('quitar','Quitar ruta','rt-del'):'')}
  return h+(msg?'<p class="rt-msg" role="status">'+esc(msg)+'</p>':'')}
 function destinos(){
  const o=[];contenedores().forEach(c=>{
@@ -287,7 +291,7 @@ function lista(){
   +(n?'<div class="rt-q">'+svg(ICO.lupa)+'<input type="text" id="rtQ" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Buscar una ruta" aria-label="Buscar una ruta"><button type="button" id="rtX" data-rt="limpiaq" aria-label="Limpiar la búsqueda">×</button></div>'
    +'<div class="rt-chips" role="group" aria-label="Filtro">'+chip('todas','Todas')+chip('fav','★ Favoritas')+chip('puertos','Con puertos')+'</div><p id="rtCnt" class="rt-n" role="status"></p><div id="rtL" class="rt-lis"></div><p id="rtBo" class="rt-msg rt-w" role="alert" hidden></p>'
    :'<p class="rt-n">Aún no tienes ninguna. Créala en el mapa o carga un GPX.</p>')+'</section>'
-  +(!pick&&n?'<section class="card rt-c">'+btn('exporta','Exportar todas mis rutas')+'<p class="rt-n">Se guardan en este dispositivo y, con la sincronización conectada, cifradas en tu gist. El archivo exportado (un GPX por ruta) <b>no va cifrado</b>: enseña los recorridos.</p></section>':'')}
+  +(!pick&&n?'<section class="card rt-c">'+(IB()?ibBot([IB().red('data-rt="exporta"','baja','Exportar','a')]):btn('exporta','Exportar todas mis rutas'))+'<p class="rt-n">Se guardan en este dispositivo y, con la sincronización conectada, cifradas en tu gist. El archivo exportado (un GPX por ruta) <b>no va cifrado</b>: enseña los recorridos.</p></section>':'')}
 /* solo redibuja las filas: el campo de búsqueda no se toca y el teclado sigue abierto */
 function filasL(){
  const el=$('rtL');if(!el)return;const S=todas().sort(porNombre),q=llano(LI.q.trim()),y=LI.y,pick=V.pick;
@@ -375,12 +379,12 @@ function ficha(){
   uso='<div class="rt-ask"><label class="rt-f"><span>Día del entrenamiento</span><input type="date" id="rtDia" value="'+esc(V.d||today())+'"></label>'
    +(otra&&!(window.AFFSR&&AFFSR.manda(V.d||today()))?'<p><b>Sustituirá tu «Ruta libre» actual</b>: '+esc(libre.name||'sin nombre')+(d?', del '+dia(d):'')+'.</p>':'')
    +'<div class="rt-2">'+btn('usaok',otra&&!(window.AFFSR&&AFFSR.manda(V.d||today()))?'Sustituir y usar':'Usar ese día','rt-p')+btn('usano','Cancelar')+'</div></div>'}
- else if(V.sec)uso='<div class="rt-pan">'+(k.P.length?btn('sectores',k.P.length===1?'Crear un sector de su puerto':'Crear sectores de sus puertos'):'')+btn('recfic','Recortar un sector')+'</div>';
+ else if(V.sec)uso='<div class="rt-pan">'+(IB()?ibBot([k.P.length?IB().red('data-rt="sectores"','sector',k.P.length===1?'De su puerto':'De puertos','y'):'',IB().red('data-rt="recfic"','tij','Recortar','y')]):(k.P.length?btn('sectores',k.P.length===1?'Crear un sector de su puerto':'Crear sectores de sus puertos'):'')+btn('recfic','Recortar un sector'))+'</div>';
  const kc=PEND.map(()=>0),tc=PEND.map(()=>0);k.bar.forEach(b=>{const i=nivel(b.p);kc[i]+=b.b-b.a;tc[i]+=k.tm(b.a,b.b)});
  const hay=PEND.map((x,i)=>i).filter(i=>kc[i]>0);
  return atras('Mis rutas')+'<section class="card rt-c"><div class="rt-tit"><h2>'+esc(r.n)+'</h2>'+estrella(r)+'</div>'
   +metr([['Distancia',nf(k.len/1000,1)+' km'],['Desnivel',nf(k.R.up)+' m'],['Puertos',k.P.length]])+cajaT(k.tt)
-  +'<div class="rt-bot" role="group" aria-label="Usar esta ruta">'+redondo('pacing','pac','Pacing','rt-r1')+redondo('usar1','ent','Entreno','rt-r2')+redondo('fit','gar','Garmin','rt-r3')+redondo('versec','sec','Sectores','rt-r4')+'</div><button type="button" id="rtMzL" class="mz-l" hidden></button>'+msgP()+uso
+  +'<div class="rt-bot" role="group" aria-label="Usar esta ruta">'+redondo('pacing','pac','Pacing','rt-r1')+redondo('usar1','ent','Entreno','rt-r2')+redondo('fit','gar','Garmin','rt-r3')+redondo('versec','sec','Sectores','rt-r1')+'</div><button type="button" id="rtMzL" class="mz-l" hidden></button>'+msgP()+uso
   +'<svg id="rtPer" class="rt-gr" role="img" aria-label="Perfil de '+nf(k.len/1000,1)+' km, coloreado por pendiente cada 500 m"></svg>'+leyenda(k.bar)
   +'<div id="rtCur" class="rt-cur" role="status"><span>Toca el perfil o el mapa: se marca en los dos.</span></div>'
   +'<svg id="rtPla" class="rt-gr" role="img" aria-label="Trazado de la ruta, con los mismos colores que el perfil"></svg><p id="rtVe" class="rt-n" role="status"></p></section>'
@@ -682,7 +686,7 @@ function pie(){
   h=metr([['Distancia',E.T?nf((k?k.len:largo(E.T))/1000,1)+' km':'—'],['Desnivel',k?nf(k.g)+' m':'—'],['Puertos',k?k.C.length:'—']])+cajaT(t)
    +(corto?'<p class="rt-n">Para guardarla debe medir de 2 a 500 km.</p>':!E.p.length&&!E.gpx?'<p class="rt-n">Toca el mapa para marcar la salida.</p>':'')+av;
   if(!E.gpx)h+='<p class="rt-n">Siguiente tramo</p>'+segm([['carretera','carr','Por carretera',!E.recto],['recta','recta','Línea recta',E.recto]],'Siguiente tramo')
-   +'<div class="rt-bot">'+redondo('undo','des','Deshacer','rt-r4',!E.hist.length)+redondo('idavuelta','iv','Ida y vuelta','rt-r1',E.p.length<2)+redondo('loop','loop','A la salida','rt-r3',E.p.length<2)+redondo('limpia','bo','Borrar','rt-r5',!E.p.length)+'</div>';
+   +'<div class="rt-bot">'+redondo('undo','des','Deshacer','rt-r1',!E.hist.length)+redondo('idavuelta','iv','Ida y vuelta','rt-r1',E.p.length<2)+redondo('loop','loop','A la salida','rt-r1',E.p.length<2)+redondo('limpia','bo','Borrar','rt-r5',!E.p.length)+'</div>';
   else h+='<p class="rt-n">Esta ruta viene de un GPX: puedes cambiarle el nombre, pero no redibujarla.</p>';
   h+='<label class="rt-f"><span>Nombre de la ruta</span><input type="text" id="rtNom" maxlength="60" autocomplete="off" value="'+esc(E.n)+'" placeholder="Ruta del '+dia(today())+'"></label>'+btn('guardar',svg(ICO.ok)+'Guardar ruta','rt-p',k&&!E.busy?'':' disabled')}
  else{
@@ -691,7 +695,7 @@ function pie(){
    +'<p class="rt-n">'+(!n?'Toca el mapa para marcar el inicio (A).':n===1?'Toca el mapa para marcar el siguiente punto.':'Cada toque alarga el sector desde B; lo ya marcado no cambia. Solo cuenta de A a B.')+'</p>'+(T&&d<500?'<p class="rt-n">El sector debe medir al menos 500 m.</p>':'')+av
    +(S.err?btn('reintenta','Reintentar'):'')
    +'<p class="rt-n">Siguiente tramo</p>'+segm([['carretera','carr','Por carretera',!S.recto],['recta','recta','Línea recta',S.recto]],'Siguiente tramo')
-   +'<div class="rt-bot">'+redondo('undo','des','Deshacer','rt-r4',!n)+redondo('invertir','inv','Invertir','rt-r1',!T)+redondo('rlista','tij','De una ruta','rt-r3')+redondo('limpia','bo','Borrar','rt-r5',!n)+'</div>'
+   +'<div class="rt-bot">'+redondo('undo','des','Deshacer','rt-r1',!n)+redondo('invertir','inv','Invertir','rt-r1',!T)+redondo('rlista','tij','De una ruta','rt-r4')+redondo('limpia','bo','Borrar','rt-r5',!n)+'</div>'
    +'<label class="rt-f"><span>Nombre del sector</span><input type="text" id="rtNomS" maxlength="60" autocomplete="off" value="'+esc(S.n)+'"></label>'
    +btn('gsector',svg(ICO.ok)+'Guardar en Mis sectores','rt-p',T&&d>=500&&!S.busy?'':' disabled')}
  el.innerHTML=h}
@@ -870,7 +874,7 @@ function accion(b){
  else if(a==='guardar')guardarRuta();
  else if(a==='gsector')guardarSector()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rt]');if(!b||b.disabled)return;e.preventDefault();try{accion(b)}catch(x){console.error('AFFRUTAS',x);di('Algo ha fallado: '+x.message,1)}});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('label.rt-b')){e.preventDefault();e.target.querySelector('input').click()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('label.rt-b,label.rt-file')){e.preventDefault();e.target.querySelector('input').click()}});
 document.addEventListener('input',e=>{if(e.target.id==='rtNom'&&E)E.n=e.target.value;else if(e.target.id==='rtNomS'&&S)S.n=e.target.value;else if(e.target.id==='rtNomC'&&C)C.n=e.target.value;else if(e.target.dataset&&e.target.dataset.rtKm&&C)desliza(e.target);else if(e.target.id==='rtDia')V.d=e.target.value});
 document.addEventListener('change',e=>{
  const i=e.target;if(!i.matches||!i.matches('[data-rt-file]')||!i.files[0])return;const f=i.files[0],tid=(i.closest('.rt-rec')||{dataset:{}}).dataset.tid;i.value='';

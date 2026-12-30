@@ -80,7 +80,8 @@
 /* v267: VERSION aff-v267; puertos tras un sube y baja y recuento de las rutas guardadas (aff-pacing.js y aff-rutas.js ?v=267). */
 /* v268: VERSION aff-v268; subidas de una salida tras un sube y baja (aff-sectores.js ?v=268). */
 /* v271: VERSION aff-v271; botones tipo icono en Nutrición (M24, entrega 1): aff-botones.js y .css nuevos; aff-comidas, aff-calordia, aff-avit-ruta y aff-sesruta ?v=271. */
-const VERSION='aff-v271',SHELL=['aff-botones.js?v=271','aff-botones.css?v=271','aff-calordia.js?v=271','aff-calordia.css?v=271',
+/* v272: VERSION aff-v272; botones tipo icono en Temporada sin Plan (M24, entrega 2): aff-botones.js y .css, aff-rutas, aff-sectores y aff-pacing ?v=272. */
+const VERSION='aff-v272',SHELL=['aff-botones.js?v=272','aff-botones.css?v=272','aff-calordia.js?v=271','aff-calordia.css?v=271',
  './',
  'index.html',
  'manifest.webmanifest',
@@ -174,7 +175,7 @@ const VERSION='aff-v271',SHELL=['aff-botones.js?v=271','aff-botones.css?v=271','
  'aff-cambiodia.js?v=161',
  'aff-durabilidad.js?v=236',
  'aff-capacidades.js?v=164',
- 'aff-pacing.js?v=270',
+ 'aff-pacing.js?v=272',
  'aff-hoja.js?v=270',
  'aff-envio.js?v=224',
  'aff-enviar.js?v=250',
@@ -204,9 +205,9 @@ const VERSION='aff-v271',SHELL=['aff-botones.js?v=271','aff-botones.css?v=271','
  'aff-ruta90.js?v=234','aff-ruta90.css?v=234',
  'aff-fuera.js?v=218','aff-fuera.css?v=218',
  'aff-esfuerzo.js?v=249','aff-esfuerzo.css?v=237',
- 'aff-sectores.js?v=268','aff-sectores.css?v=264',
+ 'aff-sectores.js?v=272','aff-sectores.css?v=264',
  'aff-directo.js?v=250','aff-directo.css?v=249',
- 'aff-rutas.js?v=269','aff-rutas.css?v=266','aff-sesruta.js?v=271','aff-sesruta.css?v=262','aff-meteo.js?v=270','aff-meteo.css?v=269'];
+ 'aff-rutas.js?v=272','aff-rutas.css?v=266','aff-sesruta.js?v=271','aff-sesruta.css?v=262','aff-meteo.js?v=270','aff-meteo.css?v=269'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

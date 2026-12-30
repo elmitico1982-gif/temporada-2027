@@ -293,9 +293,10 @@ function figuresCard(R,st){
   +(R.IF>.755?'<p class="pac-warn">Con estos vatios la etapa sale a IF '+nf(R.IF,2)+', por encima de 0,75. Baja el % de los puertos o del resto si es una etapa a encadenar.</p>':'')
   +'<div class="pac-3"><div><b>'+nf(R.len/1000,1)+'</b><span>km · '+nf(R.len/R.T*3.6,1)+' km/h</span></div><div><b>'+nf(R.up)+'</b><span>m de desnivel</span></div><div><b>'+nf(R.kJ)+'</b><span>kJ · NP '+nf(R.np)+' W</span></div></div>'
   +'<p class="pac-m">A IF 0,70 → '+nf(R.T/3600*49)+' TSS · a IF 0,75 → '+nf(R.T/3600*56.25)+' TSS. Estimación de un modelo sin viento, no una medición.</p>'
+  +(window.AFFIB?'<div class="ib-bot">'+(window.AFFHOJA?AFFIB.red('data-pac="hoja"','txt','Hoja de ruta','g'):'')+AFFIB.red('data-pac="avit"','bot','Avituallar','a')+(st?AFFIB.red('data-pac="ev"','regla','A la prueba','g'):'')+'</div>':''
   +(window.AFFHOJA?'<button type="button" class="pac-b1" data-pac="hoja">Hoja de ruta</button>':'')
   +'<button type="button" class="'+(window.AFFHOJA?'pac-b2':'pac-b1')+'" data-pac="avit">Enviar a Avituallamiento</button>'
-  +(st?'<button type="button" class="pac-b2" data-pac="ev">Poner km y desnivel en Pruebas</button>':'')+note('act')+'</section>'}
+  +(st?'<button type="button" class="pac-b2" data-pac="ev">Poner km y desnivel en Pruebas</button>':''))+note('act')+'</section>'}
 
 function sourcesCard(R,L){
  let prev=0;
@@ -308,7 +309,7 @@ function sourcesCard(R,L){
  const rows=L.map(row),nrev=L.filter(f=>f.rev).length;
  let h='<section class="card pac" id="pacFu"><h3>Fuentes, pueblos y bares'+(L.length?' ('+L.length+')':'')+'</h3>'+note('fu');
  if(nrev)h+='<div class="pac-banner"><span>Has cambiado el GPX: '+(nrev===1?'1 fuente sigue en su km':nrev+' fuentes siguen en su km')+'.</span><button type="button" data-pac="okall">Todas revisadas</button></div>';
- h+='<button type="button" class="pac-b2" data-pac="add">＋ Añadir fuente</button>';
+ h+=(window.AFFIB?'<div class="ib-bot">'+AFFIB.red('data-pac="add"','mas','Añadir fuente','y')+'</div>':'<button type="button" class="pac-b2" data-pac="add">＋ Añadir fuente</button>');
  if(!L.length)h+='<p class="pac-m">Aún no hay ninguna. Márcalas sobre el perfil.</p>';
  else h+='<ul class="pac-ul">'+rows.slice(0,5).join('')+'</ul>';
  if(rows.length>5)h+='<details id="pacMas"><summary>'+(rows.length===6?'Ver la otra':'Ver las '+(rows.length-5)+' restantes')+'</summary><ul class="pac-ul">'+rows.slice(5).join('')+'</ul></details>';
