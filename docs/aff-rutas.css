@@ -41,7 +41,7 @@
 .rt-mapbox{position:relative}
 #rtMap{height:min(56vh,420px);min-height:280px;border-radius:18px;overflow:hidden;background:#EEF0E6;touch-action:none;position:relative;z-index:0}
 #rtMap>p{padding:20px;font-size:13px;color:var(--mute);text-align:center}
-#rutas .rt-mapbox button.rt-loc{position:absolute;right:8px;top:8px;width:auto;min-height:44px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:1}
+#rutas .rt-mapbox button.rt-loc{position:absolute;right:10px;top:10px;width:46px;height:46px;display:grid;place-items:center;margin:0;padding:0;border:0;border-radius:50%;background:#fff;color:#14141A;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:1;cursor:pointer}
 .rt-mk{background:none;border:0}
 .rt-mk span{display:block;width:26px;height:26px;border:2px solid #fff;border-radius:50%;color:#fff;font:600 12px/26px system-ui;text-align:center}
 /* bloque «Recorrido» dentro de los formularios de pruebas */
@@ -130,3 +130,16 @@
 #rutas .rt-pie3 .rt-rojo{color:#8F3A22}.rt-pie3 .rt-ic{width:22px;height:22px}
 #rutas .rt-rojo[data-ok]{background:#FCE9E3;border-radius:14px;font-weight:600}
 @media(max-width:359px){.rt-chips{gap:5px}#rutas .rt-chip{padding:6px 8px;font-size:13px}.rt-ab .rt-mini{width:42px;height:44px}#rutas .rt-ab{gap:8px}.rt-tag{min-width:0;font-size:11.5px;padding:4px 7px}.rt-3>div{padding:9px 8px}.rt-3 b{font-size:15.5px}}
+/* v266 · creador con iconos y tiempo estimado */
+#rutas .rt-seg .rt-ic{margin:0}.rt-tn{margin:2px 0 -4px!important}
+#rutas .rt-b>.rt-ic{margin:0 7px 0 0}.rt-loc .rt-ic{width:23px;height:23px}
+.rt-r5>span{background:#FCE9E3;color:#8F3A22}
+#rutas .rt-red:disabled{opacity:.38;cursor:default}
+.rt-seg{display:flex;gap:4px;padding:4px;border-radius:30px;background:var(--soft)}
+#rutas .rt-seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;margin:0;padding:4px 8px;border:0;border-radius:24px;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#rutas .rt-seg button[aria-pressed=true]{background:#111114;color:#fff}
+.rt-tt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rt-tt.rt-t1{grid-template-columns:1fr}
+.rt-tt>div{display:flex;flex-direction:column;gap:1px;min-width:0;padding:10px 12px;border-radius:16px;background:#DDF3E8;color:#14563F}
+.rt-tt>div+div{background:#E6E1F8;color:#46348A}
+.rt-tt span,.rt-tt small{font-size:12px;font-weight:500;line-height:1.35}.rt-tt b{font-size:20px;font-weight:600;color:#14141A}
+@media(max-width:359px){.rt-red>span{width:52px;height:52px}#rutas .rt-bot .rt-red{font-size:12px}#rutas .rt-seg button{font-size:13px;gap:5px;padding:4px 4px}.rt-tt>div{padding:9px 10px}}
