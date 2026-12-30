@@ -1,4 +1,4 @@
-/* AFF · aff-sectores.js (v263, M16; nace en v248, M10) — Sectores propios: mapa y subidas de una salida, y comparación de los pasos por un mismo tramo.
+/* AFF · aff-sectores.js (v264; v263, M16; nace en v248, M10) — Sectores propios: mapa y subidas de una salida, y comparación de los pasos por un mismo tramo.
    Bajo demanda: solo se pide a Intervals (en directo, solo lectura, AFFENVIAR.leer) la salida que eliges. No pasa por la Action ni por docs/datos.
    - Entradas: «Sectores» en una salida de Calendario › Mensual, «Buscar la salida de hoy» y, de reserva, el FIT.
    - Consulta: Temporada › Análisis › Sectores (página #p6, vista «sectores»).
@@ -263,10 +263,18 @@ async function pideAlt(s){if(conAlt(s)||ALT[s.id]!=null)return;const id=s.id;
 /* redibuja sin perder la posición ni lo que se esté escribiendo en «Nombre» */
 function repinta(){const y=window.scrollY,i=$('scRen'),v=i&&i.value,foco=i&&document.activeElement===i;pinta();const j=$('scRen');if(j&&v!=null){j.value=v;if(foco)j.focus({preventScroll:true})}window.scrollTo(0,y)}
 const sinPerfil=id=>ALT[id]?'<p class="sc-av">No se ve el perfil. '+esc(ALT[id])+'</p><button type="button" class="sc-b" data-sc="reint">Reintentar</button>':'<p class="sc-n" role="status">Pidiendo la altitud del sector…</p>';
-function sec(){const s=sector(V.id);if(!s)return ir({t:'lista'});pideAlt(s);const o=lee(),P=pasosDe(o,s.id),N=nombres(P),pf=perfilS(s);
+/* v264: marcas y pasos por temporada. Solo cambia la pantalla: no se borra ni se guarda nada */
+const T0=()=>window.AFFCOPIA?AFFCOPIA.temporadas():[];
+function marcas(P,T){const act=T.find(x=>x.act);if(!act||!P.length)return'';
+ const de=p=>AFFCOPIA.tempDe(iso(p.a),T),A=P.find(p=>de(p).ini===act.ini),B=P.find(p=>de(p).ini!==act.ini);if(!B)return'';
+ const c=(t,p,v)=>'<div'+(v?' class="sc-va"':'')+'><span>'+esc(t)+'</span><b>'+(p?tm(p.T):'—')+'</b><span>'+(p?(p.w!=null?nf(p.w)+' W · ':'')+dia(iso(p.a)):'Aún sin pasos')+'</span></div>',d=A?Math.round(A.T)-Math.round(B.T):0;
+ return'<h2>Marcas</h2><div class="sc-2">'+c('Esta temporada',A,A===P[0])+c(de(B).ini?de(B).n:'Antes',B,B===P[0])+'</div>'+(A?'<p class="sc-n">'+(d>0?'Te faltan '+nf(d)+' s para tu mejor marca.':d<0?'Es tu mejor marca, por '+nf(-d)+' s.':'Has igualado tu mejor marca.')+'</p>':'')}
+function sec(){const s=sector(V.id);if(!s)return ir({t:'lista'});pideAlt(s);const o=lee(),P=pasosDe(o,s.id),N=nombres(P),pf=perfilS(s),T=T0(),
+  fila=p=>{const i=P.indexOf(p);return'<button type="button" class="sc-s" data-sc="paso" data-id="'+esc(p.id)+'"><span class="sc-r"><b>'+N[p.id]+(i===0&&P.length>1?' <span class="sc-tag">Mejor</span>':'')+'</b><strong>'+tm(p.T)+'</strong></span><span class="sc-n">'+(i?'+'+nf(p.T-P[0].T)+' s · ':'')+cifras({w:p.w,hr:p.hr,vam:p.vam})+'</span></button>'},
+  G=[];P.forEach(p=>{const t=T.length?AFFCOPIA.tempDe(iso(p.a),T):{ini:'',n:''},g=G.find(x=>x.t.ini===t.ini);g?g.P.push(p):G.push({t,P:[p]})});G.sort((a,b)=>a.t.ini<b.t.ini?1:-1);
  box.innerHTML='<section class="card sc-c"><div class="sc-cab"><button type="button" class="sc-b sc-at" data-sc="atras">‹ Sectores</button></div><div class="sc-tit"><h2>'+esc(s.n)+'</h2>'+estrella(s,s.id)+'</div><p class="sc-n">'+ficha(s)+'</p>'+msg()
  +(pf?'<svg id="scBar" role="img" aria-label="Perfil del sector en barras de 500 m, coloreadas por pendiente"></svg><p id="scLee" class="sc-re" role="status"></p>'+leyenda()+'<p class="sc-n">Cada barra son 500 m. Toca una para ver su pendiente.</p>':sinPerfil(s.id))+'</section>'
- +'<section class="card sc-c"><h2>Pasos</h2>'+(P.length?'<p class="sc-n">'+(P.length>1?'Del mejor al peor. Toca uno para ver su gráfica.':'Toca el paso para ver su gráfica.')+'</p>'+P.map((p,i)=>'<button type="button" class="sc-s" data-sc="paso" data-id="'+esc(p.id)+'"><span class="sc-r"><b>'+N[p.id]+(i===0&&P.length>1?' <span class="sc-tag">Mejor</span>':'')+'</b><strong>'+tm(p.T)+'</strong></span><span class="sc-n">'+(i?'+'+nf(p.T-P[0].T)+' s · ':'')+cifras({w:p.w,hr:p.hr,vam:p.vam})+'</span></button>').join(''):'<p class="sc-n">Sin pasos guardados. Abre una salida que pase por aquí y guárdalos.</p>')+'</section>'
+ +'<section class="card sc-c">'+marcas(P,T)+'<h2>Pasos</h2>'+(P.length?'<p class="sc-n">'+(P.length>1?'Del mejor al peor. Toca uno para ver su gráfica.':'Toca el paso para ver su gráfica.')+'</p>'+G.map(g=>(G.length>1?'<h3>'+esc(g.t.n)+'</h3>':'')+g.P.map(fila).join('')).join(''):'<p class="sc-n">Sin pasos guardados. Abre una salida que pase por aquí y guárdalos.</p>')+'</section>'
  +'<section class="card sc-c"><label class="sc-n" for="scRen">Nombre del sector</label><input type="text" id="scRen" maxlength="60" autocomplete="off"><button type="button" class="sc-b" data-sc="ren">Cambiar nombre</button></section>';
  $('scRen').value=s.n;if(pf)barras($('scBar'),pf)}
 
@@ -413,5 +421,5 @@ async function abrir(f,i){
  traer(act)}
 if(p7)p7.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sc-cal]');if(!b)return;const q=b.dataset.scCal.split('|');abrir(q[0],+q[1])});
 let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;if(!visible())return;if(V.t==='lista'){const e=$('scL');if(e)alto(e)}else if((V.t==='sec'||V.t==='paso'||(R&&V.t!=='otro'))&&!V.clave)repinta()}});
-window.AFFSEC={version:'v263',key:KEY,motor:M,datos:lee,abrir,alta};
+window.AFFSEC={version:'v264',key:KEY,motor:M,datos:lee,abrir,alta};
 }catch(e){try{console.error('AFFSEC (aff-sectores.js)',e)}catch(x){}}})();

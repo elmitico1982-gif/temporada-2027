@@ -79,3 +79,9 @@
 #sectores .sc-det summary::after{content:'▾'}#sectores .sc-det[open] summary::after{content:'▴'}
 #sectores .sc-det>p{margin-top:8px}
 @media(max-width:359px){#sectores .sc-chips{gap:5px}#sectores .sc-chip{padding:6px 8px;font-size:13px}}
+
+/* v264: marcas por temporada */
+#sectores .sc-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#sectores .sc-2>div{display:flex;flex-direction:column;gap:2px;padding:12px 13px;border-radius:18px;background:#F6F5FA}
+#sectores .sc-2>div.sc-va{background:#DDF3E8}
+#sectores .sc-2 span{font-size:13px;color:var(--mute);font-weight:500}#sectores .sc-2 .sc-va span{color:#14563F}#sectores .sc-2 b{font-size:22px;font-weight:600}

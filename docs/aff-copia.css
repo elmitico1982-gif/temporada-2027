@@ -1,0 +1,28 @@
+/* AFF · aff-copia.css (v264, M17) — Copia de seguridad y cierre de temporada. */
+#p8 .cs{display:flex;flex-direction:column;gap:12px;font-variant-numeric:tabular-nums;color:#14141A}
+#p8 .cs p,#p8 .cs dl,#p8 .cs dd{margin:0}
+#p8 .cs h3{margin:4px 0 -4px!important;font-size:15px!important;font-weight:600!important;line-height:1.3;text-transform:none!important;letter-spacing:0!important;color:#14141A!important}
+#p8 .cs-n{font-size:13px;line-height:1.45;color:#62626E}
+#p8 .cs-av,#p8 .cs-ok{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}
+#p8 .cs-av{background:#FFF1D6;color:#6B4A00}#p8 .cs-ok{background:#DDF3E8;color:#14563F}
+#p8 .cs-m{font-size:14px;font-weight:600}#p8 .cs-m:empty{display:none}#p8 .cs-m.mal{color:#8F3A22}#p8 .cs-m.bien{color:#14563F}
+#p8 .cs dl>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #E9E7F1;font-size:15px;line-height:1.35}
+#p8 .cs dl>div:first-child{border-top:0}#p8 .cs dt{font-weight:600}#p8 .cs dd{color:#62626E;text-align:right}
+#p8 .cs table{width:100%;border-collapse:collapse;font-size:14.5px;margin:0}
+#p8 .cs th,#p8 .cs td{padding:10px 0 10px 8px;border:0;border-top:1px solid #E9E7F1;text-align:right;background:none;color:#14141A;text-transform:none;letter-spacing:0;font-size:14.5px;font-weight:400}
+#p8 .cs th{border-top:0;font-size:13px;color:#62626E;padding-top:4px;padding-bottom:6px}
+#p8 .cs td:first-child,#p8 .cs th:first-child{text-align:left;padding-left:0;font-weight:600}
+#p8 .cs td.cs-me{color:#8F3A22;font-weight:600}
+#p8 .cs-o{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#p8 .cs-f{display:flex;flex-wrap:wrap;gap:8px}#p8 .cs-col{flex-direction:column}
+#p8 .cs-b{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin:0;padding:6px 18px;border:1px solid #E3E0EE;border-radius:23px;background:#fff;color:#14141A;font:inherit;font-size:14.5px;font-weight:600;text-align:center;cursor:pointer}
+#p8 .cs-b.cs-p{background:#111114;border-color:#111114;color:#fff}
+#p8 .cs-b:disabled{opacity:.45;cursor:default}
+#p8 .cs-b input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+#p8 .cs-b:focus-visible,#p8 .cs-b:focus-within{outline:2px solid #14141A;outline-offset:2px}
+/* sin el fondo ni el relleno que Settings da a los bloques interiores */
+html #p8 .cs dl>div,html #p8 .cs .cs-f{background:none!important;box-shadow:none!important;border-radius:0!important}
+html #p8 .cs dl>div{padding:10px 0!important}html #p8 .cs .cs-f{padding:0!important}
+html #p8 .cs p.cs-ok,html #p8 .cs p.cs-av{font-size:13px!important}
+/* cierre: las fechas caben a 340 px */
+#cierre label{min-width:0}#cierre input[type=date]{width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding-left:10px;padding-right:8px}

@@ -11,6 +11,8 @@
    datos/anteriores.json (lo que lee «Comparar temporadas»). Sin temporadas cerradas no pide ni muestra nada nuevo.
    v140: las claves del archivo (aff_backup.claves) salen de aff-claves.js (window.AFFKEYS), igual que la copia completa de Settings: así el archivo lleva también
    los ajustes de Niveles, los pasos, el inicio de temporada, etc. Sin aff-claves.js, la lista de 15 claves de siempre. Lo demás, igual que la v136. */
+/* v264: la guarda del cierre compara por apartados todo lo que registras (AFFCOPIA.huella), no solo tres tamaños; «Se queda para la temporada nueva»; sectores en el
+   archivo, el PDF y el .md; al cerrar se guardan las potencias en seasonConfig.cerradas y la última carga, la máxima y el 1RM de cada ejercicio en UP.arranque. */
 (function(){
  const host=document.getElementById('cierre');
  if(!host||typeof UP==='undefined'||typeof SEASON0==='undefined')return;
@@ -81,7 +83,9 @@
    carga_ctl:ctl,semanas,meses:Object.keys(meses).sort().map(k=>{const m=meses[k];return{mes:k,km:rr(m.km),h:rr(m.h,1),desnivel:rr(m.desnivel),salidas:m.salidas}}),
    ftp:ftp.map(x=>({fecha:x.d,ftp:x.ftp,kg:x.kg,w_kg:rr(x.ftp/x.kg,2),tipo:x.t||'Test',previo:!!x.previo})),
    potencias:{temporada:PC.t,u45:PC.u,historico:PC.h,eftp:EFT},
-   carreras,pruebas_pendientes:pruebasPend,fuerza:fuerza(),bienestar}}
+   carreras,pruebas_pendientes:pruebasPend,fuerza:fuerza(),bienestar,sectores:marcasSect()}}
+ const marcasSect=()=>{try{return AFFCOPIA.marcas(SEASON0,today())}catch(e){return[]}};
+ const tms=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
 
  /* ---------- foto de arranque (lo que se conserva para la temporada siguiente) ---------- */
  function foto(){
@@ -92,7 +96,10 @@
   const n=FIT.ctl.length,iso=i=>new Date(FD0+i*DAY).toISOString().slice(0,10);
   const reg=FREG.slice().sort((a,b)=>a.d<b.d?-1:1),f=reg[reg.length-1];
   const b0=idxB(addD(ref,-27)),b1=idxB(ref),sl=a=>a.slice(Math.max(0,b0),b1+1);
-  const fz=fuerza().ejercicios.map(e=>({ejercicio:e.n,kg:e.ultima.k,series:e.ultima.s,reps:e.ultima.r,rir:e.ultima.i,fecha:e.ultima.d||null}));
+  /* v264: con la máxima y el 1RM; lo de temporadas anteriores se conserva en los ejercicios que no has vuelto a registrar */
+  const rm=n=>{try{const r=AFFSETS.rmNames.includes(n)?AFFSETS.rm(LG,n):null;return r&&r.last?{rm:r.last.v,rm_fecha:r.last.date||null}:{}}catch(e){return{}}};
+  const fz=fuerza().ejercicios.map(e=>Object.assign({ejercicio:e.n,kg:e.ultima.k,series:e.ultima.s,reps:e.ultima.r,rir:e.ultima.i,fecha:e.ultima.d||null,max_kg:e.maxima.k,max_fecha:e.maxima.d||null,temporada:TEMP_L.replace('Temporada','Temp.')},rm(e.n)));
+  const fzA=UP.arranque&&UP.arranque.fuerza_ultimas_cargas;if(Array.isArray(fzA))fzA.forEach(x=>{if(x&&x.ejercicio&&!fz.some(y=>y.ejercicio===x.ejercicio))fz.push(x)});
   return{referencia:ref,temporada_anterior:{inicio:SEASON0,fin:seasonEnd()},
    ctl_atl_ultimo_dia:n&&FIT.ctl[0]>0?{fecha:iso(n-1),ctl:rr(FIT.ctl[n-1],1),atl:rr(FIT.atl[n-1],1),nota:'Solo referencia: el CTL real sale de Intervals en la fecha de inicio'}:null,
    carga_8_semanas:semanas,media_tss_semana_4:rr(avg(last4.map(s=>s.tss))),media_tss_semana_8:rr(avg(conDatos.map(s=>s.tss))),semanas_con_datos_8:conDatos.length,media_horas_bici_semana_4:rr(avg(last4.map(s=>s.h)),1),
@@ -106,7 +113,9 @@
   const claves={};KEYS_NOW().forEach(k=>{const v=ls(k);if(v!=null)claves[k]=v});
   return{aff_backup:1,app:'AFF Temporada 2027',fecha:new Date().toISOString(),claves,
    aff_archivo:{tipo:'cierre_temporada',version:1,temporada:TEMP_L,inicio:SEASON0,fin_planificada:seasonEnd(),datos_hasta:lastDate(),resumen:resumen(),foto_arranque:foto(),niveles:NIV('cierre',null)}}}
- const fp=()=>[ls('upl'),ls('fz2'),ls('comidas')].map(x=>x?x.length:0).join(':');
+ const fp=()=>window.AFFCOPIA?AFFCOPIA.huella():null;
+ /* v264: qué ha cambiado desde el archivo. [] = al día; null = no hay archivo que valga */
+ const viejo=()=>{const a=lj(AK,null);return a&&window.AFFCOPIA?AFFCOPIA.cambios(a.fp):null};
  function bajar(nombre,texto,mime){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:mime}));a.download=nombre;document.body.appendChild(a);a.click();
   setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}a.remove()},1500)}
@@ -136,6 +145,7 @@
   if(F.ftp)m+='FTP vigente: '+F.ftp.ftp+' W ('+nf(F.ftp.w_kg,2)+' W/kg, '+F.ftp.fecha+', '+F.ftp.tipo+').\n';
   const b=F.bienestar_28_dias;m+='Bienestar (28 días): HRV '+nf(b.hrv,1)+', FC reposo '+nf(b.fc_reposo,1)+', sueño '+nf(b.sueno_h,2)+' h, peso '+nf(b.peso,1)+' kg.\n';
   if(F.fuerza_ultimas_cargas.length)m+='\nÚltimas cargas de fuerza:\n'+mdTabla(['Ejercicio','Kg','Series×reps','RIR'],F.fuerza_ultimas_cargas.map(e=>[e.ejercicio,e.kg,e.series+'×'+e.reps,e.rir]));
+  if(R.sectores.length)m+='\n## Sectores: mejor paso de la temporada\n'+mdTabla(['Sector','Km','Tiempo','Vatios','Pulso','Fecha','Pasos'],R.sectores.map(x=>[x.sector.replace(/\|/g,'/'),nf(x.km,1),tms(x.segundos),x.vatios,x.ppm,x.fecha,x.pasos]));
   m+=NIV('md','');
   return m}
  function resumenHtml(R,F){
@@ -161,6 +171,7 @@
    +(R.pruebas_pendientes.length?'<p class="nota">Pruebas pendientes: '+R.pruebas_pendientes.map(p=>E(fs(p.fecha)+' '+p.nombre+' ('+p.prioridad+')')).join('; ')+'.</p>':'')
    +'<h2>Fuerza</h2>'+(R.fuerza.sesiones?'<p>'+R.fuerza.sesiones+' sesiones, '+R.fuerza.series+' series.</p>'+tb(['Ejercicio','Primera (kg)','Máxima (kg)','Última (kg)','Sesiones'],R.fuerza.ejercicios.map(e=>[e.n,e.primera.k+' ('+e.primera.s+'×'+e.primera.r+')',e.maxima.k,e.ultima.k+' ('+e.ultima.s+'×'+e.ultima.r+')',e.sesiones])):'<p>Sin registros.</p>')
    +'<h2>Bienestar (medias de la temporada)</h2><div class="g">'+kp('HRV',nf(B.hrv,1)+' ms')+kp('FC en reposo',nf(B.fc_reposo,1)+' lpm')+kp('Sueño',nf(B.sueno_h,2)+' h')+kp('Peso',B.peso_inicio==null?'—':nf(B.peso_inicio,1)+' → '+nf(B.peso_fin,1)+' kg')+'</div>'
+   +(R.sectores.length?'<h2>Sectores: mejor paso de la temporada</h2>'+tb(['Sector','Km','Tiempo','Vatios','Pulso','Fecha','Pasos'],R.sectores.map(x=>[x.sector,nf(x.km,1),tms(x.segundos),x.vatios,x.ppm,fl(x.fecha),x.pasos])):'')
    +NIV('html','')
    +'<h2>Foto de arranque para la temporada siguiente</h2><p>Referencia: '+E(fl(F.referencia))+'. '+(F.ctl_atl_ultimo_dia?'CTL '+F.ctl_atl_ultimo_dia.ctl+' / ATL '+F.ctl_atl_ultimo_dia.atl+' (solo referencia).':'')+'</p>'
    +'<div class="g">'+kp('TSS/sem · 4 semanas',nf(F.media_tss_semana_4))+kp('TSS/sem · '+F.semanas_con_datos_8+' sem. con datos',nf(F.media_tss_semana_8))+kp('Horas bici/sem · 4 sem.',nf(F.media_horas_bici_semana_4,1))+kp('Salida más larga',F.salida_mas_larga_8_semanas?nf(F.salida_mas_larga_8_semanas.horas,1)+' h · '+nf(F.salida_mas_larga_8_semanas.km,1)+' km':'—')+kp('FTP vigente',F.ftp?F.ftp.ftp+' W':'—')+'</div>'
@@ -212,7 +223,7 @@
  function cerrar(ns,ne){
   const P=plan(),corte=P.corte,prev={};
   const up=lj('upl',null);if(!up||typeof up!=='object')return{ok:0,m:'No hay datos de temporada guardados en este dispositivo.'};
-  const a=lj(AK,null);if(!a||a.fp!==fp())return{ok:0,m:'Descarga el archivo de la temporada antes de cerrar (o vuelve a descargarlo si has cambiado datos).'};
+  const vj=viejo();if(!vj||vj.length)return{ok:0,m:'Descarga el archivo de la temporada antes de cerrar'+(vj?': ha cambiado '+vj.join(', '):'')+'.'};
   if(!ISO.test(ns)||!ISO.test(ne)||ns<=SEASON0||ne<=ns)return{ok:0,m:'Revisa las fechas: el inicio nuevo debe ser posterior al actual y el fin posterior al inicio.'};
   const foto0=foto(),hoy=today();
   const keep=(arr,f)=>Array.isArray(arr)?arr.filter(f):arr;
@@ -222,7 +233,7 @@
   if(up.ren)up.ren=Object.assign({},up.ren,{t:{}});
   const sc=Object.assign({},up.seasonConfig||{}),hist=Array.isArray(sc.cerradas)?sc.cerradas.slice():[];
   /* v216: el objetivo se lee antes de vaciar mainGoalId */
-  hist.push({inicio:SEASON0,fin:seasonEnd(),cerrada:hoy,datos_hasta:P.ref,hasta:addD(ns,-1),objetivo:objetivoTemporada(sc.mainGoalId,addD(ns,-1))});
+  hist.push({inicio:SEASON0,fin:seasonEnd(),cerrada:hoy,datos_hasta:P.ref,hasta:addD(ns,-1),objetivo:objetivoTemporada(sc.mainGoalId,addD(ns,-1)),potencias:Object.assign({},PC.t)});
   Object.assign(sc,{start:ns,end:ne,mainGoalId:'',cerradas:hist,updated:new Date().toISOString()});up.seasonConfig=sc;
   up.arranque=Object.assign({cerrada:hoy},foto0);
   /* v236: copiar los CH por salida antes de recortar Comidas */
@@ -242,11 +253,20 @@
   return{ok:1}}
 
  /* ---------- interfaz ---------- */
- let abierto=false,msgT='',msgK='';
+ let abierto=false,msgT='',msgK='',FN={};
+ /* v264: lo que pasa entero a la temporada nueva */
+ function queda(){
+  const c=window.AFFCOPIA?AFFCOPIA.recuento():{},n=x=>x||0,pl=(k,a,b)=>n(k)+' '+(n(k)===1?a:b),mc=marcasSect().length,fz=foto().fuerza_ultimas_cargas.length;
+  const ds=[[5,'5 s'],[60,'1 min'],[300,'5 min'],[600,'10 min'],[1200,'20 min'],[3600,'60 min']].filter(d=>num(PC.t[d[0]]));
+  let nv='';try{const z=AFFNIV.cierre().zonas;nv=[['Z3','Paso'],['Z4','SS'],['Z5','Thr'],['Z6','VO2']].filter(x=>z[x[0]]&&z[x[0]].nivel).map(x=>x[1]+' '+z[x[0]].nivel).join(' · ')}catch(e){}
+  const L=[['Sectores y rutas',n(c.sect)+' y '+n(c.rutas)+', enteros'],['Pasos por sectores',n(c.pasos)?n(c.pasos)+', no se borra ninguno':'Ninguno guardado'],['Mejor paso de cada sector',mc?pl(mc,'marca','marcas')+' de esta temporada':'Sin pasos esta temporada'],
+   ['Fuerza',fz?'Última y máxima de '+pl(fz,'ejercicio','ejercicios'):'Sin registros'],['Potencias de la temporada',ds.length?ds[0][1]+(ds.length>1?' a '+ds[ds.length-1][1]:''):'Sin datos'],['Registro de FTP',pl(c.ftp,'registro','registros')],['Pruebas y fichas',n(c.pruebas)+' y '+n(c.fichas)],['Sudoración y CH por salida','Enteros'],['Alimentos, turnos y Planificador','Enteros']];
+  if(nv)L.push(['Niveles finales',nv]);
+  return'<h3>Se queda para la temporada nueva</h3><dl>'+L.map(x=>'<div><dt>'+E(x[0])+'</dt><dd>'+E(x[1])+'</dd></div>').join('')+'</dl>'}
  const btn=(a,t,cl)=>'<button type="button" class="btn upb" data-c="'+a+'"'+(cl?' style="'+cl+'"':'')+'>'+t+'</button>';
  const sec='background:var(--soft);color:var(--ink)';
  function render(){
-  const mk=lj(MK,null),end=seasonEnd(),t=today(),arch=lj(AK,null),ft=UP.arranque;
+  const mk=lj(MK,null),end=seasonEnd(),t=today(),arch=lj(AK,null),ft=UP.arranque,vj=viejo();
   let h='';
   if(mk){
    const cfg=window.AFFSEASON&&AFFSEASON.cfgPend;
@@ -260,16 +280,18 @@
    const old=diffD(t,R.datos_hasta);if(old>=3)h+='<div class="warnbox">Los datos llegan hasta el '+E(fl(R.datos_hasta))+' (hace '+old+' días). Antes de cerrar, actualiza los archivos para que el archivo y el resumen estén completos.</div>';
    h+='<h3 style="margin:14px 0 6px;font-size:.95rem">1. Archivar</h3><p class="note" style="margin-top:0">El archivo es una copia completa que puedes restaurar con «Restaurar copia». El resumen se imprime o se guarda como PDF; la versión .md sirve para dárselo a Claude y apuntarlo en el historial.</p>'
     +'<div style="display:flex;flex-wrap:wrap;gap:8px">'+btn('arch','Descargar archivo (.json)')+btn('pdf','Ver resumen (PDF)',sec)+btn('md','Descargar resumen (.md)',sec)+'</div>'
-    +'<p class="note" id="cierreA">'+(arch?'Archivo descargado el '+E(new Date(arch.ts).toLocaleString('es-ES'))+(arch.fp===fp()?'.':'; has cambiado datos desde entonces: vuelve a descargarlo.'):'Aún no has descargado el archivo de esta temporada.')+'</p>';
+    +'<p class="note" id="cierreA">'+(arch?'Archivo descargado el '+E(new Date(arch.ts).toLocaleString('es-ES'))+(vj&&!vj.length?'.':'; '+(vj?'desde entonces ha cambiado: '+E(vj.join(', ')):'es de una versión anterior de la web')+'. Vuelve a descargarlo para poder cerrar.'):'Aún no has descargado el archivo de esta temporada.')+'</p>';
    h+='<h3 style="margin:14px 0 6px;font-size:.95rem">2. Cerrar y abrir la siguiente</h3>';
    if(!abierto)h+='<p class="note" style="margin-top:0">Borra del dispositivo lo que ya no hace falta y deja guardada la foto de arranque. No se puede deshacer; el archivo es tu copia.</p>'+btn('open','Preparar el cierre',sec);
    else{
-    const P=plan(),ns0=addD(end&&end>t?end:t,1),ne0=addD(ns0,364);
+    const P=plan(),ns0=FN.ns||addD(end&&end>t?end:t,1),ne0=FN.ne||addD(ns0,364);
     h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><label>Inicio de la nueva temporada<input type="date" id="cierreNs" value="'+ns0+'"></label><label>Fin de la nueva temporada<input type="date" id="cierreNe" value="'+ne0+'"></label></div>'
      +'<p class="note">Puede haber un parón entre el fin y el inicio. El fin se puede cambiar luego en el Planificador.</p>'
+     +'<div class="cs" style="margin-top:8px">'+queda()+'<h3>Empieza de cero o se recorta</h3></div>'
      +'<div class="card scroll kp" style="margin-top:8px"><table><thead><tr><th>Se borra</th><th class="n">Antes</th><th class="n">Quedan</th></tr></thead><tbody>'+Object.keys(P.filas).map(k=>'<tr><td>'+E(k)+'</td><td class="n">'+P.filas[k].antes+'</td><td class="n">'+P.filas[k].quedan+'</td></tr>').join('')+'</tbody></table></div>'
-     +'<p class="note">Se conservan las últimas 8 semanas de datos en el dispositivo (desde el '+E(fl(P.corte))+'; la temporada nueva solo muestra datos desde su inicio), el registro de FTP, las mejores potencias históricas, los alimentos, las pruebas, el Planificador y la foto de arranque (carga reciente, salida más larga, FTP, bienestar y últimas cargas de fuerza). Las comidas se conservan 14 días.'+(window.AFFNIV?' Los niveles de progresión (Temporada › Niveles) quedan en el archivo y en el resumen; sus niveles finales se guardan como referencia y la temporada nueva empieza de cero.':'')+'</p>'
-     +'<div style="display:flex;flex-wrap:wrap;gap:8px">'+btn('close','Cerrar temporada','background:var(--coral)')+btn('cancel','Cancelar',sec)+'</div>'}}
+     +(vj&&!vj.length?'':'<p class="warnbox">'+(vj?'Has cambiado '+E(vj.join(', '))+' después de descargar el archivo. Vuelve a descargarlo':'Descarga el archivo de la temporada')+' para poder cerrar.</p>')
+     +'<p class="note">Se conservan las últimas 8 semanas de datos en el dispositivo (desde el '+E(fl(P.corte))+'; la temporada nueva solo muestra datos desde su inicio) y la foto de arranque (carga reciente, salida más larga, FTP y bienestar). Las comidas se conservan 14 días.'+(window.AFFNIV?' Los niveles de progresión (Temporada › Niveles) quedan en el archivo y en el resumen; sus niveles finales se guardan como referencia y la temporada nueva empieza de cero.':'')+'</p>'
+     +'<div style="display:flex;flex-wrap:wrap;gap:8px">'+btn(vj&&!vj.length?'close':'arch',vj&&!vj.length?'Cerrar temporada':'Descargar archivo (.json)',vj&&!vj.length?'background:var(--coral)':'')+btn('cancel','Cancelar',sec)+'</div>'}}
   if(ft){const F=ft;h+='<h3 style="margin:16px 0 6px;font-size:.95rem">Foto de arranque (temporada anterior)</h3><div class="kpis">'
    +'<div class="kpi"><small>TSS/sem · 4 semanas</small><b>'+nf(F.media_tss_semana_4)+'</b></div><div class="kpi"><small>TSS/sem · '+F.semanas_con_datos_8+' sem. con datos</small><b>'+nf(F.media_tss_semana_8)+'</b></div>'
    +'<div class="kpi"><small>CTL (referencia)</small><b>'+(F.ctl_atl_ultimo_dia?nf(F.ctl_atl_ultimo_dia.ctl,1):'—')+'</b></div><div class="kpi"><small>FTP</small><b>'+(F.ftp?F.ftp.ftp+' W':'—')+'</b></div></div>'
@@ -296,6 +318,9 @@
     const r=cerrar(ns,ne);if(!r.ok){msg(r.m,'err');return}
     msg('Temporada cerrada. Recargando…','ok');try{affToast('Temporada cerrada')}catch(x){}setTimeout(()=>location.reload(),600)}
   }catch(er){msg('No se pudo completar la acción ('+(er&&er.message||'error')+').','err')}});
+ host.addEventListener('input',e=>{if(e.target.id==='cierreNs')FN.ns=e.target.value;else if(e.target.id==='cierreNe')FN.ne=e.target.value});
+ /* v264: al volver a Settings › Temporada, los recuentos y la guarda se ponen al día */
+ document.addEventListener('aff-view',e=>{const d=e.detail||{};if(d.n===8&&d.v==='temporada'&&!host.contains(document.activeElement))render()});
  /* alerta de la campana */
  function alerta(){
   const mk=lj(MK,null),t=today();

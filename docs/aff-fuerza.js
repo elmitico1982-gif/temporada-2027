@@ -54,7 +54,11 @@ const useSets=e=>Array.isArray(e.sets)&&(!hasSum(e)||!!AFFSETS.detail(e));
 const blank=()=>({r:'',k:'',i:'',ok:false});
 /* v228 (E7) */
 const kg=v=>F(v)+' kg';
-function rmLine(n){if(!AFFSETS.rmNames.includes(n))return'';const r=AFFSETS.rm(LG,n);if(!r.last)return'1RM: sin estimación';return'1RM estimado '+kg(r.last.v)+(r.last.date?' ('+dLab(r.last.date)+')':'')}
+/* v264: referencia de la temporada anterior (UP.arranque, la guarda el cierre) mientras no haya registro nuevo */
+const refDe=n=>{try{const a=UP.arranque&&UP.arranque.fuerza_ultimas_cargas,e=Array.isArray(a)?a.find(x=>x&&x.ejercicio===n):null;return e&&isN(e.kg)&&isN(e.series)&&isN(e.reps)?e:null}catch(x){return null}};
+const tRef=e=>e.temporada?' ('+e.temporada+')':' (temp. anterior)';
+const refTxt=n=>{const e=refDe(n);return e?F(e.kg)+' kg · '+e.series+'×'+e.reps+tRef(e)+(isN(e.max_kg)&&e.max_kg>e.kg?'. Máxima: '+F(e.max_kg)+' kg':''):''};
+function rmLine(n){if(!AFFSETS.rmNames.includes(n))return'';const r=AFFSETS.rm(LG,n);if(!r.last){const e=refDe(n);return e&&isN(e.rm)?'1RM '+esc(e.temporada||'temp. anterior')+': '+kg(e.rm):'1RM: sin estimación'}return'1RM estimado '+kg(r.last.v)+(r.last.date?' ('+dLab(r.last.date)+')':'')}
 function rmCard(){
  const cards=AFFSETS.rmNames.map(n=>{const r=AFFSETS.rm(LG,n);if(!r.last)return'';
   return'<div class="fzx-rm"><div class="fzx-mt"><b>'+esc(n)+(n==='Sentadilla búlgara'?' · por pierna':'')+'</b><strong>'+kg(r.last.v)+'</strong></div><p class="fzx-rms '+r.status+'">'+r.text+(r.restart?' · cuenta reiniciada por un salto de más del 10 %':'')+'</p><ol>'+r.seg.slice(-4).map(p=>'<li><b>'+F(p.v)+'</b><small>'+(p.date?dLab(p.date):'s/f')+'</small></li>').join('')+'</ol></div>'}).join('');
@@ -123,7 +127,7 @@ const inp=(i,j,f,v,ph,label,cls)=>'<input type="text" inputmode="decimal" autoco
 function bodyHtml(e,i){
  const pr=plan(e.n),m=EXM[e.n];
  let h='<div class="fzx-top">'+svg(e.n,84)+'<div class="fzx-info">'+(pr?'<p><b>Plan:</b> '+esc(planTxt(pr))+'</p>':'<p>Sin plan para esta semana.</p>')
-  +(lastOf(e.n)?'<p>Última: '+esc(lastOf(e.n))+'</p>':'')+(pr&&pr.why?'<p class="fzx-why">'+esc(pr.why.charAt(0).toUpperCase()+pr.why.slice(1))+'</p>':'')+(m?'':'<p class="fzx-why">Sin músculo asignado.</p>')+'</div></div>';
+  +((lastOf(e.n)||refTxt(e.n))?'<p>Última: '+esc(lastOf(e.n)||refTxt(e.n))+'</p>':'')+(pr&&pr.why?'<p class="fzx-why">'+esc(pr.why.charAt(0).toUpperCase()+pr.why.slice(1))+'</p>':'')+(m?'':'<p class="fzx-why">Sin músculo asignado.</p>')+'</div></div>';
  if(!useSets(e)&&hasSum(e)){
   h+=sumInputs(e,i,pr);
  }else{
@@ -137,7 +141,7 @@ function bodyHtml(e,i){
 function exHtml(e,i){
  const open=OPEN[AB]===e.n,pr=plan(e.n);
  return'<div class="card fzx-ex'+(open?' open':'')+'" data-ze="'+i+'"><button type="button" class="fzx-h" data-za="open" data-zx="'+i+'" aria-expanded="'+open+'">'+svg(e.n,44)
-  +'<span class="fzx-t"><b>'+esc(e.n)+'</b><small>'+esc(pr?(pr.k!=null?pr.kTxt+' · ':'')+pr.rr+' · RIR '+pr.rir:lastOf(e.n)||'sin registro')+'</small>'+(pr&&pr.est?'<em class="fzx-est">Estimada</em>':'')+(rmLine(e.n)?'<small class="fzx-rml">'+rmLine(e.n)+'</small>':'')+'</span>'+chips(e)+'<span class="fzx-chev" aria-hidden="true">›</span></button>'
+  +'<span class="fzx-t"><b>'+esc(e.n)+'</b><small>'+esc(pr?(pr.k!=null?pr.kTxt+' · ':'')+pr.rr+' · RIR '+pr.rir:lastOf(e.n)||(refDe(e.n)?'sin registro esta temporada':'sin registro'))+'</small>'+(pr&&pr.est?'<em class="fzx-est">Estimada</em>':'')+(rmLine(e.n)?'<small class="fzx-rml">'+rmLine(e.n)+'</small>':'')+'</span>'+chips(e)+'<span class="fzx-chev" aria-hidden="true">›</span></button>'
   +(open?'<div class="fzx-b">'+bodyHtml(e,i)+'</div>':'')+'</div>'}
 function hint(){const h=$('fzxHint'),d=ses().d,k=FZ.k;if(!h)return;
  h.textContent=!d?'Si la dejas vacía, se guarda la de hoy al marcar la primera serie. La progresión usa esta fecha.':(d<isoW(k*7)||d>isoW(k*7+6))?'Esta fecha cae fuera de la semana '+(k+1)+'; la sesión sigue contando en esa semana. La progresión usa esta fecha.':'La progresión usa esta fecha.'}

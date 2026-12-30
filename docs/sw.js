@@ -74,7 +74,8 @@
 /* v261: VERSION aff-v261; Salud de los datos con una descarga al día (aff-salud.js ?v=261). */
 /* v262: VERSION aff-v262; sector tramo a tramo y recortado de una ruta, avisos por km con el tiempo «aprox.» (aff-rutas y aff-sesruta ?v=262). */
 /* v263: VERSION aff-v263; Sectores: lista con buscador y favoritos, perfil y gráficas de cada paso (aff-sectores.js y .css, aff-rutas.js y aff-sync.js ?v=263). */
-const VERSION='aff-v263',SHELL=[
+/* v264: VERSION aff-v264; copia de seguridad y cierre (aff-copia.js y .css nuevos; aff-extras, aff-cierre, aff-sectores y aff-fuerza ?v=264; configurar.html). */
+const VERSION='aff-v264',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -139,9 +140,10 @@ const VERSION='aff-v263',SHELL=[
  'aff-dia.js?v=251',
  'aff-comidas.js?v=251',
  'aff-claves.js?v=140',
- 'aff-extras.js?v=207',
+ 'aff-copia.js?v=264','aff-copia.css?v=264',
+ 'aff-extras.js?v=264',
  'aff-sync.js?v=263',
- 'aff-cierre.js?v=252',
+ 'aff-cierre.js?v=264',
  'aff-turnos.js?v=231',
  'aff-bienestar.js?v=130',
  'aff-calendario.js?v=204',
@@ -150,7 +152,7 @@ const VERSION='aff-v263',SHELL=[
  'aff-rotulos.js?v=141',
  'aff-peso.js?v=253',
  'aff-salud.js?v=261',
- 'aff-fuerza.js?v=247',
+ 'aff-fuerza.js?v=264',
  'aff-temporada.js?v=198',
  'aff-progresion.js?v=155',
  'aff-z2.js?v=197',
@@ -197,7 +199,7 @@ const VERSION='aff-v263',SHELL=[
  'aff-ruta90.js?v=234','aff-ruta90.css?v=234',
  'aff-fuera.js?v=218','aff-fuera.css?v=218',
  'aff-esfuerzo.js?v=249','aff-esfuerzo.css?v=237',
- 'aff-sectores.js?v=263','aff-sectores.css?v=263',
+ 'aff-sectores.js?v=264','aff-sectores.css?v=264',
  'aff-directo.js?v=250','aff-directo.css?v=249',
  'aff-rutas.js?v=263','aff-rutas.css?v=262','aff-sesruta.js?v=262','aff-sesruta.css?v=262'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});

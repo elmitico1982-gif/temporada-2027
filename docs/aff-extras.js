@@ -219,59 +219,8 @@ window.AFFIO={build:buildMd,parse:parseMd,blocks:B};
 ;
 window.twice=function(b,m){if(b._armed){b._armed=false;b.textContent=b._orig;return true}b._orig=b.textContent;b._armed=true;b.textContent='Pulsa otra vez: '+m;setTimeout(function(){if(b._armed){b._armed=false;b.textContent=b._orig}},4000);return false};
 ;
-/* AFF · Copia de seguridad completa (un único .json con todos los datos de este dispositivo) y modo instalable
-   v140: las claves salen de aff-claves.js (window.AFFKEYS): las de siempre, las que fueron quedando fuera (niveles, pasos, temporada, avituallamiento…)
-   y cualquier clave aff-* o aa-* nueva, menos las excluidas (token de sincronización, marca de copia, huella del cierre). Al restaurar se acepta la misma regla.
-   Sin aff-claves.js, la lista de siempre (15 claves). Las copias hechas con versiones anteriores se siguen pudiendo restaurar. */
+/* AFF · Modo instalable. La copia de seguridad está desde la v264 en aff-copia.js. */
 (function(){
- const host=document.getElementById('bkp');
- const KEYS=['upl','fz2','lts','ftpreg','chk','avit','cmpf','theme','foods','foodsts','comidas','comidasts','recalc-nutri-v1','aa-avit-v1','aff-cycle-planner-v1'];
- const KS=()=>{try{if(window.AFFKEYS&&typeof AFFKEYS.list==='function')return AFFKEYS.list()}catch(e){}return KEYS};
- const OKK=k=>{try{if(window.AFFKEYS&&typeof AFFKEYS.ok==='function')return AFFKEYS.ok(k)}catch(e){}return KEYS.includes(k)};
- const TS=['lts','foodsts','comidasts'],PLAIN=['theme'].concat(TS);
- const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
- const fdate=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
- let PEND=null;
- function lastTxt(){let t=0;try{t=+localStorage.getItem('aff-backup-ts')||0}catch(e){}return t?'Última copia descargada: '+fdate(t)+'.':'Aún no has descargado ninguna copia.'}
- function msg(t,k){const e=document.getElementById('bkpm');if(!e)return;e.textContent=t||'';e.style.color=k==='err'?'var(--coral)':k==='ok'?'var(--btn)':'';e.style.fontWeight=k?'600':''}
- function draw(){if(!host)return;host.innerHTML='<p class="note" style="margin-top:0">Un único archivo con todos los datos de este dispositivo: temporada, bienestar, calendario, fuerza, FTP, nutrición, comidas, avituallamiento, planificador, niveles y ajustes. El token y la frase de la sincronización no se incluyen. Guárdalo en un lugar seguro; también te sirve para pasar los datos a otro dispositivo.</p>'
-  +'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="btn upb" data-a="exp">Descargar copia completa</button><label class="btn upb" style="cursor:pointer">Restaurar copia<input type="file" id="bkpf" accept=".json,application/json" hidden></label></div>'
-  +'<p class="note" id="bkpm"></p><div id="bkpc"></div><p class="note" id="bkpl" style="margin-bottom:0">'+lastTxt()+'</p>'}
- function exportAll(){
-  const claves={};let n=0;
-  KS().forEach(k=>{let v=null;try{v=localStorage.getItem(k)}catch(e){}if(v!=null){claves[k]=v;n++}});
-  if(!n){msg('No hay datos guardados que exportar.','err');return}
-  const blob=new Blob([JSON.stringify({aff_backup:1,app:'AFF Temporada 2027',fecha:new Date().toISOString(),claves})],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='AFF_copia_completa_'+td()+'.json';document.body.appendChild(a);a.click();
-  setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}a.remove()},1500);
-  try{localStorage.setItem('aff-backup-ts',String(Date.now()))}catch(e){}
-  const l=document.getElementById('bkpl');if(l)l.textContent=lastTxt();
-  msg('Copia descargada ('+n+' apartados).','ok');try{bell()}catch(e){}}
- function readFile(f){
-  PEND=null;const c=document.getElementById('bkpc');if(c)c.innerHTML='';
-  f.text().then(t=>{
-   let j;try{j=JSON.parse(t)}catch(e){return msg('El archivo no es una copia válida (no se puede leer).','err')}
-   if(!j||j.aff_backup!==1||!j.claves||typeof j.claves!=='object')return msg('Este archivo no es una copia completa de AFF.','err');
-   const ks=Object.keys(j.claves).filter(k=>OKK(k)&&typeof j.claves[k]==='string');
-   if(!ks.length)return msg('La copia no contiene datos reconocibles.','err');
-   /* solo se comprueba que sea JSON válido en las claves de siempre; las nuevas se aceptan tal cual (alguna puede ser texto plano, como avmode) */
-   for(const k of ks){if(PLAIN.includes(k)||!KEYS.includes(k))continue;try{JSON.parse(j.claves[k])}catch(e){return msg('La copia está dañada en el apartado «'+k+'». No se ha modificado nada.','err')}}
-   PEND={ks,claves:j.claves};msg('');
-   if(c)c.innerHTML='<p class="note" style="color:var(--ink)">Se restaurarán '+ks.length+' apartados'+(j.fecha?' de la copia del '+fdate(j.fecha):'')+'. Esto sustituye los datos actuales de este dispositivo.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn upb" data-a="yes">Restaurar</button><button type="button" class="btn upb" data-a="no" style="background:var(--soft);color:var(--ink)">Cancelar</button></div>'
-  }).catch(()=>msg('No se pudo leer el archivo.','err'))}
- function restore(){
-  if(!PEND)return;const prev={};
-  try{
-   PEND.ks.forEach(k=>{prev[k]=localStorage.getItem(k);localStorage.setItem(k,PEND.claves[k])});
-   const now=String(Date.now());TS.forEach(k=>{if(PEND.ks.includes(k))localStorage.setItem(k,now)});
-  }catch(e){
-   Object.keys(prev).forEach(k=>{try{if(prev[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,prev[k])}catch(x){}});
-   PEND=null;return msg('No se pudo restaurar (almacenamiento lleno o bloqueado). No se ha modificado nada.','err')}
-  PEND=null;msg('Copia restaurada. Recargando…','ok');affToast('Copia restaurada');setTimeout(()=>location.reload(),700)}
- if(host){draw();
-  host.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
-   if(a==='exp')exportAll();else if(a==='yes')restore();else if(a==='no'){PEND=null;const c=document.getElementById('bkpc');if(c)c.innerHTML='';msg('Restauración cancelada.')}});
-  host.addEventListener('change',e=>{if(e.target.id==='bkpf'&&e.target.files[0]){readFile(e.target.files[0]);e.target.value=''}})}
  /* instalable y sin conexión: solo en http(s); si falta sw.js no pasa nada */
  try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 })();
