@@ -763,19 +763,21 @@ function eventSession(event){
 let _doseAnchor=null;
 const DOSE_GRID=[[['Z3',3,8],['Z3',3,10],['Z4',3,10]],[['Z3',3,12],['Z4',3,10],['Z4',3,12]],[['Z4',3,12],['Z4',2,20],['Z4',3,15]],[['Z4',2,20],['Z4',3,15],['Z4',2,25]]];
 const DOSE_LADDER=[[3,8],[3,10],[3,12],[3,15],[3,18],[2,30],[2,35],[3,25]];
-function ftpCheckNeed(){
+/* v283: ref = primer día de la semana de descarga del ciclo que se genera. Las 8 semanas se cuentan hasta ese día; el desvío del eFTP, con los datos de hoy */
+function ftpCheckNeed(ref){
  try{
   const U=(typeof UP!=='undefined'?UP:{}),ftp=plannerFtp(),today=localISO();
   let reg=[];try{if(typeof FREG!=='undefined'&&Array.isArray(FREG))reg=FREG.filter(x=>x&&x.d)}catch(e){}
   const dates=reg.map(x=>x.d);
   (Array.isArray(U.cal?.act)?U.cal.act:[]).forEach(a=>{if(a&&a.d&&/bici|bike|ride|cicl/i.test(String(a.ty||''))&&/\b(test|ftp|rampa|ramp)\b|20\s*(?:min|['’′])\s*(?:max|all)/i.test(String(a.n||'')))dates.push(a.d)});
-  const last=dates.sort().at(-1)||null,age=last?daysBetween(last,today):null;
+  const last=dates.sort().at(-1)||null,age=last?daysBetween(last,today):null,ageRef=last&&ref&&ref>today?daysBetween(last,ref):age;
   const ef=Number(U.ren?.ef?.valor)||null,drift=ef?ef/ftp-1:null;
   let need=false,reason='';
   if(last==null){need=true;reason='no hay ningún test ni registro de FTP'}
   else if(age>=56){need=true;reason='el último test o registro de FTP es de hace '+age+' días (más de 8 semanas)'}
+  else if(ageRef>=56){need=true;reason='al empezar la semana de descarga habrán pasado '+ageRef+' días desde el último test o registro de FTP (más de 8 semanas)'}
   else if(drift!=null&&Math.abs(drift)>=.05&&age>=28){need=true;reason='el eFTP de Intervals ('+ef+' W) se aleja un '+Math.round(Math.abs(drift)*100)+' % del FTP vigente ('+ftp+' W)'}
-  return{need,reason,last,age,ef,drift,ftp};
+  return{need,reason,last,age,ageRef,ef,drift,ftp};
  }catch(e){return{need:false,reason:''}}
 }
 function lastQualityDose(){
@@ -1315,7 +1317,7 @@ function makeCycle(form,opt){
  else if(priorLinked){transitionDecision='Transición estable';transitionReason='Los datos reales recientes no muestran señales que exijan una reducción adicional. Sin evaluación completa, el inicio se mantiene como máximo en la referencia actual.'}
  const transitionContext={linked:priorLinked,previousStart:priorLinked?priorCycle.start:null,previousEnd:priorLinked?priorCycle.end:null,daysBetween:priorLinked?daysBetween(priorCycle.end,form.start):null,decision:priorLinked?transitionDecision:'Sin ciclo anterior enlazado',reason:priorLinked?transitionReason:'La planificación utiliza igualmente la carga real reciente y la recuperación actual; no se inventa una continuidad si no hay un ciclo previo guardado.',acuteRatio,readinessLevel:ready.level,adverse:ready.adverse,availableSignals:ready.availableSignals,tssStartFactor:factors[0],hoursStartFactor:hourFactors[0],evaluationApplied:evaluationApplicable};
  const largaPre=r.longestRideHours||p.longestRideHours||null,longestObserved=PV&&largaPre?Math.max(1,Math.round(largaPre*PV.f*4)/4):largaPre;
- const ftpNeed=ftpCheckNeed();let ftpCheckPlaced=null,ftpNoSlot=false;
+ const ftpNeed=ftpCheckNeed(plus(form.start,21));let ftpCheckPlaced=null,ftpNoSlot=false;
  const focusDemand=phaseForWeek(form,goal,0).demandProfile||competitionDemandProfile(null);
  const enduranceDemand=focusDemand.profile==='resistencia-prolongada'||focusDemand.endurance||focusDemand.distanceKm>=160||focusDemand.totalHours>=6;
  const longRideCap=longestObserved!=null?Math.min(longestObserved*(ready.level==='caution'?.9:1.25),longestObserved+1,5):Math.min(2.5,Math.max(1.5,baseHours*.40));

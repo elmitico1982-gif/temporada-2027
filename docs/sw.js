@@ -90,7 +90,8 @@
 /* v280: VERSION aff-v280; «Restaurar» una sesión movida desde un día ya pasado la devuelve al día en que estaba (aff-planificador.js y aff-paron.js ?v=280). */
 /* v281: VERSION aff-v281; el aviso de parón no desaparece sin explicación y «Deshacer» incluye la vuelta aceptada (aff-paron.js y aff-planificador.js ?v=281). */
 /* v282: VERSION aff-v282; tests a Z2 durante la vuelta y días reales de parón en la carga de partida (aff-paron.js ?v=282). */
-const VERSION='aff-v282',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=274','aff-botones.css?v=274','aff-calordia.js?v=271','aff-calordia.css?v=271',
+/* v283: VERSION aff-v283; las 8 semanas del test de FTP se cuentan hasta la semana de descarga (aff-planificador.js ?v=283). */
+const VERSION='aff-v283',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=274','aff-botones.css?v=274','aff-calordia.js?v=271','aff-calordia.css?v=271',
  './',
  'index.html',
  'manifest.webmanifest',
@@ -148,7 +149,7 @@ const VERSION='aff-v282',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=274'
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
  'aff-avit.js?v=270',
- 'aff-planificador.js?v=281',
+ 'aff-planificador.js?v=283',
  'aff-paron.js?v=282',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
