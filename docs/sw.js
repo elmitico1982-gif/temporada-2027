@@ -45,45 +45,8 @@
 /* v232: VERSION aff-v232; sudoración real, fase 1 (aff-sudor.js y .css nuevos; aff-inicio y aff-sync ?v=232). */
 /* v233: VERSION aff-v233; sudoración fase 2 (agua en la pauta) y separación de «Tu sudoración». */
 /* v234: VERSION aff-v234; Ruta a 90 g/h (aff-ruta90.js y .css nuevos; aff-nutricion.js ?v=234). */
-/* v236: VERSION aff-v236; CH/h en Durabilidad (M1): aff-durabilidad.js y .css, aff-sync.js y aff-cierre.js ?v=236. */
 /* v235: VERSION aff-v235; «Quitar esta pauta» en Avituallamiento y al quitar el GPX en Pacing. */
-/* v237: VERSION aff-v237; RPE esperado frente a real (M3): aff-esfuerzo.js y .css nuevos; aff-inicio.js ?v=237. */
-/* v238: VERSION aff-v238; datos cifrados (aff-cifra.js y configurar.html nuevos; aff-core.js ?v=238 sin datos personales). La caché guarda los datos cifrados. */
-/* v239: VERSION aff-v239; kJ de los tests (aff-libre.js nuevo) e intra del Paso y de 2-2 h 30 (aff-nutricion, datos, dia e inicio ?v=239). */
-/* v240: VERSION aff-v240; noches, víspera del ciclo y cambio de semana en el planificador (M5: aff-planificador.js ?v=240). */
-/* v241: VERSION aff-v241; la calidad sale aunque no haya día limpio, con aviso, aceptar, reducir o Z2 (aff-planificador.js y aff-plan.js ?v=241). */
-/* v242: VERSION aff-v242; aceptar vale solo para los motivos vistos, replanificar con mala recuperación, test de FTP en día limpio y segunda calidad solo en día limpio (aff-planificador.js y aff-veredicto.js ?v=242). */
-/* v243: VERSION aff-v243; gasto real estimado, fase 1 (aff-gasto.js nuevo; aff-ingesta.js y aff-sync.js ?v=243). */
-/* v244: VERSION aff-v244; excluir días sueltos en el gasto real (aff-gasto.js ?v=244). */
-/* v245: VERSION aff-v245; gasto real, fase 2: «Aplicar» y «Dejar» (aff-gasto.js ?v=245). */
-/* v246: VERSION aff-v246; «Press lap» antes de cada serie en el texto para Intervals (aff-planificador.js ?v=246). */
-/* v247: VERSION aff-v247; la descarga de fuerza no cuenta en la progresión y pide parar en el RIR (aff-planificador.js y aff-fuerza.js ?v=247). */
-/* v248: VERSION aff-v248; sectores propios (aff-sectores.js y .css nuevos; aff-enviar.js, aff-mensual.js y aff-sync.js ?v=248). */
-/* v249: VERSION aff-v249; lectura directa de Intervals (aff-directo.js y .css nuevos; aff-sync, aff-esfuerzo, aff-sudor, aff-turnorend y aff-ficha ?v=249). */
-/* v250: VERSION aff-v250; la lectura directa incluye las sesiones previstas del ciclo y se lanza al aplicar en Intervals (aff-directo.js, aff-enviar.js y aff-nutricion.js ?v=250). */
-/* v251: VERSION aff-v251; Nutrición › Hoy simplificada (aff-nut-hoy.js y .css, aff-comidas.js, aff-uso.js y aff-dia.js ?v=251). */
-/* v252: VERSION aff-v252; Nutrición › Historial (aff-nut-hist.js y .css nuevos); aff-nav, aff-nutri, aff-nut-hoy, aff-ingesta, aff-uso, aff-sync y aff-cierre ?v=252. */
-/* v253: VERSION aff-v253; Nutrición › Ajustes y mantenimiento (aff-ajustes.js y .css nuevos); aff-nutricion, aff-nav, aff-nutri, aff-peso, aff-nut-hoy y aff-nut-hist ?v=253. */
-/* v254: VERSION aff-v254; peso con referencias en Historial e informe solo en Ajustes (aff-nut-hist.js y .css, aff-ajustes.js y aff-nutricion.js ?v=254). */
-/* v255: VERSION aff-v255; las pruebas cuentan solas en Nutrición (aff-pruebas.js nuevo; aff-nutricion.js, aff-nut-hoy.js y aff-inicio.js ?v=255). */
-/* v256: VERSION aff-v256; las pruebas se ajustan como cualquier salida, sin techos (aff-nutricion.js y aff-nut-hoy.js ?v=256). */
-/* v257: VERSION aff-v257; TSS estimado de las pruebas en el Planificador y carrera prevista en la revisión semanal (aff-planificador, aff-plan y aff-veredicto ?v=257). */
-/* v258: VERSION aff-v258; la evaluación del ciclo deja fuera las pruebas B y C, como las A (aff-planificador.js ?v=258). */
-/* v259: VERSION aff-v259; Rutas (M15, fase 1): aff-rutas.js y .css nuevos; aff-objetivos, aff-pacing, aff-sectores y aff-sync ?v=259. */
-/* v260: VERSION aff-v260; ruta de la sesión con avisos por km (aff-sesruta.js y .css nuevos; aff-rutas, aff-pacing, aff-hoja, aff-avit, aff-autopauta y aff-sync ?v=260). */
-/* v261: VERSION aff-v261; Salud de los datos con una descarga al día (aff-salud.js ?v=261). */
-/* v262: VERSION aff-v262; sector tramo a tramo y recortado de una ruta, avisos por km con el tiempo «aprox.» (aff-rutas y aff-sesruta ?v=262). */
-/* v263: VERSION aff-v263; Sectores: lista con buscador y favoritos, perfil y gráficas de cada paso (aff-sectores.js y .css, aff-rutas.js y aff-sync.js ?v=263). */
-/* v264: VERSION aff-v264; copia de seguridad y cierre (aff-copia.js y .css nuevos; aff-extras, aff-cierre, aff-sectores y aff-fuerza ?v=264; configurar.html). */
-/* v265: VERSION aff-v265; Rutas: lista con buscador y favoritas, ficha con perfil y mapa unidos, reparto y subidas (aff-rutas.js y .css, aff-sectores.js ?v=265). */
-/* v266: VERSION aff-v266; tiempo estimado al crear una ruta y creador con iconos (aff-rutas.js y .css ?v=266). */
-/* v267: VERSION aff-v267; puertos tras un sube y baja y recuento de las rutas guardadas (aff-pacing.js y aff-rutas.js ?v=267). */
-/* v268: VERSION aff-v268; subidas de una salida tras un sube y baja (aff-sectores.js ?v=268). */
-/* v271: VERSION aff-v271; botones tipo icono en Nutrición (M24, entrega 1): aff-botones.js y .css nuevos; aff-comidas, aff-calordia, aff-avit-ruta y aff-sesruta ?v=271. */
-/* v272: VERSION aff-v272; botones tipo icono en Temporada sin Plan (M24, entrega 2): aff-botones.js y .css, aff-rutas, aff-sectores y aff-pacing ?v=272. */
-/* v273: VERSION aff-v274; botones tipo icono en Inicio, Calendario, Fuerza, Bienestar y Settings (M24, entrega 3): aff-botones.js y .css ?v=273. */
-/* v275: VERSION aff-v275; recuento provisional de M23 (aff-prevcuenta.js ?v=275). */
-const VERSION='aff-v275',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=274','aff-botones.css?v=274','aff-calordia.js?v=271','aff-calordia.css?v=271',
+const VERSION='aff-v235',SHELL=[
  './',
  'index.html',
  'manifest.webmanifest',
@@ -111,10 +74,10 @@ const VERSION='aff-v275',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=274'
  'aff-z2.css?v=174',
  'aff-veredicto.css?v=156',
  'aff-plan.css?v=224',
- 'aff-plan.js?v=257',
+ 'aff-plan.js?v=230',
  'aff-asistente.js?v=227',
  'aff-turnobase.css?v=157',
- 'aff-durabilidad.css?v=236',
+ 'aff-durabilidad.css?v=163',
  'aff-capacidades.css?v=164',
  'aff-pacing.css?v=210',
  'aff-hoja.css?v=211',
@@ -126,90 +89,81 @@ const VERSION='aff-v275',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=274'
  'aff-log.js?v=143',
  'aff-base.js?v=69',
  'aff-ui.js?v=96',
- 'aff-core.js?v=238',
- 'aff-cifra.js?v=238','configurar.html',
+ 'aff-core.js?v=146',
  'aff-upfix.js?v=119',
  'aff-pantallas.js?v=197',
  'aff-evt.js?v=111',
- 'aff-datos.js?v=239',
- 'aff-libre.js?v=239',
+ 'aff-datos.js?v=131',
  'aff-calfix.js?v=83',
  'aff-proyeccion.js?v=197',
- 'aff-pruebas.js?v=255',
- 'aff-nutricion.js?v=256',
+ 'aff-nutricion.js?v=234',
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
- 'aff-avit.js?v=270',
- 'aff-planificador.js?v=258',
+ 'aff-avit.js?v=235',
+ 'aff-planificador.js?v=230',
  'aff-paron.js?v=227',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
- 'aff-dia.js?v=270',
- 'aff-comidas.js?v=271',
+ 'aff-dia.js?v=233',
+ 'aff-comidas.js?v=218',
  'aff-claves.js?v=140',
- 'aff-copia.js?v=270','aff-copia.css?v=264',
- 'aff-extras.js?v=264',
- 'aff-sync.js?v=270',
- 'aff-cierre.js?v=264',
+ 'aff-extras.js?v=207',
+ 'aff-sync.js?v=232',
+ 'aff-cierre.js?v=216',
  'aff-turnos.js?v=231',
  'aff-bienestar.js?v=130',
  'aff-calendario.js?v=204',
- 'aff-nutri.js?v=253',
+ 'aff-nutri.js?v=123',
  'aff-nufix.js?v=128',
  'aff-rotulos.js?v=141',
- 'aff-peso.js?v=253',
- 'aff-salud.js?v=261',
- 'aff-fuerza.js?v=264',
+ 'aff-peso.js?v=142',
+ 'aff-salud.js?v=143',
+ 'aff-fuerza.js?v=229',
  'aff-temporada.js?v=198',
  'aff-progresion.js?v=155',
  'aff-z2.js?v=197',
  'aff-settings.js?v=125',
- 'aff-nav.js?v=253',
+ 'aff-nav.js?v=200',
  'aff-niveles.js?v=194',
  'aff-nivplan.js?v=137',
  'aff-niveles-motivo.js?v=144',
- 'aff-inicio.js?v=255',
+ 'aff-inicio.js?v=235',
  'aff-preparacion.js?v=205',
- 'aff-veredicto.js?v=257',
+ 'aff-veredicto.js?v=208',
  'aff-turnobase.js?v=157',
  'aff-horasesion.js?v=158',
  'aff-cambiodia.js?v=161',
- 'aff-durabilidad.js?v=236',
+ 'aff-durabilidad.js?v=197',
  'aff-capacidades.js?v=164',
- 'aff-pacing.js?v=272',
- 'aff-hoja.js?v=270',
+ 'aff-pacing.js?v=235',
+ 'aff-hoja.js?v=221',
  'aff-envio.js?v=224',
- 'aff-enviar.js?v=250',
+ 'aff-enviar.js?v=170',
  'aff-calor.js?v=194',
  'aff-cerrar.js?v=218',
- 'aff-uso.js?v=252',
- 'aff-autopauta.js?v=270',
+ 'aff-uso.js?v=177',
+ 'aff-autopauta.js?v=235',
  'aff-resumen.js?v=196',
- 'aff-objetivos.js?v=259',
+ 'aff-objetivos.js?v=215',
  'aff-analisis.js?v=198',
- 'aff-avit-ruta.js?v=271',
+ 'aff-avit-ruta.js?v=235',
  'aff-bien-hoy.js?v=209','aff-bien-hoy.css?v=231',
- 'aff-nut-hoy.js?v=256','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=254','aff-nut-hist.css?v=254','aff-ajustes.js?v=254','aff-ajustes.css?v=253',
- 'aff-mensual.js?v=248','aff-mensual.css?v=203',
+ 'aff-nut-hoy.js?v=202','aff-nut-hoy.css?v=202',
+ 'aff-mensual.js?v=203','aff-mensual.css?v=203',
  'aff-diaria.css?v=204',
  'aff-chequeo.js?v=207','aff-chequeo.css?v=207',
  'aff-sueno.js?v=209','aff-sueno.css?v=209',
  'aff-huecos.js?v=212','aff-huecos.css?v=212',
  'aff-defrec.js?v=213','aff-defrec.css?v=213',
- 'aff-ingesta.js?v=252','aff-ingesta.css?v=214',
- 'aff-ficha.js?v=249',
+ 'aff-ingesta.js?v=219','aff-ingesta.css?v=214',
+ 'aff-ficha.js?v=215',
  'aff-comparar.js?v=216','aff-ficha.css?v=215',
  'aff-comparar.css?v=216',
- 'aff-turnorend.js?v=249',
- 'aff-gasto.js?v=245',
- 'aff-campana.js?v=220','aff-turnorend.css?v=217','aff-sudor.js?v=249','aff-sudor.css?v=233',
+ 'aff-turnorend.js?v=217',
+ 'aff-campana.js?v=220','aff-turnorend.css?v=217','aff-sudor.js?v=233','aff-sudor.css?v=233',
  'aff-ruta90.js?v=234','aff-ruta90.css?v=234',
- 'aff-fuera.js?v=218','aff-fuera.css?v=218',
- 'aff-esfuerzo.js?v=249','aff-esfuerzo.css?v=237',
- 'aff-sectores.js?v=272','aff-sectores.css?v=264',
- 'aff-directo.js?v=250','aff-directo.css?v=249',
- 'aff-rutas.js?v=272','aff-rutas.css?v=266','aff-sesruta.js?v=271','aff-sesruta.css?v=262','aff-meteo.js?v=270','aff-meteo.css?v=269'];
+ 'aff-fuera.js?v=218','aff-fuera.css?v=218'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

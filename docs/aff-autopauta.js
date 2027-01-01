@@ -36,17 +36,17 @@ function targets(){
    const n=AFFINI.needIntra(s,I);if(!(n.need&&(n.src==='nut'||n.src==='hoja')&&n.g>0))return null;
    const B=toAvit(s.blocks),h=B.reduce((a,b)=>a+b.min,0)/60;if(!(h>0))return null;
    const min=Math.round((+s.s||0)/60),miss=Math.max(0,min-Math.round(h*60));
-   return{B,k:sig(B),g:n.g,src:n.src,chh:s.hoja&&n.chh?n.chh:Math.round(n.g/h*10)/10,i:s.pj!=null?s.pj:-1,name:s.name||'',min,miss}}).filter(Boolean).map(t=>window.AFFSR?AFFSR.ajusta(t):t)}catch(e){return[]}}
+   return{B,k:sig(B),g:n.g,src:n.src,chh:s.hoja&&n.chh?n.chh:Math.round(n.g/h*10)/10,i:s.pj!=null?s.pj:-1,name:s.name||'',min,miss}}).filter(Boolean)}catch(e){return[]}}
 const params=()=>{
  const p=Object.assign({ch:70,calor:1,rf:60,combo:'550+750',na:550,ftp:297,mx:90,bx:false},jget(AK,{}).p||{}),NA=window.AVNAR||[[0,0,550],[0,0,550],[0,0,550]];
- p.na=NA[Math.min(2,Math.max(0,+p.calor||0))][2];return window.AFFCD?AFFCD.para(p,today()):p};
+ p.na=NA[Math.min(2,Math.max(0,+p.calor||0))][2];return p};
 
 /* la tarjeta de Inicio se calcula con el objetivo de Nutrición */
 const plan0=D.avitPlan,coh0=D.coherencia;
 D.avitPlan=function(B){
- const t=B&&targets().find(x=>(x.k0||x.k)===sig(B)||x.k===sig(B));if(!t)return plan0.apply(this,arguments);
+ const t=B&&targets().find(x=>x.k===sig(B));if(!t)return plan0.apply(this,arguments);
  const p=params(),q=Object.assign({},p,{ch:t.chh,calor:+p.calor,rf:+p.rf||0,na:+p.na||0});
- const r=AFA.plan((t.k0?t.B:B).map(b=>({n:b.n,min:b.min,pct:b.pct,km:'',sl:'',obs:''})),q);
+ const r=AFA.plan(B.map(b=>({n:b.n,min:b.min,pct:b.pct,km:'',sl:'',obs:''})),q);
  r.ch_obj=t.chh;r.autoG=t.g;
  if(Math.abs(r.CH-t.g)<LIM&&r.val)r.val=r.val.map(v=>!v.ok&&/^CH(\/h| totales)/.test(v.t)?Object.assign({},v,{soft:1}):v);
  return r};
@@ -58,7 +58,7 @@ D.coherencia=function(td,r,intReal,warns){
 
 /* carga en Avituallamiento por sus propios controles, sin cambiar de pantalla */
 let done='',mine=null;
-const key=t=>today()+'#'+t.k+'#'+t.g+'#'+JSON.stringify(Object.assign(params(),{ch:0}))+'#'+(localStorage.getItem('avit')||'')+'#'+(window.AFFHOJA?AFFHOJA.sig():'')+'#'+(window.AFFSR?AFFSR.sig():'')+'#'+(window.AFFSUD&&AFFSUD.sig?AFFSUD.sig():'');
+const key=t=>today()+'#'+t.k+'#'+t.g+'#'+JSON.stringify(Object.assign(params(),{ch:0}))+'#'+(localStorage.getItem('avit')||'')+'#'+(window.AFFHOJA?AFFHOJA.sig():'')+'#'+(window.AFFSUD&&AFFSUD.sig?AFFSUD.sig():'');
 function load(t){
  const k=key(t);
  if(done===k&&AFA.res())return true;

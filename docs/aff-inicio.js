@@ -66,8 +66,7 @@ function evHora(td,n,s){const c=cal(),ev=(c&&c.ev)||[];for(const x of ev){if(x&&
 /* pasos del evento planificado → [{s seg, p1, p2 (%FTP al inicio y al final del paso)}] */
 function blocksOf(p){
  if(!p||!Array.isArray(p.bl)||!p.bl.length)return null;
- const B=p.bl.map(b=>{if(b.libre){const q=window.AFFLIBRE&&AFFLIBRE.w(+b.s);if(q){const v=Math.round(q.w/ftpV()*100);return{s:+b.s,p1:v,p2:v}}}
-  const z=cz(b.z),z2=b.z2!=null?cz(b.z2):z;return{s:+b.s,p1:ZMID[z],p2:ZMID[z2]}}).filter(b=>b.s>0);
+ const B=p.bl.map(b=>{const z=cz(b.z),z2=b.z2!=null?cz(b.z2):z;return{s:+b.s,p1:ZMID[z],p2:ZMID[z2]}}).filter(b=>b.s>0);
  return B.length?B:null}
 function blocksFromPl(s){
  try{if(!window.AFFDIA||!AFFDIA.blocksPl)return null;const B=AFFDIA.blocksPl(s);
@@ -372,12 +371,10 @@ function bikeCard(s,td,ftp){
   if(a.tss!=null)L.push([nf(a.tss),tp?'TSS de '+nf(tp):'TSS']);
   if(+a.pm>0)L.push([nf(a.pm)+' W','media']);
   if(+a.fc>0)L.push([nf(a.fc),'lpm']);
-  return card('<div class="pi-h"><div><small>Hecho hoy</small><h3>'+esc(corto(s.name))+'</h3></div><span class="pi-ok" role="img" aria-label="Hecha">'+CHECK+'</span></div>'+zonas(a.zp)+kpis(L)+sud(td,s)+esf(td,s),'','Sesión realizada')}
+  return card('<div class="pi-h"><div><small>Hecho hoy</small><h3>'+esc(corto(s.name))+'</h3></div><span class="pi-ok" role="img" aria-label="Hecha">'+CHECK+'</span></div>'+zonas(a.zp)+kpis(L)+sud(td,s),'','Sesión realizada')}
  const when=h?(toMin(h)+(s.s||0)/60<nowMin()?'Prevista a las ':'Hoy a las ')+h:'Hoy';
  return card('<div class="pi-h"><div><small>'+when+(s.fromPl?' · Planificador':'')+'</small><h3>'+esc(corto(s.name))+'</h3></div>'+(r?'<span class="pi-chip" style="background:'+r[1]+';color:#fff">'+r[0]+'</span>':'')+'</div>'
   +(s.blocks?perfil(s.blocks):'')+bikeKpis(s,ftp)+(s.blocks?'':'<p class="pi-note">La sesión no trae pasos: sin perfil ni potencia estimada.</p>')+sinRecibir(s,h)+kjAviso(td,s.blocks,ftp)+sud(td,s),'','Sesión planificada')}
-/* v237: línea de esfuerzo (aff-esfuerzo.js); sin ese archivo no sale nada */
-const esf=(td,s)=>{try{return window.AFFESF?AFFESF.inicio(s,td):''}catch(e){console.error('Inicio · esfuerzo',e);return''}};
 /* v232: sudoración (aff-sudor.js); sin ese archivo no sale nada */
 const sud=(td,s)=>{try{return window.AFFSUD?AFFSUD.inicio(td,s):''}catch(e){console.error('Inicio · sudoración',e);return''}};
 function kjAviso(td,B,ftp){const t=nutKjNote(td,B,ftp);return t}
@@ -432,7 +429,6 @@ function manyCard(S,td,ftp){
   else if(s.done){const a=s.a,tp=+a.tp>0?+a.tp:(s.p&&+s.p.tss>0?+s.p.tss:null);sub=[durS(a.s),a.tss!=null?nf(a.tss)+' TSS'+(tp?' de '+nf(tp):''):null,+a.pm>0?nf(a.pm)+' W':null,+a.fc>0?nf(a.fc)+' lpm':null].filter(Boolean).join(' · ')}
   else body=(s.blocks?perfil(s.blocks):'')+bikeKpis(s,ftp)+(s.blocks?'':'<p class="pi-note">La sesión no trae pasos.</p>')+sinRecibir(s,x.h)+kjAviso(td,s.blocks,ftp);
   if(!fz&&(!s.done||!vistaSud)){const q=sud(td,s);if(q){body+=q;vistaSud=true}}
-  if(!fz&&s.done)body+=esf(td,s);
   const when=x.h?x.h+(len?' – '+hhmm(toMin(x.h)+rd(len/60)):''):'Hoy';
   h+='<div class="pi-ss"><div class="pi-h"><span class="pi-ic '+(fz?'gym':'bike')+'">'+(fz?IC_GYM:IC_BIKE)+'</span><div><small>'+when+'</small><h4>'+esc(fz?fzName(s):corto(s.name))+'</h4>'+(sub?'<span class="pi-sub">'+sub+'</span>':'')+'</div>'
    +(s.done?chip(fz&&s.reg?'✓ Registrada':'✓ Hecha','ok'):side?'<small class="pi-side">'+esc(side)+'</small>':'')+'</div>'+body+'</div>'});
@@ -440,9 +436,6 @@ function manyCard(S,td,ftp){
  if(pf)h+=fzBtn(pf);
  return card(h,'','Sesiones de hoy')}
 function restCard(){
- /* v255: prueba de hoy sin sesión en Intervals ni GPX: no es un día de descanso */
- try{const p=nutS().plan[isoToday()],e=p&&p.eng&&p.eng.et;if(e&&e.stage&&e.h>0&&!e.susp){const m=Math.round(e.h*60);
-  return card('<div class="pi-h"><div><small>Hoy, prueba '+esc(e.pr||'')+'</small><h3>'+esc(e.name)+'</h3></div></div><p class="pi-note">'+Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')+' y '+nf(p.kjPrev)+' kJ previstos. En ruta, '+nf((p.comidas.int||{}).ch||0)+' g de hidratos.</p><button type="button" class="pi-b" data-ia="go" data-n="10">Ver Nutrición</button>','','Prueba de hoy')}}catch(x){}
  return card('<div class="pi-h"><span class="pi-ic rest">'+IC_MOON+'</span><div><small>Hoy</small><h3>Descanso</h3></div></div><p class="pi-note">'+(cal()?'No hay entrenamiento ni fuerza en el calendario de hoy.':'Todavía no hay calendario cargado.')+'</p>'+(cal()?'':'<button type="button" class="pi-b" data-ia="go" data-n="8">Ir a Settings</button>'),'','Descanso')}
 
 /* ---------- avituallamiento ---------- */

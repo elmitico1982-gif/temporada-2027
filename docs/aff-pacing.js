@@ -8,7 +8,6 @@
      fu[etapa] = fuentes puestas a mano {id,k (km),n,t,s (firma del recorrido revisado)}; sobreviven a cambiar o quitar el GPX
      libre = {d (fecha opcional de la ruta libre)}
      del[etapa] = puntos del GPX borrados o editados {s,k,t}
-   v267: una subida que no llega a puerto contada desde su inicio se vuelve a medir desde el punto más bajo que sí cumple.
    Marcha atrás: volver a los cuatro archivos de la v209. */
 (function(){try{
 if(window.AFFPACE)return;
@@ -121,9 +120,6 @@ function climbs(pr){
   let i=a,j=p;
   while(j-i>5&&gr(i,i+5)<CL.trim)i++;
   while(j-i>5&&gr(j-5,j)<CL.trim)j--;
-  /* v267: un sube y baja previo puede arrastrar el inicio kilómetros atrás y hundir la media: antes de descartar, se busca el pie */
-  const ok=q=>{const L=x[j]-x[q],g=s[j]-s[q];return L>=CL.len&&g>=CL.gain&&g/L>=CL.avg};
-  if(!ok(i)){let b=-1;for(let q=i+1;q+5<j;q++)if(ok(q)&&gr(q,q+5)>=CL.trim&&(b<0||s[q]<s[b]))b=q;if(b>=0)i=b}
   const L=x[j]-x[i],g=s[j]-s[i];
   if(L>=CL.len&&g>=CL.gain&&g/L>=CL.avg)out.push({i,j,len:L,gain:g,avg:g/L,km0:x[i]/1000,top:s[j]})};
  for(let k=1;k<n;k++){
@@ -293,10 +289,9 @@ function figuresCard(R,st){
   +(R.IF>.755?'<p class="pac-warn">Con estos vatios la etapa sale a IF '+nf(R.IF,2)+', por encima de 0,75. Baja el % de los puertos o del resto si es una etapa a encadenar.</p>':'')
   +'<div class="pac-3"><div><b>'+nf(R.len/1000,1)+'</b><span>km · '+nf(R.len/R.T*3.6,1)+' km/h</span></div><div><b>'+nf(R.up)+'</b><span>m de desnivel</span></div><div><b>'+nf(R.kJ)+'</b><span>kJ · NP '+nf(R.np)+' W</span></div></div>'
   +'<p class="pac-m">A IF 0,70 → '+nf(R.T/3600*49)+' TSS · a IF 0,75 → '+nf(R.T/3600*56.25)+' TSS. Estimación de un modelo sin viento, no una medición.</p>'
-  +(window.AFFIB?'<div class="ib-bot">'+(window.AFFHOJA?AFFIB.red('data-pac="hoja"','txt','Hoja de ruta','g'):'')+AFFIB.red('data-pac="avit"','bot','Avituallar','a')+(st?AFFIB.red('data-pac="ev"','regla','A la prueba','g'):'')+'</div>':''
   +(window.AFFHOJA?'<button type="button" class="pac-b1" data-pac="hoja">Hoja de ruta</button>':'')
   +'<button type="button" class="'+(window.AFFHOJA?'pac-b2':'pac-b1')+'" data-pac="avit">Enviar a Avituallamiento</button>'
-  +(st?'<button type="button" class="pac-b2" data-pac="ev">Poner km y desnivel en Pruebas</button>':''))+note('act')+'</section>'}
+  +(st?'<button type="button" class="pac-b2" data-pac="ev">Poner km y desnivel en Pruebas</button>':'')+note('act')+'</section>'}
 
 function sourcesCard(R,L){
  let prev=0;
@@ -309,7 +304,7 @@ function sourcesCard(R,L){
  const rows=L.map(row),nrev=L.filter(f=>f.rev).length;
  let h='<section class="card pac" id="pacFu"><h3>Fuentes, pueblos y bares'+(L.length?' ('+L.length+')':'')+'</h3>'+note('fu');
  if(nrev)h+='<div class="pac-banner"><span>Has cambiado el GPX: '+(nrev===1?'1 fuente sigue en su km':nrev+' fuentes siguen en su km')+'.</span><button type="button" data-pac="okall">Todas revisadas</button></div>';
- h+=(window.AFFIB?'<div class="ib-bot">'+AFFIB.red('data-pac="add"','mas','Añadir fuente','y')+'</div>':'<button type="button" class="pac-b2" data-pac="add">＋ Añadir fuente</button>');
+ h+='<button type="button" class="pac-b2" data-pac="add">＋ Añadir fuente</button>';
  if(!L.length)h+='<p class="pac-m">Aún no hay ninguna. Márcalas sobre el perfil.</p>';
  else h+='<ul class="pac-ul">'+rows.slice(0,5).join('')+'</ul>';
  if(rows.length>5)h+='<details id="pacMas"><summary>'+(rows.length===6?'Ver la otra':'Ver las '+(rows.length-5)+' restantes')+'</summary><ul class="pac-ul">'+rows.slice(5).join('')+'</ul></details>';
@@ -355,14 +350,12 @@ function render(){
  if(!R)ED=null;
  let h='<label class="pac-sel"><span class="pac-sr">Etapa o ruta</span><select id="pacSel">'+S.map(s=>'<option value="'+esc(s.k)+'"'+(s.k===DB.sel?' selected':'')+'>'+(DB.rt[s.k]?'● ':'')+esc(s.e[0])+' · '+dl(s.e[1])+'</option>').join('')
   +'<option value="'+LIBRE+'"'+(DB.sel===LIBRE?' selected':'')+'>'+(DB.rt[LIBRE]?'● ':'')+'Ruta libre (fuera de las pruebas)</option></select></label>'
-  +(window.AFFRUTAS&&!ED?'<button type="button" class="pac-b2" data-pac="ruta">Elegir una de mis rutas</button>':'')
   +(R&&DB.sel===LIBRE?'<label class="pac-f pac-fecha"><span>Fecha de la salida (opcional)</span><input type="date" data-fecha value="'+esc((DB.libre||{}).d||'')+'"></label><p class="pac-m">Ese día, Inicio y Avituallamiento usarán esta ruta con tus fuentes.</p>':'')+note('top');
  if(!R){const saved=(DB.fu[DB.sel]||[]).length;
   h+='<section class="card pac"><h3>Aún no hay recorrido</h3><p class="pac-m">Carga el GPX para ver el perfil, los puertos y los tiempos, y para marcar las fuentes.'+(saved?' Hay '+saved+(saved===1?' fuente guardada: volverá':' fuentes guardadas: volverán')+' al cargarlo.':'')+'</p>'
    +'<label class="pac-b1 pac-file" tabindex="0">Cargar GPX<input type="file" data-file accept=".gpx,application/gpx+xml" hidden></label></section>'+weekCard(st,p)+parCard(p,rt)}
  else h+=profileCard(R,L)+(ED?'':figuresCard(R,st)+sourcesCard(R,L)+weekCard(st,p)+parCard(p,rt));
  el.innerHTML=h;
- if(window.AFFCD)try{AFFCD.pacing(el,DB.sel,st,rt)}catch(e){console.error('AFFPACE calor',e)}
  open.forEach(id=>{if($(id))$(id).open=true})}
 
 /* ---------- acciones ---------- */
@@ -488,7 +481,6 @@ function wire(el){
   else if(a==='del'){if(b.dataset.ok){const n=(db().fu[db().sel]||[]).length;const key=db().sel,suya=pautaDe(key);delete db().rt[key];SELC='';save();let q='';if(suya)try{q=AVRUTA.quitar(true)}catch(x){console.error('Quitar pauta',x)}
    say('GPX quitado.'+(q?' También su pauta de Avituallamiento'+(q==='auto'?'; vuelve la automática de hoy.':'.'):'')+(n?' Tus fuentes se conservan.':''));render();window.scrollTo(0,0)}else{b.dataset.ok=1;b.textContent='Toca otra vez para quitar (tus fuentes se conservan)'}}
   else if(a==='reset'){db().par={};say('');save();render()}
-  else if(a==='ruta'){if(window.AFFRUTAS)AFFRUTAS.elegir({tipo:'pacing',key:db().sel})}
   else if(a==='ev')toEvent();
   else if(a==='hoja'){if(window.AFFHOJA)AFFHOJA.open(CUR.key)}
   else if(a==='avit'&&CUR.R){
@@ -507,5 +499,5 @@ function show(on){
 document.addEventListener('aff-view',e=>{try{const d=e.detail||{};if(d.n===2)show(d.v==='pacing')}catch(x){console.error('AFFPACE',x)}});
 
 box();
-window.AFFPACE={version:'v267',par,stageData,stages,save,timeAt,parseGpx,profile,climbs,speed,simulate,blocksFor,importText,sendAvit,render,state:db,sources:()=>CUR&&CUR.L};
+window.AFFPACE={version:'v221',stageData,stages,save,timeAt,parseGpx,profile,climbs,speed,simulate,blocksFor,importText,sendAvit,render,state:db,sources:()=>CUR&&CUR.L};
 }catch(e){console.error('AFFPACE (aff-pacing.js)',e)}})();
