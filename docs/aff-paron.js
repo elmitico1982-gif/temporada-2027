@@ -108,7 +108,7 @@ function restaura(s){const o=s.paron&&s.paron.orig,keep={};if(!o)return;PROPIOS.
 function quita(c,td){
  c.weeks.forEach(w=>{let toca=false;
   (w.days||[]).forEach(d=>{if(d.date<td)return;lista(d).forEach(s=>{if(s.paron){restaura(s);toca=true}})});
-  (w.hyDisc||[]).forEach(e=>{if(e.s.paron&&e.from>=td)restaura(e.s)});
+  (w.hyDisc||[]).forEach(e=>{if(e.s.paron&&(e.from>=td||e.at>=td))restaura(e.s)});
   if(toca&&w.paronTot){const queda=(w.days||[]).some(d=>lista(d).some(s=>s.paron));
    if(queda)P.recalc(w);else{Object.assign(w,w.paronTot);delete w.paronTot}}});
  delete c.paronAp}

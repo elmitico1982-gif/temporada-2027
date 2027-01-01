@@ -76,7 +76,10 @@ function estadoDias(c,hoy){
  const out=[],fin=addD(hoy,-1)<c.end?addD(hoy,-1):c.end;
  for(let d=c.start;d<=fin;d=addD(d,1)){let e='sin_datos';try{if(window.AFFPREP&&typeof AFFPREP.readiness==='function')e=AFFPREP.readiness(d).estado||'sin_datos'}catch(x){}out.push({d,estado:e})}
  return out}
-function adaptadas(c){let n=0;try{(c.weeks||[]).forEach(w=>{n+=(w.hyDisc||[]).length;(w.days||[]).forEach(d=>[d.session,d.secondarySession].forEach(s=>{if(s&&(s.hyAdj||s.nlAntes))n++}))})}catch(e){}return n}
+function adaptadas(c){let n=0;try{
+ /* v279: la sesión sustituida y su rodaje suave son una sola */
+ const sus=new Set((c.weeks||[]).flatMap(w=>(w.hyDisc||[]).map(e=>e.subId).filter(Boolean)));
+ (c.weeks||[]).forEach(w=>{n+=(w.hyDisc||[]).filter(e=>!sus.has(e.s&&e.s.hyId)).length;(w.days||[]).forEach(d=>[d.session,d.secondarySession].forEach(s=>{if(s&&(s.hyAdj||s.nlAntes)&&!sus.has(s.hyId))n++}))})}catch(e){}return n}
 function gather(hoy,cicloArg){
  hoy=hoy||isoToday();
  const A=AF(),E={hoy,ciclo:null,previo:null,dias:[],fit:fitDatos(),evalu:null,prog:null,adaptadas:0,aviso:[]};

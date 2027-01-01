@@ -3250,7 +3250,7 @@ function weeklyReview(c,todayArg,forceIdx){
    else if(rd&&rd.level==='watch')items.push({level:'info',text:'Recuperación en observación: mantén el plan, pero decide la calidad de la siguiente sesión por sensaciones.'});
   }catch(e){}
   const nextS=future.map(d=>({d,s:d.session})).find(x=>x.s&&Number(x.s.hours)>0&&x.s.priority!=='event');
-  return{week:wk.week,wi,exact,name:wk.name,first,last,closed,races:races.map(r=>({date:r.date,name:r.name,prio:r.prio,ok:r.ok,h:r.h,tss:r.tss,done:r.acts.length>0,actH:r.realH,actT:r.real})),planned:{n:sessions.length+races.length,h:plannedH,tss:plannedT},done:{n:result.filter(x=>x.done).length+races.filter(r=>r.acts.length).length,moved:result.filter(x=>x.moved).length,h:doneH,tss:doneT},extra:{n:extras.length,h:extras.reduce((a,x)=>a+(Number(x.s)||0)/3600,0),tss:extras.reduce((a,x)=>a+(Number(x.tss)||0),0)},ratio,items,next:nextS?{date:nextS.d.date,type:nextS.s.type,hours:nextS.s.hours}:null,sess:result.map(x=>({date:x.d.date,type:x.s.type,pr:x.s.priority,hours:x.s.hours,corta:x.s.corta?{min:x.s.corta.min,de:x.s.corta.de,cuenta:x.s.corta.cuenta,pr:x.s.corta.orig.priority,hours:x.s.corta.orig.hours}:null,done:x.done,moved:x.moved,noEv:x.noEv,actH:x.act?(Number(x.act.s)||0)/3600:0}))};
+  return{week:wk.week,wi,exact,name:wk.name,first,last,closed,races:races.map(r=>({date:r.date,name:r.name,prio:r.prio,ok:r.ok,h:r.h,tss:r.tss,done:r.acts.length>0,actH:r.realH,actT:r.real})),planned:{n:sessions.length+races.length,h:plannedH,tss:plannedT},done:{n:result.filter(x=>x.done).length+races.filter(r=>r.acts.length).length,moved:result.filter(x=>x.moved).length,h:doneH,tss:doneT},extra:{n:extras.length,h:extras.reduce((a,x)=>a+(Number(x.s)||0)/3600,0),tss:extras.reduce((a,x)=>a+(Number(x.tss)||0),0)},ratio,items,next:nextS?{date:nextS.d.date,type:nextS.s.type,hours:nextS.s.hours}:null,sess:result.map(x=>({id:x.s.hyId||null,date:x.d.date,type:x.s.type,pr:x.s.priority,hours:x.s.hours,corta:x.s.corta?{min:x.s.corta.min,de:x.s.corta.de,cuenta:x.s.corta.cuenta,pr:x.s.corta.orig.priority,hours:x.s.corta.orig.hours}:null,done:x.done,moved:x.moved,noEv:x.noEv,actH:x.act?(Number(x.act.s)||0)/3600:0}))};
  }catch(e){console.error('weeklyReview',e);return null}
 }
 function reviewCardHtml(rv,extra){
@@ -3807,10 +3807,18 @@ const HY=(function(){
   const n={type:'Resistencia Z2 suave',hours:L.s.hours,zone:'Z2',objective:'Sesión aeróbica suave que sustituye a «'+L.s.type+'» por fatiga o imprevisto. Sin intervalos ni búsqueda de carga.',priority:'volumen',estimatedTss:0,hyId:nid(),hyAdj:1};
   try{n.steps=buildSessionSteps(n,L.w.phase);n.estimatedTss=itemTss(n,L.w.phase)}catch(e){n.steps=[];n.estimatedTss=Math.round(n.hours*.65*.65*100)}
   setDay(L.d,listOf(L.d).map(x=>x===L.s?n:x));(L.w.hyDisc=L.w.hyDisc||[]).push({s:L.s,from:L.s.hyFrom||L.d.date,at:L.d.date,why:'sustituida',subId:n.hyId});delete L.s.hyFrom;return true}
+ /* v280: a qué día vuelve una descartada. Primero su día original; si ya ha pasado (o no cabe), el día en que estaba al quitarla; si se sustituyó, el de su Z2.
+    Nunca a un día pasado, de prueba, de una semana confirmada o con dos sesiones (la tercera se perdería). null = no se puede. */
+ function destinoRest(c,e){const t=localISO(),fs=[e.from,e.at];
+  if(e.subId){const L=findReal(c,e.subId),D=L?null:c.weeks.flatMap(w=>w.hyDisc||[]).find(x=>x.s.hyId===e.subId);if(L)fs.push(L.d.date);else if(D)fs.push(D.at)}
+  for(const f of fs)for(const w of c.weeks){const d=f&&f>=t&&!w.hyConf&&w.days.find(x=>x.date===f);
+   if(d&&!d.eventInfo&&listOf(d).filter(s=>s.hyId!==e.subId||!e.subId).length<2)return{w,d}}
+  return null}
  function restore(c,id){for(const w of c.weeks){const i=(w.hyDisc||[]).findIndex(e=>e.s.hyId===id);if(i<0)continue;const e=w.hyDisc[i];
-  const d=w.days.find(x=>x.date===e.from)||w.days.find(x=>x.date===e.at);if(!d||d.eventInfo)return false;
+  const T=w.hyConf?null:destinoRest(c,e);if(!T)return false;const d=T.d;
   if(e.subId)quitaSustituta(c,e.subId); /* v276: la sustituta se quita esté donde esté */
-  const list=listOf(d);list.push(e.s);setDay(d,list);w.hyDisc.splice(w.hyDisc.indexOf(e),1);return true}return false}
+  const list=listOf(d);if(list.length>1)return false;list.push(e.s);setDay(d,list);if(d.date!==e.from)e.s.hyFrom=e.from;
+  w.hyDisc.splice(w.hyDisc.indexOf(e),1);recalcWeek(T.w);return true}return false}
  /* v276: al restaurar la original desaparece su sustituta, aunque se haya movido de día o descartado después. Si ya la has hecho, se queda. */
  function quitaSustituta(c,id){const hoy=localISO(),act=(typeof UP!=='undefined'&&UP.cal&&Array.isArray(UP.cal.act))?UP.cal.act:[];
   c.weeks.forEach(w=>{w.days.forEach(d=>{const L=listOf(d);if(!L.some(s=>s.hyId===id))return;
@@ -4040,8 +4048,8 @@ const HY=(function(){
  function parts(c,w,wi){
   css();const cur=prep(c),t=localISO(),al=cur.al,wal=al.filter(a=>a.wk.includes(wi)),sel=selFor(w,t),mw=cur.mdl.weeks[wi];
   const d=w.days.find(x=>x.date===sel),dal=wal.filter(a=>a.dates.includes(sel)),locked=isLocked({date:d.date,conf:!!w.hyConf},t);
-  const rows=c.weeks.map((x,i)=>{const R=reviewWeek(c,i);return R?R.rows:[]});
-  const doneRow=(date,s)=>(rows[wi]||[]).find(r=>r.date===date&&r.type===s.type&&r.done)||null;
+  const revs=c.weeks.map((x,i)=>reviewWeek(c,i)),rows=revs.map(R=>R?R.rows:[]);
+  const doneRow=(date,s)=>((revs[wi]&&revs[wi].all)||[]).find(r=>r.date===date&&r.type===s.type&&r.done)||null;
   /* «Deshacer» va en la ficha solo si el último cambio tocó únicamente ese día; si tocó otros, va en «Acciones del ciclo» */
   let undoDays=null;if(ui.undo.length){try{const p=JSON.parse(ui.undo[ui.undo.length-1]),sig=x=>JSON.stringify([x.code,x.availability,x.holiday,[x.session,x.secondarySession].map(s=>s?[s.nlOk||'',(s.nlMot||[]).join(),s.type,s.hours,s.hora||'',!!s.horaMan,s.corta?s.corta.min:0,s.priority,s.ok48||'']:0)]);undoDays=[];
     c.weeks.forEach((x,i)=>x.days.forEach((y,k)=>{const o=p.weeks[i]&&p.weeks[i].days[k];if(!o||sig(o)!==sig(y))undoDays.push(y.date)}));
@@ -4077,8 +4085,8 @@ const HY=(function(){
   let hh=0,tt=0,nn=0;w.days.forEach(x=>listOf(x).forEach(s=>{hh+=Number(s.hours)||0;tt+=sessionReal(s,w)||0;nn++}));
   const alerts=wal.map(a=>'<div class="hp-alw"><button type="button" class="hp-al" data-hy="goal" data-date="'+(a.dates.find(x=>w.days.some(y=>y.date===x))||'')+'">'+mk(a.sev)+'<span><b>'+escP(a.title)+'</b><span class="hp-note">'+escP(a.detail)+'</span></span></button>'+(a.id==='h48'?botones48(cur.mdl,a,t):'')+(a.id!=='h48'&&!(a.id==='vispera'&&(/ya anotada/.test(a.detail)||(dayOf(cur.mdl,a.dates[0])||{}).date<t))&&a.dates.some(x=>{const y=dayOf(cur.mdl,x);return y&&!isLocked(y,t)})?'<button type="button" class="hp-btn sm" data-hy="fix" data-key="'+escP(a.key)+'">Proponer solución</button>':'')+'</div>').join('');
   const linea48=lineas48(c,cur.mdl,wi,t);
-  const dis=w.hyDisc||[];
-  const disc=dis.length?'<div class="hp-card"><h3>Descartadas esta semana</h3>'+dis.map(e=>{const rk=rankS(e.s);return '<div class="hp-row hp-sp"><span><b>'+escP(e.s.type)+'</b><br><span class="hp-note">'+RANKL[rk]+' · '+e.why+' · '+escP(dl(e.from))+'</span></span><button type="button" class="hp-btn sm" data-hy="restore" data-id="'+e.s.hyId+'"'+(e.from<t||w.hyConf?' disabled':'')+'>Restaurar</button></div>'}).join('')+'<span class="hp-note">Cuentan como no hechas en el cumplimiento, salvo los comodines.</span></div>':'';
+  const pj=parejas(c),dis=(w.hyDisc||[]).filter(e=>!pj.has(e.s.hyId));
+  const disc=dis.length?'<div class="hp-card"><h3>Descartadas esta semana</h3>'+dis.map(e=>{const rk=rankS(e.s),ds=w.hyConf?null:destinoRest(c,e);return '<div class="hp-row hp-sp"><span><b>'+escP(e.s.type)+'</b><br><span class="hp-note">'+RANKL[rk]+' · '+textoSust(c,e)+' · '+escP(dl(e.from))+(ds&&ds.d.date!==e.from?' · vuelve al '+escP(dl(ds.d.date)):!ds&&!w.hyConf?' · sin día libre al que volver':'')+'</span></span><button type="button" class="hp-btn sm" data-hy="restore" data-id="'+e.s.hyId+'"'+(ds?'':' disabled')+'>Restaurar</button></div>'}).join('')+'<span class="hp-note">Cuentan como no hechas en el cumplimiento, salvo los comodines.</span></div>':'';
   const tl=d.code==='D'?'Libre':d.code==='M'?'Mañana':d.code==='T'?'Tarde':d.code==='N'?'Noche':'Sin turno';
   const avail=panelShared({mode:'hy',reg:TURN(),post:!!d.postNight,date:sel,sub:d.postNight?'Día tras noche':'',code:d.code,hours:d.availability,hol:d.holiday,lk:locked,foot:(TURN()?'El turno se edita en Calendario › Turnos. Las horas son el límite real para entrenar.':'Las horas son el límite real para entrenar.')}).replace('hp-card hyPanel','hp-card hp-avp');
   return{t,sel,day:d,locked,linea48,turno:tl+(d.postNight?' · tras noche':''),hours:d.availability||0,sessions,days,weeks,alerts,nAl:wal.length,sevMax:wal.reduce((m,a)=>SEVN[a.sev]>(m?SEVN[m]:0)?a.sev:m,null),
@@ -4186,24 +4194,32 @@ const HY=(function(){
  function saveDS(){cpF().weeks=[0,1,2,3].map(w=>cpF().daySettings[w].map(x=>x.shift||'-').join(' '));if(!cpDraft){try{saveState()}catch(e){}}}
  /* ---------- Fase 3: revisión, confirmación y aviso ---------- */
  const WGT={clave:3,secundaria:1,comodin:0};
+ /* v279: una sesión sustituida y su rodaje suave cuentan como UNA. Map: hyId de la sustituta → entrada de la original */
+ function parejas(c){const m=new Map();(c.weeks||[]).forEach(w=>(w.hyDisc||[]).forEach(e=>{if(e.subId)m.set(e.subId,e)}));return m}
+ /* qué ha sido de la sustituta: 'Sustituida por Z2', '… y cancelada' */
+ function textoSust(c,e){if(!e.subId)return e.why;const L=findReal(c,e.subId),D=L?null:c.weeks.flatMap(w=>w.hyDisc||[]).find(x=>x.s.hyId===e.subId),s=L?L.s:D&&D.s;
+  return s?'sustituida por '+(/regenerativo Z1/.test(s.type)?'Z1':'Z2')+(D?' y cancelada':''):e.why}
  function reviewWeek(c,wi){
   const w=c.weeks[wi];let rv=null;try{rv=weeklyReview(c,plus(w.days[w.days.length-1].date,1),wi)}catch(e){}
   if(!rv)return null;
-  const rows=(rv.sess||[]).map(x=>{const k=x.corta,rk=rankOf(kindOf({priority:k?k.pr:x.pr}),Number(k?k.hours:x.hours));return{date:x.date,type:x.type,rank:rk,hours:Number(x.hours),done:!!x.done,actH:Number(x.actH)||0,moved:!!x.moved,noEv:!!x.noEv,why:k?'versión corta '+k.min+' de '+k.de+' min'+(k.cuenta?'':(x.done||x.date<localISO()?', no contó':', no contará')):''}});
-  (w.hyDisc||[]).forEach(e=>{const rk=rankS(e.s);rows.push({date:e.from,type:e.s.type,rank:rk,hours:Number(e.s.hours),done:false,actH:0,moved:false,why:e.why})});
-  rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const all=(rv.sess||[]).map(x=>{const k=x.corta,rk=rankOf(kindOf({priority:k?k.pr:x.pr}),Number(k?k.hours:x.hours));return{id:x.id,date:x.date,type:x.type,rank:rk,hours:Number(x.hours),done:!!x.done,actH:Number(x.actH)||0,moved:!!x.moved,noEv:!!x.noEv,why:k?'versión corta '+k.min+' de '+k.de+' min'+(k.cuenta?'':(x.done||x.date<localISO()?', no contó':', no contará')):''}});
+  (w.hyDisc||[]).forEach(e=>{const rk=rankS(e.s);const z=e.subId?all.find(r=>r.id===e.subId&&r.done):null;
+   all.push({id:e.s.hyId,date:e.from,type:e.s.type,rank:rk,hours:Number(e.s.hours),done:false,actH:0,moved:false,why:textoSust(c,e)+(z?' ('+fn(z.actH)+' h hechas)':'')})});
+  all.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  /* all: todas (marca de hecha y horas reales); rows: las que puntúan, sin las sustitutas */
+  const pj=parejas(c),rows=all.filter(r=>!(r.id&&pj.has(r.id)));
   let num=0,den=0;rows.forEach(r=>{const g=WGT[r.rank];den+=g;if(r.done)num+=g});
   const comp=den>0?num/den:null,verdict=comp==null?'none':comp>=.8?'ok':comp<.65?'cons':'mid';
   let dataTo='';try{const acts=(typeof UP!=='undefined'&&UP.cal&&UP.cal.act)||[];dataTo=acts.reduce((m,x)=>x&&x.d>m?x.d:m,'')}catch(e){}
-  return{rv,rows,comp,verdict,dataTo}}
+  return{rv,rows,all,comp,verdict,dataTo}}
  const VERD={ok:p=>'✓ Visto bueno. Cumplimiento ponderado '+p+' %: puedes continuar con la progresión prevista.',mid:p=>'Mantener. Cumplimiento ponderado '+p+' %: continúa con el plan sin añadir carga extra ni compensar lo no hecho.',cons:p=>'Sugerencia: consolidar. Cumplimiento ponderado '+p+' % (< 65 %): repite el nivel de carga antes de progresar. No se aplica nada automáticamente.',none:()=>'No hay sesiones clave ni secundarias que ponderar esta semana.'};
  function reviewHtml(c,w,wi){
   const R=reviewWeek(c,wi);if(!R)return '<p class="hp-note">No se ha podido calcular la revisión de esta semana.</p>';
-  const last=w.days[w.days.length-1].date,pc=R.comp==null?null:Math.round(R.comp*100),nd=R.rows.filter(r=>r.done).length,hh=R.rows.reduce((a,r)=>a+(r.done?r.actH:0),0);
+  const last=w.days[w.days.length-1].date,pc=R.comp==null?null:Math.round(R.comp*100),nd=R.rows.filter(r=>r.done).length,hh=R.all.reduce((a,r)=>a+(r.done?r.actH:0),0);
   let h='<div class="hp-tiles"><div class="hp-tile"><b>'+(pc==null?'—':pc+' %')+'</b><span>cumplimiento ponderado</span></div><div class="hp-tile"><b>'+nd+'/'+R.rows.length+'</b><span>sesiones hechas</span></div><div class="hp-tile"><b>'+fn(hh)+' h</b><span>horas hechas</span></div></div>';
   h+='<div>'+R.rows.map(r=>'<div class="hp-rvr"><span class="l"><span class="hp-pill rk-'+r.rank+'">'+RANKL[r.rank]+'</span><br><b>'+escP(r.type)+'</b><br><span class="hp-note">'+escP(dl(r.date))+' · prevista '+fn(r.hours)+' h'+(r.done?' · hecha '+fn(r.actH)+' h'+(r.moved?' (otro día)':''):(r.noEv?' · sin evento en Intervals':''))+(r.why?' · '+r.why:'')+'</span></span><span class="hp-pill sev-'+(r.done?'ok':(r.rank==='comodin'?'amarillo':'rojo'))+'">'+(r.done?'✓ Hecha':'✗ No hecha')+'</span></div>').join('')+'</div>';
   h+=(R.rv.races||[]).map(r=>'<div class="hp-rvr"><span class="l"><span class="hp-pill">Prueba '+escP(r.prio)+'</span><br><b>'+escP(r.name)+'</b><br><span class="hp-note">'+escP(dl(r.date))+(r.ok?' · ≈ '+fn(r.h)+' h y '+Math.round(r.tss)+' TSS estimados':' · sin duración para estimar')+(r.done?' · real '+fn(r.actH)+' h y '+Math.round(r.actT)+' TSS':'')+'</span></span><span class="hp-pill'+(r.done?' sev-ok':'')+'">'+(r.done?'✓ Hecha':'Sin actividad')+'</span></div>').join('');
-  h+='<p class="hp-note">Cumplido = actividad de Intervals con al menos el 50 % del tiempo previsto (calidad: intensidad acorde). Pesos: clave 3 · secundaria 1 · complemento 0 (no penaliza)'+((R.rv.races||[]).length?'; las pruebas no puntúan':'')+'.'+(R.rv.exact?' Esta semana cada sesión se une a su evento de Intervals (misma fecha y deporte): sin evento emparejado no cuenta como hecha.':' Esta semana no hay eventos planificados en Intervals: se empareja por fecha y duración.')+'</p>';
+  h+='<p class="hp-note">Cumplido = actividad de Intervals con al menos el 50 % del tiempo previsto (calidad: intensidad acorde). Pesos: clave 3 · secundaria 1 · complemento 0 (no penaliza). Una sesión sustituida y su rodaje suave cuentan como una'+((R.rv.races||[]).length?'; las pruebas no puntúan':'')+'.'+(R.rv.exact?' Esta semana cada sesión se une a su evento de Intervals (misma fecha y deporte): sin evento emparejado no cuenta como hecha.':' Esta semana no hay eventos planificados en Intervals: se empareja por fecha y duración.')+'</p>';
   if(!R.dataTo)h+='<div class="hp-msg">No hay calendario de Intervals cargado: ninguna sesión puede darse por hecha. Carga el calendario antes de confirmar.</div>';
   else if(R.dataTo<last)h+='<div class="hp-msg">Tu calendario de Intervals llega hasta el '+escP(dl(R.dataTo))+'. Actualízalo antes de confirmar para que la revisión sea fiable.</div>';
   h+='<div class="hp-msg">'+escP((VERD[R.verdict]||VERD.none)(pc))+'</div>';
@@ -4326,7 +4342,7 @@ const HY=(function(){
   else if(a==='doDisc'){const cur=prep(c),L=locate(cur.mdl,el.dataset.id);if(!L)return;const ty=L.s.type,rk=L.s.rank;commit(c,()=>discard(c,el.dataset.id),'«'+escP(ty)+'» descartada. '+(rk==='comodin'?'No penaliza.':'Cuenta como no hecha.'));rerender(c)}
   else if(a==='nlOk'||a==='nlRed'||a==='nlVolver'||a==='nlRevisar'){const msg={nlOk:'Calidad aceptada en ese día.',nlRed:'Sesión cambiada. Puedes volver a la original.',nlVolver:'Sesión original recuperada.',nlRevisar:'Volverá a salir el aviso.'}[a];if(commit(c,()=>nlAct(c,el.dataset.id,a,el.dataset.op),msg)){rerender(c);horaEvt()}}
   else if(a==='doSubst'){const cur=prep(c),L=locate(cur.mdl,el.dataset.id);if(!L)return;const ty=L.s.type;commit(c,()=>subst(c,el.dataset.id),'«'+escP(ty)+'» sustituida por Z2 suave. La original cuenta como no hecha.');rerender(c)}
-  else if(a==='restore'){const id=el.dataset.id;if(commit(c,()=>restore(c,id),'Sesión restaurada.'))ui.msg+=' '+texto48(c,[id]);rerender(c)}
+  else if(a==='restore'){const id=el.dataset.id;if(commit(c,()=>restore(c,id),'Sesión restaurada.')){const L=findReal(c,id);if(L)ui.msg='Sesión restaurada el '+escP(dl(L.d.date))+'.';ui.msg+=' '+texto48(c,[id])}else ui.msg='No se puede restaurar: su día ya ha pasado o ya tiene dos sesiones.';rerender(c)}
   else if(a==='ok48'){const id=el.dataset.id,x=lista48(prep(c).mdl).find(y=>y.sid===id),L=findReal(c,id);
    if(x&&L)commit(c,()=>{L.s.ok48=token48({type:x.type,hours:x.hours},x.date,x);return true},'«'+escP(x.type)+'» se queda como está. No se volverá a avisar mientras no cambien la sesión ni la prueba.');rerender(c)}
   else if(a==='crMin'){ui.sheet.min=Number(el.dataset.v);const i=document.getElementById('crNum');if(i)i.value=el.dataset.v;document.querySelectorAll('#hySheet .cr-chip').forEach(b=>b.classList.toggle('pri',b===el));const p=document.getElementById('crPrev');if(p)p.innerHTML=cortaPrev(c,ui.sheet.id)}
