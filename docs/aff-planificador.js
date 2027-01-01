@@ -3809,7 +3809,14 @@ const HY=(function(){
   setDay(L.d,listOf(L.d).map(x=>x===L.s?n:x));(L.w.hyDisc=L.w.hyDisc||[]).push({s:L.s,from:L.s.hyFrom||L.d.date,at:L.d.date,why:'sustituida',subId:n.hyId});delete L.s.hyFrom;return true}
  function restore(c,id){for(const w of c.weeks){const i=(w.hyDisc||[]).findIndex(e=>e.s.hyId===id);if(i<0)continue;const e=w.hyDisc[i];
   const d=w.days.find(x=>x.date===e.from)||w.days.find(x=>x.date===e.at);if(!d||d.eventInfo)return false;
-  let list=listOf(d);if(e.subId)list=list.filter(x=>x.hyId!==e.subId);list.push(e.s);setDay(d,list);w.hyDisc.splice(i,1);return true}return false}
+  if(e.subId)quitaSustituta(c,e.subId); /* v276: la sustituta se quita esté donde esté */
+  const list=listOf(d);list.push(e.s);setDay(d,list);w.hyDisc.splice(w.hyDisc.indexOf(e),1);return true}return false}
+ /* v276: al restaurar la original desaparece su sustituta, aunque se haya movido de día o descartado después. Si ya la has hecho, se queda. */
+ function quitaSustituta(c,id){const hoy=localISO(),act=(typeof UP!=='undefined'&&UP.cal&&Array.isArray(UP.cal.act))?UP.cal.act:[];
+  c.weeks.forEach(w=>{w.days.forEach(d=>{const L=listOf(d);if(!L.some(s=>s.hyId===id))return;
+    if(d.date<=hoy&&act.some(a=>a&&a.d===d.date&&String(a.ty||'bici').toLowerCase()==='bici'&&Number(a.s)>=900))return;
+    setDay(d,L.filter(s=>s.hyId!==id));recalcWeek(w)});
+   if(w.hyDisc)w.hyDisc=w.hyDisc.filter(x=>x.s.hyId!==id)})}
  function resetWeek(c,wi){const w=c.weeks[wi],target=new Map();
   w.days.forEach(d=>listOf(d).forEach(s=>{const t=s.hyFrom||d.date;(target.get(t)||target.set(t,[]).get(t)).push(s)}));
   w.days.forEach(d=>{if(d.eventInfo)return;setDay(d,target.get(d.date)||[])});

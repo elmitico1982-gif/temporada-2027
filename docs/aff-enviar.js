@@ -1,7 +1,8 @@
 /* AFF · aff-enviar.js (v170, F2 + F3 + F4 de DISEÑO_Escritura_Intervals) · ENVÍO, CAMBIOS, DESVIACIONES y REGISTRO en Intervals.
    Usa AFFENVIO.calcular (aff-envio.js, v166) para vincular y clasificar, con el calendario leído EN DIRECTO de Intervals.
    Reglas: nada se escribe sin confirmación; nunca se escribe antes de DESDE; se crea (POST) o se actualiza por id (PUT), sin upsert.
-   Solo se borran eventos creados por la web (external_id propio), futuros, no emparejados y fuera de semanas confirmadas.
+   Solo se borran eventos creados por la web (external_id propio), no emparejados y fuera de semanas confirmadas: los futuros y, v277, la sesión de HOY
+   si ya no está en el plan y hoy no hay ninguna actividad de su tipo.
    Lo cambiado a mano en Intervals desde el último envío sale sin marcar: solo se sobrescribe o borra si el usuario lo marca.
    La clave se guarda cifrada (AES-GCM, clave no extraíble) en IndexedDB: fuera de localStorage, de las copias y de la sincronización.
    v250: al terminar «Aplicar», relee Intervals en directo (aff-directo.js) para que Nutrición y el resto se ajusten sin esperar a la Action.
@@ -130,12 +131,14 @@ const leerRegistro=()=>{try{const x=JSON.parse(localStorage.getItem(REGISTRO));r
 function registrar(l){try{localStorage.setItem(REGISTRO,JSON.stringify(leerRegistro().concat(Object.assign({en:new Date().toISOString()},l)).slice(-200)))}catch(e){}}
 
 /* ---------- F3: bajas, notas que cambian de día y eventos borrados en Intervals ---------- */
-function cambios(r,c,hoy,crudos){
+function cambios(r,c,hoy,crudos,act){
  const conf=confirmadas(c),prot=d=>d<DESDE||d<hoy||conf.has(d),libro=leerLibro(),vivo=x=>crudos&&x&&x.id!=null?crudos.get(String(x.id)):null;
  /* antes de tocar el libro: fotos vigentes */
  const fotos=new Map();
  const mira=x=>{const e=vivo(x),ext=x&&x.external_id;if(!e||!ext)return[];if(!fotos.has(ext))fotos.set(ext,fotoDe(c,ext));return desvio(e,fotos.get(ext))};
- const bajas=(r.solo||[]).filter(x=>propio(x)&&x.id!=null&&!x.emparejada&&x.fecha>hoy&&!prot(x.fecha));
+ /* v277: la de hoy solo si se han leído las actividades de hoy y no hay ninguna de su tipo (podría ser esa sesión, sin emparejar) */
+ const sinHacer=x=>x.clase==='sesion'&&Array.isArray(act)&&!act.some(a=>a.fecha===hoy&&a.tipo===x.tipo);
+ const bajas=(r.solo||[]).filter(x=>propio(x)&&x.id!=null&&!x.emparejada&&(x.fecha>hoy||(x.fecha===hoy&&sinHacer(x)))&&!prot(x.fecha));
  /* la nota que sobra y la que falta son la misma: se mueve, no se borra y se crea */
  r.items.filter(i=>i.clase==='nota'&&i.estado==='nueva'&&!prot(i.fecha)).forEach(it=>{
   const L=bajas.filter(x=>x.clase==='nota').sort((a,b)=>Math.abs(Date.parse(a.fecha)-Date.parse(it.fecha))-Math.abs(Date.parse(b.fecha)-Date.parse(it.fecha)));
@@ -153,6 +156,8 @@ function cambios(r,c,hoy,crudos){
  guardarLibro(libro);
  r.bajas=bajas;return r}
 
+/* v277: ¿hay ya bici o fuerza hoy en los datos cargados? */
+function hechoHoy(hoy){try{return UP.cal.act.some(a=>a&&a.d===hoy&&(a.ty==='bici'||a.ty==='fuerza'))}catch(e){return false}}
 /* cuántos cambios faltan por aplicar, sin consultar Intervals (null: nada enviado desde este dispositivo) */
 function pendientes(){
  const c=ciclo(),libro=leerLibro(),ids=Object.keys(libro);if(!c||!ids.length)return null;
@@ -160,7 +165,7 @@ function pendientes(){
  const r=window.AFFENVIO.calcular(c,{eventos:[],notas:[],planificadas:[],actividades:[]},hoy);
  const fin=c.end||c.weeks[c.weeks.length-1].days.slice(-1)[0].date,hay=new Set(r.items.map(i=>i.hyId));
  return r.items.filter(i=>i.hyId&&vale(i.fecha)&&(!libro[i.hyId]||libro[i.hyId].h!==apunte(i).h)).length
-  +ids.filter(k=>!hay.has(k)&&vale(libro[k].fecha)&&libro[k].fecha>=c.start&&libro[k].fecha<=fin).length}
+  +ids.filter(k=>!hay.has(k)&&(vale(libro[k].fecha)||(libro[k].fecha===hoy&&hoy>=DESDE&&!conf.has(hoy)&&ID_SESION.test(k)&&!hechoHoy(hoy)))&&libro[k].fecha>=c.start&&libro[k].fecha<=fin).length}
 
 async function calcularVivo(clave){
  const c=ciclo();if(!c)throw new Error('No hay un ciclo generado en este dispositivo.');
@@ -169,7 +174,8 @@ async function calcularVivo(clave){
  const act=await api(clave,'GET','/activities?oldest='+hoy+'&newest='+hoy);
  if(!Array.isArray(ev))throw new Error('Respuesta inesperada de Intervals.');
  const crudos=new Map(ev.filter(e=>e.id!=null).map(e=>[String(e.id),e]));
- return cambios(window.AFFENVIO.calcular(c,aCal(ev,act),hoy),c,hoy,crudos)}
+ const cal=aCal(ev,act);
+ return cambios(window.AFFENVIO.calcular(c,cal,hoy),c,hoy,crudos,Array.isArray(act)?cal.actividades:null)}
 
 /* la firma incluye lo visto en Intervals: un cambio entre revisar y aplicar obliga a revisar otra vez */
 const firma=it=>JSON.stringify([it.fecha,it.estado,it.ev&&it.ev.id,it.envio,it.visto]);
@@ -276,7 +282,7 @@ function pintaRevision(b,r){
   +(des?'<p class="env-av">'+des+' cambiados en Intervals desde el último envío. Salen sin marcar: márcalos para aplicar la web, o déjalos sin tocar.</p>':'')
   +env.map(i=>casilla(i.hyId,i.estado!=='dudosa'&&!i.borrada&&!i.desvio.length,i.fecha+(i.hora?' '+i.hora:'')+' · '+i.nombre,
      i.desvio.length?cambiado(i)+'Si la marcas se sobrescribe: '+i.dif.join(' · '):i.borrada?'Se envió y ya no está en Intervals: márcala para recrearla':i.estado==='nueva'?'Se crea':i.estado==='dudosa'?'Sustituiría a «'+i.ev.nombre+'»: márcala solo si es la misma':'Se actualiza: '+i.dif.join(' · '),i.desvio.length)).join('')
-  +r.bajas.map(x=>casilla(claveBaja(x),x.clase==='nota'&&!x.desvio.length,x.fecha+' · '+x.nombre,(x.desvio.length?cambiado(x):'')+'Se BORRA: ya no está en el plan',x.desvio.length)).join('')
+  +r.bajas.map(x=>casilla(claveBaja(x),x.clase==='nota'&&!x.desvio.length,x.fecha+' · '+x.nombre,(x.desvio.length?cambiado(x):'')+'Se BORRA: ya no está en el plan'+(x.fecha===hoyISO()?'. Es de HOY: márcala solo si no la has hecho':''),x.desvio.length)).join('')
   +(total?'<button type="button" class="hp-btn pri" data-ev="enviar">Aplicar en Intervals</button>':'<p class="hp-note">No hay nada que aplicar.</p>')}
 /* v250 */
 async function releer(b){
@@ -320,7 +326,7 @@ function montar(){
  b.innerHTML='<h2>Enviar a Intervals</h2><p class="hp-note">Escribe solo lo que confirmes, desde el '+DESDE+'. Solo borra eventos creados por la web.</p><p class="ev-pend hp-note"></p><div class="ev-cl"></div><div class="ev-out"></div>';
  b.addEventListener('click',e=>{const t=e.target.closest('[data-ev]');if(t)accion(b,t.dataset.ev,t)});
  ref.after(b);estadoClave(b)}
-window.AFFENVIAR={aCal,contrastar,calcularVivo,cambios,pendientes,enviar,probar,firmas,foto,desvio,registro:leerRegistro,leer,ponerClave,DESDE,version:'v250'};
+window.AFFENVIAR={aCal,contrastar,calcularVivo,cambios,pendientes,enviar,probar,firmas,foto,desvio,registro:leerRegistro,leer,ponerClave,DESDE,version:'v277'};
 const root=typeof document!=='undefined'&&document.getElementById('plannerRoot');
 if(root){new MutationObserver(montar).observe(root,{childList:true,subtree:true});['aff-horas','aff-turnos'].forEach(t=>document.addEventListener(t,montar));montar()}
 }catch(e){try{console.error('AFFENVIAR (aff-enviar.js)',e)}catch(x){}}})();

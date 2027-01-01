@@ -139,7 +139,7 @@ if(http&&typeof f1==='function')window.fetch=function(q){
    return new Response(t,{status:200,headers:{'Content-Type':'application/json'}})})})};
 
 /* ---------- lectura ---------- */
-const noche=()=>{const x=(G.wel||[]).find(w=>w.d.fecha===hoy());return!!x&&(x.d.hrv!=null||x.d.fc_reposo!=null||x.d.sueno_h!=null)};
+const noche=()=>{const x=(G.wel||[]).find(w=>w.d.fecha===hoy());return!!x&&x.d.sueno_h!=null};
 const hechas=()=>(G.act||[]).filter(a=>a.fecha===hoy()&&(a.tipo==='bici'||a.tipo==='fuerza'));
 const leidoHoy=()=>!!G.ts&&G.hasta===hoy();
 /* de madrugada, o volviendo del turno de noche, no se espera el dato de sueño (mismo corte que el chequeo) */

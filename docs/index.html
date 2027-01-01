@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="aff-veredicto.css?v=156">
 <link rel="stylesheet" href="aff-plan.css?v=224">
 <link rel="stylesheet" href="aff-turnobase.css?v=157">
-<link rel="stylesheet" href="aff-durabilidad.css?v=163">
+<link rel="stylesheet" href="aff-durabilidad.css?v=236">
 <!-- v164 (E4): «Mapa de capacidades» en Temporada › Rendimiento. Para desactivarlo, quitar esta línea y la de aff-capacidades.js. -->
 <link rel="stylesheet" href="aff-capacidades.css?v=164">
 <!-- v165 (E3): «Pacing» con GPX en Temporada. Para desactivarlo, quitar esta línea y la de aff-pacing.js. -->
@@ -51,7 +51,9 @@
 <link rel="stylesheet" href="aff-analisis.css?v=198">
 <link rel="stylesheet" href="aff-avit-ruta.css?v=235">
 <link rel="stylesheet" href="aff-bien-hoy.css?v=231">
-<link rel="stylesheet" href="aff-nut-hoy.css?v=202">
+<link rel="stylesheet" href="aff-nut-hoy.css?v=251">
+<link rel="stylesheet" href="aff-nut-hist.css?v=254">
+<link rel="stylesheet" href="aff-ajustes.css?v=253">
 <link rel="stylesheet" href="aff-mensual.css?v=203">
 <link rel="stylesheet" href="aff-diaria.css?v=204">
 <link rel="stylesheet" href="aff-chequeo.css?v=207">
@@ -65,6 +67,18 @@
 <link rel="stylesheet" href="aff-turnorend.css?v=217">
 <link rel="stylesheet" href="aff-sudor.css?v=233">
 <link rel="stylesheet" href="aff-ruta90.css?v=234">
+<!-- v237 (M3): RPE esperado frente a real. Para desactivarlo, quitar esta línea y la de aff-esfuerzo.js. -->
+<link rel="stylesheet" href="aff-esfuerzo.css?v=237">
+<!-- v248 (M10): sectores propios. Para desactivarlo, quitar esta línea y la de aff-sectores.js. -->
+<link rel="stylesheet" href="aff-sectores.css?v=264">
+<link rel="stylesheet" href="aff-copia.css?v=264">
+<link rel="stylesheet" href="aff-directo.css?v=249">
+<link rel="stylesheet" href="aff-rutas.css?v=266">
+<link rel="stylesheet" href="aff-sesruta.css?v=262">
+<link rel="stylesheet" href="aff-meteo.css?v=269">
+<link rel="stylesheet" href="aff-calordia.css?v=271">
+<!-- v271 (M24): botones tipo icono. El último. -->
+<link rel="stylesheet" href="aff-botones.css?v=274">
 </head><body>
 <div class="dashboard">
 <!-- aff-core.js necesita los botones #t1…#t13 al arrancar; se conservan ocultos. La navegación visible la pinta aff-nav.js. -->
@@ -167,6 +181,10 @@
 <div class="st-h"><h2 class="st-t">Sincronización entre dispositivos</h2><p class="st-sub">Mantiene al día móvil y ordenador</p></div>
 <div id="sync"></div>
 </div>
+<div class="card st-c" data-st="copia">
+<div class="st-h"><h2 class="st-t">Datos cifrados</h2><p class="st-sub">Tu frase para leer los datos publicados</p></div>
+<div id="cifra"></div>
+</div>
 <!-- ===== Temporada ===== -->
 <div data-st="temporada">
 <p class="st-lead">El FTP vigente es el último registro.</p>
@@ -180,107 +198,139 @@
 </section>
 </div></main></div>
 <!-- El orden de carga importa. aff-log.js va el primero. Marchas atrás de cada versión: index.html de claude/v163/. -->
+<!-- v238: aff-cifra.js va ANTES de todo: descifra las lecturas de datos/. -->
+<script src="aff-cifra.js?v=238"></script>
+<!-- v249: lectura directa de Intervals. Justo después de aff-cifra.js. Para desactivarla, quitar esta línea y la de aff-directo.css. -->
+<script src="aff-directo.js?v=278"></script>
 <script src="aff-log.js?v=143"></script>
 <script src="aff-base.js?v=69"></script>
 <script src="aff-ui.js?v=96"></script>
-<script src="aff-core.js?v=146"></script>
+<!-- v271 (M24): botones tipo icono. Antes que los módulos que pintan con AFFIB.red. -->
+<script src="aff-botones.js?v=274"></script>
+<script src="aff-core.js?v=238"></script>
 <!-- aff-upfix.js: justo después de aff-core.js y antes de aff-nutricion.js. -->
 <script src="aff-upfix.js?v=119"></script>
 <script src="aff-pantallas.js?v=197"></script>
 <script src="aff-evt.js?v=111"></script>
-<script src="aff-datos.js?v=131"></script>
+<script src="aff-datos.js?v=239"></script>
+<!-- v239 (M6): kJ del tramo libre de los tests. -->
+<script src="aff-libre.js?v=239"></script>
 <script src="aff-calfix.js?v=83"></script>
 <script src="aff-proyeccion.js?v=197"></script>
-<script src="aff-nutricion.js?v=234"></script>
+<!-- v255: duración y carga estimada de cada prueba. Antes de aff-nutricion.js. -->
+<script src="aff-pruebas.js?v=255"></script>
+<script src="aff-nutricion.js?v=256"></script>
 <script src="aff-hecfix.js?v=122"></script>
 <script src="aff-alimentos.js?v=69"></script>
 <script src="aff-avit-ui.js?v=107"></script>
-<script src="aff-avit.js?v=235"></script>
+<script src="aff-avit.js?v=270"></script>
+<!-- v270 (M20 B): nivel de calor por día. Después de aff-avit.js. -->
+<script src="aff-calordia.js?v=271"></script>
 <!-- Planificador v183, ENGINE 53. -->
-<script src="aff-plan.js?v=230"></script>
+<script src="aff-plan.js?v=257"></script>
 <!-- v223: asistente «Preparar ciclo». Desde la v224 no hay otro formulario. -->
 <script src="aff-asistente.js?v=227"></script>
-<script src="aff-planificador.js?v=230"></script>
+<script src="aff-planificador.js?v=278"></script>
 <script src="aff-paron.js?v=227"></script>
 <script src="aff-avit-plan.js?v=235"></script>
 <script src="aff-skin.js?v=95"></script>
-<script src="aff-dia.js?v=233"></script>
-<script src="aff-comidas.js?v=218"></script>
+<script src="aff-dia.js?v=270"></script>
+<script src="aff-comidas.js?v=271"></script>
 <!-- v218: «Comida fuera» (comida estimada). Para quitarlo, borrar esta línea y la de aff-fuera.css. -->
 <script src="aff-fuera.js?v=218"></script>
 <!-- aff-claves.js va antes de aff-extras.js. -->
 <script src="aff-claves.js?v=140"></script>
-<script src="aff-extras.js?v=207"></script>
-<script src="aff-sync.js?v=232"></script>
-<script src="aff-cierre.js?v=216"></script>
+<!-- v264 (M17): copia de seguridad. Después de aff-claves.js y antes de aff-extras.js y aff-cierre.js. -->
+<script src="aff-copia.js?v=270"></script>
+<script src="aff-extras.js?v=264"></script>
+<script src="aff-sync.js?v=270"></script>
+<script src="aff-cierre.js?v=264"></script>
 <script src="aff-turnos.js?v=231"></script>
 <script src="aff-bienestar.js?v=130"></script>
 <script src="aff-calendario.js?v=204"></script>
-<script src="aff-nutri.js?v=123"></script>
+<script src="aff-nutri.js?v=253"></script>
 <script src="aff-nufix.js?v=128"></script>
 <script src="aff-rotulos.js?v=141"></script>
-<script src="aff-peso.js?v=142"></script>
-<script src="aff-salud.js?v=143"></script>
-<script src="aff-fuerza.js?v=229"></script>
+<script src="aff-peso.js?v=253"></script>
+<script src="aff-salud.js?v=261"></script>
+<script src="aff-fuerza.js?v=264"></script>
 <script src="aff-temporada.js?v=198"></script>
 <!-- aff-progresion.js: después de aff-temporada.js y aff-proyeccion.js. -->
 <script src="aff-progresion.js?v=155"></script>
 <script src="aff-z2.js?v=197"></script>
 <script src="aff-settings.js?v=125"></script>
-<script src="aff-nav.js?v=200"></script>
+<script src="aff-nav.js?v=253"></script>
 <!-- aff-niveles.js: después de aff-nav.js y antes de aff-inicio.js. -->
 <script src="aff-niveles.js?v=194"></script>
 <script src="aff-nivplan.js?v=137"></script>
 <script src="aff-niveles-motivo.js?v=144"></script>
-<script src="aff-inicio.js?v=235"></script>
-<script src="aff-preparacion.js?v=205"></script>
+<script src="aff-inicio.js?v=278"></script>
+<script src="aff-preparacion.js?v=278"></script>
 <script src="aff-chequeo.js?v=207"></script>
-<script src="aff-veredicto.js?v=208"></script>
+<script src="aff-veredicto.js?v=257"></script>
 <script src="aff-turnobase.js?v=157"></script>
 <script src="aff-horasesion.js?v=158"></script>
 <script src="aff-cambiodia.js?v=161"></script>
-<script src="aff-durabilidad.js?v=197"></script>
+<script src="aff-durabilidad.js?v=236"></script>
 <!-- v164 (E4): después de aff-progresion.js y aff-durabilidad.js (usa AFFPROG y AFFDURA). Solo lectura. -->
 <script src="aff-capacidades.js?v=164"></script>
 <!-- v165 (E3): después de aff-nav.js, aff-proyeccion.js y aff-avit.js. -->
-<script src="aff-pacing.js?v=235"></script>
+<script src="aff-pacing.js?v=272"></script>
 <!-- v211: hoja de ruta. Después de aff-pacing.js. Para desactivarla, quitar esta línea y la de aff-hoja.css. -->
-<script src="aff-hoja.js?v=221"></script>
+<script src="aff-hoja.js?v=270"></script>
 <script src="aff-envio.js?v=224"></script>
-<script src="aff-enviar.js?v=170"></script>
+<script src="aff-enviar.js?v=278"></script>
 <script src="aff-calor.js?v=194"></script>
 <script src="aff-cerrar.js?v=218"></script>
-<script src="aff-uso.js?v=177"></script>
-<script src="aff-autopauta.js?v=235"></script>
+<script src="aff-uso.js?v=252"></script>
+<script src="aff-autopauta.js?v=270"></script>
 <script src="aff-resumen.js?v=196"></script>
-<script src="aff-objetivos.js?v=215"></script>
+<script src="aff-objetivos.js?v=259"></script>
 <script src="aff-analisis.js?v=198"></script>
 <!-- v199: Avituallamiento «La ruta». Después de aff-autopauta.js. -->
-<script src="aff-avit-ruta.js?v=235"></script>
+<script src="aff-avit-ruta.js?v=271"></script>
 <!-- v200: Bienestar «Hoy». Después de aff-turnos, aff-bienestar, aff-peso y aff-turnobase. -->
 <script src="aff-sueno.js?v=209"></script>
 <script src="aff-bien-hoy.js?v=209"></script>
 <!-- v202: Nutrición › Hoy «El día». Después de aff-nutri.js, aff-comidas.js y aff-cerrar.js. -->
-<script src="aff-nut-hoy.js?v=202"></script>
+<script src="aff-nut-hoy.js?v=256"></script>
 <!-- v203: Calendario › Mensual «El perfil del mes». El último: envuelve cal() por fuera de aff-turnos.js. -->
-<script src="aff-mensual.js?v=203"></script>
+<script src="aff-mensual.js?v=248"></script>
 <!-- v212: días libres seguidos (cola nº 9). Al final. Para desactivarlo, quitar esta línea y la de aff-huecos.css. -->
 <script src="aff-huecos.js?v=212"></script>
 <!-- v213: déficit según recuperación (cola nº 5). Para desactivarlo, quitar esta línea y la de aff-defrec.css. -->
 <script src="aff-defrec.js?v=213"></script>
 <!-- v214: aviso de ingesta baja (cola nº 7). Para desactivarlo, quitar esta línea y la de aff-ingesta.css. -->
-<script src="aff-ingesta.js?v=219"></script>
+<script src="aff-ingesta.js?v=252"></script>
 <!-- v215: ficha después de cada prueba (cola nº 10). Para desactivarlo, quitar esta línea y la de aff-ficha.css. -->
-<script src="aff-ficha.js?v=215"></script>
+<script src="aff-ficha.js?v=249"></script>
 <!-- v216: comparar temporadas (cola nº 11). Para desactivarlo, quitar esta línea y la de aff-comparar.css. -->
 <script src="aff-comparar.js?v=216"></script>
 <!-- v217: rendimiento según el turno (cola nº 8). Para desactivarlo, quitar esta línea y la de aff-turnorend.css. -->
-<script src="aff-turnorend.js?v=217"></script>
+<script src="aff-turnorend.js?v=249"></script>
 <!-- v232: sudoración real, fase 1 (cola nº 3). Para desactivarlo, quitar esta línea y la de aff-sudor.css. -->
-<script src="aff-sudor.js?v=233"></script>
+<script src="aff-sudor.js?v=249"></script>
 <!-- v234: Ruta a 90 g/h (cola nº 6). Para desactivarlo, quitar esta línea y la de aff-ruta90.css. -->
 <script src="aff-ruta90.js?v=234"></script>
+<!-- v237 (M3): RPE esperado frente a real (línea en Inicio y tarjeta en Análisis). -->
+<script src="aff-esfuerzo.js?v=249"></script>
+<!-- v275 (M23): recuento provisional de la previsión de esfuerzo. Para desactivarlo, quitar esta línea. -->
+<script src="aff-prevcuenta.js?v=275"></script>
 <!-- v220: enlaces de la campana. El último. Para desactivarlo, quitar esta línea. -->
+<!-- v243 (M8): gasto real estimado. Para desactivarlo, quitar esta línea. -->
+<script src="aff-gasto.js?v=245"></script>
+<!-- v252 (M13): Nutrición › Historial. Después de aff-uso.js y aff-ingesta.js. -->
+<script src="aff-nut-hist.js?v=254"></script>
+<!-- v253 (M13): Nutrición › Ajustes. Después de aff-nutri.js, aff-uso.js, aff-peso.js y aff-gasto.js. -->
+<script src="aff-ajustes.js?v=254"></script>
+<!-- v248 (M10): sectores propios. -->
+<script src="aff-sectores.js?v=272"></script>
+<!-- v259 (M15): rutas. Después de aff-pacing.js, aff-sectores.js, aff-ficha.js y aff-pruebas.js. -->
+<script src="aff-rutas.js?v=272"></script>
+<!-- v260 (M15, fase 2): ruta de la sesión. Después de aff-rutas.js. Para desactivarla, quitar esta línea y la de aff-sesruta.css. -->
+<script src="aff-sesruta.js?v=271"></script>
+<!-- v269 (M20): el tiempo en la ruta. Después de aff-rutas.js. -->
+<script src="aff-meteo.js?v=270"></script>
 <script src="aff-campana.js?v=220"></script>
  
 </body></html>

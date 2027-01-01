@@ -7,7 +7,7 @@
    - Señales: HRV, FC en reposo y sueño (media de los últimos 7 días frente a los 28 días previos a esa ventana) y TSB < −20 (CTL − ATL del día anterior: la forma con la que sales hoy).
      La sensación subjetiva solo corrobora: cuenta únicamente si ya hay otra señal (AFFP.feelSignal, como el Planificador). Ninguna métrica aislada decide.
    - 0 señales adversas: Normal · 1: Precaución · ≥ 2: Recuperación comprometida · sin señales evaluables: «Sin datos suficientes».
-   - «Sin dato de hoy»: si la fila de hoy no trae HRV, FC en reposo ni sueño, no se valora (nunca se usa el dato de ayer como si fuera de hoy).
+   - «Sin dato de hoy»: si la fila de hoy no trae el sueño de anoche, no se valora (nunca se usa el dato de ayer como si fuera de hoy).
    - Una señal solo se evalúa con ≥ 3 registros en la ventana reciente y ≥ 7 en la referencia (un solo dato no mueve el estado).
    Ventana de 7 días y no de 3: ver LEEME_v153 (con tus datos desde el 15-8-2026 la de 3 días cambia de estado 3 veces más y no avisa antes).
    Tipo de sesión (de los pasos del evento, no del nombre): calidad (≥ 3 min en Z5–Z7, o test/FTP) · fondo (≥ 180 min) · tempo/sweet spot (≥ 15 min en Z3–Z4) · Z1–Z2 (el resto) · fuerza.
@@ -67,7 +67,8 @@ function readiness(fecha){
  const B=BIok(),S=window.AFFSIG;
  if(!B||!S||typeof S.evalSignal!=='function')return R;
  const i=dIdx(td);
- R.hoy=val(B.hrv,i)!=null||val(B.rhr,i)!=null||val(B.sl,i,true)!=null;
+ /* v276: hoy no se valora hasta que llega el sueño de anoche (HRV o FC en reposo sueltas no bastan); en días pasados, como antes */
+ R.hoy=val(B.sl,i,true)!=null||(td!==isoToday()&&(val(B.hrv,i)!=null||val(B.rhr,i)!=null));
  if(!R.hoy){R.estado='sin_dato_hoy';return R}
  /* HRV, FC reposo y sueño: ventana reciente [d−6, d] frente a la referencia [d−34, d−7] */
  let disp=0,adv=0;
