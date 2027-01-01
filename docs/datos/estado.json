@@ -1,5 +1,5 @@
 {
- "generado": "2027-01-01T06:46:20+01:00",
+ "generado": "2027-01-01T20:13:05+01:00",
  "rango": [
   "2026-11-09",
   "2027-01-01"
@@ -15,7 +15,7 @@
  "dias_ctl_atl": 54,
  "dias_bienestar_exportados": 54,
  "dias_con_pasos": 54,
- "dias_con_fatiga": 52,
+ "dias_con_fatiga": 53,
  "planificadas": 8,
  "eventos": 51,
  "eventos_emparejados": 42,
