@@ -4163,7 +4163,7 @@ const HY=(function(){
  function fixNight(c){const noches=nochesDe(c);c.weeks.forEach(w=>w.days.forEach(d=>{const n=noches.get(d.date);d.postNight=n.post;d.entre=n.entre;d.cap=durationCap(d.code,d.availability);d.shift=d.code}))}
  function syncSettings(c){try{if(!c||c.start!==state.start)return;c.weeks.forEach(w=>w.days.forEach(d=>{const i=daysBetween(c.start,d.date),a=Math.floor(i/7),b=i%7;if(state.daySettings&&state.daySettings[a]&&state.daySettings[a][b])state.daySettings[a][b]={shift:d.code,hours:Number(d.availability)||0,holiday:!!d.holiday}}));state.weeks=[0,1,2,3].map(a=>(state.daySettings[a]||[]).map(x=>x.shift||'-').join(' '))}catch(e){}}
  function setAvail(c,date,patch,msg){const d=dayOfRealC(c,date);if(!d||d.date<localISO())return false;{const wk=c.weeks.find(x=>x.days.includes(d));if(wk&&wk.hyConf)return false}
-  ui.undo.push(JSON.stringify(c));if(ui.undo.length>10)ui.undo.shift();
+  foto(c);
   if(patch.code!=null){d.code=patch.code}
   if(patch.hours!=null)d.availability=Math.max(0,Math.min(24,Math.round(Number(patch.hours)*4)/4));
   if(patch.holiday!=null)d.holiday=!!patch.holiday;
@@ -4299,7 +4299,16 @@ const HY=(function(){
  function hookBell(){try{if(window.__hyBellHook||typeof window.alerts!=='function')return;window.__hyBellHook=true;const o=window.alerts;window.alerts=function(){const A=o.apply(this,arguments);try{bellNotes().forEach(x=>A.push(x))}catch(e){}return A}}catch(e){}}
 
  /* ---------- acciones ---------- */
- function commit(c,fn2,msg){ui.undo.push(JSON.stringify(c));if(ui.undo.length>10)ui.undo.shift();const ok=fn2();if(!ok){ui.undo.pop();return false}ui.msg=msg||'';ui.armed=null;ui.sheet=null;try{saveState()}catch(e){}return true}
+ /* v281: cada paso de «Deshacer» guarda también la vuelta tras un parón aceptada (state.paron), para que plan y vuelta no se separen */
+ function foto(c){ui.undo.push(JSON.stringify(Object.assign({},c,{_par:state.paron||null})));if(ui.undo.length>10)ui.undo.shift()}
+ function vueltaDe(c,o){if(!('_par' in o))return'';
+  const ac=b=>((b&&b.eps)||[]).filter(e=>e.estado==='aceptada'),antes=ac(o._par),cur=ac(state.paron),igual=JSON.stringify(antes)===JSON.stringify(cur);
+  if(o.paronAp)c.paronAp=o.paronAp;else delete c.paronAp;
+  if(igual)return'';
+  const b=state.paron=state.paron&&typeof state.paron==='object'?state.paron:{v:1,eps:[],causa:{}};
+  b.eps=(b.eps||[]).filter(e=>e.estado!=='aceptada'&&!antes.some(x=>x.id===e.id)).concat(antes).sort((x,y)=>x.desde<y.desde?-1:1);
+  return antes.length<cur.length?' La vuelta tras el parón también se ha deshecho.':' La vuelta tras el parón vuelve a estar como antes.'}
+ function commit(c,fn2,msg){foto(c);const ok=fn2();if(!ok){ui.undo.pop();return false}ui.msg=msg||'';ui.armed=null;ui.sheet=null;try{saveState()}catch(e){}return true}
  function rerender(c){const y=window.scrollY;try{syncCycle(c,false)}catch(e){console.error(e)}renderCycle(c);drawSheet(c);try{window.scrollTo(0,y)}catch(e){}}
  function setHora(c,id,val){const L=findReal(c,id);if(!L)return false;if(L.w.hyConf||L.d.date<localISO())return false;
   const v=String(val==null?'':val).trim(),m=hhmmN(v);
@@ -4349,7 +4358,7 @@ const HY=(function(){
   else if(a==='crStep'){const lo=Number(el.dataset.lo),hi=Number(el.dataset.hi),v=Math.max(lo,Math.min(hi,(ui.sheet.min||hi+Number(CR.paso))+Number(el.dataset.d)));ui.sheet.min=v;const i=document.getElementById('crNum');if(i)i.value=v;document.querySelectorAll('#hySheet .cr-chip').forEach(b=>b.classList.toggle('pri',Number(b.dataset.v)===v));const p=document.getElementById('crPrev');if(p)p.innerHTML=cortaPrev(c,ui.sheet.id)}
   else if(a==='doCorta'){const id=el.dataset.id,M=ui.sheet&&ui.sheet.min;let s=null;if(commit(c,()=>!!(s=acortar(c,id,M)),'')){ui.msg='Versión corta aplicada: '+s.corta.min+' de '+s.corta.de+' min. '+(s.corta.cuenta?'':'No contará como hecha. ')+'Mira el aviso de Intervals en la sesión.';try{applyStrengthRx(c);saveState()}catch(x){}rerender(c);horaEvt()}}
   else if(a==='completa'){let k=null;if(commit(c,()=>!!(k=completar(c,el.dataset.id)),'')){ui.msg='Sesión completa restaurada. Si cambiaste el evento en Intervals, devuélvelo a '+k.de+' min'+(k.bici?' y la bici a las '+k.bici[0]:'')+'.';try{applyStrengthRx(c);saveState()}catch(x){}rerender(c);horaEvt()}}
-  else if(a==='undo'){const antes=claves48(c),p=ui.undo.pop();if(p){const nc=()=>c.weeks.reduce((t,w)=>t+w.days.reduce((u,d)=>u+listOf(d).filter(s=>s.corta).length,0),0),n0=nc(),o=JSON.parse(p);c.weeks=o.weeks;syncSettings(c);ui.msg='Cambio deshecho.'+(nc()!==n0?' Revisa el evento en Intervals si lo habías cambiado.':'');ui.armed=null;try{saveState()}catch(x){}const x48=texto48(c,null,antes);if(x48)ui.msg+=' '+x48;rerender(c);horaEvt()}}
+  else if(a==='undo'){const antes=claves48(c),p=ui.undo.pop();if(p){const nc=()=>c.weeks.reduce((t,w)=>t+w.days.reduce((u,d)=>u+listOf(d).filter(s=>s.corta).length,0),0),n0=nc(),o=JSON.parse(p);c.weeks=o.weeks;const vp=vueltaDe(c,o);syncSettings(c);ui.msg='Cambio deshecho.'+vp+(nc()!==n0?' Revisa el evento en Intervals si lo habías cambiado.':'');ui.armed=null;try{saveState()}catch(x){}const x48=texto48(c,null,antes);if(x48)ui.msg+=' '+x48;rerender(c);horaEvt()}}
   else if(a==='confirm'){const wi=Number(el.dataset.wi),w=c.weeks[wi];if(!w||w.hyConf)return;const cur=prep(c),wal=cur.al.filter(x=>x.wk.includes(wi)),nb=wal.filter(x=>x.sev==='negro').length;
    if(nb&&ui.armed!=='conf'+wi){ui.armed='conf'+wi;rerender(c);return}
    const R=reviewWeek(c,wi);w.hyConf={at:new Date().toISOString(),comp:R&&R.comp!=null?Math.round(R.comp*100):null,verdict:R?R.verdict:'none',done:R?R.rows.filter(r=>r.done).length:0,planned:R?R.rows.length:0,rows:R?R.rows.map(r=>({d:r.date,t:r.type,k:r.rank,ok:r.done?1:0})):[],alerts:wal.map(x=>({sev:x.sev,title:x.title}))};
@@ -4539,7 +4548,7 @@ const HY=(function(){
    else if(el.id.indexOf('hyHr_')===0){const ok=commit(c,()=>setHora(c,el.dataset.id,el.value),'Hora de la sesión fijada a las '+escP(el.value)+'.');if(!ok)ui.msg='No se puede cambiar la hora: la sesión es de un día pasado, la semana está confirmada o el valor no es válido.';rerender(c);if(ok)horaEvt()}
    else if(el.id==='hyHol'){if(setAvail(c,el.dataset.date,{holiday:el.checked},el.checked?'Día marcado como festivo.':'Festivo quitado.'))rerender(c)}})}
  if(!window.__hyRegBound){window.__hyRegBound=true;let tm=0;document.addEventListener('aff-turnos',()=>{clearTimeout(tm);tm=setTimeout(()=>{try{const c=state.generated;if(c)syncCycle(c,true);const el=document.querySelector('#plForm .hw');if(el&&el.offsetParent!==null&&cpRedraw)cpRedraw()}catch(e){console.error(e)}},400)})}
- return{nivel48,textoNota48,resumen48,auditoria48,recalc:recalcWeek,parts,chartHtml,css,dia:i=>dsAt(i),saveDS,abrirTurnos:openSet,cambiosSemana:(c,wi)=>{const w=c.weeks[wi];return !!w&&((w.days||[]).some(d=>listOf(d).some(s=>s.hyFrom||(s.corta&&d.date>=localISO()))))},pullReg:()=>ensureDS(),missing:()=>(ensureDS(),missingN()),syncCycle,hookBell,refreshBell,reviewWeek,rvSug:(c,rv)=>{try{return rv&&c.weeks[rv.wi]?rvSugHtml(c,c.weeks[rv.wi],rv.wi,{rv},!rv.closed):''}catch(e){console.error(e);return ''}},bellNotes,prep,changes,build,audit,preview,propose,doMove,doSwap,apply,discard,subst,restore,resetWeek,rankOf,kindOf,nameOf,ui,locate,dayOf,isLocked,ppCard:ppCardHtml,ppBuild,ppAct:doPpAct,ppTipo,cortaCalc,acortar,completar,ppCfg:PPC,focusDay:d=>{ui.sel=d},setHora,visAct,visInfo,rerender}
+ return{foto,nivel48,textoNota48,resumen48,auditoria48,recalc:recalcWeek,parts,chartHtml,css,dia:i=>dsAt(i),saveDS,abrirTurnos:openSet,cambiosSemana:(c,wi)=>{const w=c.weeks[wi];return !!w&&((w.days||[]).some(d=>listOf(d).some(s=>s.hyFrom||(s.corta&&d.date>=localISO()))))},pullReg:()=>ensureDS(),missing:()=>(ensureDS(),missingN()),syncCycle,hookBell,refreshBell,reviewWeek,rvSug:(c,rv)=>{try{return rv&&c.weeks[rv.wi]?rvSugHtml(c,c.weeks[rv.wi],rv.wi,{rv},!rv.closed):''}catch(e){console.error(e);return ''}},bellNotes,prep,changes,build,audit,preview,propose,doMove,doSwap,apply,discard,subst,restore,resetWeek,rankOf,kindOf,nameOf,ui,locate,dayOf,isLocked,ppCard:ppCardHtml,ppBuild,ppAct:doPpAct,ppTipo,cortaCalc,acortar,completar,ppCfg:PPC,focusDay:d=>{ui.sel=d},setHora,visAct,visInfo,rerender}
 })();
 
 HY.hookBell();setTimeout(HY.refreshBell,0);
@@ -4764,7 +4773,7 @@ window.cyclePlanner=cyclePlanner;
 window.AFFP={pruebaDia,weekPruebas,paronCargaSem,tolCargar,tolerado,tolMedia,progRef,PROG,intervalsText,cyclePdfBytes,ENGINE,latestReadiness,readinessLegacy,wellnessState,sufficientAt,feelSignal,learningProfile,recordRecoveryOutcome,goalLifecycle,postStage,postStageForWeek,refPrevia,POSTA,setGoalConfirm,syncGoalHistory,makeCycle,phaseForWeek,phaseForRange,phaseCtx,seasonRoadmap,seasonContextFor,seasonPhase,anchorBlocks,planningCompetitionBlocks,cycleCoherence,cycleEvaluation,weeklyReview,adelantoAviso,adelantoHtml,cicloPrevioRef,bellNotes:()=>HY.bellNotes(),trainingLoadProfile,getSeasonCfg,setSeasonCfg,effectiveMainId,eventWarnings,eventSession,getState:()=>state,setState:s=>{state=Object.assign(state,s)}};
 window.AFFP.huecos=()=>JSON.parse(JSON.stringify({slots:BLK_SLOTS,minDtg:BLK_MIN_DTG,desplaza:BLK_DESPLAZA,prio:BLK_PRIO})); // v212: solo lectura, para aff-huecos.js
 /* v226 · piezas para aff-paron.js (capa sobre el ciclo; no interviene en la generación) */
-window.AFFP.paronApi={limita:c=>{const q=c&&c.partida&&c.partida.paron;if(!q||q.sinDatos)return;const d=new Set();(q.rangos||[]).forEach(([a,b])=>{for(let x=a;x<=b;x=plus(x,1))d.add(x)});paronLimites(c.weeks,{diasParon:d,sin:null},c.start)},save:saveState,steps:buildSessionSteps,itemTss,recalc:w=>HY.recalc(w),render:()=>{const c=state.generated;if(c&&$p('cpOutput'))renderCycle(c)}};
+window.AFFP.paronApi={limita:c=>{const q=c&&c.partida&&c.partida.paron;if(!q||q.sinDatos)return;const d=new Set();(q.rangos||[]).forEach(([a,b])=>{for(let x=a;x<=b;x=plus(x,1))d.add(x)});paronLimites(c.weeks,{diasParon:d,sin:null},c.start)},save:saveState,foto:()=>{const c=state.generated;if(c)HY.foto(c)},steps:buildSessionSteps,itemTss,recalc:w=>HY.recalc(w),render:()=>{const c=state.generated;if(c&&$p('cpOutput'))renderCycle(c)}};
 window.AFFP.replaceState=function(s){
  if(!s||typeof s!=='object'||Array.isArray(s))throw new Error('Ciclo no válido');
  const n=Object.assign({},defaults,JSON.parse(JSON.stringify(s)));

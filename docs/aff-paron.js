@@ -68,31 +68,64 @@ function referencia(desde){
 
 /* ---------- detección ---------- */
 function ultimoDato(td){const u=U().upd&&U().upd.cal;if(!u)return null;return u>=td?add(td,-1):add(u,-1)}
-function hueco(td){
- const R=[...new Set(rodadas().map(a=>a.d).filter(d=>d<=td))].sort();if(!R.length)return null;
+/* v281: todos los huecos recientes con sesiones no hechas, con su causa. s = hay síntomas anotados desde que empezó */
+function huecos(td){
+ const R=[...new Set(rodadas().map(a=>a.d).filter(d=>d<=td))].sort();if(!R.length)return[];
  const cand=[],last=R[R.length-1],lk=ultimoDato(td);
  if(last<td&&lk&&lk>last)cand.push({desde:add(last,1),hasta:lk<td?lk:add(td,-1),vuelve:null});
  for(let i=R.length-1;i>0&&R[i]>=add(td,-3);i--)if(diff(R[i-1],R[i])>1)cand.push({desde:add(R[i-1],1),hasta:add(R[i],-1),vuelve:R[i]});
- for(const h of cand){h.dias=diff(h.desde,h.hasta)+1;h.perdidas=noHechas(h.desde,h.hasta);if(!h.perdidas)continue;
+ return cand.filter(h=>{h.dias=diff(h.desde,h.hasta)+1;h.perdidas=noHechas(h.desde,h.hasta);if(!h.perdidas)return false;
   let sint=false;for(let d=h.desde;d<=td;d=add(d,1))if(sintomas(d)>=1){sint=true;break}
-  h.causa=caja().causa[h.desde]||(sint?'enf':null);
-  if(h.dias>=DIAS_AVISO||h.causa==='enf')return h}
- return null}
+  h.causa=caja().causa[h.desde]||(sint?'enf':null);return true})}
+const hueco=td=>huecos(td).find(h=>h.dias>=DIAS_AVISO||h.causa==='enf')||null;
 const escalon=(n,enf)=>Math.min(4,(n>=28?4:n>=14?3:n>=7?2:n>=4?1:0)+(enf?1:0));
 function pasosDe(nivel,v){return PAUTA[nivel].map((p,i)=>Object.assign({desde:add(v,7*i),hasta:add(v,7*i+6)},p))}
+const nivelDe=e=>e.nivel!=null?e.nivel:escalon(e.dias||0,e.causa==='enf');
 function propuesta(td){
  td=td||hoy();
  if(entreTemporadas(td))return null;
  const h=hueco(td);if(!h||trasA(h.desde,td))return null;
  const eps=caja().eps,ya=eps.find(e=>e.desde===h.desde);
  /* aceptada y sin volver a rodar 4 días o más: se vuelve a proponer con los días reales */
- if(ya&&!(ya.estado==='aceptada'&&!h.vuelve&&diff(ya.vuelta,td)>=DIAS_AVISO&&escalon(h.dias,ya.causa==='enf')>ya.nivel))return null;
  const enf=h.causa==='enf';
+ /* v281: ignorada, pero el parón ha subido de escalón: vuelve a salir */
+ const masLargo=ya&&ya.estado==='ignorada'&&!ya.noParon&&escalon(h.dias,enf)>nivelDe(ya);
+ if(ya&&!masLargo&&!(ya.estado==='aceptada'&&!h.vuelve&&diff(ya.vuelta,td)>=DIAS_AVISO&&escalon(h.dias,ya.causa==='enf')>ya.nivel))return null;
  const nivel=escalon(h.dias,enf);if(!nivel)return null;
  const espera=enf&&!h.vuelve&&(sintomas(td)===2||(sintomas(td)==null&&sintomas(add(td,-1))===2));
  const v=h.vuelve||td;
  return{id:h.desde,desde:h.desde,hasta:h.hasta,dias:h.dias,perdidas:h.perdidas,causa:h.causa,nivel,vuelta:v,espera,
   fuerza:acts().filter(a=>a&&a.d>=h.desde&&a.d<=h.hasta&&esFza(a)).length,ref:ya?ya.ref:referencia(h.desde),pasos:pasosDe(nivel,v),previa:ya?ya.id:null}}
+/* ---------- v281: el aviso no desaparece sin explicación (solo pantalla; no cambia ninguna pauta) ---------- */
+/* causa elegida a mano (viaje u otra) con menos de 4 días: no hay nada que recortar, pero la tarjeta sigue */
+function breve(td){
+ if(entreTemporadas(td))return null;
+ const h=huecos(td).find(x=>!x.vuelve&&x.causa&&x.causa!=='enf'&&x.dias<DIAS_AVISO&&caja().causa[x.desde]);
+ if(!h||trasA(h.desde,td)||caja().eps.some(e=>e.desde===h.desde))return null;
+ return Object.assign({id:h.desde,nivel:0,ref:null,pasos:pasosDe(1,td),vuelta:td,fuerza:0},h)}
+function ignorado(td){
+ if(entreTemporadas(td))return null;
+ for(const h of huecos(td)){const e=caja().eps.find(x=>x.desde===h.desde&&x.estado==='ignorada'&&!x.noParon);if(e)return{e,h}}return null}
+/* último aviso enseñado. Solo en este dispositivo: sin «aff-» delante no entra en la copia ni en la sincronización */
+const KU='paronult-v1';
+const ult=()=>{try{return JSON.parse(localStorage.getItem(KU))}catch(e){return null}};
+const ponUlt=o=>{try{o?localStorage.setItem(KU,JSON.stringify(o)):localStorage.removeItem(KU)}catch(e){}};
+function porque(td){
+ const u=ult();if(!u||!u.desde)return'';
+ if(diff(u.td,td)>3||caja().eps.some(e=>e.desde===u.desde)){ponUlt(null);return''}
+ const r=rodadas().map(a=>a.d).filter(d=>d>=u.desde&&d<=td).sort()[0];
+ if(r)return'Ya consta una salida de bici el '+fd(r)+'.';
+ const lk=ultimoDato(td),fin=lk&&lk<td?lk:add(td,-1);
+ if(fin<u.desde||!noHechas(u.desde,fin))return'Ya no consta ninguna sesión de bici sin hacer desde el '+fd(u.desde)+': la has restaurado, movido o deshecho.';
+ if(diff(u.desde,fin)+1<DIAS_AVISO)return'El chequeo ya no marca síntomas y llevas menos de '+DIAS_AVISO+' días sin bici.';
+ return'Han cambiado los datos con los que se calculó.'}
+function extra(td){
+ const br=breve(td);
+ if(br)return card('<span class="par-chip">Parón corto</span><h3>'+titulo(br)+'</h3><p>'+resumen(br)+'</p>'+causaSel(br)+'<p>Sin enfermedad, con menos de '+DIAS_AVISO+' días no se recorta nada. Si llegas a '+DIAS_AVISO+', aquí saldrá la propuesta.</p><div class="par-row">'+bt('ignora','Ignorar')+'</div>');
+ const g=ignorado(td);
+ if(g)return card('<p><b>Aviso de parón ignorado</b> · '+pl(g.h.dias,'día','días')+' sin bici. El plan no ha cambiado. Volverá a salir si el parón se alarga lo bastante.</p><div class="par-row">'+bt('recupera','Recuperar aviso',false,' data-id="'+g.e.id+'"')+'</div>');
+ const t=porque(td);
+ return t?card('<p><b>Se ha retirado el aviso de parón.</b> '+esc(t)+' El plan no ha cambiado.</p><div class="par-row">'+bt('visto','Entendido')+'</div>'):''}
 function sinDato(td){
  const lk=ultimoDato(td);if(!lk||diff(lk,td)<3||rodadas().some(a=>a.d>lk))return null;
  return noHechas(add(lk,1),add(td,-1))?lk:null}
@@ -181,7 +214,7 @@ function acepta(pr,td){
  const ep={id:pr.id,desde:pr.desde,dias:pr.dias,causa:pr.causa||'otra',nivel:pr.nivel,vuelta:pr.vuelta,ref:pr.ref,pasos:pr.pasos,estado:'aceptada',el:td};
  b.eps.push(ep);b.eps=b.eps.slice(-6);ST().paron=b;
  const c=ciclo();if(c)aplicaLim(c,ep,td);P.save();return ep}
-function ignora(pr){const b=caja();b.eps=b.eps.filter(e=>e.id!==pr.id);b.eps.push({id:pr.id,desde:pr.desde,dias:pr.dias,causa:pr.causa||'otra',vuelta:pr.vuelta,ref:pr.ref,pasos:pr.pasos,estado:'ignorada'});b.eps=b.eps.slice(-6);P.save()}
+function ignora(pr){const b=caja();b.eps=b.eps.filter(e=>e.id!==pr.id);b.eps.push({id:pr.id,desde:pr.desde,dias:pr.dias,causa:pr.causa||'otra',vuelta:pr.vuelta,ref:pr.ref,pasos:pr.pasos,nivel:pr.nivel,estado:'ignorada'});b.eps=b.eps.slice(-6);P.save()}
 /* ---------- v227: datos del parón para la carga de partida del ciclo nuevo (solo lectura) ---------- */
 const FILA=(n,enf)=>Math.min(3,(n>=28?3:n>=14?2:n>=7?1:0)+(enf?1:0));
 const RETIENE=[1,1,.9,.8];
@@ -271,12 +304,14 @@ function inicio(td){
  const c=ciclo();if(c)auto(c,td);
  const e=vigente(td);
  const pr=propuesta(td);
+ if(pr)ponUlt({desde:pr.desde,td});
  if(pr){const chk=pr.causa==='enf'&&sintomas(td)==null;
   return card('<span class="par-chip">'+(pr.espera?'En espera':'Propuesta')+'</span><h3>'+titulo(pr)+'</h3><p>'+resumen(pr)+'</p>'+causaSel(pr)+
    (pr.espera?'<p class="par-am">Con síntomas importantes no se entrena. La vuelta empieza tras 24 h sin ellos.</p>':'')+
    (chk&&!pr.espera?'<p class="par-am">Falta el chequeo de hoy: contéstalo antes de aceptar la vuelta.</p>':'')+
    '<div class="par-row">'+bt('ver','Ver la vuelta',true)+'</div>')}
  if(e)return card('<span class="par-chip ok">En vuelta · día '+Math.max(1,diff(e.vuelta,td)+1)+(e.pasos[0].n?'':' de '+(diff(e.vuelta,finDe(e))+1))+'</span><h3>'+titulo(e)+'</h3>'+(e.pausa?'<p class="par-al">En pausa por síntomas: no entrenes.</p>':'<p>'+esc(hoyDe(e,td))+'</p>')+'<div class="par-row">'+bt('ver','Ver la vuelta')+'</div>');
+ const ex=extra(td);if(ex)return ex;
  const sd=sinDato(td);
  return sd?card('<span class="par-chip">Sin dato</span><p>Intervals no llega más allá del '+fd(sd)+': no se puede saber si ha habido un parón. No se propone nada.</p>'):''}
 function hoyDe(e,td){if(e.pasos[0].n)return'Las 2 primeras salidas, en Z2 y al '+Math.round(e.pasos[0].f*100)+' % de su duración. Después, el plan.';const p=e.pasos[pasoDe(e,td)];return'Este tramo ('+rango(p.desde,p.hasta)+'): '+Math.round(p.pct*100)+' %, '+textoPaso(p).c+'.'}
@@ -288,6 +323,7 @@ let COPIAS=[];
 function plan(c,td){
  td=td||hoy();css();if(!c)return'';
  const pr=propuesta(td),e=pr?null:vigente(td);
+ if(pr)ponUlt({desde:pr.desde,td});
  if(pr){
   const sim=clon(c),ep={id:pr.id,causa:pr.causa,vuelta:pr.vuelta,ref:pr.ref,pasos:pr.pasos};aplica(sim,ep,td);const L=cambios(sim,td);
   const chk=pr.causa==='enf'&&sintomas(td)==null,largo=pr.nivel>=4;
@@ -300,7 +336,7 @@ function plan(c,td){
    '<p class="par-al">'+ROJAS+'</p>'+
    (pr.espera?'<p class="par-am">Con síntomas importantes no se puede aceptar todavía.</p>':chk?'<p class="par-am">Contesta el chequeo de hoy (Inicio) para poder aceptar.</p>':'<div class="par-row">'+bt('acepta',pr.causa==='enf'?'Llevo 24 h sin síntomas: aceptar':'Aceptar y cambiar el plan',true)+'</div>')+
    '<div class="par-row">'+bt('ignora','Ignorar')+'</div>')}
- if(!e)return'';
+ if(!e)return extra(td);
  const L=cambios(c,td);COPIAS=L;const lv=(()=>{try{return A.latestReadiness().level}catch(x){return''}})();
  const mal=sintomas(td)===2&&e.causa==='enf'&&!e.pausa;
  return card('<span class="par-chip ok">En vuelta · día '+Math.max(1,diff(e.vuelta,td)+1)+(e.pasos[0].n?'':' de '+(diff(e.vuelta,finDe(e))+1))+'</span><h3>'+titulo(e)+'</h3>'+cajas(e.pasos)+'<p>'+textoRef(e.ref)+'</p>'+
@@ -315,6 +351,7 @@ function plan(c,td){
 function todosTest(c,pr){const fin=finDe({vuelta:pr.vuelta,pasos:pr.pasos});return c.weeks.some(w=>(w.days||[]).some(d=>d.date>=pr.vuelta&&d.date<=fin&&lista(d).some(esTest)))}
 
 /* ---------- clics ---------- */
+const foto=()=>{try{P.foto&&P.foto()}catch(e){console.error('Vuelta · Deshacer',e)}}; /* v281: «Deshacer» del Plan también deshace la vuelta */
 function pinta(){try{P.render()}catch(e){console.error('Vuelta · Plan',e)}try{window.AFFINI&&AFFINI.render()}catch(e){console.error('Vuelta · Inicio',e)}}
 document.addEventListener('click',ev=>{
  const b=ev.target.closest&&ev.target.closest('[data-par]');if(!b)return;
@@ -324,16 +361,18 @@ document.addEventListener('click',ev=>{
   const fin=ok=>{b.textContent=ok?'Copiado':'No se pudo copiar: usa la ficha del día'};
   try{navigator.clipboard.writeText(t).then(()=>fin(true),()=>fin(false))}catch(x){fin(false)}return}
  if(a==='causa'){caja().causa[b.dataset.id]=b.dataset.v;P.save()}
- else if(a==='acepta'&&pr&&!pr.espera)acepta(pr,td);
- else if(a==='ignora'&&pr)ignora(pr);
+ else if(a==='acepta'&&pr&&!pr.espera){foto();acepta(pr,td)}
+ else if(a==='ignora'&&(pr||breve(td)))ignora(pr||breve(td));
+ else if(a==='recupera'){const B=caja();B.eps=B.eps.filter(x=>x.id!==b.dataset.id||x.estado!=='ignorada');P.save()}
+ else if(a==='visto')ponUlt(null);
  else if(a==='aj')AJ=!AJ;
- else if(e&&a==='deshace'){if(!window.confirm('¿Deshacer la vuelta? Las sesiones pendientes recuperan lo que estaba previsto.'))return;deshace(e,td)}
- else if(e&&a==='acorta'){AJ=false;acorta(e,td)}
- else if(e&&a==='repite'){AJ=false;repite(e,td)}
- else if(e&&a==='recae')recae(e,td);
- else if(e&&a==='retoma')retoma(e,td);
+ else if(e&&a==='deshace'){if(!window.confirm('¿Deshacer la vuelta? Las sesiones pendientes recuperan lo que estaba previsto.'))return;foto();deshace(e,td)}
+ else if(e&&a==='acorta'){AJ=false;foto();acorta(e,td)}
+ else if(e&&a==='repite'){AJ=false;foto();repite(e,td)}
+ else if(e&&a==='recae'){foto();recae(e,td)}
+ else if(e&&a==='retoma'){foto();retoma(e,td)}
  pinta()});
 
-window.AFFPARON={carga,previstas,noFue,finDe,version:'v227',propuesta,vigente,inicio,plan,auto,aviso,acepta,ignora,deshace,acorta,repite,recae,retoma,cambios,referencia,aplica,quita,escalon,finDe};
+window.AFFPARON={carga,previstas,noFue,finDe,version:'v281',breve,ignorado,porque,propuesta,vigente,inicio,plan,auto,aviso,acepta,ignora,deshace,acorta,repite,recae,retoma,cambios,referencia,aplica,quita,escalon,finDe};
 pinta();
 })();
