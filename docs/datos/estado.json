@@ -1,5 +1,5 @@
 {
- "generado": "2027-01-01T00:00:56+01:00",
+ "generado": "2027-01-01T06:46:20+01:00",
  "rango": [
   "2026-11-09",
   "2027-01-01"
@@ -13,14 +13,14 @@
  "actividades": 47,
  "dias_wellness": 54,
  "dias_ctl_atl": 54,
- "dias_bienestar_exportados": 53,
- "dias_con_pasos": 53,
+ "dias_bienestar_exportados": 54,
+ "dias_con_pasos": 54,
  "dias_con_fatiga": 52,
- "planificadas": 9,
- "eventos": 52,
+ "planificadas": 8,
+ "eventos": 51,
  "eventos_emparejados": 42,
- "eventos_con_hora": 29,
- "eventos_con_id": 52,
+ "eventos_con_hora": 28,
+ "eventos_con_id": 51,
  "notas": 11,
  "notas_con_id": 11,
  "mejores_potencias_con_actividad": [
