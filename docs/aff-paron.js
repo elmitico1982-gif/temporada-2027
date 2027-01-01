@@ -167,6 +167,8 @@ function ajusta(s,w,h,q){
  else if(s.sweetPrime||s.profilePrime){delete s.sweetPrime;delete s.profilePrime;if(!q){aZ2(s,w);z2=true}}
  s.hours=h;
  if(z2||menos||h!==antes)rehace(s,w)}
+/* v282: tests aún sin cambiar desde «de» hasta 14 días después de la vuelta v */
+function testsPend(c,v,de){const o=[];c.weeks.forEach(w=>(w.days||[]).forEach(d=>{if(d.date<de||d.date<v||d.date>add(v,13))return;lista(d).forEach(s=>{if(esRodaje(s)&&esTest(s)&&!s.paron)o.push({s,d,w})})}));return o}
 /* v = vuelta. Solo cambia sesiones de «from» en adelante; lo ya rodado cuenta como gastado en su tramo. */
 function aplica(c,ep,td){
  quita(c,td);
@@ -181,7 +183,9 @@ function aplica(c,ep,td){
  const corta1=h=>{if(!primera)return h;primera=false;return ep.causa==='enf'?Math.min(h,1):h};
  ep.pasos.forEach(p=>{
   if(p.n){const quedan=Math.max(0,p.n-hechas-antes.length);
-   bici.filter(x=>x.d.date>=p.desde&&x.d.date<=add(v,13)).slice(0,quedan).forEach(x=>{toca(x,p.f);ajusta(x.s,x.w,corta1(Number(x.s.paron.orig.hours)*p.f),0)});return}
+   bici.filter(x=>x.d.date>=p.desde&&x.d.date<=add(v,13)).slice(0,quedan).forEach(x=>{toca(x,p.f);ajusta(x.s,x.w,corta1(Number(x.s.paron.orig.hours)*p.f),0)});
+   /* v282: los tests que queden en los 14 días pasan a Z2 con su misma duración, como ya decía el aviso */
+   testsPend(c,v,from).forEach(x=>{toca(x,1);ajusta(x.s,x.w,Number(x.s.paron.orig.hours),0)});return}
   const L=bici.filter(x=>x.d.date>=p.desde&&x.d.date<=p.hasta);if(!L.length)return;
   const gastado=acts().filter(a=>a&&esBici(a)&&a.d>=p.desde&&a.d<=p.hasta&&a.d<from).reduce((t,a)=>t+(Number(a.s)||0)/3600,0)
    +antes.filter(x=>x.d.date>=p.desde&&x.d.date<=p.hasta).reduce((t,x)=>t+Number(x.s.hours),0);
@@ -225,6 +229,13 @@ function pasados(start,td){
   const desde=add(R[i-1],1),hasta=add(R[i],-1),dias=diff(desde,hasta)+1,causa=b.causa[desde]||null;
   if((dias>=DIAS_AVISO||causa==='enf')&&noHechas(desde,hasta))out.push({desde,hasta,dias,causa,vuelta:R[i]})}
  return out}
+/* v282: fin real del parón = víspera de la primera salida; si no la hay, el último día con datos. Nunca acorta lo guardado */
+function real(e,start,td){
+ const dias=e.dias||diff(e.desde,e.vuelta),hasta=e.hasta||add(e.desde,dias-1);
+ const r=rodadas().map(a=>a.d).filter(d=>d>=e.desde&&d<=td).sort()[0],lk=ultimoDato(td);
+ let h=r?add(r,-1):lk?(lk<td?lk:add(td,-1)):hasta;if(h>=start)h=add(start,-1);
+ if(h<hasta)h=hasta;const n=diff(e.desde,h)+1;
+ return n>dias?{dias:n,hasta:h,vuelta:e.vuelta&&e.vuelta>add(h,1)?e.vuelta:add(h,1),mas:true}:{dias,hasta,vuelta:e.vuelta||add(hasta,1),mas:false}}
 function carga(start,td){
  td=td||hoy();if(entreTemporadas(td))return null;
  const b=caja(),s=ST(),no=new Set(b.eps.filter(e=>e.noParon).map(e=>e.desde)),M=new Map();
@@ -233,8 +244,8 @@ function carga(start,td){
  b.eps.forEach(e=>M.set(e.desde,Object.assign({},M.get(e.desde),e)));
  const prev=[s.previousCycle,s.generated].filter(x=>x&&x.start&&x.start<start).sort((x,y)=>String(y.end).localeCompare(String(x.end)))[0]||null;
  const L=[...M.values()].filter(e=>!no.has(e.desde)&&e.desde<start&&!trasA(e.desde,td)).sort((x,y)=>x.desde<y.desde?-1:1).map(e=>{
-  const dias=e.dias||diff(e.desde,e.vuelta),causa=e.causa||b.causa[e.desde]||'otra',nivel=escalon(dias,causa==='enf');
-  const hasta=e.hasta||add(e.desde,dias-1),vuelta=e.vuelta||add(hasta,1),pasos=e.pasos||pasosDe(nivel||1,vuelta);
+  const R=real(e,start,td),dias=R.dias,causa=e.causa||b.causa[e.desde]||'otra',nivel=escalon(dias,causa==='enf');
+  const hasta=R.hasta,vuelta=R.vuelta,pasos=(!R.mas&&e.pasos)||pasosDe(nivel||1,vuelta);
   return{desde:e.desde,hasta,dias,causa,vuelta,pasos,ref:e.ref||referencia(e.desde),estado:e.estado||null,fila:FILA(dias,causa==='enf')}});
  /* actúa si el parón o su vuelta tocan los datos usados: los últimos 28 días o las semanas 1–3 del ciclo anterior */
  const toca=e=>finDe(e)>=add(td,-27)||(!!prev&&e.vuelta>prev.start&&e.desde<=add(prev.start,20));
@@ -266,7 +277,9 @@ function rehacer(ep,td){const c=ciclo();if(c)aplicaLim(c,ep,td||hoy());P.save()}
 /* ciclo nuevo generado durante la vuelta: se le aplica la misma regla ya aceptada */
 function auto(c,td){
  td=td||hoy();if(!c||!c.weeks||c!==ciclo())return false;
- const ep=vigente(td);if(!ep||c.paronAp===ep.id||c.end<td)return false;
+ const ep=vigente(td);if(!ep||c.end<td)return false;
+ /* v282: una vuelta aceptada con una versión anterior dejaba el test en el plan: se corrige al abrir */
+ if(c.paronAp===ep.id&&!(ep.pasos[0].n&&testsPend(c,ep.vuelta,rodadas().some(a=>a.d===td)?add(td,1):td).length))return false;
  aplicaLim(c,ep,td);P.save();return true}
 /* aviso para «Carga de partida»: la referencia previa en las unidades de los campos manuales (con fuerza) */
 function aviso(td){
@@ -373,6 +386,6 @@ document.addEventListener('click',ev=>{
  else if(e&&a==='retoma'){foto();retoma(e,td)}
  pinta()});
 
-window.AFFPARON={carga,previstas,noFue,finDe,version:'v281',breve,ignorado,porque,propuesta,vigente,inicio,plan,auto,aviso,acepta,ignora,deshace,acorta,repite,recae,retoma,cambios,referencia,aplica,quita,escalon,finDe};
+window.AFFPARON={carga,previstas,noFue,finDe,version:'v282',breve,ignorado,porque,propuesta,vigente,inicio,plan,auto,aviso,acepta,ignora,deshace,acorta,repite,recae,retoma,cambios,referencia,aplica,quita,escalon,finDe};
 pinta();
 })();
