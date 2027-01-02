@@ -91,7 +91,9 @@
 /* v281: VERSION aff-v281; el aviso de parón no desaparece sin explicación y «Deshacer» incluye la vuelta aceptada (aff-paron.js y aff-planificador.js ?v=281). */
 /* v282: VERSION aff-v282; tests a Z2 durante la vuelta y días reales de parón en la carga de partida (aff-paron.js ?v=282). */
 /* v283: VERSION aff-v283; las 8 semanas del test de FTP se cuentan hasta la semana de descarga (aff-planificador.js ?v=283). */
-const VERSION='aff-v283',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=274','aff-botones.css?v=274','aff-calordia.js?v=271','aff-calordia.css?v=271',
+/* v284: VERSION aff-v284; Nutrición descuenta lo cancelado en el Planificador y la fuerza tiene «No lo hago» (aff-planificador, aff-nutricion, aff-nut-hoy, aff-horasesion y aff-botones ?v=284). */
+/* v285: VERSION aff-v285; la evaluación del ciclo cuenta lo cancelado como no hecho (aff-planificador.js ?v=285). */
+const VERSION='aff-v285',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284','aff-botones.css?v=274','aff-calordia.js?v=271','aff-calordia.css?v=271',
  './',
  'index.html',
  'manifest.webmanifest',
@@ -144,12 +146,12 @@ const VERSION='aff-v283',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=274'
  'aff-calfix.js?v=83',
  'aff-proyeccion.js?v=197',
  'aff-pruebas.js?v=255',
- 'aff-nutricion.js?v=256',
+ 'aff-nutricion.js?v=284',
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
  'aff-avit.js?v=270',
- 'aff-planificador.js?v=283',
+ 'aff-planificador.js?v=285',
  'aff-paron.js?v=282',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
@@ -181,7 +183,7 @@ const VERSION='aff-v283',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=274'
  'aff-preparacion.js?v=278',
  'aff-veredicto.js?v=279',
  'aff-turnobase.js?v=157',
- 'aff-horasesion.js?v=158',
+ 'aff-horasesion.js?v=284',
  'aff-cambiodia.js?v=161',
  'aff-durabilidad.js?v=236',
  'aff-capacidades.js?v=164',
@@ -198,7 +200,7 @@ const VERSION='aff-v283',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=274'
  'aff-analisis.js?v=198',
  'aff-avit-ruta.js?v=271',
  'aff-bien-hoy.js?v=209','aff-bien-hoy.css?v=231',
- 'aff-nut-hoy.js?v=256','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=254','aff-nut-hist.css?v=254','aff-ajustes.js?v=254','aff-ajustes.css?v=253',
+ 'aff-nut-hoy.js?v=284','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=254','aff-nut-hist.css?v=254','aff-ajustes.js?v=254','aff-ajustes.css?v=253',
  'aff-mensual.js?v=248','aff-mensual.css?v=203',
  'aff-diaria.css?v=204',
  'aff-chequeo.js?v=207','aff-chequeo.css?v=207',

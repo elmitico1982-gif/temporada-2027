@@ -56,8 +56,30 @@ function sync(){
  catch(e){try{console.error('AFFHORA sync',e)}catch(x){}return 0}
  finally{busy=false}}
 
+/* v284: lo cancelado en el Planificador (de hoy en adelante) se marca en Nutrición como «No lo hago», y se quita al restaurarlo.
+   ov[fecha].pl guarda lo que ha marcado el Planificador: {b,f} = 1 marcado por él, 2 ya lo habías marcado tú. Si lo deshaces en Nutrición, se respeta. */
+function hecho(d,ty){try{return((window.UP&&UP.cal&&UP.cal.act)||[]).some(a=>a&&a.d===d&&String(a.ty||'bici').toLowerCase()===ty)}catch(e){return false}}
+function syncNo(){
+ if(busy)return 0;busy=true;
+ try{
+  const S=nutS();if(!S||!window.NUT||!NUT.noHago||!window.AFFP||!AFFP.noHago)return 0;
+  if(!S.ov||typeof S.ov!=='object')S.ov={};
+  const td=todayISO();let n=0;
+  const F=new Set(fechas(S));Object.keys(S.ov).forEach(k=>{if(ISO.test(k)&&S.ov[k]&&S.ov[k].pl)F.add(k)});
+  F.forEach(d=>{
+   if(d<td)return;
+   const w=AFFP.noHago(d)||{},o=S.ov[d]||{},pl=Object.assign({},o.pl),q={};let ch=false;
+   [['b','susp','bici'],['f','fzNo','fuerza']].forEach(([c,key,ty])=>{
+    const on=!!o[key],want=!!w[ty]&&!hecho(d,ty);
+    if(want&&!pl[c]){pl[c]=on?2:1;if(!on)q[c]=1;ch=true}
+    else if(!want&&pl[c]){if(pl[c]===1&&on)q[c]=0;delete pl[c];ch=true}});
+   if(ch){q.pl=pl;if(NUT.noHago(d,q))n++}});
+  return n}
+ catch(e){try{console.error('AFFHORA syncNo',e)}catch(x){}return 0}
+ finally{busy=false}}
+
 let tm=0;
-function sched(ms){clearTimeout(tm);tm=setTimeout(sync,ms==null?250:ms)}
+function sched(ms){clearTimeout(tm);tm=setTimeout(()=>{sync();syncNo()},ms==null?250:ms)}
 
 /* ---------- Nutrición: hora de la sesión en solo lectura ---------- */
 let NR=null,NO=null;
@@ -134,6 +156,6 @@ function mountCal(){
 
 function mount(){mountNut();mountCal()}
 ['aff-horas','aff-turnos','fz-log','aff-datos','aff-view'].forEach(t=>document.addEventListener(t,()=>{mount();sched(t==='aff-horas'?60:300)}));
-[0,800,2500,6000].forEach(ms=>setTimeout(()=>{mount();sync()},ms));
-window.AFFHORA={sync,destino,version:'v158'};
+[0,800,2500,6000].forEach(ms=>setTimeout(()=>{mount();sync();syncNo()},ms));
+window.AFFHORA={sync,syncNo,destino,version:'v284'};
 }catch(e){try{console.error('AFFHORA (aff-horasesion.js)',e)}catch(x){}}})();

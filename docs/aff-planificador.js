@@ -2178,22 +2178,31 @@ function cycleEvaluation(c){
  /* v258: las pruebas B y C quedan fuera de la comparación previsto–real, igual que las A (antes sumaban solo su TSS real) */
  const eventDates=new Set((c.weeks||[]).flatMap(w=>(w.days||[]).filter(d=>d.date>=c.start&&d.date<=end&&d.eventInfo&&[d.session,d.secondarySession].some(x=>x&&x.priority==='event')).map(d=>d.date)));
  const calendarPlans=(Array.isArray(cal.plan)?cal.plan:[]).filter(x=>inRange(x)&&!eventDates.has(x.d));
- let planned=calendarPlans,source='Calendario planificado de Intervals.icu';
+ /* v285: la lista de Intervals solo trae lo pendiente de hoy en adelante: sin días pasados no sirve para comparar y se usa el Planificador */
+ if(!calendarPlans.some(x=>x.d<today))calendarPlans.length=0;
+ let planned=calendarPlans,cancel=[];const subIds=new Set(),subDates=new Set();
+ let source='Calendario planificado de Intervals.icu';
  if(!planned.length){
-  source='Borrador generado por AFF · no equivale a un calendario confirmado en Intervals.icu';
-  planned=(c.weeks||[]).flatMap(w=>(w.days||[]).filter(d=>d.date>=c.start&&d.date<=end).flatMap(d=>[d.session,d.secondarySession].filter(x=>x&&x.priority!=='event'&&Number(x.hours)>0).map(x=>({d:d.date,n:x.type,s:Number(x.hours)*3600,tss:x.estimatedTss,ty:x.priority||'bike',nc:!!(x.corta&&!x.corta.cuenta)}))));
+  source='Sesiones del Planificador, con las canceladas';
+  planned=(c.weeks||[]).flatMap(w=>(w.days||[]).filter(d=>d.date>=c.start&&d.date<=end).flatMap(d=>[d.session,d.secondarySession].filter(x=>x&&x.priority!=='event'&&Number(x.hours)>0).map(x=>({d:d.date,n:x.type,s:Number(x.hours)*3600,tss:x.estimatedTss,ty:x.priority||'bike',nc:!!(x.corta&&!x.corta.cuenta),id:x.hyId||null}))));
+  /* v285: lo cancelado en el Planificador cuenta como previsto y no hecho. La sesión cambiada por Z2 y su Z2 son una sola: cuenta la original */
+  const disc=(c.weeks||[]).flatMap(w=>w.hyDisc||[]).filter(e=>e&&e.s);disc.forEach(e=>{if(e.subId)subIds.add(e.subId)});
+  cancel=disc.filter(e=>!subIds.has(e.s.hyId)&&Number(e.s.hours)>0&&!['event','descanso'].includes(e.s.priority)).map(e=>({d:e.at||e.from,n:e.s.type,s:Number(e.s.hours)*3600,tss:e.s.estimatedTss,ty:e.s.priority||'bike'})).filter(x=>inRange(x)&&!eventDates.has(x.d));
+  planned.forEach(x=>{if(x.id&&subIds.has(x.id))subDates.add(x.d)});
+  planned=planned.filter(x=>!(x.id&&subIds.has(x.id)));
  }
  const actualAll=(Array.isArray(cal.act)?cal.act:[]).filter(inRange),competitionActual=actualAll.filter(x=>eventDates.has(x.d)),actual=actualAll.filter(x=>!eventDates.has(x.d));
- const pDates=[...new Set(planned.map(x=>x.d))].sort(),aDates=[...new Set(actual.map(x=>x.d))].sort();
- const noC=new Set(pDates.filter(d=>planned.filter(x=>x.d===d).every(x=>x.nc))); /* v206 */
- const exactDone=pDates.filter(d=>aDates.includes(d)&&!noC.has(d));
+ const vivas=new Set(planned.map(x=>x.d)),soloCancel=new Set(cancel.map(x=>x.d).filter(d=>!vivas.has(d)));
+ const pDates=[...new Set([...vivas,...soloCancel])].sort(),aDates=[...new Set(actual.map(x=>x.d))].sort();
+ const noC=new Set(pDates.filter(d=>!soloCancel.has(d)&&planned.filter(x=>x.d===d).every(x=>x.nc))); /* v206 */
+ const exactDone=pDates.filter(d=>aDates.includes(d)&&!noC.has(d)&&!soloCancel.has(d));
  /* v79 · Sesiones movidas. Un día previsto sin actividad se da por cumplido si hay actividad en un día NO previsto de la misma
     semana del ciclo (bloques de 7 días desde el inicio) con al menos el 50 % de la duración prevista. Cada día libre se usa una sola vez
     y se elige el más cercano. No se modifica el calendario ni los datos: solo cambia cómo se cuenta el cumplimiento. */
  const secsOn=(arr,d)=>arr.filter(x=>x.d===d).reduce((v,x)=>v+(numP(x.s)!=null&&numP(x.s)>0?numP(x.s):0),0);
  const wkOf=d=>Math.floor(daysBetween(c.start,d)/7);
- const freeDays=aDates.filter(d=>!pDates.includes(d)),usedFree=new Set(),movedPairs=[];
- pDates.filter(d=>!aDates.includes(d)&&!noC.has(d)).forEach(d=>{
+ const freeDays=aDates.filter(d=>!pDates.includes(d)&&!subDates.has(d)),usedFree=new Set(),movedPairs=[];
+ pDates.filter(d=>!aDates.includes(d)&&!noC.has(d)&&!soloCancel.has(d)).forEach(d=>{
   const need=secsOn(planned,d);
   const cand=freeDays.filter(e=>!usedFree.has(e)&&wkOf(e)===wkOf(d)).filter(e=>{const got=secsOn(actual,e);return !(need>0)||!(got>0)||got>=.5*need})
    .sort((x,y)=>Math.abs(daysBetween(x,d))-Math.abs(daysBetween(y,d))||(x<y?-1:1))[0];
@@ -2201,9 +2210,12 @@ function cycleEvaluation(c){
  });
  const movedFrom=new Set(movedPairs.map(m=>m.from));
  const doneDates=exactDone.concat(movedPairs.map(m=>m.from)).sort();
- const missedDates=pDates.filter(d=>!aDates.includes(d)&&!movedFrom.has(d));
+ const missedDates=pDates.filter(d=>soloCancel.has(d)||(!aDates.includes(d)&&!movedFrom.has(d)));
  const extraDates=freeDays.filter(d=>!usedFree.has(d));
- const adherence=pDates.length&&aDates.length?doneDates.length/pDates.length:null;
+ /* v285: un día con una sesión hecha y otra cancelada cuenta en proporción (una de dos = medio día) */
+ const credito=d=>{const n=planned.filter(x=>x.d===d).length,k=cancel.filter(x=>x.d===d).length;return k?n/(n+k):1};
+ const adherence=pDates.length&&aDates.length?doneDates.reduce((v,d)=>v+credito(d),0)/pDates.length:null;
+ planned=planned.concat(cancel);
  const sumKnown=(arr,key)=>arr.reduce((v,x)=>v+(numP(x[key])!=null&&numP(x[key])>=0?numP(x[key]):0),0);
  const coverage=(arr,key)=>arr.length?arr.filter(x=>numP(x[key])!=null&&numP(x[key])>=0).length/arr.length:0;
  const pTssCov=coverage(planned,'tss'),aTssCov=coverage(actual,'tss');
@@ -2250,7 +2262,7 @@ function cycleEvaluation(c){
  const codeOf={};(c.weeks||[]).forEach(w=>(w.days||[]).forEach(d=>{codeOf[d.date]=d.code||''}));
  const shiftStats={};pDates.forEach(d=>{const k=codeOf[d];if(!['M','T','N','D'].includes(k))return;const s=shiftStats[k]||(shiftStats[k]={planned:0,missed:0});s.planned++;if(missedDates.includes(d))s.missed++});
  const startDays=daysBetween(c.start,end)+1;
- return{status:full?'complete':'partial',shiftStats,start:c.start,end:c.end,evalEnd:end,daysEvaluated:startDays,source,plannedSessions:planned.length,plannedDays:pDates.length,completedDays:doneDates.length,movedDays:movedPairs.length,movedPairs,missedDays:missedDates.length,extraDays:extraDates.length,adherence,missedDates,extraDates,actualSessions:actual.length,competitionSessions:competitionActual.length,competitionTss:sumKnown(competitionActual,'tss'),plannedTss:pTss,actualTss:aTss,plannedTssCoverage:pTssCov,actualTssCoverage:aTssCov,tssComparable,tssRatio,plannedHours:pSecs/3600,actualHours:aSecs/3600,hoursComparable,hoursRatio,signals,adverse,available,hrvStart:h0,hrvEnd:h1,rhrStart:r0,rhrEnd:r1,sleepStart:s0,sleepEnd:s1,ctlStart,ctlEnd,ctlChange:ctlStart!=null&&ctlEnd!=null?ctlEnd-ctlStart:null,tsbStart,tsbEnd,nextFactor,nextLabel,nextReason,created:new Date().toISOString(),summary:full?'Ciclo completado':'Evaluación parcial'};
+ return{status:full?'complete':'partial',shiftStats,start:c.start,end:c.end,evalEnd:end,daysEvaluated:startDays,source,canceladas:cancel.length,plannedSessions:planned.length,plannedDays:pDates.length,completedDays:doneDates.length,movedDays:movedPairs.length,movedPairs,missedDays:missedDates.length,extraDays:extraDates.length,adherence,missedDates,extraDates,actualSessions:actual.length,competitionSessions:competitionActual.length,competitionTss:sumKnown(competitionActual,'tss'),plannedTss:pTss,actualTss:aTss,plannedTssCoverage:pTssCov,actualTssCoverage:aTssCov,tssComparable,tssRatio,plannedHours:pSecs/3600,actualHours:aSecs/3600,hoursComparable,hoursRatio,signals,adverse,available,hrvStart:h0,hrvEnd:h1,rhrStart:r0,rhrEnd:r1,sleepStart:s0,sleepEnd:s1,ctlStart,ctlEnd,ctlChange:ctlStart!=null&&ctlEnd!=null?ctlEnd-ctlStart:null,tsbStart,tsbEnd,nextFactor,nextLabel,nextReason,created:new Date().toISOString(),summary:full?'Ciclo completado':'Evaluación parcial'};
 }
 function renderEvaluation(ev,donde){
  const root=donde||$p('cpEvalResult');if(!root)return;
@@ -2260,7 +2272,7 @@ function renderEvaluation(ev,donde){
  const tss=ev.tssComparable?`${fmtP(ev.actualTss,0)} / ${fmtP(ev.plannedTss,0)} TSS (${ev.tssRatio>=1?'+':''}${fmtP((ev.tssRatio-1)*100,0)}%)`:`Comparación no concluyente · cobertura TSS plan ${fmtP(ev.plannedTssCoverage*100,0)}%, real ${fmtP(ev.actualTssCoverage*100,0)}%`;
  const hrs=ev.hoursComparable?`${fmtP(ev.actualHours,1)} / ${fmtP(ev.plannedHours,1)} h (${ev.hoursRatio>=1?'+':''}${fmtP((ev.hoursRatio-1)*100,0)}%)`:'Sin datos suficientes para comparar duración';
  const signalRows=ev.signals.map(x=>`<li>${escP(x.label)}: ${x.available?(x.adverse?'<b>señal desfavorable</b>':(x.corroborating&&x.observedAdverse?'peor, pero sin otra señal que la corrobore (no se aplica ajuste)':'sin deterioro relevante')):'sin datos suficientes'}</li>`).join('');
- const adherenceNote=ev.adherence==null?'No hay suficientes registros para calcular cumplimiento.':`${ev.completedDays} de ${ev.plannedDays} días con entrenamiento previsto tuvieron actividad real; ${ev.missedDays} días previstos sin actividad y ${ev.extraDays} días con actividad fuera del plan.${ev.movedDays?` Incluye ${ev.movedDays} sesión(es) movida(s) a otro día de la misma semana, que no penalizan.`:''}`;
+ const adherenceNote=ev.adherence==null?'No hay suficientes registros para calcular cumplimiento.':`${ev.completedDays} de ${ev.plannedDays} días con entrenamiento previsto tuvieron actividad real; ${ev.missedDays} días previstos sin actividad y ${ev.extraDays} días con actividad fuera del plan.${ev.movedDays?` Incluye ${ev.movedDays} sesión(es) movida(s) a otro día de la misma semana, que no penalizan.`:''}${ev.canceladas?` ${ev.canceladas===1?'1 sesión cancelada o cambiada por Z2 cuenta':ev.canceladas+' sesiones canceladas o cambiadas por Z2 cuentan'} como no ${ev.canceladas===1?'hecha':'hechas'}.`:''}`;
  root.innerHTML=`<p><b>${ev.status==='complete'?'Ciclo completado':'Evaluación provisional'} · ${ev.daysEvaluated} días analizados</b></p><p class="note">Fuente de planificación: ${escP(ev.source)}</p><div class="kpis"><div class="kpi"><small>Cumplimiento por días</small><b>${pct}</b><i>${escP(adherenceNote)}</i></div><div class="kpi"><small>TSS real / previsto</small><b>${ev.tssComparable?fmtP(ev.actualTss,0)+' / '+fmtP(ev.plannedTss,0):'—'}</b><i>${escP(tss)}</i></div><div class="kpi"><small>Horas reales / previstas</small><b>${ev.hoursComparable?fmtP(ev.actualHours,1)+' / '+fmtP(ev.plannedHours,1)+' h':'—'}</b><i>${escP(hrs)}</i></div></div><p class="note">Actividades de competición A en fechas reservadas: ${ev.competitionSessions||0} · ${fmtP(ev.competitionTss||0,0)} TSS reales, mostradas aparte. Las competiciones B y C se contabilizan como cualquier otra actividad realizada.</p><div style="margin-top:12px"><b>Respuesta y recuperación</b><ul class="note" style="padding-left:20px">${signalRows}</ul><p class="note">CTL: ${fmtP(ev.ctlStart,1)} → ${fmtP(ev.ctlEnd,1)}${ev.ctlChange!=null?' ('+(ev.ctlChange>=0?'+':'')+fmtP(ev.ctlChange,1)+')':''} · TSB: ${fmtP(ev.tsbStart,1)} → ${fmtP(ev.tsbEnd,1)}.</p></div><div style="margin-top:12px"><b>Adaptación propuesta para el siguiente ciclo</b><p>${escP(ev.nextLabel)}</p><p class="note">${escP(ev.nextReason)}</p>${ev.status==='complete'&&ev.nextFactor!==1?'<p class="note">El ajuste se aplicará automáticamente al generar el siguiente ciclo, si comienza dentro de los 56 días posteriores a este y seguirá sujeto a los límites de carga y recuperación.</p>':''}</div>`;
 }
 function cycleCoherence(c){
@@ -4310,7 +4322,7 @@ const HY=(function(){
   const b=state.paron=state.paron&&typeof state.paron==='object'?state.paron:{v:1,eps:[],causa:{}};
   b.eps=(b.eps||[]).filter(e=>e.estado!=='aceptada'&&!antes.some(x=>x.id===e.id)).concat(antes).sort((x,y)=>x.desde<y.desde?-1:1);
   return antes.length<cur.length?' La vuelta tras el parón también se ha deshecho.':' La vuelta tras el parón vuelve a estar como antes.'}
- function commit(c,fn2,msg){foto(c);const ok=fn2();if(!ok){ui.undo.pop();return false}ui.msg=msg||'';ui.armed=null;ui.sheet=null;try{saveState()}catch(e){}return true}
+ function commit(c,fn2,msg){foto(c);const ok=fn2();if(!ok){ui.undo.pop();return false}ui.msg=msg||'';ui.armed=null;ui.sheet=null;try{saveState()}catch(e){}setTimeout(horaEvt,0);return true}
  function rerender(c){const y=window.scrollY;try{syncCycle(c,false)}catch(e){console.error(e)}renderCycle(c);drawSheet(c);try{window.scrollTo(0,y)}catch(e){}}
  function setHora(c,id,val){const L=findReal(c,id);if(!L)return false;if(L.w.hyConf||L.d.date<localISO())return false;
   const v=String(val==null?'':val).trim(),m=hhmmN(v);
@@ -4360,7 +4372,7 @@ const HY=(function(){
   else if(a==='crStep'){const lo=Number(el.dataset.lo),hi=Number(el.dataset.hi),v=Math.max(lo,Math.min(hi,(ui.sheet.min||hi+Number(CR.paso))+Number(el.dataset.d)));ui.sheet.min=v;const i=document.getElementById('crNum');if(i)i.value=v;document.querySelectorAll('#hySheet .cr-chip').forEach(b=>b.classList.toggle('pri',Number(b.dataset.v)===v));const p=document.getElementById('crPrev');if(p)p.innerHTML=cortaPrev(c,ui.sheet.id)}
   else if(a==='doCorta'){const id=el.dataset.id,M=ui.sheet&&ui.sheet.min;let s=null;if(commit(c,()=>!!(s=acortar(c,id,M)),'')){ui.msg='Versión corta aplicada: '+s.corta.min+' de '+s.corta.de+' min. '+(s.corta.cuenta?'':'No contará como hecha. ')+'Mira el aviso de Intervals en la sesión.';try{applyStrengthRx(c);saveState()}catch(x){}rerender(c);horaEvt()}}
   else if(a==='completa'){let k=null;if(commit(c,()=>!!(k=completar(c,el.dataset.id)),'')){ui.msg='Sesión completa restaurada. Si cambiaste el evento en Intervals, devuélvelo a '+k.de+' min'+(k.bici?' y la bici a las '+k.bici[0]:'')+'.';try{applyStrengthRx(c);saveState()}catch(x){}rerender(c);horaEvt()}}
-  else if(a==='undo'){const antes=claves48(c),p=ui.undo.pop();if(p){const nc=()=>c.weeks.reduce((t,w)=>t+w.days.reduce((u,d)=>u+listOf(d).filter(s=>s.corta).length,0),0),n0=nc(),o=JSON.parse(p);c.weeks=o.weeks;const vp=vueltaDe(c,o);syncSettings(c);ui.msg='Cambio deshecho.'+vp+(nc()!==n0?' Revisa el evento en Intervals si lo habías cambiado.':'');ui.armed=null;try{saveState()}catch(x){}const x48=texto48(c,null,antes);if(x48)ui.msg+=' '+x48;rerender(c);horaEvt()}}
+  else if(a==='undo'){const antes=claves48(c),p=ui.undo.pop();if(p){const nc=()=>c.weeks.reduce((t,w)=>t+w.days.reduce((u,d)=>u+listOf(d).filter(s=>s.corta).length,0),0),n0=nc(),o=JSON.parse(p);c.weeks=o.weeks;setTimeout(horaEvt,0);const vp=vueltaDe(c,o);syncSettings(c);ui.msg='Cambio deshecho.'+vp+(nc()!==n0?' Revisa el evento en Intervals si lo habías cambiado.':'');ui.armed=null;try{saveState()}catch(x){}const x48=texto48(c,null,antes);if(x48)ui.msg+=' '+x48;rerender(c);horaEvt()}}
   else if(a==='confirm'){const wi=Number(el.dataset.wi),w=c.weeks[wi];if(!w||w.hyConf)return;const cur=prep(c),wal=cur.al.filter(x=>x.wk.includes(wi)),nb=wal.filter(x=>x.sev==='negro').length;
    if(nb&&ui.armed!=='conf'+wi){ui.armed='conf'+wi;rerender(c);return}
    const R=reviewWeek(c,wi);w.hyConf={at:new Date().toISOString(),comp:R&&R.comp!=null?Math.round(R.comp*100):null,verdict:R?R.verdict:'none',done:R?R.rows.filter(r=>r.done).length:0,planned:R?R.rows.length:0,rows:R?R.rows.map(r=>({d:r.date,t:r.type,k:r.rank,ok:r.done?1:0})):[],alerts:wal.map(x=>({sev:x.sev,title:x.title}))};
@@ -4801,6 +4813,13 @@ window.AFFP.horaDia=function(date){try{const c=state.generated;if(!c||!Array.isA
  if(!c.weeks.some(w=>(w.days||[]).some(d=>d.date===date)))return null;
  const o={date,def:horaDef(c,date),fuerza:null,bici:null};
  horasDia(c,date).forEach(x=>{const r={id:x.s.hyId||null,type:x.s.type,h:x.h,min:x.min,man:x.man,warn:x.warn,late:x.late,why:x.why};if(x.s.priority==='fuerza')o.fuerza=r;else if(!o.bici)o.bici=r});
+ return o}catch(e){return null}};
+/* v284 · ¿se ha cancelado en el Planificador la bici o la fuerza de ese día? Solo si ese día no queda otra sesión del mismo tipo. Lo lee Nutrición */
+window.AFFP.noHago=function(date){try{const c=state.generated;if(!c||!Array.isArray(c.weeks)||c.start!==state.start)return null;
+ let dia=null;c.weeks.forEach(w=>(w.days||[]).forEach(d=>{if(d.date===date)dia=d}));if(!dia||dia.eventInfo)return null;
+ const ty=s=>s.priority==='fuerza'?'fuerza':['event','descanso'].includes(s.priority)?'':'bici',o={bici:false,fuerza:false};
+ c.weeks.forEach(w=>(w.hyDisc||[]).forEach(e=>{const t=e.s&&ty(e.s);if(t&&(e.at===date||e.from===date))o[t]=true}));
+ [dia.session,dia.secondarySession].forEach(s=>{if(s&&Number(s.hours)>0){const t=ty(s);if(t)o[t]=false}});
  return o}catch(e){return null}};
 window.AFFP.horaDefecto=function(date){try{const c=state.generated;return c?horaDef(c,date):null}catch(e){return null}};
 window.AFFP.setHora=function(id,val){const c=state.generated;if(!c)return false;const ok=HY.setHora(c,id,val);if(ok){try{saveState()}catch(e){}try{HY.rerender&&HY.rerender(c)}catch(e){}try{document.dispatchEvent(new CustomEvent('aff-horas'))}catch(e){}}return ok};

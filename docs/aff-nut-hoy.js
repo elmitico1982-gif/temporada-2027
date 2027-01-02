@@ -208,12 +208,20 @@ function whyHtml(M){
 /* ---------- sesión del día ---------- */
 function sesHtml(M){
  const k=M.k,nd=M.nd,ses=sesiones(k),A=salidas(k),bic=ses.filter(o=>o.ty==='bici');
- if(nd.susp)return A.length?banner('am','Hay una salida registrada','El día está marcado como «No lo hago» y esa salida no cuenta.','susp','Contar la salida')
-  :banner('am',M.hoy?'Hoy no haces el entreno':'Ese día no '+(M.past?'hiciste':'haces')+' el entreno','Nutrición no cuenta la salida ni el intra. El Planificador e Intervals no cambian.','susp','Deshacer');
+ /* v284: la fuerza también tiene «No lo hago»; lo cancelado en el Planificador llega ya marcado */
+ const ov=(S().ov||{})[k]||{},pl=ov.pl||{},p0=S().plan[k],auto=!!(p0&&p0.auto&&!(S().man&&S().man[k]));
+ const fzH=(cal().act||[]).some(a=>a&&a.d===k&&tyOf(a)==='fuerza'),fzNo=!!ov.fzNo&&!fzH;
+ const bt=(a,t)=>'<button type="button" class="nh-btn s" data-nh="'+a+'">'+t+'</button>';
+ const filaF=o=>{const kc=+((p0||{}).fzKcal)||0;
+  return'<div class="nh-sr"><div class="t"><b>'+esc(o.n||'Fuerza')+'</b><small>'+esc(fzNo?(pl.f===1?'Cancelada en el Planificador: no cuenta':M.past?'No la hiciste: no cuenta':'No la haces: no cuenta'):[o.h,o.s>0?dur(o.s):'',kc?nf(kc)+' kcal':''].filter(Boolean).join(' · '))+'</small></div>'
+   +(fzH?'<span class="nh-badge ok">Hecha</span>':!auto?'':fzNo?bt('fzsi','Deshacer'):bt('fzno',M.past?'No lo hice':'No lo hago'))+'</div>'};
+ const fuer=ses.filter(o=>o.ty!=='bici'),cardF=fuer.length?'<div class="nh-card nh-ses">'+fuer.map(filaF).join('')+'</div>':'';
+ if(nd.susp)return(A.length?banner('am','Hay una salida registrada','El día está marcado como «No lo hago» y esa salida no cuenta.','susp','Contar la salida')
+  :banner('am',M.hoy?'Hoy no haces la bici':'Ese día no '+(M.past?'hiciste':'haces')+' la bici',(pl.b===1?'Sesión de bici cancelada en el Planificador. Nutrición no cuenta la salida ni el intra.':'Nutrición no cuenta la salida ni el intra. El Planificador e Intervals no cambian.'),'susp','Deshacer'))+cardF;
  if(!ses.length)return'';
  const s=S(),hecho=A.length>0,kj=vac(s.kjR)?+s.kjP||0:num(s.kjR),kt=kj>0?nf(kj)+(hecho&&!vac(s.kjR)?' kJ reales':' kJ previstos'):'',fz=+((s.plan[k]||{}).fzKcal)||0;
  const puede=!hecho&&bic.some(o=>o.pl)&&(+s.kjP||0)>0;
- return'<div class="nh-card nh-ses">'+ses.map((o,i)=>{const b=o.ty==='bici',x=o.pa||null,sx=b&&x&&+x.s>0?+x.s:o.s;
+ return'<div class="nh-card nh-ses">'+ses.map((o,i)=>{if(o.ty!=='bici')return filaF(o);const b=true,x=o.pa||null,sx=b&&x&&+x.s>0?+x.s:o.s;
    const d=[o.h,sx>0?dur(sx):'',b?(bic.length===1?kt:''):(fz?nf(fz)+' kcal':'')].filter(Boolean).join(' · ');
    return'<div class="nh-sr"><div class="t"><b>'+esc(o.n||(b?'Bici':'Fuerza'))+'</b><small>'+esc(d)+'</small></div>'+(b&&x?'<span class="nh-badge ok">Hecha</span>':puede&&o===bic[0]&&bic.length===1?'<button type="button" class="nh-btn s" data-nh="susp">'+(M.past?'No lo hice':'No lo hago')+'</button>':'')+'</div>'}).join('')+
   (bic.length>1&&(kt||puede)?'<div class="nh-sr"><div class="t"><small>En total, '+kt+'</small></div>'+(puede?'<button type="button" class="nh-btn s" data-nh="susp">'+(M.past?'No las hice':'No las hago')+'</button>':'')+'</div>':'')+
@@ -293,6 +301,7 @@ top.addEventListener('click',ev=>{const t=ev.target.closest('[data-nh]');if(!t)r
  else if(a==='ce')EDIT='';
  else if(a==='sv')guardaEd();
  else if(a==='auto'){EDIT='';alAuto();AFFCOM.render()}
+ else if(a==='fzno'||a==='fzsi'){const s=S();NUT.noHago(s.date,{f:a==='fzno'?1:0});AFFCOM.render()}
  else if(a==='susp'||a==='regen'){const b=q(a);if(b)b.click();AFFCOM.render()}
  try{render(true)}catch(e){console.error('AFFNH',e)}
  if(a==='why'){const b=top.querySelector('[data-nh="why"]');if(b)b.focus({preventScroll:true})}});

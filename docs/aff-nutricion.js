@@ -522,6 +522,9 @@ function hasFz(k){
     return (U.ev||[]).some(function(x){return x&&x.d===k&&x.ty==="fuerza";})||(U.act||[]).some(function(x){return x&&x.d===k&&String(x.ty||"").toLowerCase()==="fuerza";});}
   catch(e){return false;}
 }
+/* v284: fuerza del día marcada como «No lo hago» (ov.fzNo). Si consta hecha, cuenta */
+function fzHecha(k){try{var U=window.UP&&UP.cal;return !!U&&(U.act||[]).some(function(x){return x&&x.d===k&&String(x.ty||"").toLowerCase()==="fuerza";});}catch(e){return false;}}
+function sinFz(k){return !!(S.ov[k]&&S.ov[k].fzNo)&&!fzHecha(k);}
 /* hora y duración (min) de la sesión de fuerza del día, si Intervals las trae */
 function fzInfo(k){
   try{var U=window.UP&&UP.cal,ev=(U&&U.ev)||[],i,x;
@@ -537,8 +540,8 @@ function dayLoad(k){
     x.kj=e;x.f=+x.iff>0?+x.iff:(e>0&&x.s>0?e*1000/(x.s*ftp):0);
     kj+=e;sec+=x.s;nm.push(x.n);
   });
-  var fi=fzInfo(k);
-  return {ss:ss,kj:Math.round(kj),sec:sec,min:Math.round(sec/60),names:nm,unk:unk,lib:lib,fz:hasFz(k),fh:fi?fi.h:null,fmin:fi?fi.min:0};
+  var nf=sinFz(k),fi=nf?null:fzInfo(k);
+  return {ss:ss,kj:Math.round(kj),sec:sec,min:Math.round(sec/60),names:nm,unk:unk,lib:lib,fz:!nf&&hasFz(k),fh:fi?fi.h:null,fmin:fi?fi.min:0};
 }
 function listOf(key){return String(P(key)).split(",").map(function(w){return nrm(w).trim();}).filter(Boolean);}
 function tipoSess(x){
@@ -1066,7 +1069,7 @@ function genDay(k,L){
   /* v239: kJ del test, marcados como estimación; con kJ escritos a mano no se muestran */
   var lib=(!sp&&ov.kj==null&&L.lib)||[],libKj=Math.round(lib.reduce(function(a,q){return a+q.kj;},0));
   lib.forEach(function(q){W.push(q.w?"Test: "+durTx(Math.round(q.s/60))+" sin vatios en el plan. Estimación: "+q.w+" W ("+q.src+") = "+Math.round(q.kj)+" kJ. Al hacer la salida mandan los kJ reales.":"Test: "+durTx(Math.round(q.s/60))+" sin vatios en el plan ni marca de referencia: cuenta 0 kJ.");});
-  var ent=L.ss.length?(L.names.filter(Boolean).join(" + ")||"Bici")+" · "+durTx(L.min)+" · "+Math.round(kj)+" kJ"+(libKj?" (≈"+libKj+" del test, estimados)":""):(L.fz?"Fuerza":sp?"Entreno suspendido":"Descanso");
+  var ent=L.ss.length?(L.names.filter(Boolean).join(" + ")||"Bici")+" · "+durTx(L.min)+" · "+Math.round(kj)+" kJ"+(libKj?" (≈"+libKj+" del test, estimados)":""):(L.fz?"Fuerza":sp||sinFz(k)?"Entreno suspendido":"Descanso");
   var mom=sc.win.length?(sc.hsm<(hm2m(P("hCorte"))||780)?"m":"t"):(P("momDef")==="t"?"t":"m");
   var d={auto:1,fecha:k,comidas:com,totales:tot,kjPrev:Math.round(kj),deficit:Math.round(def),momento:mom,entreno:ent,fzKcal:fzK,
     eng:{tipo:tipo,vis:vis,kj:L.kj,fz:L.fz?1:0,min:L.min,chk:r1(chMin>chK0?chK:chK0),hs:sc.hs,he:sc.he,src:sc.src,bk:bk,w:W,fin:fin,et:et?{id:et.id,name:et.name,pr:et.pr,car:et.car||null,stage:et.stage,h:et.h,src:et.src,susp:et.susp?1:0,post1:et.post1||0,est:etEst,chMin:chMin}:null,
@@ -1821,6 +1824,23 @@ $("susp").onclick=function(){
   if(etB){ensureDay(addDays(k,-1));ensureDay(addDays(k,1));renderEt();}
   calc();
 };
+/* v284: «No lo hago» por tipo de sesión en un día automático. b (bici) y f (fuerza): 1 marcar, 0 quitar, undefined sin cambio. pl: lo que ha marcado el Planificador */
+function noHago(k,q){
+  var p=S.plan[k],td=iso(new Date());if(S.man[k]||(p&&!p.auto))return false;
+  if(k===S.date)readInputs();
+  var o=S.ov[k]||(S.ov[k]={});
+  if(q.b!=null){
+    if(q.b)o.susp=1;else delete o.susp;
+    if(k===S.date){S.susp=q.b?1:0;persistDay();}
+    else{var e=S.days[k]||{};if(q.b)e.susp=1;else delete e.susp;if(Object.keys(e).length)S.days[k]=e;else delete S.days[k];}
+  }
+  if(q.f!=null){if(q.f)o.fzNo=1;else delete o.fzNo;}
+  if(q.pl!==undefined){if(q.pl&&Object.keys(q.pl).length)o.pl=q.pl;else delete o.pl;}
+  if(!Object.keys(o).length)delete S.ov[k];
+  if(p)S.plan[k]=genDay(k);
+  [-2,-1].forEach(function(n){var a=addDays(k,n);if(a>=td&&S.plan[a])ensureDay(a);});
+  reloadAuto();calc();return true;
+}
 $("sumBtn").onclick=function(){
   freeze();
   var t={ch:0,p:0,g:0};
@@ -2465,6 +2485,7 @@ function finRepaso(){
 if(document.readyState==="complete")setTimeout(finRepaso,0);else window.addEventListener("load",function(){setTimeout(finRepaso,0);});
 function mantGuarda(){defGuarda();finAplica();}
 window.NUT={
+  noHago:noHago,
   /* v253: déficit o mantenimiento. estado(): {on, por:"mano"|"peso"|"fecha"|null, hasta, txt, fin} */
   mant:{
     estado:function(){var td=iso(new Date()),p=pesoFijado(),f=defFecha(),on=enMant(td),x=defOff(td);

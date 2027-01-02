@@ -54,7 +54,7 @@ const DOC=[
  ['#p10 .u-ib[data-act="sv"]','c','ok','','Guardar'],['#p10 .u-ib[data-act="ce"]','c','no','','Cancelar'],
  ['#p10 .nh-btn[data-cz="c"]','p','ok'],['#p10 .nh-btn[data-cz="a"]','p','undo'],['#p10 .nh-btn[data-nh="sv"]','p','ok'],
  ['#p10 .nh-btn[data-nh="ce"]','c','no'],['#p10 .nh-btn[data-nh="auto"],#p10 .nh-btn[data-nh="regen"]','c','undo'],
- ['#p10 .nh-btn[data-nh="susp"]','c','no'],['#p10 .nh-btn[data-nh="kj"],#p10 .nh-pill','c','ed'],['#p10 .nh-bn .nh-btn','c','ajus'],
+ ['#p10 .nh-btn[data-nh="fzsi"]','c','undo'],['#p10 .nh-btn[data-nh="susp"],#p10 .nh-btn[data-nh="fzno"]','c','no'],['#p10 .nh-btn[data-nh="kj"],#p10 .nh-pill','c','ed'],['#p10 .nh-bn .nh-btn','c','ajus'],
  /* hoja de añadir */
  ['#cpSheet .cps-done','p','ok'],['#cpSheet .cps-ok','p','mas'],['#cpSheet .u-ib[data-act="ss"]','c','ok','','Guardar'],
  ['#cpSheet .cps-se .u-ib:not([data-act="ss"])','c','bin','r','Borrar'],
