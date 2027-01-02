@@ -96,7 +96,9 @@
 /* v286: VERSION aff-v286; Inicio no muestra lo cancelado en el Planificador (aff-inicio.js ?v=286). */
 /* v287: VERSION aff-v287; lo cancelado en el Planificador, también en Calendario, proyección, meteo, ruta de la sesión y avisos del día (aff-planificador, aff-calendario, aff-mensual .js y .css, aff-proyeccion, aff-meteo, aff-sesruta y aff-dia ?v=287). */
 /* v288: VERSION aff-v288; lo previsto sale del Planificador en toda la app (aff-previsto.js nuevo; aff-envio, aff-planificador, aff-nutricion, aff-nut-hoy, aff-inicio, aff-calendario, aff-mensual, aff-pantallas, aff-proyeccion, aff-sesruta y aff-dia ?v=288). */
-const VERSION='aff-v288',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284','aff-botones.css?v=274','aff-calordia.js?v=271','aff-calordia.css?v=271',
+/* v289: VERSION aff-v289; revisión del Planificador, primera parte (aff-planificador.js y aff-veredicto.js ?v=289). */
+/* v290: VERSION aff-v290; revisión del Planificador, segunda parte: cumplimiento por sesiones, último día y replanificar (aff-planificador.js y aff-asistente.js ?v=290). */
+const VERSION='aff-v290',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284','aff-botones.css?v=274','aff-calordia.js?v=271','aff-calordia.css?v=271',
  './',
  'index.html',
  'manifest.webmanifest',
@@ -125,7 +127,7 @@ const VERSION='aff-v288',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284'
  'aff-veredicto.css?v=156',
  'aff-plan.css?v=224',
  'aff-plan.js?v=257',
- 'aff-asistente.js?v=227',
+ 'aff-asistente.js?v=290',
  'aff-turnobase.css?v=157',
  'aff-durabilidad.css?v=236',
  'aff-capacidades.css?v=164',
@@ -154,7 +156,7 @@ const VERSION='aff-v288',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284'
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
  'aff-avit.js?v=270',
- 'aff-planificador.js?v=288',
+ 'aff-planificador.js?v=290',
  'aff-paron.js?v=282',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
@@ -184,7 +186,7 @@ const VERSION='aff-v288',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284'
  'aff-niveles-motivo.js?v=144',
  'aff-inicio.js?v=288',
  'aff-preparacion.js?v=278',
- 'aff-veredicto.js?v=279',
+ 'aff-veredicto.js?v=289',
  'aff-turnobase.js?v=157',
  'aff-horasesion.js?v=284',
  'aff-cambiodia.js?v=161',

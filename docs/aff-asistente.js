@@ -41,7 +41,7 @@ function paso0(){
  if(E.k==='no')h+=card('<h2>No hay ciclo anterior</h2>'+nota('La carga de partida sale de tus actividades recientes. No hay nada que evaluar.'));
  else{const c=E.c,fechas=dm(c.start)+' – '+dm(c.end);
   if(E.k==='ev'){const ev=E.ev;
-   h+=card(titulo('Ciclo anterior',pill('Evaluado','ok'))+nota(fechas+' · '+ev.completedDays+' de '+ev.plannedDays+' días previstos con actividad')+
+   h+=card(titulo('Ciclo anterior',pill('Evaluado','ok'))+nota(fechas+' · '+(ev.sesPrev!=null?ev.sesHechas+' de '+ev.sesPrev+' sesiones previstas hechas':ev.completedDays+' de '+ev.plannedDays+' días previstos con actividad'))+
     caja(esc(ev.nextLabel),!E.cuenta?'No se aplica: el inicio elegido no es posterior al final de ese ciclo (o han pasado más de 8 semanas).':ev.nextFactor===1?'La evaluación no justifica cambiar la carga. Factor ×1.':'Ajuste en las semanas 1–3 del ciclo nuevo: '+(ev.nextFactor<1?'−':'+')+num(Math.abs(ev.nextFactor-1)*100,0)+' %. La evaluación queda guardada para el aprendizaje.')+
     boton(verEval?'Ocultar la evaluación':'Ver la evaluación','data-hw="vereval"')+(verEval?'<div id="hwEval"></div>':''));
   }else if(E.k==='futuro')h+=card(titulo('Ciclo anterior',pill('Sin empezar','warn'))+nota(fechas+' · todavía no hay nada que evaluar.'));

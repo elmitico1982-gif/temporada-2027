@@ -60,7 +60,7 @@ function fitDatos(){try{if(typeof FIT!=='undefined'&&FIT&&Array.isArray(FIT.ctl)
 /* revisión de cada semana del ciclo con la función del Planificador (nada se recalcula aquí) */
 function compactar(rv){
  const sess=Array.isArray(rv.sess)?rv.sess:[],k=sess.filter(x=>CLAVE.indexOf(x.pr)>=0);
- return{pT:+rv.planned.tss||0,rT:+rv.done.tss||0,xT:+(rv.extra&&rv.extra.tss)||0,pN:rv.planned.n||0,dN:rv.done.n||0,kP:k.length,kD:k.filter(x=>x.done).length,sinEv:sess.filter(x=>x.noEv).length}}
+ return{pT:+rv.planned.tss||0,rT:+rv.done.tss||0,xT:+(rv.extra&&rv.extra.tss)||0,pN:rv.planned.n||0,dN:rv.done.n||0,kP:k.length+(rv.canc||[]).filter(x=>CLAVE.indexOf(x.pr)>=0).length,kD:k.filter(x=>x.done).length,sinEv:sess.filter(x=>x.noEv).length}}
 function revisarSemanas(c,hoy){
  const out=[],A=AF();
  (c&&c.weeks||[]).forEach((w,i)=>{
