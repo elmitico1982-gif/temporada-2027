@@ -155,6 +155,11 @@
   /* sesiones: calendario.json (pasadas y futuras) o, sin él, las futuras de UP.cal */
   const ev=RAW?RAW.ev.map(e=>({d:e[0],ty:e[1],s:e[2],tss:e[3],iff:e[4]}))
    :(cal&&Array.isArray(cal.plan)?cal.plan:[]).filter(a=>a&&a.d).map(a=>({d:a.d,ty:(a.iff!=null||(a.bl&&a.bl.length))?'bici':'fuerza',s:numOrNull(a.s),tss:numOrNull(a.tss),iff:numOrNull(a.iff)}));
+  /* v288: de hoy al final del ciclo, lo previsto según el Planificador */
+  if(RAW&&window.AFFPREV){const V=AFFPREV.cal();if(V&&Array.isArray(V.ev)){const m={};for(let i=ev.length-1;i>=0;i--){const d=ev[i].d;if(d>=today&&(m[d]==null?(m[d]=AFFPREV.manda(d)):m[d]))ev.splice(i,1)}
+   V.ev.forEach(e=>{if(e&&e.d>=today&&(m[e.d]==null?(m[e.d]=AFFPREV.manda(e.d)):m[e.d]))ev.push({d:e.d,ty:e.ty,s:numOrNull(e.s),tss:numOrNull(e.tss),iff:numOrNull(e.iff)})})}}
+  /* v287: lo cancelado en el Planificador no suma carga futura */
+  if(window.AFFP&&AFFP.noHago){const nh={};for(let i=ev.length-1;i>=0;i--){const e=ev[i];if(e.d<today)continue;const x=nh[e.d]||(nh[e.d]=AFFP.noHago(e.d)||{});if(x[isBici(e.ty)?'bici':'fuerza'])ev.splice(i,1)}}
   const rest={};((RAW&&RAW.no)||[]).forEach(d=>{rest[d]=1});
   ev.forEach(e=>{if(e.tss==null){if(e.iff!=null&&e.s>0)e.tss=e.s/3600*e.iff*e.iff*100;else if(!isBici(e.ty)&&e.s>0&&rate!=null)e.tss=e.s/3600*rate;else e.tss=0;e.est=true}});
   const anchor=anclaCiclo(),cicloHoy=semanaCiclo(anchor,today).start;

@@ -59,9 +59,26 @@ const toMin=x=>{if(typeof x==='string'&&HHMM.test(x.trim())){const p=x.trim().sp
 const pad=n=>String(n).padStart(2,'0');
 const hhmm=x=>{const m=toMin(x);return m==null?'':pad(Math.floor(m/60)%24)+':'+pad(m%60)};
 function comidasReg(){try{return JSON.parse(localStorage.getItem('comidas')||'{}')||{}}catch(e){return{}}}
+/* v287: lo previsto que se ha cancelado en el Planificador sale como «Cancelada». Lo hecho (k:'a') viene siempre de Intervals y no se toca.
+   Si su evento ya no está en la lista (día pasado, movida o borrada en Intervals), se añade desde el Planificador (synt). */
+const calV=()=>{try{return(window.AFFPREV?AFFPREV.cal():UP.cal)||{}}catch(e){return UP.cal||{}}};
+function marca(iso,L){try{
+ if(!window.AFFP||!AFFP.noHago)return L;
+ const no=AFFP.noHago(iso)||{},ty=a=>({b:'bici',f:'fuerza'})[kind(a)]||'',out=(L||[]).filter(a=>!a.synt);
+ const hecha=t=>out.some(a=>a.k!=='p'&&ty(a)===t);
+ out.forEach(a=>{if(a.k==='p')a.canc=no[ty(a)]?1:0});
+ (AFFP.canceladas?AFFP.canceladas(iso):[]).forEach(x=>{
+  if(hecha(x.ty)||out.some(a=>a.canc&&!a.synt&&ty(a)===x.ty))return;
+  if(x.de!==iso&&(calV().plan||[]).some(p=>p&&p.d===x.de&&ty(Object.assign({k:'p'},p))===x.ty))return; /* ya sale en su día de Intervals */
+  out.push({k:'p',synt:1,canc:1,d:iso,n:x.n,ty:x.ty,s:x.s,tss:x.tss})});
+ /* v288: las pasadas sin hacer; dentro de un ciclo, según la revisión semanal; fuera, los eventos de Intervals sin emparejar */
+ if(iso<todayISO()){const N=AFFP.noHechas?AFFP.noHechas(iso):[],E=N||((UP.cal&&UP.cal.ev)||[]).filter(e=>e&&e.d===iso&&!e.pa&&!hecha(e.ty));
+  E.forEach(x=>{if(!out.some(a=>a.k==='p'&&!a.synt&&ty(a)===x.ty))out.push({k:'p',synt:1,d:iso,n:x.n,ty:x.ty,s:x.s,tss:x.tss})})}
+ return out}catch(e){console.error('AFFCANC',e);return L}}
+window.AFFCANC={marca,plan:iso=>(calV().plan||[]).filter(a=>a&&a.d===iso).map(a=>Object.assign({k:'p'},a))};
 function actsOf(iso){
- const by=typeof CLN!=='undefined'&&CLN.by&&CLN.by[iso];if(Array.isArray(by))return by;
- const c=UP.cal||{};return[].concat((c.act||[]).filter(a=>a&&a.d===iso).map(a=>Object.assign({k:'a'},a)),(c.plan||[]).filter(a=>a&&a.d===iso).map(a=>Object.assign({k:'p'},a)))}
+ const by=!UP.cal&&typeof CLN!=='undefined'&&CLN.by&&CLN.by[iso];if(Array.isArray(by))return by;
+ const c=UP.cal?calV():{};return marca(iso,[].concat((c.act||[]).filter(a=>a&&a.d===iso).map(a=>Object.assign({k:'a'},a)),(c.plan||[]).filter(a=>a&&a.d===iso).map(a=>Object.assign({k:'p'},a))))}
 const evOf=(iso,ty)=>((UP.cal&&UP.cal.ev)||[]).find(x=>x&&x.d===iso&&(!ty||x.ty===ty))||null;
 function wellVal(arr,iso){try{const i=Math.round((u(iso)-B0)/DAY);if(!arr||i<0||i>=arr.length)return null;const v=arr[i];return nn(v)?+v:null}catch(e){return null}}
 function canEdit(iso){const s=nutS(),pl=s&&s.plan&&s.plan[iso];return !!(pl&&pl.auto&&!(s.man&&s.man[iso])&&iso>=todayISO())}
@@ -90,12 +107,13 @@ const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinute
 /* tipo de sesión: lo hecho, por el tipo de la actividad; lo planificado, por su evento y, si no, por el nombre */
 function kind(a){
  if(a.k!=='p')return a.ty==='bici'?'b':a.ty==='fuerza'?'f':'o';
- const e=((UP.cal&&UP.cal.ev)||[]).find(x=>x&&x.d===a.d&&x.n===a.n);if(e)return e.ty==='fuerza'?'f':'b';
+ if(a.synt||a.pv)return a.ty==='fuerza'?'f':'b';
+ const e=(calV().ev||[]).find(x=>x&&x.d===a.d&&x.n===a.n);if(e)return e.ty==='fuerza'?'f':'b';
  return /fuerza/i.test(a.n||'')?'f':'b'}
 function rank(a){const k=kind(a);if(k==='f')return'fz';if(k==='o')return'sr';const m=/^\s*\[(CLAVE|SEC|COM)\]/i.exec(a.n||'');return m?{CLAVE:'cl',SEC:'se',COM:'co'}[m[1].toUpperCase()]:'sr'}
 /* sesiones del día con su hora PREVISTA: la del Planificador y, si no la tiene, la del evento de Intervals (como Nutrición v202) */
 function sesiones(iso){
- const acts=actsOf(iso),ph=planDia(iso),evs=((UP.cal&&UP.cal.ev)||[]).filter(e=>e&&e.d===iso),used=[],usedP={};
+ const acts=actsOf(iso),ph=planDia(iso),evs=(calV().ev||[]).filter(e=>e&&e.d===iso),used=[],usedP={};
  const ty=a=>({b:'bici',f:'fuerza'})[kind(a)]||null,ev=acts.map(()=>null);
  const take=(i,fn)=>{if(ev[i])return;const e=evs.find(x=>used.indexOf(x)<0&&(x.ty||'bici')===ty(acts[i])&&fn(x,acts[i]));if(e){ev[i]=e;used.push(e)}};
  acts.forEach((a,i)=>take(i,(x,a)=>a.k==='p'?x.n===a.n:!!(x.ac&&x.ac.n===a.n&&Math.abs((+x.ac.s||0)-(+a.s||0))<60)));
@@ -120,10 +138,10 @@ function items(iso){
   out.push({t:'m',id,name,hora,min:toMin(hora),ed:ed&&!sna,sna,
    st:on||(iso<tod&&real)?'done':real?'reg':'pend',
    sub:[c&&c.rol==='pre'?'Previa':c&&c.rol==='post'?'Posterior':'',on?'Cerrada':real?'Registrada':'Sin registrar',ov.hm&&ov.hm[id]?'hora fijada':''].filter(Boolean).join(' · ')})});
- sesiones(iso).forEach(x=>{const a=x.a,p=a.k==='p',miss=p&&iso<tod,k=kind(a);
+ sesiones(iso).forEach(x=>{const a=x.a,p=a.k==='p',canc=!!a.canc,miss=canc||(p&&iso<tod),k=kind(a);if(canc)x.h='';
   const line=[miss?'':p?'Planificada':'Hecha',a.s>0?dur(a.s):'',nn(a.tss)?mil(a.tss)+' TSS':''].filter(Boolean).join(' · ');
   const end=fin(x.h,x.ps),rango=x.h?x.h+(end?' – '+end:''):'';
-  out.push({t:'s',a,k,p,miss,line,min:toMin(x.h),time:p?(rango||'Sin hora'):(rango?'Prevista '+rango:'')})});
+  out.push({t:'s',a,k,p,miss,canc,line,min:toMin(x.h),time:canc?'':p?(rango||'Sin hora'):(rango?'Prevista '+rango:'')})});
  out.sort((a,b)=>(a.min==null)-(b.min==null)||(a.min||0)-(b.min||0));
  if(iso===tod&&out.some(o=>o.min!=null)){const n=toMin(nowHM());let i=out.findIndex(o=>o.min==null||o.min>n);if(i<0)i=out.length;out.splice(i,0,{t:'now',h:nowHM()})}
  return out}
@@ -134,7 +152,7 @@ function itemHtml(o,iso,first,last){
   const c=COL[rank(o.a)];
   return'<div class="dr-r ses">'+rail('<span class="dr-n'+(o.p?' pl':'')+'" style="'+(o.p?'color:'+c+';border-color:'+c:'background:'+c)+'">'+ico(o.k==='f'?'dumb':o.k==='b'?'bike':'pulse')+'</span>',first,last)
    +'<div class="dr-s '+(o.miss?'miss':o.p?'pl':'done')+'"'+(o.miss?'':o.p?' style="border-color:'+c+'"':' style="background:'+c+'"')+'><div class="hd"><div><b>'+E(String(o.a.n||'Sesión').replace(/^\s*\[(CLAVE|SEC|COM)\]\s*/i,''))+'</b><span>'+E(o.line)+'</span></div>'
-   +(o.miss?'<span class="dr-miss">✕ No hecha</span>':o.p?'':pa('chk'))+'</div>'+(o.time?'<strong>'+E(o.time)+'</strong>':'')+'</div></div>'}
+   +(o.miss?'<span class="dr-miss">'+(o.canc?'Cancelada':'✕ No hecha')+'</span>':o.p?'':pa('chk'))+'</div>'+(o.time?'<strong>'+E(o.time)+'</strong>':'')+'</div></div>'}
  const sel=!!(V.edit&&V.edit.iso===iso&&V.edit.id===o.id),hora=o.hora||'Sin hora';
  const node=o.st==='done'?'<span class="dr-n done">'+pa('chk',18)+'</span>':'<span class="dr-n meal '+o.st+'">'+ico('meal')+'</span>';
  const t=sel?'':o.ed?'<button type="button" class="dr-t" data-dr-t="'+o.id+'" aria-label="Cambiar la hora de '+E(o.name)+', '+E(hora)+'">'+E(hora)+pa('pen')+'</button>':'<span class="dr-t ro">'+E(hora)+'</span>';

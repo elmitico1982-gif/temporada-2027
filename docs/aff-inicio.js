@@ -60,7 +60,7 @@ const cz=z=>Math.min(7,Math.max(1,Math.round(+z)||1));
 const ftpV=()=>{try{if(typeof ftpN==='function'){const v=ftpN();if(v>0)return v}}catch(e){}return 297};
 
 /* ---------- datos del calendario ---------- */
-const cal=()=>{try{return(typeof UP!=='undefined'&&UP&&UP.cal)||null}catch(e){return null}};
+const cal=()=>{try{return(window.AFFPREV?AFFPREV.cal():typeof UP!=='undefined'&&UP&&UP.cal)||null}catch(e){return null}};
 const isStrN=x=>/fuerza|gimnasio|strength|gym/i.test((x&&x.n)||'');
 function evHora(td,n,s){const c=cal(),ev=(c&&c.ev)||[];for(const x of ev){if(x&&x.d===td&&x.ty==='bici'&&x.h&&(x.n===n||x.n===String(n).slice(0,60))&&Math.abs((+x.s||0)-(+s||0))<60)return x.h}return null}
 /* pasos del evento planificado → [{s seg, p1, p2 (%FTP al inicio y al final del paso)}] */
@@ -110,10 +110,13 @@ function fzLetter(k,gen,name){
  const m=/(?:fuerza|sesi[oó]n|gym|gimnasio)\s*[·\-:]?\s*(?:sesi[oó]n\s*)?([AB])\b/i.exec(name||'');if(m)return m[1].toUpperCase();
  const L=fzLog();return['A','B'].find(l=>{const s=L['w'+k+l];return!(s&&(s.ex||[]).some(exReg))})||'A'}
 /* entradas de Fuerza del día: una por sesión anotada; si no hay ninguna, la del calendario / evento / ciclo (prevista o hecha sin series anotadas) */
+/* v286: lo cancelado en el Planificador no sale en Inicio aunque siga en Intervals (salvo que conste hecho) */
+const cancelada=td=>{try{return(window.AFFP&&AFFP.noHago&&AFFP.noHago(td))||{}}catch(e){return{}}};
 function fzEntries(td,fAct,fPl,c){
  const out=[],reg=fzRegistered(td),k=fzWeek(td),gen=fzGen(td,k);
  const evn=((c&&c.ev)||[]).find(x=>x&&x.d===td&&x.ty==='fuerza')||null,a0=fAct[0]||null,p0=fPl[0]||null;
  const s0=(a0&&+a0.s>0?+a0.s:0)||(p0&&+p0.s>0?+p0.s:0)||(evn&&+evn.s>0?+evn.s:0)||(gen&&gen.hours>0?gen.hours*3600:0);
+ if(!reg.length&&!a0&&!(evn&&evn.pa)&&cancelada(td).fuerza)return out;
  const h=(evn&&evn.h)||null;
  if(reg.length){
   reg.forEach((r,i)=>out.push({kind:'fuerza',done:true,reg:r,l:r.l,k:r.k,a:i===0?a0:null,p:null,gen,h,name:(i===0&&a0&&a0.n)||('Fuerza · Sesión '+r.l),s:i===0?s0:0,rx:fzPlanFor(r.k,r.l,gen)}));
@@ -128,7 +131,7 @@ function sessions(td){
  const c=cal(),acts=c?(c.act||[]).filter(a=>a.d===td):[],plans=c?(c.plan||[]).filter(a=>a.d===td):[],out=[];
  const plS=plans.filter(x=>+x.s>0),used=new Set();
  const bAct=acts.filter(a=>String(a.ty||'bici').toLowerCase()==='bici'&&+a.s>0),fAct=acts.filter(a=>String(a.ty||'').toLowerCase()==='fuerza');
- const bPl=plans.filter(x=>!isStrN(x)),fPl=plans.filter(isStrN);
+ const bPl=cancelada(td).bici?[]:plans.filter(x=>!isStrN(x)),fPl=plans.filter(isStrN);
  bAct.forEach((a,j)=>{
   let p=null;
   if(+a.sp>0)p=bPl.find(x=>!used.has(x)&&Math.abs((+x.s||0)-a.sp)<=60)||null; /* sp = duración de la sesión planificada que Intervals emparejó */
@@ -443,7 +446,7 @@ function restCard(){
  /* v255: prueba de hoy sin sesión en Intervals ni GPX: no es un día de descanso */
  try{const p=nutS().plan[isoToday()],e=p&&p.eng&&p.eng.et;if(e&&e.stage&&e.h>0&&!e.susp){const m=Math.round(e.h*60);
   return card('<div class="pi-h"><div><small>Hoy, prueba '+esc(e.pr||'')+'</small><h3>'+esc(e.name)+'</h3></div></div><p class="pi-note">'+Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')+' y '+nf(p.kjPrev)+' kJ previstos. En ruta, '+nf((p.comidas.int||{}).ch||0)+' g de hidratos.</p><button type="button" class="pi-b" data-ia="go" data-n="10">Ver Nutrición</button>','','Prueba de hoy')}}catch(x){}
- return card('<div class="pi-h"><span class="pi-ic rest">'+IC_MOON+'</span><div><small>Hoy</small><h3>Descanso</h3></div></div><p class="pi-note">'+(cal()?'No hay entrenamiento ni fuerza en el calendario de hoy.':'Todavía no hay calendario cargado.')+'</p>'+(cal()?'':'<button type="button" class="pi-b" data-ia="go" data-n="8">Ir a Settings</button>'),'','Descanso')}
+ return card('<div class="pi-h"><span class="pi-ic rest">'+IC_MOON+'</span><div><small>Hoy</small><h3>Descanso</h3></div></div><p class="pi-note">'+(cal()?(x=>x.bici||x.fuerza?'Has cancelado el entrenamiento de hoy en el Planificador.':'No hay entrenamiento ni fuerza en el calendario de hoy.')(cancelada(isoToday())):'Todavía no hay calendario cargado.')+'</p>'+(cal()?'':'<button type="button" class="pi-b" data-ia="go" data-n="8">Ir a Settings</button>'),'','Descanso')}
 
 /* ---------- avituallamiento ---------- */
 const AV=()=>window.AFFAUTO;
@@ -576,7 +579,7 @@ function semana(td){
  let w=null;try{w=window.AFFADH&&(AFFADH.periodos('w')||[]).find(x=>x.ini===d(0))}catch(e){}
  const done=w&&w.tn?rd(w.t):null,plan=w&&w.tpn?rd(w.tp):null;
  const lab=done!=null?nfk(done)+(plan!=null?' de '+nfk(plan):'')+' TSS':plan!=null?nfk(plan)+' TSS previstos':'';
- const days=[];for(let i=0;i<7;i++){const k=d(i);days.push({k,L:(c.act||[]).filter(a=>a.d===k).map(a=>({a,p:false})).concat((c.plan||[]).filter(a=>a.d===k).map(a=>({a,p:true}))).slice(0,3)})}
+ const days=[];for(let i=0;i<7;i++){const k=d(i);days.push({k,L:(c.act||[]).filter(a=>a.d===k).map(a=>({a,p:false})).concat((x=>(c.plan||[]).filter(a=>a.d===k&&!(k>=td&&x[isStrN(a)?'fuerza':'bici'])))(cancelada(k)).map(a=>({a,p:true}))).slice(0,3)})}
  const max=Math.max(1,...days.map(x=>x.L.reduce((s,y)=>s+(+y.a.tss||0),0))),kk=Math.min(.311,52/max);
  const says=[];
  const cols=days.map((x,i)=>{

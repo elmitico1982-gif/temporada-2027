@@ -238,7 +238,7 @@ function adhAgg(Wk){
  const c=UP.cal,B0=S0U,k=d=>Wk?Math.floor((Date.parse(d)-B0)/6048e5):d.slice(0,7),R={},tod=today(),
   g=d=>R[k(d)]=R[k(d)]||{d,t:0,tp:0,s:0,sp:0,tn:0,tpn:0,sn:0,spn:0,ac:0,pc:0,tm:0,tpm:0};
  c.act.forEach(a=>{if(a.d<SEASON0||(a.ty!=='bici'&&a.ty!=='fuerza'))return;const r=g(a.d),at=firstNum(a,['tss','icu_training_load']),as=firstNum(a,['s','moving_time','duration']);r.ac++;if(at!=null){r.t+=at;r.tn++}if(as!=null){r.s+=as;r.sn++}const tpa=firstNum(a,['tp','tss_plan']),spa=firstNum(a,['sp','segundos_plan']);if(tpa!=null&&tpa>0){r.tp+=tpa;r.tpn++;r.tpm+=tpa;if(at!=null)r.tm+=at}if(spa!=null&&spa>0){r.sp+=spa;r.spn++}});
- c.plan.forEach(a=>{if(a.d<SEASON0)return;const r=g(a.d),pt=firstNum(a,['tss','tp','planned_tss','icu_training_load']),ps=firstNum(a,['s','sp','moving_time','duration']);r.pc++;if(pt!=null){r.tp+=pt;r.tpn++;r.tpm+=pt}if(ps!=null){r.sp+=ps;r.spn++}});
+ (window.AFFPREV?AFFPREV.cal().plan:c.plan).forEach(a=>{if(a.d<SEASON0)return;const r=g(a.d),pt=firstNum(a,['tss','tp','planned_tss','icu_training_load']),ps=firstNum(a,['s','sp','moving_time','duration']);r.pc++;if(pt!=null){r.tp+=pt;r.tpn++;r.tpm+=pt}if(ps!=null){r.sp+=ps;r.spn++}});
  const ks=Object.keys(R).sort((a,b)=>Wk?a-b:a<b?-1:1).reverse(),o={day:'numeric',month:'short'};
  const hoy=today();
  return ks.map(i=>{const r=R[i],s0=Wk?new Date(B0+(+i)*6048e5):new Date(i+'-01T00:00:00'),end=Wk?new Date(+s0+6*864e5):new Date(Date.UTC(s0.getUTCFullYear(),s0.getUTCMonth()+1,0)),en=end.toISOString().slice(0,10),

@@ -146,8 +146,8 @@ function loadAvit(B){
 
 /* ---------- sesión de hoy ---------- */
 function items(td){
- const cl=(typeof UP!=='undefined'&&UP&&UP.cal)?UP.cal:null,mk=k=>a=>Object.assign({k},a);
- return{H:cl?(cl.act||[]).filter(a=>a.d===td).map(mk('a')).concat((cl.plan||[]).filter(a=>a.d===td).map(mk('p'))):[],hasCal:!!cl}}
+ const cl=(typeof UP!=='undefined'&&UP&&UP.cal)?(window.AFFPREV?AFFPREV.cal():UP.cal):null,mk=k=>a=>Object.assign({k},a);let no={};try{no=(window.AFFP&&AFFP.noHago&&AFFP.noHago(td))||{}}catch(e){} /* v287: sin lo cancelado en el Planificador */
+ return{H:cl?(cl.act||[]).filter(a=>a.d===td).map(mk('a')).concat((cl.plan||[]).filter(a=>a.d===td&&!no[/fuerza|gimnasio|strength|gym/i.test(a.n||'')?'fuerza':'bici']).map(mk('p'))):[],hasCal:!!cl}}
 function strengthToday(td,item){
  let rx=null,s=null;
  try{const P=window.AFFP,st=P&&P.getState&&P.getState(),g=st&&st.generated;

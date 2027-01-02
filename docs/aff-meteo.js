@@ -44,6 +44,7 @@ function diaDe(id){
  return L.filter(d=>d>=h).sort()[0]||(new Date().getHours()<18?h:masDias(h,1))}
 function horaPlan(d){
  if(!hayPrueba(d))try{const o=window.AFFP&&AFFP.horaDia&&AFFP.horaDia(d),h=o&&o.bici&&hhmm(o.bici.h);if(h)return{h,de:'del Planificador'}}catch(e){console.error('AFFMETEO hora',e)}
+ try{if(window.AFFP&&AFFP.noHago&&(AFFP.noHago(d)||{}).bici)return{h:'',de:''}}catch(e){} /* v287: salida cancelada en el Planificador */
  try{const ev=(UP.cal&&UP.cal.ev||[]).find(x=>x&&x.d===d&&x.ty==='bici'&&hhmm(x.h));if(ev)return{h:hhmm(ev.h),de:'de Intervals'}}catch(e){}
  return{h:'',de:''}}
 const SEL={};   /* día elegido en la tarjeta, por ruta, mientras la página siga abierta */

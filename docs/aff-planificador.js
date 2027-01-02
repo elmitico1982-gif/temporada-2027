@@ -70,7 +70,7 @@ if(state.generated&&state.generated.engineVersion!==ENGINE){
  try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){}
 }
 if(!Array.isArray(state.evaluationHistory))state.evaluationHistory=[];if(!Array.isArray(state.replanHistory))state.replanHistory=[];
-function saveState(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){}}
+function saveState(){try{window.AFFPREV&&AFFPREV.olvida()}catch(e){}try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){}}
 function getEvents(){
  const U=(typeof UP!=='undefined'?UP:{}),ev=Array.isArray(U.ev)?U.ev:(Array.isArray(EV)?EV:[]),hidden=new Set(U.hiddenEventKeys||[]);
  return ev.filter(e=>Array.isArray(e)&&e[0]&&/^\d{4}-\d{2}-\d{2}$/.test(e[1])&&!hidden.has(competitionEventKey(e))).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -4821,6 +4821,22 @@ window.AFFP.noHago=function(date){try{const c=state.generated;if(!c||!Array.isAr
  c.weeks.forEach(w=>(w.hyDisc||[]).forEach(e=>{const t=e.s&&ty(e.s);if(t&&(e.at===date||e.from===date))o[t]=true}));
  [dia.session,dia.secondarySession].forEach(s=>{if(s&&Number(s.hours)>0){const t=ty(s);if(t)o[t]=false}});
  return o}catch(e){return null}};
+/* v287 · sesiones canceladas ese día en el Planificador (ciclo vigente y, antes de él, el anterior), para el Calendario. La cambiada a Z2 solo sale si también se canceló su Z2 */
+window.AFFP.canceladas=function(date){try{const g=state.generated,p=state.previousCycle,out=[];
+ const c=g&&Array.isArray(g.weeks)&&date>=g.start?g:p&&Array.isArray(p.weeks)&&date>=p.start&&date<=p.end?p:null;if(!c)return out;
+ const ty=s=>s.priority==='fuerza'?'fuerza':['event','descanso'].includes(s.priority)?'':'bici',D=c.weeks.flatMap(w=>w.hyDisc||[]).filter(e=>e&&e.s),subs=new Set(D.map(e=>e.subId).filter(Boolean)),vivas=new Set(),hoyT=new Set();
+ c.weeks.forEach(w=>(w.days||[]).forEach(d=>[d.session,d.secondarySession].forEach(s=>{if(s&&Number(s.hours)>0){vivas.add(s.hyId);if(d.date===date)hoyT.add(ty(s))}})));
+ D.forEach(e=>{if(subs.has(e.s.hyId)||(e.subId&&vivas.has(e.subId)))return;const z=e.subId&&D.find(x=>x.s.hyId===e.subId),at=(z&&(z.at||z.from))||e.at||e.from,t=ty(e.s);
+  if(t&&at===date&&!hoyT.has(t))out.push({ty:t,de:e.from,n:e.s.type,s:Math.round(Number(e.s.hours)*3600),tss:t==='bici'?Number(e.s.estimatedTss)||null:null})});
+ return out}catch(e){return[]}};
+/* v288 · sesiones de un día pasado que no se hicieron ni se cancelaron, según la revisión semanal (tiene en cuenta las hechas otro día) */
+{let M=null;window.AFFP.noHechas=function(date){try{if(date>=localISO())return[];const g=state.generated,p=state.previousCycle;
+ const c=g&&Array.isArray(g.weeks)&&date>=g.start&&date<=g.end?g:p&&Array.isArray(p.weeks)&&date>=p.start&&date<=p.end?p:null;if(!c)return null;
+ const wi=c.weeks.findIndex(w=>w.days&&w.days.length&&w.days[0].date<=date&&date<=w.days[w.days.length-1].date);if(wi<0)return[];
+ if(!M){M=new Map();Promise.resolve().then(()=>{M=null})}
+ const k=c.start+'|'+wi;if(!M.has(k))M.set(k,HY.reviewWeek(c,wi));const R=M.get(k);
+ return(R&&R.all||[]).filter(r=>r.date===date&&!r.done&&!r.why).map(r=>{const s=c.weeks[wi].days.flatMap(d=>[d.session,d.secondarySession]).find(x=>x&&x.hyId&&x.hyId===r.id);
+  const fz=s?s.priority==='fuerza':/^fuerza/i.test(r.type);return{ty:fz?'fuerza':'bici',de:date,n:r.type,s:Math.round(r.hours*3600),tss:!fz&&s?Number(s.estimatedTss)||null:null}})}catch(e){return[]}}}
 window.AFFP.horaDefecto=function(date){try{const c=state.generated;return c?horaDef(c,date):null}catch(e){return null}};
 window.AFFP.setHora=function(id,val){const c=state.generated;if(!c)return false;const ok=HY.setHora(c,id,val);if(ok){try{saveState()}catch(e){}try{HY.rerender&&HY.rerender(c)}catch(e){}try{document.dispatchEvent(new CustomEvent('aff-horas'))}catch(e){}}return ok};
 window.AFFP.ppTipo=s=>HY.ppTipo(s);

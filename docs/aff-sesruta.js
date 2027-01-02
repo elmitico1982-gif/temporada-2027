@@ -33,7 +33,8 @@ const toast=m=>{try{if(window.affToast)affToast(m)}catch(e){}};
 const esFuerza=x=>/fuerza|gimnasio|strength|gym/i.test((x&&x.n)||'');
 /* ¿hay ese día una sesión de bici con pasos? (lectura directa, sin pasar por Inicio) */
 function manda(d){
- try{if(typeof UP!=='undefined'&&UP.cal&&(UP.cal.plan||[]).some(p=>p.d===d&&!esFuerza(p)&&+p.s>0&&p.bl&&p.bl.length))return true}catch(e){}
+ try{if(window.AFFP&&AFFP.noHago&&(AFFP.noHago(d)||{}).bici)return false}catch(e){} /* v287: cancelada en el Planificador */
+ try{if(typeof UP!=='undefined'&&UP.cal&&((window.AFFPREV?AFFPREV.cal():UP.cal).plan||[]).some(p=>p.d===d&&!esFuerza(p)&&+p.s>0&&p.bl&&p.bl.length))return true}catch(e){}
  try{return!!(window.AFFAVP&&AFFAVP.list&&AFFAVP.list().some(o=>o.date===d&&AFFAVP.conv(o.s)))}catch(e){return false}}
 const esPrueba=d=>{try{const st=P.state();return P.stages().some(s=>s.e[1]===d&&st.rt[s.k])}catch(e){return false}};
 function sesion(d){

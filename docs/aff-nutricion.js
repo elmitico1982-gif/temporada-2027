@@ -492,9 +492,12 @@ function kjBl(x){
   var f=+x.iff>0?+x.iff:((+x.tss>0&&x.s>0)?Math.sqrt(x.tss*36/x.s):0);
   return f>0?x.s*f*ftp/1000:null;
 }
+/* v288: lo previsto, según el Planificador (aff-previsto.js); lo hecho, de Intervals */
+function calV(){try{return window.AFFPREV?AFFPREV.cal():(window.UP&&UP.cal);}catch(e){return window.UP&&UP.cal;}}
+function esFzN(k,n,U){var e=(U.ev||[]).filter(function(x){return x&&x.d===k&&(x.n===n||x.n===String(n||"").slice(0,60));})[0];return e?e.ty==="fuerza":/fuerza|gimnasio|strength|gym/i.test(n||"");}
 /* hora de inicio (HH:MM) de una sesión planificada: la guardan los eventos de Intervals (UP.cal.ev, aff-evt.js) */
 function evH(k,n,s){
-  try{var U=window.UP&&UP.cal,ev=(U&&U.ev)||[],i,x,nn=String(n||"");
+  try{var U=calV(),ev=(U&&U.ev)||[],i,x,nn=String(n||"");
     for(i=0;i<ev.length;i++){x=ev[i];
       if(x&&x.d===k&&x.ty==="bici"&&x.h&&(x.n===nn||x.n===nn.slice(0,60))&&Math.abs((+x.s||0)-(+s||0))<60)return x.h;}
   }catch(e){}
@@ -502,9 +505,9 @@ function evH(k,n,s){
 }
 /* sesiones de bici del día k (calendario de Intervals) */
 function sess(k,inclPaired){
-  var out=[],U=null;try{U=window.UP&&UP.cal;}catch(e){}
+  var out=[],U=calV();
   if(!U)return out;
-  (U.plan||[]).forEach(function(x){if(x&&x.d===k&&+x.s>0)out.push({n:x.n||"",s:+x.s,iff:+x.iff||0,tss:+x.tss||0,bl:x.bl,h:evH(k,x.n,x.s)});});
+  (U.plan||[]).forEach(function(x){if(x&&x.d===k&&+x.s>0&&!esFzN(k,x.n,U))out.push({n:x.n||"",s:+x.s,iff:+x.iff||0,tss:+x.tss||0,bl:x.bl,h:evH(k,x.n,x.s)});});
   (U.ev||[]).forEach(function(x){
     if(!x||x.d!==k||x.ty!=="bici"||!(+x.s>0))return;
     if(x.pa&&!inclPaired)return;
@@ -518,7 +521,7 @@ function sess(k,inclPaired){
   return out;
 }
 function hasFz(k){
-  try{var U=window.UP&&UP.cal;if(!U)return false;
+  try{var U=calV();if(!U)return false;
     return (U.ev||[]).some(function(x){return x&&x.d===k&&x.ty==="fuerza";})||(U.act||[]).some(function(x){return x&&x.d===k&&String(x.ty||"").toLowerCase()==="fuerza";});}
   catch(e){return false;}
 }
@@ -527,7 +530,7 @@ function fzHecha(k){try{var U=window.UP&&UP.cal;return !!U&&(U.act||[]).some(fun
 function sinFz(k){return !!(S.ov[k]&&S.ov[k].fzNo)&&!fzHecha(k);}
 /* hora y duración (min) de la sesión de fuerza del día, si Intervals las trae */
 function fzInfo(k){
-  try{var U=window.UP&&UP.cal,ev=(U&&U.ev)||[],i,x;
+  try{var U=calV(),ev=(U&&U.ev)||[],i,x;
     for(i=0;i<ev.length;i++){x=ev[i];if(x&&x.d===k&&x.ty==="fuerza"&&x.h)return {h:x.h,min:(+x.s>0?Math.round(x.s/60):60)};}
   }catch(e){}
   return null;
@@ -1086,7 +1089,7 @@ function ensureDay(k,force){
   if(p&&!force){
     if(!calOk())return false; /* calendario vacío o sin cargar: no se pisa una pauta ya generada */
     if(p.eng&&p.eng.sig===g.eng.sig)return false;
-    if(k===td&&L.kj===0&&p.eng&&p.eng.kj>0&&!p.eng.et&&!(S.ov[k]&&S.ov[k].kj!=null)&&!(window.AFFDIRECTO&&AFFDIRECTO.sinBici&&AFFDIRECTO.sinBici(k)))return false; /* sesión ya hecha y emparejada: no se pierde. v250: salvo que Intervals, leído hoy, no tenga bici: se ha quitado o movido */
+    if(k===td&&L.kj===0&&p.eng&&p.eng.kj>0&&!p.eng.et&&!(S.ov[k]&&S.ov[k].kj!=null)&&!(window.AFFDIRECTO&&AFFDIRECTO.sinBici&&AFFDIRECTO.sinBici(k))&&!(window.AFFPREV&&AFFPREV.manda(k)))return false; /* sesión ya hecha y emparejada: no se pierde. v250: salvo que Intervals, leído hoy, no tenga bici: se ha quitado o movido */
   }
   S.plan[k]=g;return true;
 }

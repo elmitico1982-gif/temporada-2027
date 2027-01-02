@@ -43,6 +43,7 @@ const evFz=(d,n)=>((UP.cal&&UP.cal.ev)||[]).find(x=>x&&x.d===d&&x.n===n)||null;
 /* Lo hecho se clasifica por el TIPO de la actividad; el rango sale de la etiqueta del nombre. Lo planificado no trae tipo: se mira el evento y, si no, el nombre. */
 function kind(a){
  if(a.k!=='p')return a.ty==='bici'?'b':a.ty==='fuerza'?'f':'o';
+ if(a.synt||a.pv)return a.ty==='fuerza'?'f':'b';
  const e=evFz(a.d,a.n);if(e)return e.ty==='fuerza'?'f':'b';
  return /fuerza/i.test(a.n||'')?'f':'b'}
 function rank(a){
@@ -57,13 +58,15 @@ const periods=m=>{try{return(window.AFFADH&&AFFADH.periodos(m))||null}catch(e){c
 /* ---------- rejilla ---------- */
 function block(a,iso,tod,k){
  const c=COL[rank(a)],h=nn(a.tss)&&+a.tss>0?Math.max(11,Math.round(+a.tss*k)):11;
+ if(a.canc)return'<i class="mn-b canc" style="height:'+Math.max(16,h)+'px">–</i>';
  if(a.k!=='p')return'<i class="mn-b" style="height:'+h+'px;background:'+c+'"></i>';
  if(iso<tod)return'<i class="mn-b miss" style="height:'+Math.max(16,h)+'px">✕</i>';
  return'<i class="mn-b pl" style="height:'+h+'px;border-color:'+c+'"></i>'}
 function sesTxt(acts,iso,tod){
  if(!acts.length)return'';
+ const nc=acts.filter(a=>a.canc).length;acts=acts.filter(a=>!a.canc);if(!acts.length)return', '+nc+(nc===1?' sesión cancelada':' sesiones canceladas');
  const d=acts.filter(a=>a.k!=='p').length,p=acts.length-d;
- return', '+(d?d+(d===1?' sesión hecha':' sesiones hechas'):'')+(d&&p?', ':'')+(p?p+(iso<tod?(p===1?' sesión no hecha':' sesiones no hechas'):(p===1?' sesión planificada':' sesiones planificadas')):'')}
+ return (nc?', '+nc+(nc===1?' sesión cancelada':' sesiones canceladas'):'')+', '+(d?d+(d===1?' sesión hecha':' sesiones hechas'):'')+(d&&p?', ':'')+(p?p+(iso<tod?(p===1?' sesión no hecha':' sesiones no hechas'):(p===1?' sesión planificada':' sesiones planificadas')):'')}
 function cell(iso,mm,tod,sw,k){
  const acts=(CLN.by[iso]||[]).slice(0,4),c=sw?turno(iso):null,post=sw&&trasN(iso);
  return'<button type="button" class="mn-d'+(iso.slice(0,7)!==mm?' out':'')+(iso===tod?' tod':'')+(selIso()===iso?' sel':'')+'" data-td="'+iso+'" aria-pressed="'+(selIso()===iso)+'" aria-label="'
@@ -83,7 +86,7 @@ function grid(y,m,tod,sw){
    +'<div class="mn-tot" aria-label="Semana: '+(done!=null?done:'sin')+' TSS realizado de '+(plan!=null?plan:'—')+'"><b>'+(done!=null?mil(done):'—')+'</b><span>de '+(plan!=null?mil(plan):'—')+'</span><em><i style="width:'+pc+'%"></i></em></div></div>'}
  const lg=(c,t)=>'<span><i style="background:'+c+'"></i>'+t+'</span>';
  h+='<div class="mn-lg">'+lg(COL.cl,'Clave')+lg(COL.se,'Secundaria')+lg(COL.co,'Complemento')+lg(COL.fz,'Fuerza')+lg(COL.sr,'Sin rango')
-  +'<span><i class="pl"></i>Planificada</span><span><b>✕</b>No hecha</span>'
+  +'<span><i class="pl"></i>Planificada</span><span><b>✕</b>No hecha</span><span><b>–</b>Cancelada</span>'
   +(sw?['M','T','N','D'].map(c=>'<span><u class="mn-tn '+c+'">'+LET[c]+'</u>'+NAME[c]+'</span>').join('')+'<span><i class="post"></i>Tras noche</span>':'')
   +'</div><p class="mn-note">Altura: TSS. La fuerza prevista no trae TSS: altura fija.</p></div>';
  return h}
@@ -122,9 +125,9 @@ function chart(a){
  return'<div class="mn-st"><h3>Estructura del entrenamiento</h3><svg viewBox="0 0 320 '+H+'" width="100%" role="img" aria-label="Estructura del entrenamiento por zonas">'+sv+'</svg>'
   +'<div class="mn-ax"><span>0</span><span>'+dur(tot)+'</span></div><div class="mn-zlg">'+Object.keys(used).sort().map(z=>'<span>'+dot(ZCP[z-1])+'Z'+z+'</span>').join('')+'</div></div>'}
 function session(a,i,iso,tod){
- const p=a.k==='p',miss=p&&iso<tod,k=kind(a),c=COL[rank(a)],bike=k==='b';
+ const p=a.k==='p',canc=!!a.canc,miss=!canc&&p&&iso<tod,k=kind(a),c=COL[rank(a)],bike=k==='b';
  const line=[a.s>0?dur(a.s)+(!p&&a.sp>0?' de '+dur(a.sp):''):null,nn(a.tss)?mil(a.tss)+' TSS'+(!p&&a.tp>0?' de '+mil(a.tp):''):(p?'sin TSS previsto':null)].filter(Boolean).join(' · ');
- const pill=!p?'<span class="mn-pill done">✓ Hecha</span>':miss?'<span class="mn-pill miss">✕ No hecha</span>':'<span class="mn-pill">Planificada</span>';
+ const pill=!p?'<span class="mn-pill done">✓ Hecha</span>':canc?'<span class="mn-pill miss">Cancelada</span>':miss?'<span class="mn-pill miss">✕ No hecha</span>':'<span class="mn-pill">Planificada</span>';
  let h='<div class="mn-card"><div class="mn-sh"><span class="mn-ico'+(p?' pl':'')+'" style="'+(p?'color:'+c+';border-color:'+c:'background:'+c)+'">'+svg(IC[k==='f'?'dumb':k==='b'?'bike':'pulse'],22)+'</span><div><b>'+E(name(a.n))+'</b><span>'+line+'</span></div>'+pill+'</div>'
   +tri([['Tiempo',a.s>0?dur(a.s):'—'],['TSS',nn(a.tss)?mil(a.tss):'—'],['IF',nn(a.iff)?dec(a.iff,2):'—']]);
  if(!p){
@@ -140,8 +143,9 @@ function session(a,i,iso,tod){
  /* v248: sectores (aff-sectores.js) */
  if(!p&&bike&&window.AFFSEC)h+='<button type="button" class="mn-btn alt" data-sc-cal="'+iso+'|'+i+'">Sectores</button>';
  if(p){
-  h+=chart(a)+'<div class="mn-g"><h3>Pasos</h3>'+(a.ps&&a.ps.length?'<ol class="mn-stp">'+a.ps.map((x,j)=>'<li><i>'+(j+1)+'</i><span>'+E(x)+'</span></li>').join('')+'</ol>':'<p class="mn-note">Sin pasos detallados.</p>')+'</div>'
-   +(miss?'<p class="mn-note">Sesión planificada sin actividad en ese día. Cuenta como no hecha en «Plan vs realizado».</p>':'')}
+  if(canc)h+='<p class="mn-note">Cancelada en el Planificador. Cuenta como no hecha en la revisión semanal y en la evaluación del ciclo.</p>';
+  else h+=chart(a)+'<div class="mn-g"><h3>Pasos</h3>'+(a.ps&&a.ps.length?'<ol class="mn-stp">'+a.ps.map((x,j)=>'<li><i>'+(j+1)+'</i><span>'+E(x)+'</span></li>').join('')+'</ol>':'<p class="mn-note">Sin pasos detallados.</p>')+'</div>'
+   +(miss?'<p class="mn-note">Sesión prevista que no se hizo.</p>':'')}
  return h+'</div>'}
 function wellVal(arr,iso){try{const i=Math.round((u(iso)-B0)/DAY);if(!arr||i<0||i>=arr.length)return null;const v=arr[i];return nn(v)?+v:null}catch(e){return null}}
 function ficha(iso,tod){
@@ -154,7 +158,7 @@ function ficha(iso,tod){
  if(iso>tod)h+='<p class="mn-note">Sueño, HRV y FC en reposo: aún sin datos.</p>';
  else{let sv=wellVal(BI&&BI.sl,iso);if(sv!=null&&sv>24)sv=sv/3600;const hv=wellVal(BI&&BI.hrv,iso),rv=wellVal(BI&&BI.rhr,iso);
   h+=tri([['Sueño (noche previa)',sv!=null?dec(sv,1)+' h':'—'],['HRV',hv!=null?mil(hv)+' ms':'—'],['FC reposo',rv!=null?mil(rv)+' lpm':'—']])}
- const bici=hoy&&acts.some(a=>kind(a)==='b');
+ const bici=hoy&&acts.some(a=>kind(a)==='b'&&!a.canc);
  h+='<div class="mn-acts"><button type="button" class="mn-btn" data-tn-day="'+iso+'">Ver el día</button>'+(bici?'<button type="button" class="mn-btn alt" data-mn-av="1">Avituallamiento</button>':'')+'</div></div>';
  h+=acts.length?acts.map((a,i)=>session(a,i,iso,tod)).join(''):'<div class="mn-card"><p class="mn-note">Sin sesiones este día.</p></div>';
  return h}
@@ -176,6 +180,9 @@ function pvr(){
 /* ---------- dibujo ---------- */
 function paint(){
  if(CLN.m==null)return;
+ /* v287: canceladas en el Planificador. Se marcan los días del mes a la vista; las añadidas van al final, así no cambian los índices de las hechas */
+ if(UP.cal&&window.AFFCANC){const by=CLN.by||(CLN.by={}),a=new Date(Date.UTC(Math.floor(CLN.m/12),CLN.m%12,1)).toISOString().slice(0,10);
+  for(let i=-7;i<45;i++){const d=addD(a,i),L=AFFCANC.marca(d,(by[d]||[]).filter(x=>x.k!=='p').concat(AFFCANC.plan(d)));if(L.length)by[d]=L;else delete by[d]}}
  const y=Math.floor(CLN.m/12),m=CLN.m%12,tod=today(),sw=showT(),mi=x=>+x.slice(0,4)*12+ +x.slice(5,7)-1,ds=Object.keys(CLN.by||{}).sort();
  const lo=SY*12+SM,hi=Math.max(lo,mi(tod),ds.length?mi(ds[ds.length-1]):0),mm=y+'-'+String(m+1).padStart(2,'0'),sel=selIso();
  const tb=host.querySelector('.mn-tb'),top=tb?tb.scrollTop:0;

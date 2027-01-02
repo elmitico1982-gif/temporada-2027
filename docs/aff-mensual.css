@@ -126,3 +126,6 @@
 #p7 #cal .mn-tr b.w{color:#7A5200}
 #p7 #cal .mn-tr b.b{color:#A32D20}
 #p7 #cal .mn-tb{max-height:340px;overflow:auto}
+
+/* v287: cancelada en el Planificador */
+#p7 #cal .mn-b.canc{border:1.5px dashed #62626E;background:#F1EFF6;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1;color:#62626E}

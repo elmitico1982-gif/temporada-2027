@@ -93,7 +93,10 @@
 /* v283: VERSION aff-v283; las 8 semanas del test de FTP se cuentan hasta la semana de descarga (aff-planificador.js ?v=283). */
 /* v284: VERSION aff-v284; Nutrición descuenta lo cancelado en el Planificador y la fuerza tiene «No lo hago» (aff-planificador, aff-nutricion, aff-nut-hoy, aff-horasesion y aff-botones ?v=284). */
 /* v285: VERSION aff-v285; la evaluación del ciclo cuenta lo cancelado como no hecho (aff-planificador.js ?v=285). */
-const VERSION='aff-v285',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284','aff-botones.css?v=274','aff-calordia.js?v=271','aff-calordia.css?v=271',
+/* v286: VERSION aff-v286; Inicio no muestra lo cancelado en el Planificador (aff-inicio.js ?v=286). */
+/* v287: VERSION aff-v287; lo cancelado en el Planificador, también en Calendario, proyección, meteo, ruta de la sesión y avisos del día (aff-planificador, aff-calendario, aff-mensual .js y .css, aff-proyeccion, aff-meteo, aff-sesruta y aff-dia ?v=287). */
+/* v288: VERSION aff-v288; lo previsto sale del Planificador en toda la app (aff-previsto.js nuevo; aff-envio, aff-planificador, aff-nutricion, aff-nut-hoy, aff-inicio, aff-calendario, aff-mensual, aff-pantallas, aff-proyeccion, aff-sesruta y aff-dia ?v=288). */
+const VERSION='aff-v288',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284','aff-botones.css?v=274','aff-calordia.js?v=271','aff-calordia.css?v=271',
  './',
  'index.html',
  'manifest.webmanifest',
@@ -139,23 +142,23 @@ const VERSION='aff-v285',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284'
  'aff-core.js?v=238',
  'aff-cifra.js?v=238','configurar.html',
  'aff-upfix.js?v=119',
- 'aff-pantallas.js?v=197',
+ 'aff-pantallas.js?v=288',
  'aff-evt.js?v=111',
  'aff-datos.js?v=239',
  'aff-libre.js?v=239',
  'aff-calfix.js?v=83',
- 'aff-proyeccion.js?v=197',
+ 'aff-proyeccion.js?v=288',
  'aff-pruebas.js?v=255',
- 'aff-nutricion.js?v=284',
+ 'aff-nutricion.js?v=288',
  'aff-hecfix.js?v=122',
  'aff-alimentos.js?v=69',
  'aff-avit-ui.js?v=107',
  'aff-avit.js?v=270',
- 'aff-planificador.js?v=285',
+ 'aff-planificador.js?v=288',
  'aff-paron.js?v=282',
  'aff-avit-plan.js?v=235',
  'aff-skin.js?v=95',
- 'aff-dia.js?v=270',
+ 'aff-dia.js?v=288',
  'aff-comidas.js?v=271',
  'aff-claves.js?v=140',
  'aff-copia.js?v=270','aff-copia.css?v=264',
@@ -164,7 +167,7 @@ const VERSION='aff-v285',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284'
  'aff-cierre.js?v=264',
  'aff-turnos.js?v=231',
  'aff-bienestar.js?v=130',
- 'aff-calendario.js?v=204',
+ 'aff-calendario.js?v=288',
  'aff-nutri.js?v=253',
  'aff-nufix.js?v=128',
  'aff-rotulos.js?v=141',
@@ -179,7 +182,7 @@ const VERSION='aff-v285',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284'
  'aff-niveles.js?v=194',
  'aff-nivplan.js?v=137',
  'aff-niveles-motivo.js?v=144',
- 'aff-inicio.js?v=278',
+ 'aff-inicio.js?v=288',
  'aff-preparacion.js?v=278',
  'aff-veredicto.js?v=279',
  'aff-turnobase.js?v=157',
@@ -189,7 +192,7 @@ const VERSION='aff-v285',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284'
  'aff-capacidades.js?v=164',
  'aff-pacing.js?v=272',
  'aff-hoja.js?v=270',
- 'aff-envio.js?v=224',
+ 'aff-envio.js?v=288','aff-previsto.js?v=288',
  'aff-enviar.js?v=278',
  'aff-calor.js?v=194',
  'aff-cerrar.js?v=218',
@@ -200,8 +203,8 @@ const VERSION='aff-v285',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284'
  'aff-analisis.js?v=198',
  'aff-avit-ruta.js?v=271',
  'aff-bien-hoy.js?v=209','aff-bien-hoy.css?v=231',
- 'aff-nut-hoy.js?v=284','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=254','aff-nut-hist.css?v=254','aff-ajustes.js?v=254','aff-ajustes.css?v=253',
- 'aff-mensual.js?v=248','aff-mensual.css?v=203',
+ 'aff-nut-hoy.js?v=288','aff-nut-hoy.css?v=251','aff-nut-hist.js?v=254','aff-nut-hist.css?v=254','aff-ajustes.js?v=254','aff-ajustes.css?v=253',
+ 'aff-mensual.js?v=288','aff-mensual.css?v=287',
  'aff-diaria.css?v=204',
  'aff-chequeo.js?v=207','aff-chequeo.css?v=207',
  'aff-sueno.js?v=209','aff-sueno.css?v=209',
@@ -219,7 +222,7 @@ const VERSION='aff-v285',SHELL=['aff-prevcuenta.js?v=275','aff-botones.js?v=284'
  'aff-esfuerzo.js?v=249','aff-esfuerzo.css?v=237',
  'aff-sectores.js?v=272','aff-sectores.css?v=264',
  'aff-directo.js?v=278','aff-directo.css?v=249',
- 'aff-rutas.js?v=272','aff-rutas.css?v=266','aff-sesruta.js?v=271','aff-sesruta.css?v=262','aff-meteo.js?v=270','aff-meteo.css?v=269'];
+ 'aff-rutas.js?v=272','aff-rutas.css?v=266','aff-sesruta.js?v=288','aff-sesruta.css?v=262','aff-meteo.js?v=287','aff-meteo.css?v=269'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

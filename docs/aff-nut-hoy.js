@@ -22,7 +22,7 @@ const S=()=>NUT._s();
 const cerrada=id=>{try{return!!(window.AFFCERRAR&&AFFCERRAR.cerrada(id))}catch(e){return false}};
 const bloqueada=id=>{try{return id!=='int'&&!!(S().lock&&S().lock[id])}catch(e){return false}};
 const dayName=k=>{const t=new Date(k+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long'});return t.charAt(0).toUpperCase()+t.slice(1)+' '+(+k.slice(8))};
-const cal=()=>{try{return(window.UP&&UP.cal)||{}}catch(e){return{}}};
+const cal=()=>{try{return(window.AFFPREV?AFFPREV.cal():window.UP&&UP.cal)||{}}catch(e){return{}}};
 const tyOf=x=>String(x.ty||'bici').toLowerCase();
 const corto=n=>String(n||'').replace(/^\s*\[[^\]]*\]\s*/,'');
 const dur=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+p2(m%60):'')};
